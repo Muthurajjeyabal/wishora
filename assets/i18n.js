@@ -424,7 +424,11 @@
         "emerald-palace": "Emerald Palace",
         "midnight-saffron": "Celestial Night 3D",
         "rose-velvet": "Rose Petals 3D",
-        "imperial-violet": "Imperial Violet 3D"
+        "imperial-violet": "Imperial Violet 3D",
+        "crystal-palace": "💎 Crystal Palace",
+        "crystal-aurora": "💎 Crystal Aurora",
+        "crystal-jade": "💎 Crystal Jade",
+        "crystal-sakura": "💎 Crystal Moon"
       },
       reveals: {
         envelope: "3D Gold Envelope",
@@ -495,7 +499,11 @@
         "emerald-palace": "मरकत महल",
         "midnight-saffron": "नक्षत्र मंडप 3D",
         "rose-velvet": "पुष्प वर्षा 3D",
-        "imperial-violet": "शाही बैंगनी 3D"
+        "imperial-violet": "शाही बैंगनी 3D",
+        "crystal-palace": "💎 क्रिस्टल महल",
+        "crystal-aurora": "💎 क्रिस्टल अरोरा",
+        "crystal-jade": "💎 क्रिस्टल पन्ना",
+        "crystal-sakura": "💎 क्रिस्टल चाँद"
       },
       reveals: {
         envelope: "3D सुनहरा लिफ़ाफ़ा",
@@ -992,7 +1000,7 @@
   };
 
   LABELS_I18N.te = {
-    templates: { "royal-crimson": "రాజ పట్టు 3D", "ivory-gold": "బంగారు మల్లె", "emerald-palace": "మరకత ప్యాలెస్", "midnight-saffron": "నక్షత్ర మండపం 3D", "rose-velvet": "పూల వర్షం 3D", "imperial-violet": "రాజ కాంతి 3D" },
+    templates: { "royal-crimson": "రాజ పట్టు 3D", "ivory-gold": "బంగారు మల్లె", "emerald-palace": "మరకత ప్యాలెస్", "midnight-saffron": "నక్షత్ర మండపం 3D", "rose-velvet": "పూల వర్షం 3D", "imperial-violet": "రాజ కాంతి 3D", "crystal-palace": "💎 క్రిస్టల్ ప్యాలెస్", "crystal-aurora": "💎 క్రిస్టల్ అరోరా", "crystal-jade": "💎 క్రిస్టల్ మరకతం", "crystal-sakura": "💎 క్రిస్టల్ చంద్ర" },
     reveals: { envelope: "3D బంగారు కవర్", curtain: "3D వెల్వెట్ కర్టెన్", float: "3D నేరుగా కార్డ్" },
     letterFx: { mega: "✨ అన్ని 3D ఎఫెక్ట్ (మెగా)", "updown-spin": "↕ పైకి-కిందకు 3D తిరుగుడు", "neon-zoom": "⚡ నియాన్ + జూమ్", fireworks: "🎆 బాణసంచా + కాంతి", flowers: "🌸 ఎగిరే పూలు + 3D" },
     cameraFx: { "both-zoom": "↕ కింద→పైన + పైన→కింద + జూమ్", "bottom-up": "↑ కింద నుండి పైకి", "top-down": "↓ పైన నుండి కిందకు", "zoom-in-out": "🔍 జూమ్ ఇన్ & అవుట్", steady: "◻ స్థిర వ్యూ" },

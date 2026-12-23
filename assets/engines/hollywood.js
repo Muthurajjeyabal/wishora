@@ -60,7 +60,7 @@
       drawSearchlight(ctx, W * 1.05, H * 0.04, a2, L, W * 0.36, "rgba(135,195,255,0.16)", 0.75);
     },
 
-    drawOverlay: function (ctx, W, H, tSec) {
+    drawOverlay: function (ctx, W, H, tSec, tpl, state) {
       var u = Math.min(W, H);
       ctx.save();
       // Sweeping warm anamorphic cinema lens flare across upper third
@@ -75,16 +75,19 @@
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
 
-      // Cinema letterbox bars (smoothly settle to sleek film frame)
-      var openP = easeOutCubic(Math.min(1, tSec / 2.2));
-      var barH = H * 0.09 * (1 - openP) + H * 0.026;
-      ctx.fillStyle = "#050408";
-      ctx.fillRect(0, 0, W, barH);
-      ctx.fillRect(0, H - barH, W, barH);
-      // Hairline gold cinema edge inside letterbox
-      ctx.fillStyle = "rgba(245,212,135,0.35)";
-      ctx.fillRect(0, barH, W, Math.max(1, u * 0.0018));
-      ctx.fillRect(0, H - barH - Math.max(1, u * 0.0018), W, Math.max(1, u * 0.0018));
+      var isFull = (tpl && tpl.crystal) || (state && (state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse"));
+      if (!isFull) {
+        // Cinema letterbox bars (smoothly settle to sleek film frame)
+        var openP = easeOutCubic(Math.min(1, tSec / 2.2));
+        var barH = H * 0.09 * (1 - openP) + H * 0.026;
+        ctx.fillStyle = "#050408";
+        ctx.fillRect(0, 0, W, barH);
+        ctx.fillRect(0, H - barH, W, barH);
+        // Hairline gold cinema edge inside letterbox
+        ctx.fillStyle = "rgba(245,212,135,0.35)";
+        ctx.fillRect(0, barH, W, Math.max(1, u * 0.0018));
+        ctx.fillRect(0, H - barH - Math.max(1, u * 0.0018), W, Math.max(1, u * 0.0018));
+      }
       ctx.restore();
     },
 

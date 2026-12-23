@@ -46,7 +46,11 @@
     { id: "emerald-palace", name: "மரகத மாளிகை", paid: false, bg1: "#0d3d2f", bg2: "#051913", card1: "#14523f", card2: "#092a20", ink: "#f2fff8", gold1: "#f5dc93", gold2: "#ba8b34", petal: "#d9e89f", env1: "#114635", env2: "#07231a", arch: "temple" },
     { id: "midnight-saffron", name: "நட்சத்திர மண்டபம் 3D", paid: true, bg1: "#162044", bg2: "#060917", card1: "#182654", card2: "#0b1129", ink: "#fff6df", gold1: "#ffe08a", gold2: "#d49a2a", petal: "#ffd26e", env1: "#142047", env2: "#090f24", arch: "celestial" },
     { id: "rose-velvet", name: "மலர் மழை 3D", paid: true, bg1: "#4a1730", bg2: "#1a0711", card1: "#611f3f", card2: "#2e0c1d", ink: "#fff1f6", gold1: "#ffd8e4", gold2: "#e090a8", petal: "#ff9ebb", env1: "#581b39", env2: "#2d0b1c", arch: "royal" },
-    { id: "imperial-violet", name: "அரச ஒளி 3D", paid: true, bg1: "#2f1552", bg2: "#100620", card1: "#3c1c69", card2: "#1b0a33", ink: "#ffffff", gold1: "#ffe494", gold2: "#d69c36", petal: "#f6cf78", env1: "#35175c", env2: "#18082d", arch: "celestial" }
+    { id: "imperial-violet", name: "அரச ஒளி 3D", paid: true, bg1: "#2f1552", bg2: "#100620", card1: "#3c1c69", card2: "#1b0a33", ink: "#ffffff", gold1: "#ffe494", gold2: "#d69c36", petal: "#f6cf78", env1: "#35175c", env2: "#18082d", arch: "celestial" },
+    { id: "crystal-palace", name: "💎 கிறிஸ்டல் அரண்மனை", paid: false, crystal: true, crystalTint: "ruby", bg1: "#2a0820", bg2: "#0a0312", card1: "#6a1040", card2: "#180520", ink: "#ffffff", gold1: "#ffe8a3", gold2: "#d8a440", petal: "#ffb8e0", env1: "#3a1458", env2: "#140826", arch: "crystal" },
+    { id: "crystal-aurora", name: "💎 கிறிஸ்டல் அரோரா", paid: false, crystal: true, crystalTint: "sapphire", bg1: "#0c1842", bg2: "#040718", card1: "#183878", card2: "#081232", ink: "#ffffff", gold1: "#bceeff", gold2: "#6cc8ff", petal: "#a8e6ff", env1: "#182c64", env2: "#09102e", arch: "crystal" },
+    { id: "crystal-jade", name: "💎 கிறிஸ்டல் மரகதம்", paid: false, crystal: true, crystalTint: "jade", bg1: "#093026", bg2: "#03120e", card1: "#125c48", card2: "#06241b", ink: "#ffffff", gold1: "#ffe99e", gold2: "#5ce6b8", petal: "#a4ffd8", env1: "#104a3a", env2: "#061e18", arch: "crystal" },
+    { id: "crystal-sakura", name: "💎 கிறிஸ்டல் நிலா", paid: false, crystal: true, crystalTint: "sakura", bg1: "#381244", bg2: "#10051e", card1: "#6e2468", card2: "#220a30", ink: "#ffffff", gold1: "#ffd6f0", gold2: "#d892e8", petal: "#ffc2ec", env1: "#4a1a56", env2: "#1a0828", arch: "crystal" }
   ];
 
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
@@ -56,6 +60,16 @@
     { id: "hollywood", icon: "🎬", pill: "Cinema", name: "Hollywood Cinematic", desc: "திரைப்பட அறிமுகம், கேமரா நகர்வு, ஒளி விளைவுகள்" },
     { id: "magical", icon: "🌸", pill: "Fantasy", name: "Magical Animation", desc: "பூக்கள், மின்மினித் துகள்கள், மாயாஜால ஒளி" },
     { id: "pro-motion", icon: "⚡", pill: "Motion", name: "Professional Motion", desc: "டைப்போகிராபி அனிமேஷன், வீடியோ கிராபிக்ஸ்" }
+  ];
+
+  var CARD_STYLES = [
+    { id: "crystal-asian",    name: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
+    { id: "neon-pulse",       name: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
+    { id: "cinematic-scenic", name: "🎬 சினிமா காட்சி கார்டு" },
+    { id: "premium-foil",     name: "✨ தங்க வேலைப்பாடு கார்டு" },
+    { id: "wishora-v2",       name: "🌟 விஷோரா 2.0 சினிமா" },
+    { id: "luxury-3d-v1",     name: "👑 3D ஆடம்பர கார்டு" },
+    { id: "classic-simple",   name: "📜 எளிய கிளாசிக் கார்டு" }
   ];
 
   var SAMPLE_ART = {
@@ -142,7 +156,8 @@
     photo: "couple",
     upload: null,
     engine: "luxury-3d",
-    template: "royal-crimson",
+    template: "crystal-palace",
+    cardStyle: "crystal-asian",
     reveal: "envelope",
     letterFx: "mega",
     cameraFx: "both-zoom",
@@ -301,6 +316,14 @@
     anniversary: "assets/scenes/anniversary.jpg",
     housewarming: "assets/scenes/housewarming.jpg"
   };
+  var CRYSTAL_SCENE_ART = {
+    wedding: "assets/scenes-crystal/wedding.jpg",
+    diwali: "assets/scenes-crystal/diwali.jpg",
+    pongal: "assets/scenes-crystal/pongal.jpg",
+    birthday: "assets/scenes-crystal/birthday.jpg",
+    anniversary: "assets/scenes-crystal/anniversary.jpg",
+    housewarming: "assets/scenes-crystal/housewarming.jpg"
+  };
   var sceneCache = {};
   var scenePromises = {};
 
@@ -320,25 +343,30 @@
     return sceneKeyFor(occ ? occ.id : "", state.section);
   }
 
-  function ensureSceneLoaded(keyOpt) {
+  function ensureSceneLoaded(keyOpt, isCrystalOpt) {
     var key = keyOpt || currentSceneKey();
-    if (sceneCache[key]) return Promise.resolve(sceneCache[key]);
-    if (scenePromises[key]) return scenePromises[key];
-    var src = SCENE_ART[key] || SCENE_ART.wedding;
-    scenePromises[key] = loadImage(src).then(function (img) {
-      sceneCache[key] = img;
+    var isCrystal = typeof isCrystalOpt === "boolean" ? isCrystalOpt : (state.cardStyle === "crystal-asian" || !!currentTpl().crystal);
+    var cacheKey = (isCrystal ? "crystal:" : "") + key;
+    if (sceneCache[cacheKey]) return Promise.resolve(sceneCache[cacheKey]);
+    if (scenePromises[cacheKey]) return scenePromises[cacheKey];
+    var map = isCrystal ? CRYSTAL_SCENE_ART : SCENE_ART;
+    var src = map[key] || map.wedding;
+    scenePromises[cacheKey] = loadImage(src).then(function (img) {
+      sceneCache[cacheKey] = img;
       return img;
     }).catch(function () {
-      delete scenePromises[key];
+      delete scenePromises[cacheKey];
       return null;
     });
-    return scenePromises[key];
+    return scenePromises[cacheKey];
   }
 
-  function getCachedSceneImg() {
+  function getCachedSceneImg(isCrystalOpt) {
     var key = currentSceneKey();
-    if (!sceneCache[key]) ensureSceneLoaded(key);
-    return sceneCache[key] || null;
+    var isCrystal = typeof isCrystalOpt === "boolean" ? isCrystalOpt : (state.cardStyle === "crystal-asian" || !!currentTpl().crystal);
+    var cacheKey = (isCrystal ? "crystal:" : "") + key;
+    if (!sceneCache[cacheKey]) ensureSceneLoaded(key, isCrystal);
+    return sceneCache[cacheKey] || null;
   }
 
   function ensurePhotoLoaded() {
@@ -1352,6 +1380,1165 @@
     }
   }
 
+  /* ========== ADDITIONAL FULL-SCREEN ASIAN ANIMATED CRYSTAL RENDERER ========== */
+  function drawCrystalStar(ctx, x, y, r, alpha, tint) {
+    if (alpha < 0.04) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = alpha;
+    var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.7);
+    rg.addColorStop(0, "rgba(255,255,255,1)");
+    rg.addColorStop(0.35, tint || "rgba(175,238,255,0.75)");
+    rg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(0, -r); ctx.lineTo(r * 0.13, -r * 0.13);
+    ctx.lineTo(r, 0); ctx.lineTo(r * 0.13, r * 0.13);
+    ctx.lineTo(0, r); ctx.lineTo(-r * 0.13, r * 0.13);
+    ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.13, -r * 0.13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFacetedShard(ctx, x, y, rx, ry, rot, tSec, phase, prismColors) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    var lightAng = tSec * 1.3 + phase;
+    var pts = [
+      [0, -ry],
+      [rx, -ry * 0.16],
+      [rx * 0.72, ry * 0.56],
+      [0, ry],
+      [-rx * 0.72, ry * 0.56],
+      [-rx, -ry * 0.16]
+    ];
+    var apex = [Math.cos(lightAng) * rx * 0.24, Math.sin(lightAng) * ry * 0.18];
+
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < pts.length; i++) {
+      var p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      var midAng = Math.atan2((p1[1] + p2[1]) * 0.5 - apex[1], (p1[0] + p2[0]) * 0.5 - apex[0]);
+      var lit = 0.5 + 0.5 * Math.cos(midAng - lightAng);
+      var col = prismColors[i % prismColors.length];
+      ctx.beginPath();
+      ctx.moveTo(apex[0], apex[1]);
+      ctx.lineTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.closePath();
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.14 + lit * 0.36;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255," + (0.28 + lit * 0.52) + ")";
+      ctx.lineWidth = Math.max(0.7, Math.min(rx, ry) * 0.045);
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
+    ctx.closePath();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(0.9, Math.min(rx, ry) * 0.06);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCrystalEdgeArchitecture(ctx, x, y, w, h, u, tSec, prismColors) {
+    ctx.save();
+    var clusters = [
+      { cx: x + w * 0.03, cy: y + h * 0.04, rx: u * 4.2, ry: u * 11.5, rot: 0.42, ph: 0.2 },
+      { cx: x + w * 0.09, cy: y + h * 0.015, rx: u * 2.8, ry: u * 7.8, rot: 0.72, ph: 1.1 },
+      { cx: x + w * 0.97, cy: y + h * 0.04, rx: u * 4.2, ry: u * 11.5, rot: -0.42, ph: 2.3 },
+      { cx: x + w * 0.91, cy: y + h * 0.015, rx: u * 2.8, ry: u * 7.8, rot: -0.72, ph: 3.1 },
+      { cx: x + w * 0.025, cy: y + h * 0.95, rx: u * 4.6, ry: u * 12.2, rot: -0.38, ph: 1.7 },
+      { cx: x + w * 0.095, cy: y + h * 0.985, rx: u * 3.0, ry: u * 8.0, rot: -0.68, ph: 4.0 },
+      { cx: x + w * 0.975, cy: y + h * 0.95, rx: u * 4.6, ry: u * 12.2, rot: 0.38, ph: 2.9 },
+      { cx: x + w * 0.905, cy: y + h * 0.985, rx: u * 3.0, ry: u * 8.0, rot: 0.68, ph: 5.1 }
+    ];
+    for (var i = 0; i < clusters.length; i++) {
+      var c = clusters[i];
+      var breathe = Math.sin(tSec * 0.9 + c.ph) * 0.035;
+      drawFacetedShard(ctx, c.cx, c.cy, c.rx, c.ry, c.rot + breathe, tSec, c.ph, prismColors);
+    }
+
+    ctx.globalCompositeOperation = "lighter";
+    var topPrism = ctx.createLinearGradient(x, y, x + w, y);
+    topPrism.addColorStop(0, "rgba(155,235,255,0.45)");
+    topPrism.addColorStop(0.33, "rgba(255,255,255,0.75)");
+    topPrism.addColorStop(0.66, "rgba(255,195,245,0.55)");
+    topPrism.addColorStop(1, "rgba(255,230,150,0.45)");
+    ctx.fillStyle = topPrism;
+    ctx.fillRect(x, y, w, Math.max(2, u * 0.35));
+    ctx.fillRect(x, y + h - Math.max(2, u * 0.35), w, Math.max(2, u * 0.35));
+    ctx.restore();
+  }
+
+  function drawFloatingCrystalShards(ctx, x, y, w, h, u, tSec, prismColors, isStatic) {
+    var count = 14;
+    for (var i = 0; i < count; i++) {
+      var seed = i * 1.6180339;
+      var side = i % 2 === 0 ? 0.05 + ((seed * 0.23) % 0.16) : 0.79 + ((seed * 0.23) % 0.16);
+      var baseY = ((seed * 0.37) % 0.88) + 0.06;
+      var driftY = isStatic ? 0 : (((tSec * (0.025 + (i % 4) * 0.008) + baseY) % 1.0) - baseY);
+      var py = y + h * ((baseY - driftY + 1.0) % 1.0);
+      var px = x + w * side + (isStatic ? 0 : Math.sin(tSec * (0.7 + (i % 3) * 0.25) + i) * u * 2.2);
+      var sz = u * (1.25 + (i % 4) * 0.62);
+      var rot = (i * 0.85) + (isStatic ? 0 : tSec * (0.45 + (i % 3) * 0.18) * (i % 2 === 0 ? 1 : -1));
+      drawFacetedShard(ctx, px, py, sz * 0.56, sz * 1.25, rot, tSec, i * 0.9, prismColors);
+    }
+  }
+
+  function drawCrystalPortrait(ctx, img, cx, cy, rx, ry, shape, u, tSec, sceneKey, prismColors) {
+    var pCols = prismColors || ["rgba(170,240,255,0.85)", "rgba(255,205,245,0.85)", "rgba(255,235,165,0.85)"];
+    ctx.save();
+    var rimR = Math.max(rx, ry);
+
+    // 1. Prismatic Crystal Aurora Halo
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var halo = ctx.createRadialGradient(cx, cy, rimR * 0.62, cx, cy, rimR * 1.68);
+    halo.addColorStop(0, "rgba(255,255,255,0.34)");
+    halo.addColorStop(0.38, pCols[0].replace("0.85", "0.28"));
+    halo.addColorStop(0.68, pCols[1].replace("0.85", "0.14"));
+    halo.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, rimR * 1.68, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 2. Occasion-specific Animated Faceted Crystal Crown / Starburst / Halo
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    if (sceneKey === "diwali") {
+      var rotD = tSec * 0.14;
+      for (var d = 0; d < 16; d++) {
+        var angD = rotD + (d / 16) * Math.PI * 2;
+        var longR = rx * (d % 2 === 0 ? 1.38 : 1.22);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angD - 0.06) * rx * 1.03, cy + Math.sin(angD - 0.06) * rx * 1.03);
+        ctx.lineTo(cx + Math.cos(angD) * longR, cy + Math.sin(angD) * longR);
+        ctx.lineTo(cx + Math.cos(angD + 0.06) * rx * 1.03, cy + Math.sin(angD + 0.06) * rx * 1.03);
+        ctx.closePath();
+        ctx.fillStyle = d % 2 === 0 ? "rgba(255,235,165,0.42)" : "rgba(155,230,255,0.38)";
+        ctx.fill();
+      }
+    } else if (sceneKey === "birthday") {
+      for (var ring = 0; ring < 2; ring++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate((ring === 0 ? 1 : -1) * tSec * (0.22 + ring * 0.12));
+        var rr = rimR * (1.14 + ring * 0.10);
+        ctx.strokeStyle = ring === 0 ? "rgba(185,240,255,0.62)" : "rgba(255,195,248,0.52)";
+        ctx.lineWidth = Math.max(1.2, u * 0.28);
+        ctx.beginPath();
+        for (var v = 0; v < 8; v++) {
+          var va = (v / 8) * Math.PI * 2;
+          var vx = Math.cos(va) * rr, vy = Math.sin(va) * rr;
+          if (v === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath(); ctx.stroke();
+        ctx.restore();
+      }
+    } else if (sceneKey === "anniversary") {
+      ctx.strokeStyle = "rgba(255,215,248,0.68)";
+      ctx.lineWidth = Math.max(1.5, u * 0.36);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * 1.15, ry * 1.12, Math.sin(tSec * 0.4) * 0.08, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(185,238,255,0.62)";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx * 1.15, ry * 1.12, -Math.sin(tSec * 0.4) * 0.08, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+    } else {
+      var crownShards = [
+        [0, -ry * 1.16, u * 2.1, u * 4.4, 0],
+        [-rx * 0.52, -ry * 0.98, u * 1.4, u * 3.1, -0.42],
+        [rx * 0.52, -ry * 0.98, u * 1.4, u * 3.1, 0.42],
+        [-rx * 1.08, -ry * 0.12, u * 1.4, u * 3.3, -1.25],
+        [rx * 1.08, -ry * 0.12, u * 1.4, u * 3.3, 1.25]
+      ];
+      for (var cs = 0; cs < crownShards.length; cs++) {
+        var s = crownShards[cs];
+        drawFacetedShard(ctx, cx + s[0], cy + s[1], s[2], s[3], s[4], tSec, cs * 1.2, pCols);
+      }
+    }
+    ctx.restore();
+
+    // 3. Refractive Multi-Faceted Crystal Bezel
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.72)";
+    ctx.shadowBlur = u * 4.4;
+    ctx.shadowOffsetY = u * 1.6;
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.068, ry * 1.068);
+    var cGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    var shift = 0.5 + 0.5 * Math.sin(tSec * 1.1);
+    cGrad.addColorStop(0, "#ffffff");
+    cGrad.addColorStop(0.22, pCols[0]);
+    cGrad.addColorStop(0.48, "#fff8e2");
+    cGrad.addColorStop(0.72, pCols[1]);
+    cGrad.addColorStop(1, shift > 0.5 ? "#ffffff" : pCols[2]);
+    ctx.fillStyle = cGrad;
+    ctx.fill();
+    ctx.restore();
+
+    // Chromatic dispersion offsets
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.55;
+    traceHeroFramePath(ctx, shape, cx - u * 0.35, cy, rx * 1.07, ry * 1.07);
+    ctx.strokeStyle = "rgba(115,235,255,0.85)";
+    ctx.lineWidth = Math.max(1.2, u * 0.30);
+    ctx.stroke();
+    traceHeroFramePath(ctx, shape, cx + u * 0.35, cy, rx * 1.07, ry * 1.07);
+    ctx.strokeStyle = "rgba(255,160,235,0.75)";
+    ctx.lineWidth = Math.max(1.2, u * 0.30);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Deep jewel-glass inner groove & clipped portrait
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.018, ry * 1.018);
+    ctx.fillStyle = "rgba(12, 8, 28, 0.88)";
+    ctx.fill();
+    ctx.restore();
+    drawCoverInShape(ctx, img, shape, cx, cy, rx * 0.985, ry * 0.985);
+
+    // 5. Sweeping crystal glass specular reflection
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.05, ry * 1.05);
+    ctx.clip();
+    var shP = ((tSec * 0.38) % 2.1) - 0.5;
+    var sx = cx - rx * 1.5 + shP * rx * 3.0;
+    var shg = ctx.createLinearGradient(sx - rx * 0.32, cy - ry, sx + rx * 0.32, cy + ry);
+    shg.addColorStop(0, "rgba(255,255,255,0)");
+    shg.addColorStop(0.46, "rgba(215,248,255,0.16)");
+    shg.addColorStop(0.50, "rgba(255,255,255,0.34)");
+    shg.addColorStop(0.54, "rgba(255,210,248,0.16)");
+    shg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = shg;
+    ctx.fillRect(cx - rx * 1.3, cy - ry * 1.3, rx * 2.6, ry * 2.6);
+    ctx.restore();
+
+    // 6. Diamond hairline rims & 4-point glints
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 0.988, ry * 0.988);
+    ctx.strokeStyle = "rgba(255,255,255,0.92)";
+    ctx.lineWidth = Math.max(1.2, u * 0.30);
+    ctx.stroke();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.068, ry * 1.068);
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = Math.max(0.9, u * 0.18);
+    ctx.stroke();
+    ctx.restore();
+
+    var glint1 = Math.pow(0.5 + 0.5 * Math.sin(tSec * 2.4), 3);
+    var glint2 = Math.pow(0.5 + 0.5 * Math.cos(tSec * 2.1 + 1.2), 3);
+    drawCrystalStar(ctx, cx, cy - ry * 1.06, u * (2.6 + glint1 * 2.2), 0.55 + glint1 * 0.45, pCols[0]);
+    drawCrystalStar(ctx, cx + rx * 0.92, cy - ry * 0.35, u * (1.8 + glint2 * 1.6), 0.35 + glint2 * 0.55, pCols[1]);
+    drawCrystalStar(ctx, cx - rx * 0.92, cy + ry * 0.35, u * (1.6 + glint1 * 1.5), 0.30 + glint1 * 0.50, pCols[2]);
+    ctx.restore();
+  }
+
+  function drawCrystalGlassStage(ctx, cx, topY, stageW, stageH, u, tSec, prismColors) {
+    var x0 = cx - stageW * 0.5;
+    var y0 = topY;
+    var cut = Math.min(u * 4.2, stageH * 0.22);
+
+    function traceCutOctagon(pad) {
+      var lx = x0 + pad, rx = x0 + stageW - pad;
+      var ty = y0 + pad, by = y0 + stageH - pad;
+      var c = Math.max(2, cut - pad * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(lx + c, ty);
+      ctx.lineTo(rx - c, ty);
+      ctx.lineTo(rx, ty + c);
+      ctx.lineTo(rx, by - c);
+      ctx.lineTo(rx - c, by);
+      ctx.lineTo(lx + c, by);
+      ctx.lineTo(lx, by - c);
+      ctx.lineTo(lx, ty + c);
+      ctx.closePath();
+    }
+
+    ctx.save();
+    traceCutOctagon(0);
+    var bg = ctx.createLinearGradient(x0, y0, x0 + stageW, y0 + stageH);
+    bg.addColorStop(0, "rgba(10, 6, 24, 0.58)");
+    bg.addColorStop(0.5, "rgba(16, 10, 34, 0.66)");
+    bg.addColorStop(1, "rgba(8, 5, 20, 0.60)");
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    ctx.save();
+    traceCutOctagon(0);
+    ctx.clip();
+    var sh = ((tSec * 0.24) % 1.8) - 0.4;
+    var gx = x0 + sh * stageW;
+    var sheen = ctx.createLinearGradient(gx - stageW * 0.22, y0, gx + stageW * 0.22, y0 + stageH);
+    sheen.addColorStop(0, "rgba(255,255,255,0)");
+    sheen.addColorStop(0.5, "rgba(210,245,255,0.11)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x0, y0, stageW, stageH);
+
+    var topBevel = ctx.createLinearGradient(x0, y0, x0, y0 + u * 3.5);
+    topBevel.addColorStop(0, "rgba(255,255,255,0.18)");
+    topBevel.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = topBevel;
+    ctx.fillRect(x0, y0, stageW, u * 3.5);
+    ctx.restore();
+
+    traceCutOctagon(0);
+    var edgeG = ctx.createLinearGradient(x0, y0, x0 + stageW, y0 + stageH);
+    edgeG.addColorStop(0, "rgba(255,255,255,0.88)");
+    edgeG.addColorStop(0.28, prismColors[0]);
+    edgeG.addColorStop(0.55, "rgba(255,250,235,0.82)");
+    edgeG.addColorStop(0.80, prismColors[1]);
+    edgeG.addColorStop(1, "rgba(255,255,255,0.88)");
+    ctx.strokeStyle = edgeG;
+    ctx.lineWidth = Math.max(1.2, u * 0.30);
+    ctx.stroke();
+
+    traceCutOctagon(u * 0.9);
+    ctx.strokeStyle = "rgba(255,255,255,0.24)";
+    ctx.lineWidth = Math.max(0.7, u * 0.14);
+    ctx.stroke();
+
+    var gPulse = 0.45 + 0.55 * Math.sin(tSec * 2.2);
+    drawCrystalStar(ctx, x0 + cut, y0, u * (1.8 + gPulse * 1.1), 0.72, prismColors[0]);
+    drawCrystalStar(ctx, x0 + stageW - cut, y0, u * (1.8 + (1 - gPulse) * 1.1), 0.72, prismColors[1]);
+    ctx.restore();
+  }
+
+  function drawCrystalDivider(ctx, cx, cy, halfW, u) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var grad = ctx.createLinearGradient(cx - halfW, cy, cx + halfW, cy);
+    grad.addColorStop(0, "rgba(180,240,255,0)");
+    grad.addColorStop(0.25, "rgba(180,240,255,0.72)");
+    grad.addColorStop(0.5, "#ffffff");
+    grad.addColorStop(0.75, "rgba(255,205,245,0.72)");
+    grad.addColorStop(1, "rgba(255,205,245,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(1, u * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cy);
+    ctx.lineTo(cx - u * 1.8, cy);
+    ctx.moveTo(cx + u * 1.8, cy);
+    ctx.lineTo(cx + halfW, cy);
+    ctx.stroke();
+
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    var d = u * 0.85;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(170,240,255,0.9)";
+    ctx.shadowBlur = u * 1.6;
+    ctx.fillRect(-d, -d, d * 2, d * 2);
+    ctx.restore();
+  }
+
+  function drawCrystalCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
+    var t = currentTpl(), occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = photoImg !== null;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+    var sceneKey = currentSceneKey();
+    var sceneImg = getCachedSceneImg(true);
+    var isFullScreen = (x <= 1 && y <= 1);
+
+    var compMap = {
+      wedding:      { shape: "arch",    heroY: 0.355, rx: 0.245, ry: 0.285, prism: ["rgba(255,175,220,0.85)", "rgba(255,230,155,0.85)", "rgba(180,238,255,0.85)"] },
+      diwali:       { shape: "circle",  heroY: 0.345, rx: 0.235, ry: 0.235, prism: ["rgba(145,225,255,0.85)", "rgba(255,225,135,0.85)", "rgba(195,165,255,0.85)"] },
+      pongal:       { shape: "arch",    heroY: 0.360, rx: 0.240, ry: 0.265, prism: ["rgba(135,255,205,0.85)", "rgba(255,228,135,0.85)", "rgba(190,250,255,0.85)"] },
+      birthday:     { shape: "octagon", heroY: 0.350, rx: 0.240, ry: 0.260, prism: ["rgba(175,235,255,0.85)", "rgba(235,165,255,0.85)", "rgba(255,215,245,0.85)"] },
+      anniversary:  { shape: "oval",    heroY: 0.355, rx: 0.235, ry: 0.280, prism: ["rgba(255,190,235,0.85)", "rgba(215,245,255,0.85)", "rgba(255,230,190,0.85)"] },
+      housewarming: { shape: "portal",  heroY: 0.360, rx: 0.245, ry: 0.268, prism: ["rgba(255,225,130,0.85)", "rgba(130,245,220,0.85)", "rgba(255,248,215,0.85)"] }
+    };
+    var comp = compMap[sceneKey] || compMap.wedding;
+
+    ctx.save();
+    ctx.beginPath();
+    if (!isFullScreen) ctx.roundRect(x, y, w, h, u * 2.2);
+    else ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // 1. Edge-to-Edge Full-Screen Asian Animated Crystal Artwork
+    if (sceneImg) {
+      var kbZoom = isStatic ? 1.03 : (1.06 + 0.035 * Math.sin(tSec * 0.45));
+      var px = isStatic ? 0 : Math.sin(tSec * 0.48) * w * 0.016;
+      var py = isStatic ? 0 : Math.cos(tSec * 0.36) * h * 0.012;
+      drawCoverRect(ctx, sceneImg, x, y, w, h, kbZoom, px, py);
+    } else {
+      var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.3, 0, x + w * 0.5, y + h * 0.45, Math.max(w, h) * 0.85);
+      cg.addColorStop(0, t.card1); cg.addColorStop(1, t.card2);
+      ctx.fillStyle = cg;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // 2. Subtle Crystal Template Hue Grade (differentiates crystal-palace / aurora / jade / sakura while keeping artwork vibrant)
+    ctx.save();
+    if (t.id !== "crystal-palace") {
+      ctx.globalCompositeOperation = "color";
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = t.card1;
+      ctx.fillRect(x, y, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    var topScrim = ctx.createLinearGradient(x, y, x, y + h * 0.24);
+    topScrim.addColorStop(0, "rgba(6, 4, 18, 0.72)");
+    topScrim.addColorStop(0.62, "rgba(6, 4, 18, 0.34)");
+    topScrim.addColorStop(1, "rgba(6, 4, 18, 0)");
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(x, y, w, h * 0.24);
+
+    var botScrim = ctx.createLinearGradient(x, y + h * 0.54, x, y + h);
+    botScrim.addColorStop(0, "rgba(6, 4, 18, 0)");
+    botScrim.addColorStop(0.65, "rgba(6, 4, 18, 0.42)");
+    botScrim.addColorStop(1, "rgba(4, 2, 14, 0.68)");
+    ctx.fillStyle = botScrim;
+    ctx.fillRect(x, y + h * 0.54, w, h * 0.46);
+    ctx.restore();
+
+    // 3. Prismatic Crystal Caustic Light Wash
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var rayShift = Math.sin(tSec * 0.55) * w * 0.08;
+    var rGrad = ctx.createLinearGradient(x + w * 0.1 + rayShift, y, x + w * 0.85 + rayShift, y + h * 0.75);
+    rGrad.addColorStop(0, "rgba(175,240,255,0.08)");
+    rGrad.addColorStop(0.45, "rgba(255,255,255,0.04)");
+    rGrad.addColorStop(0.75, "rgba(255,195,245,0.07)");
+    rGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = rGrad;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    // 4. Floating 3D Crystal Shards & Edge Crystal Architecture
+    drawFloatingCrystalShards(ctx, x, y, w, h, u, tSec, comp.prism, !!isStatic);
+    drawCrystalEdgeArchitecture(ctx, x, y, w, h, u, tSec, comp.prism);
+
+    // 5. Crystal Typography Blocks
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: (wide ? 2.7 : 3.05) * u, weight: "700", color: "#d8f6ff", font: FONT_SANS, gap: 0.9 * u });
+    }
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.3 : 6.1) * u, weight: "700", color: "#ffffff", font: FONT_SERIF, goldTitle: true, gap: 1.4 * u });
+    if (state.to.trim()) {
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 6.0 : 5.2) * u, weight: "700", color: "#fff0ba", font: FONT_SERIF, gap: 1.3 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 3.35 * u, weight: "600", color: "#ffffff", font: FONT_SANS, pill: true, gap: 1.5 * u });
+    }
+    var msg = currentMessage();
+    if (msg.trim()) {
+      blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "500", color: "#f6f8ff", font: FONT_SANS, gap: 1.5 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: "#d8f6ff", font: FONT_SERIF, italic: true, gap: 0 });
+    }
+
+    var tx = state.text || {};
+    var txScale = tx.scale || 1;
+    var txFont = "";
+    for (var fi = 0; fi < TEXT_FONTS.length; fi++) if (TEXT_FONTS[fi].id === tx.font) txFont = TEXT_FONTS[fi].css;
+    blocks.forEach(function (b) {
+      b.size *= txScale;
+      if (txFont) b.font = txFont;
+      if (b.role === "title" && tx.title) { b.color = tx.title; b.goldTitle = false; }
+      if ((b.role === "names" || b.role === "from") && tx.names) b.color = tx.names;
+      if (b.role === "message" && tx.message) b.color = tx.message;
+    });
+
+    function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
+    function measureList(list, maxW) {
+      var totalH = 0;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = fontStr(b);
+        totalH += wrapText(ctx, b.text, maxW).length * b.size * 1.35 + b.gap + (b.pill ? u * 1.6 : 0);
+      }
+      return totalH;
+    }
+    function shrinkList(list, availH, maxW) {
+      var totalH = measureList(list, maxW);
+      if (totalH <= availH || totalH <= 0) return;
+      var k = availH / totalH;
+      for (var i = 0; i < list.length; i++) { list[i].size *= k; list[i].gap *= k; }
+    }
+
+    var blockCursor = 0;
+    function drawBlockList(list, cx, startY, maxW, isStaticMode) {
+      var cy = startY;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      var fx = state.letterFx || "mega";
+      var revealBase = (state.reveal === "float" || isStaticMode) ? 0.12 : 1.25;
+
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        var bIdx = blockCursor++;
+        ctx.font = fontStr(b);
+        var lines = wrapText(ctx, b.text, maxW);
+        var blockStart = revealBase + bIdx * 0.48;
+        var pillAlpha = isStaticMode ? 1 : easeOutCubic((tSec - blockStart) / 0.52);
+
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 7.2);
+          var ph = lines.length * b.size * 1.35 + u * 1.5;
+          var pCut = ph * 0.34;
+          var px0 = cx - pw / 2, py0 = cy - u * 0.35;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, pillAlpha));
+          ctx.beginPath();
+          ctx.moveTo(px0 + pCut, py0);
+          ctx.lineTo(px0 + pw - pCut, py0);
+          ctx.lineTo(px0 + pw, py0 + ph * 0.5);
+          ctx.lineTo(px0 + pw - pCut, py0 + ph);
+          ctx.lineTo(px0 + pCut, py0 + ph);
+          ctx.lineTo(px0, py0 + ph * 0.5);
+          ctx.closePath();
+          ctx.fillStyle = "rgba(18, 28, 56, 0.62)";
+          ctx.fill();
+          var pStroke = ctx.createLinearGradient(px0, py0, px0 + pw, py0);
+          pStroke.addColorStop(0, comp.prism[0]);
+          pStroke.addColorStop(0.5, "#ffffff");
+          pStroke.addColorStop(1, comp.prism[1]);
+          ctx.strokeStyle = pStroke;
+          ctx.lineWidth = Math.max(1.1, u * 0.26);
+          ctx.stroke();
+          ctx.restore();
+          cy += u * 0.35;
+        }
+
+        var fillStyle = b.color;
+        if (b.role === "names" && !tx.names) {
+          var ng = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          ng.addColorStop(0, "#ffffff");
+          ng.addColorStop(0.42, "#fff2bd");
+          ng.addColorStop(0.78, t.gold1);
+          ng.addColorStop(1, "#e8f8ff");
+          fillStyle = ng;
+        }
+        if (b.goldTitle && !tx.title) {
+          var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          tg.addColorStop(0, "#ffffff");
+          tg.addColorStop(0.45, "#e6faff");
+          tg.addColorStop(0.80, "#fff0b8");
+          tg.addColorStop(1, "#ffffff");
+          fillStyle = tg;
+        }
+
+        var isHero = b.goldTitle || b.role === "names";
+        for (var j = 0; j < lines.length; j++) {
+          var lineStart = blockStart + j * 0.20;
+          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, false);
+          cy += b.size * 1.35;
+        }
+        cy += b.gap + (b.pill ? u * 0.85 : 0);
+      }
+      return cy;
+    }
+
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+
+    if (wide) {
+      var left = x + w * 0.05, right = x + w * 0.95, textLeft = left;
+      if (hasPhoto) {
+        var prx = Math.min(w * 0.19, h * 0.35);
+        var pry = comp.shape === "circle" ? prx : prx * 1.15;
+        var pcx = left + prx + w * 0.02, pcy = y + h * 0.5;
+        drawCrystalPortrait(ctx, photoImg, pcx, pcy, prx, pry, comp.shape, u, tSec, sceneKey, comp.prism);
+        textLeft = pcx + prx + w * 0.04;
+      }
+      var tw = right - textLeft;
+      shrinkList(blocks, h * 0.74, tw * 0.90);
+      var th = measureList(blocks, tw * 0.90);
+      drawCrystalGlassStage(ctx, textLeft + tw / 2, y + (h - th) / 2 - u * 3.0, tw * 0.98, th + u * 6.0, u, tSec, comp.prism);
+      drawBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.90, !!isStatic);
+    } else {
+      var maxW = w * 0.84;
+      var headY = hasPhoto ? (y + h * 0.048) : (y + h * 0.22);
+      shrinkList(headBlocks, h * 0.16, maxW);
+      var afterHeadY = drawBlockList(headBlocks, x + w / 2, headY, maxW, !!isStatic);
+
+      var bodyStartY = afterHeadY + (hasPhoto ? u * 2.2 : u * 5.0);
+      if (hasPhoto) {
+        var prxP = w * comp.rx;
+        var pryP = comp.shape === "circle" ? prxP : w * comp.ry;
+        var maxPry = h * 0.185;
+        if (pryP > maxPry) {
+          var rScale = maxPry / pryP;
+          pryP *= rScale;
+          prxP *= rScale;
+        }
+        var pcyP = Math.max(afterHeadY + pryP + u * 2.2, y + h * comp.heroY);
+        drawCrystalPortrait(ctx, photoImg, x + w / 2, pcyP, prxP, pryP, comp.shape, u, tSec, sceneKey, comp.prism);
+        bodyStartY = pcyP + pryP + u * 5.2;
+      }
+
+      var availBodyH = (y + h - u * 9.5) - bodyStartY;
+      shrinkList(bodyBlocks, Math.max(h * 0.22, availBodyH), maxW * 0.94);
+      var measuredBodyH = measureList(bodyBlocks, maxW * 0.94);
+      var stagePadTop = u * 3.2, stagePadBot = u * 3.2;
+      var stageTop = bodyStartY - stagePadTop;
+      var stageH = measuredBodyH + stagePadTop + stagePadBot;
+
+      drawCrystalGlassStage(ctx, x + w / 2, stageTop, w * 0.91, stageH, u, tSec, comp.prism);
+      drawCrystalDivider(ctx, x + w / 2, stageTop + u * 1.4, w * 0.26, u * 0.85);
+
+      var endBodyY = drawBlockList(bodyBlocks, x + w / 2, bodyStartY, maxW * 0.94, !!isStatic);
+      if (endBodyY < y + h - u * 6.5) {
+        drawCrystalDivider(ctx, x + w / 2, endBodyY + u * 1.5, w * 0.15, u * 0.78);
+      }
+    }
+
+    // Live prismatic crystal light sweep
+    var sweepCycle = ((tSec * 0.30) % 2.0) - 0.4;
+    var sx = x + sweepCycle * (w + h);
+    var sg = ctx.createLinearGradient(sx - w * 0.24, y, sx + w * 0.24, y + h);
+    sg.addColorStop(0, "rgba(255,255,255,0)");
+    sg.addColorStop(0.42, "rgba(170,240,255,0.08)");
+    sg.addColorStop(0.50, "rgba(255,255,255,0.16)");
+    sg.addColorStop(0.58, "rgba(255,195,245,0.08)");
+    sg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = sg;
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    if (hasWatermark()) {
+      ctx.font = "600 " + (2.15 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = "rgba(225, 246, 255, 0.78)";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - u * 2.2);
+    }
+
+    ctx.restore();
+  }
+
+  function drawCrystalEnvelopeReveal(ctx, W, H, tSec, photoImg, wide) {
+    var occ = currentOcc();
+    var pOpen = easeInOutCubic(tSec / 1.05);
+    var pRise = easeOutCubic((tSec - 0.55) / 1.35);
+    var pFadeEnv = easeInOutCubic((tSec - 1.55) / 0.70);
+
+    var cardW = W * (0.82 + 0.18 * pRise);
+    var cardH = H * (0.82 + 0.18 * pRise);
+    var cardX = (W - cardW) / 2;
+    var cardY = (H - cardH) / 2 + (1 - pRise) * H * 0.10;
+
+    if (pRise > 0.02) {
+      drawCrystalCard(ctx, cardX, cardY, cardW, cardH, tSec, photoImg, wide, false);
+    }
+
+    if (pFadeEnv < 0.99) {
+      var envW = W * 0.86;
+      var envH = H * (wide ? 0.56 : 0.44);
+      var envX = (W - envW) / 2;
+      var envY = H * 0.52 - envH * 0.42 + pFadeEnv * H * 0.58;
+
+      ctx.save();
+      ctx.globalAlpha = 1 - pFadeEnv;
+      var eg = ctx.createLinearGradient(envX, envY, envX + envW, envY + envH);
+      eg.addColorStop(0, "rgba(24, 18, 52, 0.92)");
+      eg.addColorStop(0.5, "rgba(42, 28, 78, 0.88)");
+      eg.addColorStop(1, "rgba(18, 12, 42, 0.94)");
+      ctx.fillStyle = eg;
+      ctx.strokeStyle = "rgba(210, 246, 255, 0.88)";
+      ctx.lineWidth = Math.max(1.6, W * 0.004);
+
+      ctx.beginPath();
+      ctx.moveTo(envX, envY);
+      ctx.lineTo(envX + envW * 0.5, envY + envH * 0.52);
+      ctx.lineTo(envX + envW, envY);
+      ctx.lineTo(envX + envW, envY + envH);
+      ctx.lineTo(envX, envY + envH);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      if (pOpen <= 0.5) {
+        var flapDown = envH * 0.54 * Math.cos(pOpen * Math.PI);
+        ctx.fillStyle = "rgba(56, 36, 98, 0.92)";
+        ctx.beginPath();
+        ctx.moveTo(envX, envY);
+        ctx.lineTo(envX + envW * 0.5, envY + flapDown);
+        ctx.lineTo(envX + envW, envY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        var sealY = envY + flapDown;
+        var sealR = W * 0.075;
+        var sg = ctx.createRadialGradient(envX + envW * 0.5 - sealR * 0.3, sealY - sealR * 0.3, sealR * 0.1, envX + envW * 0.5, sealY, sealR);
+        sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.45, "#a8ecff"); sg.addColorStop(1, "#6c48c8");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(envX + envW * 0.5, sealY, sealR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#160c32";
+        ctx.font = "700 " + (sealR * 0.92) + "px " + FONT_SERIF;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(occ.motif, envX + envW * 0.5, sealY + sealR * 0.05);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawCrystalCurtainReveal(ctx, W, H, tSec, photoImg, wide) {
+    var p = easeInOutCubic(tSec / 1.8);
+    drawCrystalCard(ctx, 0, 0, W, H, tSec, photoImg, wide, false);
+
+    if (p < 0.99) {
+      var half = (W / 2) * (1 - p);
+      for (var side = 0; side < 2; side++) {
+        ctx.save();
+        var sx = side === 0 ? 0 : W - half;
+        var g = ctx.createLinearGradient(sx, 0, sx + half, 0);
+        g.addColorStop(0, "rgba(12, 8, 30, 0.94)");
+        g.addColorStop(0.5, "rgba(38, 26, 76, 0.90)");
+        g.addColorStop(1, "rgba(16, 12, 42, 0.94)");
+        ctx.fillStyle = g;
+        ctx.fillRect(sx, 0, half, H);
+        var edgeX = side === 0 ? half - W * 0.012 : sx;
+        var eg = ctx.createLinearGradient(0, 0, 0, H);
+        eg.addColorStop(0, "#b8f2ff");
+        eg.addColorStop(0.5, "#ffffff");
+        eg.addColorStop(1, "#ffc2f0");
+        ctx.fillStyle = eg;
+        ctx.fillRect(edgeX, 0, W * 0.012, H);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ========== FULL-SCREEN NEON EFFECT ANIMATION RENDERER ========== */
+  function drawNeonCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
+    var t = currentTpl(), occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = photoImg !== null;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+
+    var neonA = "#00f5ff"; // Electric Cyan
+    var neonB = "#ff2bd6"; // Hot Neon Magenta
+    var neonC = "#ffe047"; // Laser Gold
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // 1. Deep Cyber-Festive Obsidian Neon Backdrop
+    var bg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.34, 0, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.85);
+    bg.addColorStop(0, "#19083a");
+    bg.addColorStop(0.48, "#09041c");
+    bg.addColorStop(1, "#03010a");
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+
+    // 2. Animated Neon Perspective Light Grid & Laser Wave Ribbons
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    // Glowing neon perspective horizon grid in lower half
+    ctx.strokeStyle = "rgba(0, 245, 255, 0.14)";
+    ctx.lineWidth = Math.max(1, u * 0.16);
+    var gridY0 = y + h * 0.55;
+    for (var gi = 0; gi < 10; gi++) {
+      var gp = ((gi / 10) + (isStatic ? 0 : (tSec * 0.18) % 0.1)) % 1;
+      var gy = gridY0 + Math.pow(gp, 1.8) * (h * 0.45);
+      ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke();
+    }
+    for (var gx = -4; gx <= 4; gx++) {
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.5 + gx * w * 0.06, gridY0);
+      ctx.lineTo(x + w * 0.5 + gx * w * 0.32, y + h);
+      ctx.stroke();
+    }
+
+    // Flowing animated neon laser ribbons across background
+    for (var r = 0; r < 3; r++) {
+      ctx.beginPath();
+      var rCol = r === 0 ? neonA : (r === 1 ? neonB : neonC);
+      ctx.strokeStyle = rCol;
+      ctx.shadowColor = rCol;
+      ctx.shadowBlur = u * 2.8;
+      ctx.lineWidth = Math.max(1.4, u * 0.34);
+      ctx.globalAlpha = 0.42;
+      for (var sx = 0; sx <= 24; sx++) {
+        var rx = x + (sx / 24) * w;
+        var ry = y + h * (0.20 + r * 0.24) + Math.sin(sx * 0.45 + tSec * (1.4 + r * 0.35) + r * 2.1) * h * 0.045;
+        if (sx === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Rotating Neon Mandala behind Hero Zone
+    draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.35), Math.min(w, h) * 0.42, tSec * 1.4, neonA, neonB, 0.34);
+
+    // 4. Pulsing Full-Screen Neon Edge Laser Frame (right along outer screen edges)
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var pulse = 0.65 + 0.35 * Math.sin(tSec * 3.2);
+    var eGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    eGrad.addColorStop(0, neonA);
+    eGrad.addColorStop(0.5, neonB);
+    eGrad.addColorStop(1, neonC);
+    ctx.strokeStyle = eGrad;
+    ctx.shadowColor = neonA;
+    ctx.shadowBlur = u * (2.6 + pulse * 1.8);
+    ctx.lineWidth = Math.max(2.2, u * 0.62);
+    ctx.strokeRect(x + u * 1.1, y + u * 1.1, w - u * 2.2, h - u * 2.2);
+
+    // Neon corner energy arcs
+    var ca = u * 7.5;
+    ctx.strokeStyle = "#ffffff";
+    ctx.shadowColor = neonB;
+    ctx.shadowBlur = u * 2.4;
+    ctx.lineWidth = Math.max(1.8, u * 0.42);
+    [[x + u * 2.2, y + u * 2.2, 1, 1], [x + w - u * 2.2, y + u * 2.2, -1, 1],
+     [x + u * 2.2, y + h - u * 2.2, 1, -1], [x + w - u * 2.2, y + h - u * 2.2, -1, -1]].forEach(function (c) {
+      ctx.beginPath();
+      ctx.moveTo(c[0], c[1] + c[3] * ca);
+      ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(c[0] + c[2] * ca, c[1]);
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // 5. Typography Blocks
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ role: "subtitle", text: "⚡  " + occ.subtitle + "  ⚡", size: (wide ? 2.7 : 3.05) * u, weight: "700", color: neonA, font: FONT_SANS, gap: 0.9 * u });
+    }
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.3 : 6.0) * u, weight: "700", color: "#ffffff", font: FONT_SERIF, goldTitle: true, gap: 1.4 * u });
+    if (state.to.trim()) {
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 6.0 : 5.2) * u, weight: "700", color: neonC, font: FONT_SERIF, gap: 1.3 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 3.35 * u, weight: "600", color: "#ffffff", font: FONT_SANS, pill: true, gap: 1.5 * u });
+    }
+    var msg = currentMessage();
+    if (msg.trim()) {
+      blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "500", color: "#f2f8ff", font: FONT_SANS, gap: 1.5 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: neonA, font: FONT_SERIF, italic: true, gap: 0 });
+    }
+
+    function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
+    function measureList(list, maxW) {
+      var totalH = 0;
+      for (var i = 0; i < list.length; i++) {
+        ctx.font = fontStr(list[i]);
+        totalH += wrapText(ctx, list[i].text, maxW).length * list[i].size * 1.35 + list[i].gap + (list[i].pill ? u * 1.6 : 0);
+      }
+      return totalH;
+    }
+    function shrinkList(list, availH, maxW) {
+      var totalH = measureList(list, maxW);
+      if (totalH <= availH || totalH <= 0) return;
+      var k = availH / totalH;
+      for (var i = 0; i < list.length; i++) { list[i].size *= k; list[i].gap *= k; }
+    }
+
+    function drawNeonPhoto(pcx, pcy, pr) {
+      ctx.save();
+      // Pulsing concentric neon electric rings
+      ctx.globalCompositeOperation = "lighter";
+      for (var k = 0; k < 3; k++) {
+        var rRing = pr * (1.06 + k * 0.09 + 0.025 * Math.sin(tSec * 3.5 + k * 1.4));
+        var col = k === 0 ? neonA : (k === 1 ? neonB : neonC);
+        ctx.strokeStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = u * 2.8;
+        ctx.lineWidth = Math.max(1.5, u * (0.48 - k * 0.1));
+        ctx.beginPath();
+        ctx.arc(pcx, pcy, rRing, tSec * (k % 2 ? -1.2 : 1.5), tSec * (k % 2 ? -1.2 : 1.5) + Math.PI * (1.55 + k * 0.12));
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawCoverCircle(ctx, photoImg, pcx, pcy, pr);
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.shadowColor = neonA;
+      ctx.shadowBlur = u * 2.4;
+      ctx.lineWidth = Math.max(1.8, u * 0.44);
+      ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    var blockCursor = 0;
+    function drawNeonBlocks(list, cx, startY, maxW, isStaticMode) {
+      var cy = startY;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      var fx = "neon-zoom";
+      var revealBase = isStaticMode ? 0.05 : 0.35;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        var bIdx = blockCursor++;
+        ctx.font = fontStr(b);
+        var lines = wrapText(ctx, b.text, maxW);
+        var blockStart = revealBase + bIdx * 0.42;
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 6.5);
+          var ph = lines.length * b.size * 1.35 + u * 1.4;
+          ctx.save();
+          ctx.fillStyle = "rgba(8, 4, 28, 0.78)";
+          ctx.strokeStyle = neonA;
+          ctx.shadowColor = neonA;
+          ctx.shadowBlur = u * 1.8;
+          ctx.lineWidth = Math.max(1.3, u * 0.28);
+          ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - u * 0.35, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          cy += u * 0.35;
+        }
+        var isHero = b.goldTitle || b.role === "names";
+        var col = b.goldTitle ? "#ffffff" : (b.role === "names" ? neonC : b.color);
+        for (var j = 0; j < lines.length; j++) {
+          ctx.save();
+          ctx.shadowColor = b.goldTitle ? neonB : (b.role === "names" ? neonA : neonB);
+          ctx.shadowBlur = u * (isHero ? 3.2 : 1.4);
+          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, col, t, u, tSec, blockStart + j * 0.18, isHero, isStaticMode, fx, bIdx * 13 + j * 5, false);
+          ctx.restore();
+          cy += b.size * 1.35;
+        }
+        cy += b.gap + (b.pill ? u * 0.85 : 0);
+      }
+      return cy;
+    }
+
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+    var maxW = w * 0.85;
+    var headY = hasPhoto ? (y + h * 0.055) : (y + h * 0.22);
+    shrinkList(headBlocks, h * 0.16, maxW);
+    var afterHeadY = drawNeonBlocks(headBlocks, x + w / 2, headY, maxW, !!isStatic);
+
+    var bodyStartY = afterHeadY + (hasPhoto ? u * 2.5 : u * 5.0);
+    if (hasPhoto) {
+      var pr = Math.min(w * 0.235, h * 0.165);
+      var pcy = Math.max(afterHeadY + pr + u * 3.0, y + h * 0.355);
+      drawNeonPhoto(x + w / 2, pcy, pr);
+      bodyStartY = pcy + pr + u * 5.2;
+    }
+
+    var availBodyH = (y + h - u * 9.0) - bodyStartY;
+    shrinkList(bodyBlocks, Math.max(h * 0.22, availBodyH), maxW * 0.94);
+    var mBodyH = measureList(bodyBlocks, maxW * 0.94);
+
+    // Neon dark-glass stage behind body text
+    ctx.save();
+    var sx0 = x + w * 0.05, sy0 = bodyStartY - u * 2.8, sw = w * 0.90, sh = mBodyH + u * 5.6;
+    ctx.fillStyle = "rgba(8, 3, 24, 0.72)";
+    ctx.strokeStyle = neonB;
+    ctx.shadowColor = neonB;
+    ctx.shadowBlur = u * 2.2;
+    ctx.lineWidth = Math.max(1.3, u * 0.28);
+    ctx.beginPath(); ctx.roundRect(sx0, sy0, sw, sh, u * 2.4); ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    drawNeonBlocks(bodyBlocks, x + w / 2, bodyStartY, maxW * 0.94, !!isStatic);
+
+    // Floating Neon Electric Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var sp = 0; sp < 26; sp++) {
+      var sxp = x + w * (((sp * 0.173 + 0.05) % 0.90) + 0.05) + Math.sin(tSec * 1.8 + sp) * u * 2.0;
+      var syp = y + h * (1 - ((tSec * (0.04 + (sp % 4) * 0.015) + sp * 0.11) % 1));
+      var sr = u * (0.45 + (sp % 3) * 0.35);
+      var sc = sp % 3 === 0 ? neonA : (sp % 3 === 1 ? neonB : neonC);
+      ctx.fillStyle = sc;
+      ctx.shadowColor = sc;
+      ctx.shadowBlur = u * 1.6;
+      ctx.beginPath(); ctx.arc(sxp, syp, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (hasWatermark()) {
+      ctx.font = "600 " + (2.15 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = "rgba(0, 245, 255, 0.75)";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - u * 2.4);
+    }
+    ctx.restore();
+  }
+
+  /* ========== PRESERVED EARLIER CARD GENERATIONS (73fdfc4, 0d7755d/25778c2, 3521c32, fe2de0c) ========== */
+  function drawLegacyGenerationCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic, styleId) {
+    var t = currentTpl(), occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = photoImg !== null;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+    var premLight = t.id === "ivory-gold";
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = u * 4.5;
+    ctx.shadowOffsetY = u * 2.2;
+
+    var rad = styleId === "classic-simple" ? u * 1.8 : u * 2.6;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, rad);
+    var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.25, 0, x + w * 0.5, y + h * 0.48, Math.max(w, h) * 0.85);
+    cg.addColorStop(0, t.card1); cg.addColorStop(1, t.card2);
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.clip();
+
+    var gg = foilGradient(ctx, x, y, x + w, y + h, t);
+    var pad = u * 3.4;
+
+    if (styleId === "classic-simple") {
+      // 73fdfc4: Earliest simple clean card — crisp double border, calm layout
+      ctx.strokeStyle = t.gold1;
+      ctx.lineWidth = Math.max(1.5, u * 0.45);
+      ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); ctx.stroke();
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = Math.max(0.8, u * 0.18);
+      ctx.beginPath(); ctx.roundRect(x + pad + u * 1.3, y + pad + u * 1.3, w - 2 * (pad + u * 1.3), h - 2 * (pad + u * 1.3), rad * 0.5); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else if (styleId === "luxury-3d-v1" || styleId === "wishora-v2") {
+      // 0d7755d / 25778c2 / 3521c32: Velvet + silk damask + rotating 3D mandala + royal borders
+      ctx.save();
+      ctx.strokeStyle = t.gold1;
+      ctx.globalAlpha = 0.06;
+      ctx.lineWidth = Math.max(1, u * 0.2);
+      var step = u * 11;
+      for (var gx = x; gx < x + w + step; gx += step) {
+        for (var gy = y; gy < y + h + step; gy += step) {
+          ctx.beginPath(); ctx.arc(gx, gy, step * 0.42, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.28), Math.min(w, h) * 0.34, tSec, t.gold1, t.gold2, styleId === "wishora-v2" ? 0.28 : 0.20);
+
+      ctx.strokeStyle = gg;
+      ctx.lineWidth = Math.max(1.5, u * 0.55);
+      ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); ctx.stroke();
+      var pad2 = pad + u * 1.5;
+      ctx.lineWidth = Math.max(1, u * 0.24);
+      innerFramePath(ctx, t, x + pad2, y + pad2, w - 2 * pad2, h - 2 * pad2, u, rad * 0.5);
+      ctx.stroke();
+    } else if (styleId === "premium-foil") {
+      // fe2de0c: Premium Gold-Foil Card — velvet grain, wide embossed gold foil band, ornate corner filigree, edge ornaments
+      ctx.save();
+      ctx.globalAlpha = premLight ? 0.55 : 0.9;
+      ctx.fillStyle = velvetPattern(ctx);
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+
+      draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.28), Math.min(w, h) * 0.34, tSec, t.gold1, t.gold2, 0.22);
+
+      var bandW = u * 1.35;
+      ctx.save();
+      ctx.strokeStyle = gg;
+      ctx.lineWidth = bandW;
+      ctx.beginPath(); ctx.roundRect(x + bandW * 0.75, y + bandW * 0.75, w - bandW * 1.5, h - bandW * 1.5, rad * 0.9); ctx.stroke();
+      ctx.restore();
+
+      embossStroke(ctx, function (c) { c.beginPath(); c.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); }, gg, Math.max(1.5, u * 0.62), u, premLight);
+      var pad2f = pad + u * 1.65;
+      embossStroke(ctx, function (c) { innerFramePath(c, t, x + pad2f, y + pad2f, w - 2 * pad2f, h - 2 * pad2f, u, rad * 0.5); }, gg, Math.max(1, u * 0.30), u, premLight);
+
+      var cs = u * 1.15;
+      drawCornerFiligree(ctx, x + pad, y + pad, 1, 1, cs, gg, u, premLight);
+      drawCornerFiligree(ctx, x + w - pad, y + pad, -1, 1, cs, gg, u, premLight);
+      drawCornerFiligree(ctx, x + pad, y + h - pad, 1, -1, cs, gg, u, premLight);
+      drawCornerFiligree(ctx, x + w - pad, y + h - pad, -1, -1, cs, gg, u, premLight);
+      drawEdgeOrnament(ctx, x + w / 2, y + pad, 0, cs, gg, u, premLight);
+      drawEdgeOrnament(ctx, x + w / 2, y + h - pad, Math.PI, cs, gg, u, premLight);
+    }
+
+    // Typography & Photo for preserved legacy generations
+    var inkMain = premLight ? "#2a1506" : "#fff8eb";
+    var inkGold = premLight ? "#8f550d" : t.gold1;
+    var blocks = [];
+    if (occ.subtitle) blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: 2.9 * u, weight: "600", color: inkGold, font: FONT_SANS, gap: 0.9 * u });
+    blocks.push({ role: "title", text: occ.title, size: 5.5 * u, weight: "700", color: inkMain, font: FONT_SERIF, goldTitle: true, gap: 1.5 * u });
+    if (state.to.trim()) blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.6 : 4.9) * u, weight: "700", color: inkGold, font: FONT_SERIF, gap: 1.3 * u });
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 3.3 * u, weight: "600", color: inkMain, font: FONT_SANS, gap: 1.4 * u });
+    }
+    var msg = currentMessage();
+    if (msg.trim()) blocks.push({ role: "message", text: msg, size: 3.25 * u, weight: "500", color: inkMain, font: FONT_SANS, gap: 1.5 * u });
+    if (state.from.trim()) blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.2 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
+
+    function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
+    function measureList(list, maxW) {
+      var th = 0;
+      for (var i = 0; i < list.length; i++) { ctx.font = fontStr(list[i]); th += wrapText(ctx, list[i].text, maxW).length * list[i].size * 1.35 + list[i].gap; }
+      return th;
+    }
+    function shrinkList(list, availH, maxW) {
+      var th = measureList(list, maxW);
+      if (th <= availH || th <= 0) return;
+      var k = availH / th;
+      for (var i = 0; i < list.length; i++) { list[i].size *= k; list[i].gap *= k; }
+    }
+    var cursor = 0;
+    function drawList(list, cx, startY, maxW) {
+      var cy = startY;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      var staticTxt = isStatic || styleId === "classic-simple";
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i], bi = cursor++;
+        ctx.font = fontStr(b);
+        var lines = wrapText(ctx, b.text, maxW);
+        for (var j = 0; j < lines.length; j++) {
+          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, b.color, t, u, tSec, 0.2 + bi * 0.4 + j * 0.18, b.goldTitle || b.role === "names", staticTxt, state.letterFx || "mega", bi * 11 + j * 5, premLight);
+          cy += b.size * 1.35;
+        }
+        cy += b.gap;
+      }
+      return cy;
+    }
+
+    var maxW = w * 0.78;
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+    shrinkList(headBlocks, h * 0.16, maxW);
+    var afterH = drawList(headBlocks, x + w / 2, y + h * 0.095, maxW);
+
+    var bodyY = afterH + u * 2.5;
+    if (hasPhoto) {
+      var pr = Math.min(w * 0.21, h * 0.155);
+      var pcy = Math.max(afterH + pr + u * 2.2, y + h * 0.35);
+      if (styleId === "premium-foil") {
+        drawJewelPhoto(ctx, photoImg, x + w / 2, pcy, pr, pr, "circle", t, gg, u, tSec, premLight);
+      } else {
+        drawCoverCircle(ctx, photoImg, x + w / 2, pcy, pr);
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1.8, u * 0.55);
+        ctx.beginPath(); ctx.arc(x + w / 2, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+      }
+      bodyY = pcy + pr + u * 4.2;
+    }
+    drawDivider(ctx, x + w / 2, bodyY - u * 1.8, w * 0.22, gg, u, premLight);
+    shrinkList(bodyBlocks, Math.max(h * 0.22, (y + h - u * 9.0) - bodyY), maxW);
+    drawList(bodyBlocks, x + w / 2, bodyY, maxW);
+
+    if (hasWatermark()) {
+      ctx.font = "600 " + (2.1 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = inkGold; ctx.globalAlpha = 0.72;
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - pad * 1.5);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
   /* Draw 3D tumbling foreground petals & gold sparkles */
   function draw3DPetals(ctx, W, H, tSec, t) {
     for (var i = 0; i < PETALS.length; i++) {
@@ -1717,6 +2904,78 @@
     var t = currentTpl();
     var fx = state.letterFx || "mega";
     var isNeon = (fx === "mega" || fx === "neon-zoom");
+
+    var csId = state.cardStyle || (t.crystal ? "crystal-asian" : "cinematic-scenic");
+
+    // 1) Full-Screen Neon Effect Animation Mode
+    if (csId === "neon-pulse") {
+      ctx.save();
+      if (!forceRevealed && (state.cameraFx || "both-zoom") !== "steady") {
+        var ns = 1.04 + 0.03 * Math.sin(tSec * 0.9);
+        ctx.translate(W / 2, H / 2); ctx.scale(ns, ns); ctx.translate(-W / 2, -H / 2);
+      }
+      drawNeonCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed);
+      var nEng = getActiveEngine();
+      if (nEng && nEng.drawOverlay) nEng.drawOverlay(ctx, W, H, tSec, t, state);
+      if (fx === "mega" || fx === "fireworks") drawFireworks(ctx, W, H, tSec + 0.8, 3);
+      ctx.restore();
+      return;
+    }
+
+    // 2) Preserved Earlier Generations (classic-simple, luxury-3d-v1, wishora-v2, premium-foil)
+    if (csId === "classic-simple" || csId === "luxury-3d-v1" || csId === "wishora-v2" || csId === "premium-foil") {
+      var lbg = ctx.createRadialGradient(W * 0.5, H * 0.3, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+      lbg.addColorStop(0, t.bg1); lbg.addColorStop(1, t.bg2);
+      ctx.fillStyle = lbg; ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      if (csId !== "classic-simple") applyCameraSweep(ctx, W, H, tSec, forceRevealed);
+      var lEng = getActiveEngine();
+      if (csId === "wishora-v2" && lEng && lEng.drawBackdrop) lEng.drawBackdrop(ctx, W, H, tSec, t, state);
+      var lcw = W * 0.92, lch = H * 0.92;
+      drawLegacyGenerationCard(ctx, (W - lcw) / 2, (H - lch) / 2, lcw, lch, tSec, photoImg, wide, !!forceRevealed, csId);
+      if (csId !== "classic-simple") {
+        draw3DPetals(ctx, W, H, tSec, t);
+        if (csId === "wishora-v2" && lEng && lEng.drawOverlay) lEng.drawOverlay(ctx, W, H, tSec, t, state);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // 3) Full-Screen Asian Animated Crystal Mode
+    if (csId === "crystal-asian") {
+      ctx.save();
+      if (!forceRevealed) {
+        // Gentle edge-safe overscan camera sweep so edges never show dark margins
+        var cam = state.cameraFx || "both-zoom";
+        if (cam !== "steady") {
+          var cs = 1.05 + 0.04 * Math.sin(tSec * 0.85);
+          var cpy = Math.sin(tSec * 0.65) * H * 0.022;
+          ctx.translate(W / 2, H / 2 + cpy);
+          ctx.scale(cs, cs);
+          ctx.translate(-W / 2, -H / 2);
+        }
+      }
+      if (forceRevealed || state.reveal === "float") {
+        drawCrystalCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed);
+      } else if (state.reveal === "envelope") {
+        drawCrystalEnvelopeReveal(ctx, W, H, tSec, photoImg, wide);
+      } else {
+        drawCrystalCurtainReveal(ctx, W, H, tSec, photoImg, wide);
+      }
+      var cEng = getActiveEngine();
+      if (cEng && cEng.drawBackdrop) cEng.drawBackdrop(ctx, W, H, tSec, t, state);
+      drawGlowingLights(ctx, W, H, tSec, isNeon);
+      draw3DPetals(ctx, W, H, tSec, t);
+      if (fx === "mega" || fx === "flowers" || fx === "updown-spin") {
+        drawFlyingFlowers(ctx, W, H, tSec, fx === "flowers" ? 16 : 10);
+      }
+      if (fx === "mega" || fx === "fireworks") {
+        drawFireworks(ctx, W, H, tSec + 0.9, fx === "fireworks" ? 5 : 3);
+      }
+      if (cEng && cEng.drawOverlay) cEng.drawOverlay(ctx, W, H, tSec, t, state);
+      ctx.restore();
+      return;
+    }
     var sceneImg = getCachedSceneImg();
 
     // 1. Deep Atmospheric Outer Backdrop (subtle darkened scenic echo behind the floating 3D card)
@@ -2520,6 +3779,28 @@
     if ($("bg-restore-btn")) $("bg-restore-btn").hidden = !state.bgRemoved;
 
     var tb = $("templates");
+    var csBox = $("card-styles");
+    if (!csBox && tb && tb.parentNode) {
+      var csLbl = document.createElement("div");
+      csLbl.className = "lbl";
+      csLbl.textContent = "கார்டு வகை (Card Design)";
+      csBox = document.createElement("div");
+      csBox.id = "card-styles";
+      csBox.className = "chips";
+      csBox.style.marginBottom = "12px";
+      tb.parentNode.insertBefore(csLbl, tb);
+      tb.parentNode.insertBefore(csBox, tb);
+    }
+    if (csBox) {
+      csBox.innerHTML = "";
+      CARD_STYLES.forEach(function (cs) {
+        csBox.appendChild(chipButton(cs.name, state.cardStyle === cs.id, function () {
+          state.cardStyle = cs.id;
+          stageStart = performance.now();
+          update();
+        }));
+      });
+    }
     tb.innerHTML = "";
     TEMPLATES.forEach(function (t) {
       var b = document.createElement("button");
@@ -2529,6 +3810,7 @@
       b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
       b.addEventListener("click", function () {
         state.template = t.id;
+        if (t.crystal) state.cardStyle = "crystal-asian";
         stageStart = performance.now();
         update();
         openCinemaPreview();
@@ -2648,6 +3930,9 @@
         galleryImgCache[key] = img;
         return img;
       });
+    }).then(function (img) {
+      var isCryst = TEMPLATES.some(function (x) { return x.id === tplId && x.crystal; });
+      return ensureSceneLoaded(sceneKeyFor(group.occ, group.section), isCryst).then(function () { return img; });
     }).then(function (img) {
       var saved = snapshotState();
       var savedKey = cachedPhotoKey, savedImg = cachedPhotoImg;
@@ -3075,6 +4360,7 @@
     var badge = $("cinema-badge");
     if (badge) badge.textContent = "WISHORA 2.0 · " + engName.toUpperCase();
     ensureEngineLoaded(state.engine);
+    var pp = $("preview-panel"); if (pp) pp.classList.toggle("crystal-mode", state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse");
     ensurePhotoLoaded();
     if (cinemaRaf) cancelAnimationFrame(cinemaRaf);
     cinemaTick();
@@ -3308,8 +4594,22 @@
         chooseOccasion(sec, occId, photo);
         showStudioStep("step-template", false);
       },
+      pickStyle: function (styleId) {
+        if (!CARD_STYLES.some(function (c) { return c.id === styleId; })) return;
+        state.cardStyle = styleId;
+        if (styleId === "crystal-asian" && !currentTpl().crystal) state.template = "crystal-palace";
+        stageStart = performance.now();
+        update();
+      },
       showStep: showStudioStep
     };
+    try {
+      var stParam = new URLSearchParams(location.search).get("style");
+      if (stParam && CARD_STYLES.some(function (c) { return c.id === stParam; })) {
+        state.cardStyle = stParam;
+        if (stParam === "crystal-asian" && !currentTpl().crystal) state.template = "crystal-palace";
+      }
+    } catch (_) {}
 
     if ($("step-prev")) $("step-prev").addEventListener("click", function () {
       if (currentStepIdx > 0) showStudioStep(STEP_IDS[currentStepIdx - 1], true);

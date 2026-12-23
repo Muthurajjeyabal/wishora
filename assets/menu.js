@@ -55,6 +55,33 @@
     return true;
   }
 
+  /* Inject all 7 named Card Design generations into the Menu Drawer on every page */
+  (function injectCardStylesMenu() {
+    var nav = menu.querySelector(".menu-nav");
+    if (!nav || nav.querySelector("[data-card-styles-group]")) return;
+    var styles = [
+      { id: "crystal-asian",    label: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
+      { id: "neon-pulse",       label: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
+      { id: "cinematic-scenic", label: "🎬 சினிமா காட்சி கார்டு" },
+      { id: "premium-foil",     label: "✨ தங்க வேலைப்பாடு கார்டு" },
+      { id: "wishora-v2",       label: "🌟 விஷோரா 2.0 சினிமா" },
+      { id: "luxury-3d-v1",     label: "👑 3D ஆடம்பர கார்டு" },
+      { id: "classic-simple",   label: "📜 எளிய கிளாசிக் கார்டு" }
+    ];
+    var grp = document.createElement("div");
+    grp.className = "menu-group";
+    grp.setAttribute("data-card-styles-group", "1");
+    var html = '<div class="menu-group-title">கார்டு வகைகள்</div><div class="menu-grid">';
+    for (var i = 0; i < styles.length; i++) {
+      html += '<a class="menu-link" href="index.html?style=' + styles[i].id + '#preview-panel" data-pick-card-style="' + styles[i].id + '">' + styles[i].label + '</a>';
+    }
+    html += '</div>';
+    grp.innerHTML = html;
+    var topEl = nav.querySelector(".menu-top");
+    if (topEl && topEl.nextSibling) nav.insertBefore(grp, topEl.nextSibling);
+    else nav.appendChild(grp);
+  })();
+
   menu.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a") : null;
     if (a) {
@@ -64,6 +91,15 @@
         closeMenu(false);
         scrollToId(jump);
         try { history.replaceState(null, "", "#" + jump); } catch (_) {}
+        return;
+      }
+      var cStyle = a.getAttribute("data-pick-card-style");
+      if (cStyle && window.WishoraStudio && window.WishoraStudio.pickStyle && document.getElementById("maker")) {
+        e.preventDefault();
+        window.WishoraStudio.pickStyle(cStyle);
+        closeMenu(false);
+        var pv = document.getElementById("preview-panel") || document.getElementById("maker");
+        if (pv) pv.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       var sec = a.getAttribute("data-pick-section");

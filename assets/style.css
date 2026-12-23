@@ -880,3 +880,15 @@ footer.site { padding: 18px 0 24px; text-align: center; font-size: 13px; }
 #download-gif-img[hidden] { display: none; }
 /* Keep empty preview image/video hidden until a file is generated (display:block above overrode [hidden]) */
 .download-box img[hidden], .download-box video[hidden] { display: none !important; }
+
+/* Full-Screen Asian Animated Crystal preview fill */
+.preview-panel.crystal-mode .stage-3d { max-width: 440px; width: 100%; }
+.preview-panel.crystal-mode .stage-card {
+  border-radius: 12px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.85), 0 0 0 1px rgba(190, 238, 255, 0.50), 0 0 38px rgba(155, 225, 255, 0.20);
+}
+@media (max-width: 860px) {
+  .preview-panel.crystal-mode { padding: 6px; }
+  .preview-panel.crystal-mode .stage-3d { max-width: 100%; width: 100%; }
+  .preview-panel.crystal-mode .stage-card { border-radius: 10px; }
+}
