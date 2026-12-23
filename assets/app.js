@@ -1,6 +1,10 @@
-/* Wishora – by JMR Apps. Runs fully in the browser; nothing is uploaded. */
+/* Wishora Luxury 3D – by JMR Apps.
+ * 3D Canvas Invitation Engine + Original Web Audio Music + HD/4K PNG & Video Export + Cloudflare Workers AI.
+ * No API keys in client code; photos stay in the visitor's browser. */
 (function () {
   "use strict";
+
+  var AI_ENDPOINT = "https://wishora-ai.muthurajjeyabal.workers.dev/";
 
   var SECTIONS = [
     { id: "festival", label: "பண்டிகை வாழ்த்துக்கள்", hint: "பொங்கல், தீபாவளி, புத்தாண்டு போன்ற பண்டிகைகளுக்கு" },
@@ -11,44 +15,64 @@
 
   var OCCASIONS = {
     festival: [
-      { id: "newyear", label: "புத்தாண்டு (New Year)", title: "இனிய புத்தாண்டு நல்வாழ்த்துக்கள்", message: "புதிய ஆண்டு உங்கள் வாழ்வில் மகிழ்ச்சியும் ஆரோக்கியமும் தரட்டும்.", motif: "✦" },
-      { id: "pongal", label: "பொங்கல் (Pongal)", title: "இனிய பொங்கல் நல்வாழ்த்துக்கள்", message: "பொங்கல் பொங்கி, உங்கள் இல்லத்தில் மகிழ்ச்சி பொங்கட்டும்.", motif: "☀" },
-      { id: "christmas", label: "கிறிஸ்துமஸ் (Christmas)", title: "கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்", message: "அன்பும் அமைதியும் நிறைந்த கிறிஸ்துமஸ் அமையட்டும்.", motif: "✧" },
-      { id: "republic", label: "குடியரசு தினம் (Republic Day)", title: "குடியரசு தின நல்வாழ்த்துக்கள்", message: "ஒற்றுமையும் பெருமையும் நிறைந்த குடியரசு தினம்.", motif: "❋" },
-      { id: "diwali", label: "தீபாவளி (Diwali)", title: "இனிய தீபாவளி நல்வாழ்த்துக்கள்", message: "தீபங்கள் போல் உங்கள் வாழ்க்கை ஒளிரட்டும்.", motif: "❈" },
-      { id: "eid", label: "ரம்ஜான் (Eid)", title: "ரம்ஜான் நல்வாழ்த்துக்கள்", message: "அமைதியும் மகிழ்ச்சியும் நிறைந்த ரம்ஜான் திருநாள்.", motif: "☾" },
-      { id: "tamilnewyear", label: "தமிழ்ப் புத்தாண்டு", title: "தமிழ்ப் புத்தாண்டு நல்வாழ்த்துக்கள்", message: "இந்தப் புத்தாண்டு நலம், வளம், மகிழ்ச்சி தரட்டும்.", motif: "✿" },
-      { id: "onam", label: "ஓணம் (Onam)", title: "ஓணம் நல்வாழ்த்துக்கள்", message: "மகிழ்ச்சியும் செழிப்பும் நிறைந்த ஓணம் அமையட்டும்.", motif: "❀" },
-      { id: "holi", label: "ஹோலி (Holi)", title: "ஹோலி நல்வாழ்த்துக்கள்", message: "வண்ணங்கள் போல் உங்கள் வாழ்வு மகிழ்ச்சியால் நிறையட்டும்.", motif: "✺" }
+      { id: "pongal", label: "பொங்கல் (Pongal)", title: "இனிய பொங்கல் நல்வாழ்த்துக்கள்", subtitle: "தைத் திருநாள்", message: "பொங்கல் பொங்கி, உங்கள் இல்லத்தில் மகிழ்ச்சியும் வளமும் பொங்கட்டும்.", motif: "☀" },
+      { id: "newyear", label: "புத்தாண்டு (New Year)", title: "இனிய புத்தாண்டு நல்வாழ்த்துக்கள்", subtitle: "புதிய தொடக்கம்", message: "புதிய ஆண்டு உங்கள் வாழ்வில் மகிழ்ச்சியும் ஆரோக்கியமும் வெற்றியும் தரட்டும்.", motif: "✦" },
+      { id: "diwali", label: "தீபாவளி (Diwali)", title: "இனிய தீபாவளி நல்வாழ்த்துக்கள்", subtitle: "ஒளித் திருநாள்", message: "தீபங்கள் போல் உங்கள் வாழ்க்கை என்றும் ஒளிரட்டும்.", motif: "❈" },
+      { id: "christmas", label: "கிறிஸ்துமஸ் (Christmas)", title: "கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்", subtitle: "அன்பின் திருநாள்", message: "அன்பும் அமைதியும் நிறைந்த கிறிஸ்துமஸ் அமையட்டும்.", motif: "✧" },
+      { id: "eid", label: "ரம்ஜான் (Eid)", title: "ரம்ஜான் நல்வாழ்த்துக்கள்", subtitle: "ஈத் முபாரக்", message: "அமைதியும் மகிழ்ச்சியும் நிறைந்த ரம்ஜான் திருநாள் அமையட்டும்.", motif: "☾" },
+      { id: "tamilnewyear", label: "தமிழ்ப் புத்தாண்டு", title: "தமிழ்ப் புத்தாண்டு நல்வாழ்த்துக்கள்", subtitle: "சித்திரைத் திருநாள்", message: "இந்தப் புத்தாண்டு நலம், வளம், மகிழ்ச்சி தரட்டும்.", motif: "✿" },
+      { id: "onam", label: "ஓணம் (Onam)", title: "ஓணம் நல்வாழ்த்துக்கள்", subtitle: "திருவோணம்", message: "மகிழ்ச்சியும் செழிப்பும் நிறைந்த ஓணம் அமையட்டும்.", motif: "❀" },
+      { id: "holi", label: "ஹோலி (Holi)", title: "ஹோலி நல்வாழ்த்துக்கள்", subtitle: "வண்ணத் திருநாள்", message: "வண்ணங்கள் போல் உங்கள் வாழ்வு மகிழ்ச்சியால் நிறையட்டும்.", motif: "✺" },
+      { id: "republic", label: "குடியரசு தினம் (Republic Day)", title: "குடியரசு தின நல்வாழ்த்துக்கள்", subtitle: "ஜனவரி 26", message: "ஒற்றுமையும் பெருமையும் நிறைந்த குடியரசு தின நல்வாழ்த்துக்கள்.", motif: "❋" }
     ],
     invite: [
-      { id: "wedding", label: "திருமண அழைப்பிதழ் (Wedding)", title: "திருமண அழைப்பிதழ்", message: "எங்கள் திருமண விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து மணமக்களை வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "❦" },
-      { id: "engagement", label: "நிச்சயதார்த்தம் (Engagement)", title: "நிச்சயதார்த்த அழைப்பிதழ்", message: "எங்கள் நிச்சயதார்த்த விழாவிற்கு தாங்கள் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "❦" },
-      { id: "bdayparty", label: "பிறந்தநாள் விழா (Birthday party)", title: "பிறந்தநாள் அழைப்பிதழ்", message: "எங்கள் குழந்தையின் பிறந்தநாள் விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்.", motif: "★" },
-      { id: "housewarming", label: "வீடு புகுவிழா (Housewarming)", title: "வீடு புகுவிழா அழைப்பிதழ்", message: "எங்கள் புதிய இல்லத்தின் புகுவிழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "⌂" },
-      { id: "naming", label: "பெயர் சூட்டு விழா", title: "பெயர் சூட்டு விழா அழைப்பிதழ்", message: "எங்கள் குழந்தையின் பெயர் சூட்டு விழாவிற்கு தாங்கள் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "✿" }
+      { id: "wedding", label: "திருமண அழைப்பிதழ் (Wedding)", title: "திருமண அழைப்பிதழ்", subtitle: "சுப முகூர்த்தம்", message: "எங்கள் இல்லத் திருமண விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து மணமக்களை வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "❦" },
+      { id: "engagement", label: "நிச்சயதார்த்தம் (Engagement)", title: "நிச்சயதார்த்த அழைப்பிதழ்", subtitle: "சுப நிச்சயம்", message: "எங்கள் நிச்சயதார்த்த விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "❦" },
+      { id: "housewarming", label: "வீடு புகுவிழா (Housewarming)", title: "வீடு புகுவிழா அழைப்பிதழ்", subtitle: "புதுமனைப் புகுவிழா", message: "எங்கள் புதிய இல்லத்தின் புகுவிழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "⌂" },
+      { id: "bdayparty", label: "பிறந்தநாள் விழா (Birthday party)", title: "பிறந்தநாள் அழைப்பிதழ்", subtitle: "இனிய விழா", message: "எங்கள் குழந்தையின் பிறந்தநாள் விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "★" },
+      { id: "naming", label: "பெயர் சூட்டு விழா", title: "பெயர் சூட்டு விழா அழைப்பிதழ்", subtitle: "மங்கள விழா", message: "எங்கள் குழந்தையின் பெயர் சூட்டு விழாவிற்கு தாங்கள் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "✿" }
     ],
     birthday: [
-      { id: "bday", label: "பிறந்தநாள் (Birthday)", title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", message: "உங்கள் வாழ்வில் மகிழ்ச்சியும் ஆரோக்கியமும் என்றும் நிலைத்திருக்க வாழ்த்துகிறேன்.", motif: "★" }
+      { id: "bday", label: "பிறந்தநாள் (Birthday)", title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", subtitle: "பல்லாண்டு வாழ்க", message: "உங்கள் வாழ்வில் மகிழ்ச்சியும் ஆரோக்கியமும் வெற்றியும் என்றும் நிலைத்திருக்க மனமார்ந்த வாழ்த்துக்கள்.", motif: "★" }
     ],
     anniversary: [
-      { id: "anniv", label: "திருமண நாள் (Anniversary)", title: "திருமண நாள் நல்வாழ்த்துக்கள்", message: "உங்கள் அன்பும் ஒற்றுமையும் என்றும் தொடர வாழ்த்துகிறேன்.", motif: "♥" }
+      { id: "anniv", label: "திருமண நாள் (Anniversary)", title: "திருமண நாள் நல்வாழ்த்துக்கள்", subtitle: "அன்பின் பயணம்", message: "உங்கள் அன்பும் ஒற்றுமையும் மகிழ்ச்சியும் என்றும் தொடர மனமார்ந்த வாழ்த்துக்கள்.", motif: "♥" }
     ]
   };
 
   var TEMPLATES = [
-    { id: "classic", name: "பாரம்பரியம்", paid: false, bg: "#7A1F2B", bg2: "#5A1420", ink: "#FFF6E0", accent: "#E8C27A", frame: "double" },
-    { id: "simple", name: "எளிமை", paid: false, bg: "#FFF8EC", bg2: "#F6EAD3", ink: "#3B2A1A", accent: "#B5651D", frame: "single" },
-    { id: "fresh", name: "பசுமை", paid: false, bg: "#1F5A45", bg2: "#164233", ink: "#F4FFF8", accent: "#CFE9B0", frame: "band" },
-    { id: "royal", name: "அரச பொன் (அசைவு)", paid: true, bg: "#14213D", bg2: "#1F2F55", ink: "#FFF4D6", accent: "#F2C14E", frame: "double" },
-    { id: "blossom", name: "மலர் மழை (அசைவு)", paid: true, bg: "#FBE4EC", bg2: "#F6CFDD", ink: "#5A1F3A", accent: "#C2456E", frame: "arch" },
-    { id: "sparkle", name: "ஒளி வீச்சு (அசைவு)", paid: true, bg: "#2B1B4D", bg2: "#432A73", ink: "#FFFFFF", accent: "#FFD166", frame: "band" }
+    { id: "royal-crimson", name: "அரச பட்டு 3D", paid: false, bg1: "#5c0d1b", bg2: "#1e0409", card1: "#751426", card2: "#3b0711", ink: "#fff6e3", gold1: "#fae19c", gold2: "#c28e32", petal: "#f4c96b", env1: "#681121", env2: "#380710", arch: "temple" },
+    { id: "ivory-gold", name: "தங்க மல்லிகை", paid: false, bg1: "#302418", bg2: "#130d08", card1: "#fff9ee", card2: "#f1e2c5", ink: "#3a2210", gold1: "#c98b2c", gold2: "#8f5b14", petal: "#e4b252", env1: "#e8d5b3", env2: "#bfa376", arch: "royal" },
+    { id: "emerald-palace", name: "மரகத மாளிகை", paid: false, bg1: "#0d3d2f", bg2: "#051913", card1: "#14523f", card2: "#092a20", ink: "#f2fff8", gold1: "#f5dc93", gold2: "#ba8b34", petal: "#d9e89f", env1: "#114635", env2: "#07231a", arch: "temple" },
+    { id: "midnight-saffron", name: "நட்சத்திர மண்டபம் 3D", paid: true, bg1: "#162044", bg2: "#060917", card1: "#182654", card2: "#0b1129", ink: "#fff6df", gold1: "#ffe08a", gold2: "#d49a2a", petal: "#ffd26e", env1: "#142047", env2: "#090f24", arch: "celestial" },
+    { id: "rose-velvet", name: "மலர் மழை 3D", paid: true, bg1: "#4a1730", bg2: "#1a0711", card1: "#611f3f", card2: "#2e0c1d", ink: "#fff1f6", gold1: "#ffd8e4", gold2: "#e090a8", petal: "#ff9ebb", env1: "#581b39", env2: "#2d0b1c", arch: "royal" },
+    { id: "imperial-violet", name: "அரச ஒளி 3D", paid: true, bg1: "#2f1552", bg2: "#100620", card1: "#3c1c69", card2: "#1b0a33", ink: "#ffffff", gold1: "#ffe494", gold2: "#d69c36", petal: "#f6cf78", env1: "#35175c", env2: "#18082d", arch: "celestial" }
+  ];
+
+  var REVEALS = [
+    { id: "envelope", label: "3D தங்க உறை திறப்பு" },
+    { id: "curtain", label: "3D வெல்வெட் திரை" },
+    { id: "float", label: "3D நேரடி அட்டை" }
+  ];
+
+  var TRACKS = [
+    { id: "wedding", label: "திருமண மங்கள இசை" },
+    { id: "festive", label: "பண்டிகை நாதம்" },
+    { id: "celebration", label: "கொண்டாட்ட இசை" },
+    { id: "none", label: "இசை வேண்டாம்" }
+  ];
+
+  var AI_TONES = [
+    { id: "அரச மற்றும் கௌரவமான", label: "அரச & கௌரவமான" },
+    { id: "அன்பான மற்றும் நெருக்கமான", label: "அன்பான" },
+    { id: "கவிதை மற்றும் இனிமையான", label: "கவிதை நடை" },
+    { id: "எளிமையான மற்றும் தெளிவான", label: "எளிமை" }
   ];
 
   var PHOTOS = [
     { id: "none", label: "புகைப்படம் வேண்டாம்" },
+    { id: "couple", label: "மாதிரி: மணமக்கள்" },
     { id: "family", label: "மாதிரி: குடும்பம்" },
-    { id: "couple", label: "மாதிரி: தம்பதி" },
     { id: "child", label: "மாதிரி: குழந்தை" },
     { id: "pot", label: "மாதிரி: பொங்கல் பானை" }
   ];
@@ -56,37 +80,52 @@
   var DEFAULTS = {
     festival: { to: "அனைவருக்கும்", from: "உங்கள் குடும்பத்தினர்", when: "", place: "" },
     invite: { to: "பிரியா & கார்த்திக்", from: "இப்படிக்கு: இருவீட்டுக் குடும்பத்தினர்", when: "ஞாயிறு, காலை 9:00", place: "மதுரை" },
-    birthday: { to: "அன்பு", from: "அப்பா", when: "", place: "" },
+    birthday: { to: "அன்பு", from: "அப்பா & அம்மா", when: "", place: "" },
     anniversary: { to: "ராஜா & லட்சுமி", from: "உங்கள் குடும்பம்", when: "", place: "" }
   };
 
-  var SIZES = [
-    { id: "post", label: "Instagram 4:5", w: 1080, h: 1350, wide: false },
-    { id: "status", label: "WhatsApp Status 9:16", w: 1080, h: 1920, wide: false },
-    { id: "square", label: "சதுரம் 1:1", w: 1080, h: 1080, wide: false },
-    { id: "facebook", label: "Facebook 1.91:1", w: 1200, h: 628, wide: true }
+  var RATIOS = [
+    { id: "status", label: "Reels / Status 9:16", hd: [1080, 1920], k4: [2160, 3840], wide: false },
+    { id: "post", label: "Instagram 4:5", hd: [1080, 1350], k4: [2160, 2700], wide: false },
+    { id: "square", label: "சதுரம் 1:1", hd: [1080, 1080], k4: [2160, 2160], wide: false },
+    { id: "landscape", label: "YouTube / TV 16:9", hd: [1920, 1080], k4: [3840, 2160], wide: true }
   ];
 
-  var FONT = '"Noto Sans Tamil", "Catamaran", "Hind Madurai", system-ui, sans-serif';
+  var QUALITIES = [
+    { id: "hd", label: "HD (1080p)" },
+    { id: "4k", label: "4K Ultra HD (2160p)" }
+  ];
+
+  var FONT_SERIF = '"Noto Serif Tamil", "Noto Sans Tamil", "Catamaran", Georgia, serif';
+  var FONT_SANS = '"Noto Sans Tamil", "Catamaran", "Hind Madurai", system-ui, sans-serif';
 
   var state = {
-    section: "festival",
-    occ: { festival: "newyear", invite: "wedding", birthday: "bday", anniversary: "anniv" },
-    to: DEFAULTS.festival.to,
-    from: DEFAULTS.festival.from,
-    when: "",
-    place: "",
+    section: "invite",
+    occ: { festival: "pongal", invite: "wedding", birthday: "bday", anniversary: "anniv" },
+    to: DEFAULTS.invite.to,
+    from: DEFAULTS.invite.from,
+    when: DEFAULTS.invite.when,
+    place: DEFAULTS.invite.place,
     messages: {},
-    photo: "none",
+    photo: "couple",
     upload: null,
-    template: "classic",
+    template: "royal-crimson",
+    reveal: "envelope",
+    track: "wedding",
+    aiTone: AI_TONES[0].id,
     premium: false,
-    motion: true,
-    size: "post"
+    ratio: "status",
+    quality: "hd"
   };
 
+  var cachedPhotoKey = "";
+  var cachedPhotoImg = null;
+  var stageStart = performance.now();
+  var tiltX = 0, tiltY = 0;
+  var liveAudioCtx = null;
+  var liveAudioTimer = null;
+
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function currentOcc() {
     var list = OCCASIONS[state.section];
     for (var i = 0; i < list.length; i++) if (list[i].id === state.occ[state.section]) return list[i];
@@ -96,6 +135,15 @@
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === state.template) return TEMPLATES[i];
     return TEMPLATES[0];
   }
+  function currentRatio() {
+    for (var i = 0; i < RATIOS.length; i++) if (RATIOS[i].id === state.ratio) return RATIOS[i];
+    return RATIOS[0];
+  }
+  function currentDims() {
+    var r = currentRatio();
+    var pair = state.quality === "4k" ? r.k4 : r.hd;
+    return { w: pair[0], h: pair[1], wide: r.wide };
+  }
   function msgKey() { return state.section + ":" + currentOcc().id; }
   function currentMessage() {
     var k = msgKey();
@@ -103,137 +151,19 @@
   }
   function hasWatermark() { return !(state.premium && currentTpl().paid); }
 
-  function personSvg(x, y, s, shirt, skin) {
-    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-26 70 C-26 38 -14 30 0 30 C14 30 26 38 26 70 Z" fill="' + shirt + '"/><circle cx="0" cy="12" r="15" fill="' + skin + '"/><path d="M-15 8 C-15 -8 15 -8 15 8 C10 0 -10 0 -15 8 Z" fill="#2A1A12"/></g>';
-  }
-  function samplePhotoInner(id) {
-    var sky = id === "pot" ? "#FFE2A8" : id === "couple" ? "#F7D9E3" : id === "child" ? "#D8ECF8" : "#E4EFD9";
-    var body = "";
-    if (id === "family") body = personSvg(62, 78, 1.15, "#2F6DB5", "#B8794F") + personSvg(138, 78, 1.15, "#C2456E", "#C98A5E") + personSvg(100, 112, 0.8, "#E0A526", "#C98A5E");
-    if (id === "couple") body = personSvg(72, 80, 1.25, "#F4EDE0", "#B8794F") + personSvg(128, 80, 1.25, "#B3243C", "#C98A5E");
-    if (id === "child") body = personSvg(100, 78, 1.35, "#3E9C6B", "#C98A5E");
-    if (id === "pot") body = '<path d="M70 70 C60 40 80 30 75 10 M100 68 C95 40 110 30 105 5 M130 70 C125 45 140 35 135 12" stroke="#FFFFFF" stroke-width="6" fill="none" opacity="0.8" stroke-linecap="round"/><ellipse cx="100" cy="78" rx="46" ry="10" fill="#FFFDF5"/><path d="M54 78 C54 150 70 180 100 180 C130 180 146 150 146 78 Z" fill="#B5622A"/><path d="M62 100 L138 100" stroke="#F2D27A" stroke-width="5"/><path d="M60 120 C80 130 120 130 140 120" stroke="#7A3E17" stroke-width="3" fill="none"/>';
-    return '<rect width="200" height="200" fill="' + sky + '"/><circle cx="160" cy="40" r="22" fill="#FFFFFF" opacity="0.5"/>' + body;
+  /* ---------- Sample portraits (SVG -> Image) ---------- */
+  function personSvg(x, y, s, shirt, skin, gold) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M-28 74 C-28 38 -14 30 0 30 C14 30 28 38 28 74 Z" fill="' + shirt + '"/><path d="M-12 34 Q0 46 12 34" stroke="' + gold + '" stroke-width="3" fill="none"/><circle cx="0" cy="12" r="15" fill="' + skin + '"/><path d="M-15 8 C-15 -9 15 -9 15 8 C10 -1 -10 -1 -15 8 Z" fill="#23140e"/></g>';
   }
   function samplePhotoSvg(id) {
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">' + samplePhotoInner(id) + "</svg>";
+    var bg = id === "pot" ? "#3b1708" : id === "couple" ? "#3d1022" : id === "child" ? "#10283d" : "#1c2d1f";
+    var body = "";
+    if (id === "family") body = personSvg(62, 78, 1.15, "#2b5d9e", "#c28255", "#f2cf7c") + personSvg(138, 78, 1.15, "#a8244d", "#d19264", "#f2cf7c") + personSvg(100, 112, 0.82, "#d69422", "#d19264", "#fff0c2");
+    if (id === "couple") body = personSvg(70, 78, 1.25, "#f5ecd8", "#c28255", "#d9a23b") + personSvg(130, 78, 1.25, "#a61c34", "#d19264", "#fae093");
+    if (id === "child") body = personSvg(100, 78, 1.35, "#2d8a64", "#d19264", "#fae093");
+    if (id === "pot") body = '<path d="M70 72 C60 42 80 30 75 10 M100 68 C95 40 110 30 105 5 M130 72 C125 45 140 35 135 12" stroke="#fff7df" stroke-width="6" fill="none" opacity="0.85" stroke-linecap="round"/><ellipse cx="100" cy="78" rx="48" ry="11" fill="#fffdf5"/><path d="M52 78 C52 152 70 182 100 182 C130 182 148 152 148 78 Z" fill="#c46a2b"/><path d="M60 102 L140 102" stroke="#f7d67e" stroke-width="6"/><path d="M58 122 C80 134 120 134 142 122" stroke="#6e3310" stroke-width="3.5" fill="none"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><defs><radialGradient id="sg" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#f7d788" stop-opacity="0.35"/><stop offset="1" stop-color="' + bg + '"/></radialGradient></defs><rect width="200" height="200" fill="' + bg + '"/><rect width="200" height="200" fill="url(#sg)"/>' + body + "</svg>";
   }
-
-  /* ---------- live preview (SVG) ---------- */
-  var uid = 0;
-  function wrapByChars(text, maxChars) {
-    var words = String(text).trim().split(/\s+/).filter(Boolean);
-    var lines = [], line = "";
-    words.forEach(function (w) {
-      var next = line ? line + " " + w : w;
-      if (line && next.length > maxChars) { lines.push(line); line = w; } else line = next;
-    });
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  function renderPreview(svg, W, H, wide, compact) {
-    var t = currentTpl(), occ = currentOcc();
-    var isInvite = state.section === "invite";
-    var hasPhoto = state.upload !== null || state.photo !== "none";
-    var anim = state.motion && t.paid;
-    var u = (wide ? Math.min(W, H * 1.5) : W) / 100;
-    var scale = wide ? 0.78 : compact ? 0.82 : 1;
-    var id = "c" + (++uid);
-    var parts = [];
-    parts.push('<defs><radialGradient id="g' + id + '" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="' + t.bg2 + '"/><stop offset="1" stop-color="' + t.bg + '"/></radialGradient><clipPath id="p' + id + '"><circle cx="0" cy="0" r="1"/></clipPath></defs>');
-    parts.push('<rect width="' + W + '" height="' + H + '" rx="10" fill="url(#g' + id + ')"/>');
-    var inset = 0.04 * W;
-    if (t.frame === "double") {
-      parts.push('<rect x="' + inset + '" y="' + inset + '" width="' + (W - 2 * inset) + '" height="' + (H - 2 * inset) + '" rx="8" fill="none" stroke="' + t.accent + '" stroke-width="' + Math.max(1.5, 0.006 * W) + '"/>');
-      var o = inset + 0.018 * W;
-      parts.push('<rect x="' + o + '" y="' + o + '" width="' + (W - 2 * o) + '" height="' + (H - 2 * o) + '" rx="6" fill="none" stroke="' + t.accent + '" stroke-width="' + Math.max(1, 0.003 * W) + '"/>');
-    } else if (t.frame === "single") {
-      parts.push('<rect x="' + inset + '" y="' + inset + '" width="' + (W - 2 * inset) + '" height="' + (H - 2 * inset) + '" rx="6" fill="none" stroke="' + t.accent + '" stroke-width="' + Math.max(1, 0.003 * W) + '"/>');
-    } else if (t.frame === "arch") {
-      var ax = inset, ay = inset, aw = W - 2 * inset, ah = H - 2 * inset, r = aw / 2;
-      parts.push('<path d="M' + ax + ' ' + (ay + ah) + ' L' + ax + ' ' + (ay + r * 0.55) + ' A' + r + ' ' + (r * 0.55) + ' 0 0 1 ' + (ax + aw) + ' ' + (ay + r * 0.55) + ' L' + (ax + aw) + ' ' + (ay + ah) + ' Z" fill="none" stroke="' + t.accent + '" stroke-width="' + Math.max(1.5, 0.005 * W) + '"/>');
-    } else {
-      var b = 0.025 * W;
-      parts.push('<rect x="0" y="0" width="' + W + '" height="' + b + '" fill="' + t.accent + '"/><rect x="0" y="' + (H - b) + '" width="' + W + '" height="' + b + '" fill="' + t.accent + '"/>');
-    }
-    if (anim) {
-      var xs = [8, 22, 37, 51, 66, 80, 92];
-      xs.forEach(function (x, i) {
-        var sym = t.id === "blossom" ? "❀" : t.id === "royal" ? "✦" : "✧";
-        var fs = (10 + (i % 3) * 4) * scale * (W / 340);
-        if (t.id === "sparkle") {
-          var yy = (((i * 29) % 85) + 5) / 100 * H;
-          parts.push('<text x="' + (x / 100 * W) + '" y="' + yy + '" font-size="' + fs + '" fill="' + t.accent + '" text-anchor="middle"><animate attributeName="opacity" values="0.15;1;0.15" dur="2.2s" begin="' + (i * 0.3) + 's" repeatCount="indefinite"/></text>');
-        } else {
-          parts.push('<text x="' + (x / 100 * W) + '" y="' + H + '" font-size="' + fs + '" fill="' + t.accent + '" text-anchor="middle" opacity="0.9"><animateTransform attributeName="transform" type="translate" from="0 0" to="0 ' + (-H * 1.1) + '" dur="5.5s" begin="' + (i * 0.7) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0.9;0.9;0" dur="5.5s" begin="' + (i * 0.7) + 's" repeatCount="indefinite"/></text>');
-        }
-      });
-    }
-
-    var blocks = [];
-    blocks.push({ text: occ.title, size: 6.4 * u * scale, weight: 700, color: t.ink, gap: 2.2 * u });
-    if (state.to.trim()) blocks.push({ text: state.to, size: (isInvite ? 6 : 5) * u * scale, weight: 600, color: t.accent, gap: 1.8 * u });
-    if (isInvite && (state.when.trim() || state.place.trim())) {
-      var wl = state.when.trim() && state.place.trim() ? state.when + " · " + state.place : state.when + state.place;
-      blocks.push({ text: wl, size: 3.8 * u * scale, weight: 400, color: t.ink, gap: 1.8 * u });
-    }
-    var msg = currentMessage();
-    if (msg.trim()) blocks.push({ text: msg, size: 3.7 * u * scale, weight: 400, color: t.ink, gap: 1.8 * u });
-    if (state.from.trim()) blocks.push({ text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.6 * u * scale, weight: 400, color: t.ink, italic: true, gap: 0 });
-
-    function photoEl(cx, cy, r) {
-      var inner;
-      if (state.upload !== null) inner = '<image href="' + state.upload + '" x="' + (-r) + '" y="' + (-r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" preserveAspectRatio="xMidYMid slice"/>';
-      else inner = '<svg x="' + (-r) + '" y="' + (-r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice">' + samplePhotoInner(state.photo) + "</svg>";
-      return '<g transform="translate(' + cx + ' ' + cy + ')"><clipPath id="pc' + id + Math.round(cx) + Math.round(cy) + '"><circle r="' + r + '"/></clipPath><g clip-path="url(#pc' + id + Math.round(cx) + Math.round(cy) + ')">' + inner + '</g><circle r="' + r + '" fill="none" stroke="' + t.accent + '" stroke-width="' + Math.max(2, 0.008 * W) + '"/></g>';
-    }
-    function textBlock(b, x, y, maxCharsWidth) {
-      var maxChars = Math.max(8, Math.floor(maxCharsWidth / (b.size * 0.52)));
-      var lines = wrapByChars(b.text, maxChars);
-      var out = "";
-      lines.forEach(function (ln) {
-        out += '<text x="' + x + '" y="' + y + '" font-size="' + b.size + '" font-weight="' + b.weight + '" fill="' + b.color + '" text-anchor="middle"' + (b.italic ? ' font-style="italic" opacity="0.92"' : "") + ' dominant-baseline="hanging" font-family=\'' + FONT + "\'>" + esc(ln) + "</text>";
-        y += b.size * 1.35;
-      });
-      return { svg: out, y: y + b.gap, h: lines.length * b.size * 1.35 + b.gap };
-    }
-
-    if (wide) {
-      var left = 0.08 * W, right = 0.92 * W, textLeft = left;
-      if (hasPhoto) {
-        var rr = 0.2 * H, cx = left + rr;
-        parts.push(photoEl(cx, H / 2, rr));
-        textLeft = cx + rr + 0.04 * W;
-      }
-      var tw = right - textLeft;
-      var total = 0;
-      blocks.forEach(function (b) { var mc = Math.max(8, Math.floor(tw * 0.96 / (b.size * 0.52))); total += wrapByChars(b.text, mc).length * b.size * 1.35 + b.gap; });
-      var yy = (H - total) / 2;
-      blocks.forEach(function (b) { var res = textBlock(b, textLeft + tw / 2, yy, tw * 0.96); parts.push(res.svg); yy = res.y; });
-    } else {
-      var maxW = 0.8 * W;
-      var motif = 9 * u * scale;
-      var pr = hasPhoto ? 0.15 * W * scale : 0;
-      var tot = motif * 1.2 + 2.2 * u;
-      if (hasPhoto) tot += pr * 2 + 2.5 * u;
-      blocks.forEach(function (b) { var mc = Math.max(8, Math.floor(maxW / (b.size * 0.52))); tot += wrapByChars(b.text, mc).length * b.size * 1.35 + b.gap; });
-      var y0 = Math.max(0.08 * H, (H - tot) / 2);
-      parts.push('<text x="' + (W / 2) + '" y="' + y0 + '" font-size="' + motif + '" fill="' + t.accent + '" text-anchor="middle" dominant-baseline="hanging">' + esc(occ.motif) + "</text>");
-      y0 += motif * 1.2 + 2.2 * u;
-      var r0 = textBlock(blocks[0], W / 2, y0, maxW);
-      parts.push(r0.svg); y0 = r0.y;
-      if (hasPhoto) { parts.push(photoEl(W / 2, y0 + pr, pr)); y0 += pr * 2 + 2.5 * u; }
-      for (var i = 1; i < blocks.length; i++) { var ri = textBlock(blocks[i], W / 2, y0, maxW); parts.push(ri.svg); y0 = ri.y; }
-    }
-    if (hasWatermark()) {
-      parts.push('<text x="' + (W * 0.95) + '" y="' + (H * 0.965) + '" font-size="' + (3 * (W / 100) * scale) + '" fill="' + t.ink + '" opacity="0.7" text-anchor="end" font-family=\'' + FONT + "\'>Wishora</text>");
-    }
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    svg.innerHTML = parts.join("");
-  }
-
-  /* ---------- PNG export (canvas) ---------- */
   function loadImage(src) {
     return new Promise(function (resolve, reject) {
       var img = document.createElement("img");
@@ -242,133 +172,876 @@
       img.src = src;
     });
   }
+  function ensurePhotoLoaded() {
+    var key = state.upload !== null ? "up:" + state.upload.slice(0, 64) + ":" + state.upload.length : "sp:" + state.photo;
+    if (key === cachedPhotoKey) return Promise.resolve(cachedPhotoImg);
+    cachedPhotoKey = key;
+    if (state.upload === null && state.photo === "none") {
+      cachedPhotoImg = null;
+      return Promise.resolve(null);
+    }
+    var src = state.upload !== null ? state.upload : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(state.photo));
+    return loadImage(src).then(function (img) {
+      if (cachedPhotoKey === key) cachedPhotoImg = img;
+      return img;
+    }).catch(function () { return null; });
+  }
+
+  /* ---------- Deterministic 3D Particles ---------- */
+  var PETALS = [];
+  for (var pi = 0; pi < 36; pi++) {
+    var s1 = Math.sin(pi * 12.9898) * 43758.5453; s1 = s1 - Math.floor(s1);
+    var s2 = Math.sin(pi * 78.233 + 1.3) * 43758.5453; s2 = s2 - Math.floor(s2);
+    var s3 = Math.sin(pi * 39.425 + 2.7) * 43758.5453; s3 = s3 - Math.floor(s3);
+    PETALS.push({
+      x: s1,
+      y: s2,
+      z: 0.35 + s3 * 0.95,
+      speed: 0.06 + s3 * 0.11,
+      sway: 0.02 + s1 * 0.04,
+      phase: s2 * Math.PI * 2,
+      rotSpeed: 1.2 + s1 * 2.2,
+      size: 0.7 + s3 * 0.9,
+      kind: pi % 3
+    });
+  }
+
+  /* ---------- 3D Math Helpers ---------- */
+  function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
+  function easeInOutCubic(x) {
+    x = Math.max(0, Math.min(1, x));
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  }
+
   function wrapText(ctx, text, maxWidth) {
     var words = String(text).trim().split(/\s+/).filter(Boolean);
     var lines = [], line = "";
-    words.forEach(function (w) {
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
       var next = line ? line + " " + w : w;
-      if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = w; } else line = next;
-    });
+      if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = w; }
+      else line = next;
+    }
     if (line) lines.push(line);
     return lines;
   }
-  function drawCover(ctx, img, cx, cy, r) {
+
+  function drawCoverCircle(ctx, img, cx, cy, r) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     var s = Math.max(2 * r / iw, 2 * r / ih), dw = iw * s, dh = ih * s;
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh); ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.restore();
   }
 
-  function renderCardPng(size) {
+  /* Draw a true 3D-projected rotating ornate mandala/halo */
+  function draw3DMandala(ctx, cx, cy, radius, tSec, color1, color2, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var rotY = tSec * 0.55;
+    var rotX = 0.42 + Math.sin(tSec * 0.7) * 0.18;
+    var rotZ = tSec * 0.25;
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+    var fov = radius * 4.2;
+
+    function proj(x, y, z) {
+      // Z rot
+      var x1 = x * cosZ - y * sinZ, y1 = x * sinZ + y * cosZ, z1 = z;
+      // Y rot
+      var x2 = x1 * cosY + z1 * sinY, y2 = y1, z2 = -x1 * sinY + z1 * cosY;
+      // X rot
+      var y3 = y2 * cosX - z2 * sinX, z3 = y2 * sinX + z2 * cosX;
+      var sc = fov / (fov + z3);
+      return { x: cx + x2 * sc, y: cy + y3 * sc, sc: sc, z: z3 };
+    }
+
+    var grad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    grad.addColorStop(0, color1); grad.addColorStop(1, color2);
+    ctx.strokeStyle = grad;
+
+    // Two intersecting 3D rings
+    for (var ring = 0; ring < 2; ring++) {
+      ctx.beginPath();
+      ctx.lineWidth = Math.max(1.2, radius * 0.012);
+      var r = ring === 0 ? radius : radius * 0.78;
+      for (var i = 0; i <= 48; i++) {
+        var a = (i / 48) * Math.PI * 2;
+        var px = ring === 0 ? Math.cos(a) * r : Math.cos(a) * r;
+        var py = ring === 0 ? Math.sin(a) * r : Math.sin(a) * r * 0.4;
+        var pz = ring === 0 ? Math.sin(a * 2) * r * 0.12 : Math.sin(a) * r * 0.85;
+        var p = proj(px, py, pz);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    // 16 orbiting 3D lotus petals / diamonds
+    for (var k = 0; k < 16; k++) {
+      var ak = (k / 16) * Math.PI * 2;
+      var p1 = proj(Math.cos(ak) * radius * 0.86, Math.sin(ak) * radius * 0.86, 0);
+      var p2 = proj(Math.cos(ak) * radius * 1.06, Math.sin(ak) * radius * 1.06, 0);
+      ctx.beginPath();
+      ctx.lineWidth = Math.max(1, radius * 0.01 * p2.sc);
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.fillStyle = color1;
+      ctx.beginPath();
+      ctx.arc(p2.x, p2.y, Math.max(1.5, radius * 0.022 * p2.sc), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Draw ornate royal card interior into (x, y, w, h) */
+  function drawInvitationCard(ctx, x, y, w, h, tSec, photoImg, wide) {
     var t = currentTpl(), occ = currentOcc();
-    var W = size.w, H = size.h;
-    var canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    var ctx = canvas.getContext("2d");
-    if (!ctx) return Promise.reject(new Error("canvas not available"));
-    var u = (size.wide ? Math.min(W, H * 1.5) : W) / 100;
     var isInvite = state.section === "invite";
-    var hasPhoto = state.upload !== null || state.photo !== "none";
+    var hasPhoto = photoImg !== null;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
 
-    var g = ctx.createRadialGradient(W / 2, H * 0.2, 0, W / 2, H * 0.2, Math.max(W, H) * 0.8);
-    g.addColorStop(0, t.bg2); g.addColorStop(1, t.bg);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var inset = 0.04 * W;
-    ctx.strokeStyle = t.accent;
-    if (t.frame === "double") {
-      ctx.lineWidth = Math.max(2, 0.006 * W);
-      ctx.strokeRect(inset, inset, W - 2 * inset, H - 2 * inset);
-      var o = inset + 0.018 * W;
-      ctx.lineWidth = Math.max(1, 0.003 * W);
-      ctx.strokeRect(o, o, W - 2 * o, H - 2 * o);
-    } else if (t.frame === "single" || t.frame === "arch") {
-      ctx.lineWidth = Math.max(2, 0.005 * W);
-      ctx.strokeRect(inset, inset, W - 2 * inset, H - 2 * inset);
+    ctx.save();
+    // Card drop shadow for 3D elevation
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = u * 4.5;
+    ctx.shadowOffsetY = u * 2.2;
+
+    // Rounded card path
+    var rad = u * 2.6;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, rad);
+    var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.18, 0, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.85);
+    cg.addColorStop(0, t.card1); cg.addColorStop(1, t.card2);
+    ctx.fillStyle = cg;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.clip();
+
+    // Subtle silk damask pattern
+    ctx.save();
+    ctx.strokeStyle = t.gold1;
+    ctx.globalAlpha = 0.06;
+    ctx.lineWidth = Math.max(1, u * 0.2);
+    var step = u * 11;
+    for (var gx = x; gx < x + w + step; gx += step) {
+      for (var gy = y; gy < y + h + step; gy += step) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, step * 0.42, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Background rotating 3D mandala inside card
+    draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.28), Math.min(w, h) * 0.34, tSec, t.gold1, t.gold2, 0.22);
+
+    // Metallic gold gradient for borders
+    var gg = ctx.createLinearGradient(x, y, x + w, y + h);
+    gg.addColorStop(0, t.gold2);
+    gg.addColorStop(0.35, t.gold1);
+    gg.addColorStop(0.5, "#fff8dc");
+    gg.addColorStop(0.7, t.gold1);
+    gg.addColorStop(1, t.gold2);
+
+    // Outer & inner royal borders
+    var pad = u * 3.4;
+    ctx.strokeStyle = gg;
+    ctx.lineWidth = Math.max(1.5, u * 0.55);
+    ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); ctx.stroke();
+
+    var pad2 = pad + u * 1.5;
+    ctx.lineWidth = Math.max(1, u * 0.22);
+    if (t.arch === "temple" || t.arch === "royal") {
+      // Ornate arched inner frame
+      var ax = x + pad2, ay = y + pad2, aw = w - 2 * pad2, ah = h - 2 * pad2;
+      var archH = Math.min(aw * 0.26, ah * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(ax, ay + ah);
+      ctx.lineTo(ax, ay + archH);
+      ctx.quadraticCurveTo(ax, ay, ax + aw * 0.5, ay);
+      ctx.quadraticCurveTo(ax + aw, ay, ax + aw, ay + archH);
+      ctx.lineTo(ax + aw, ay + ah);
+      ctx.closePath();
+      ctx.stroke();
     } else {
-      ctx.fillStyle = t.accent;
-      var b = 0.025 * W;
-      ctx.fillRect(0, 0, W, b); ctx.fillRect(0, H - b, W, b);
+      ctx.beginPath(); ctx.roundRect(x + pad2, y + pad2, w - 2 * pad2, h - 2 * pad2, rad * 0.5); ctx.stroke();
     }
 
-    var photoPromise = Promise.resolve(null);
-    if (hasPhoto) {
-      var srcUrl = state.upload !== null ? state.upload : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(state.photo));
-      photoPromise = loadImage(srcUrl);
+    // Corner gold lotus flourishes
+    var corners = [
+      [x + pad + u * 1.2, y + pad + u * 1.2],
+      [x + w - pad - u * 1.2, y + pad + u * 1.2],
+      [x + pad + u * 1.2, y + h - pad - u * 1.2],
+      [x + w - pad - u * 1.2, y + h - pad - u * 1.2]
+    ];
+    ctx.fillStyle = t.gold1;
+    for (var ci = 0; ci < corners.length; ci++) {
+      ctx.beginPath();
+      ctx.arc(corners[ci][0], corners[ci][1], u * 0.85, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    return photoPromise.then(function (photoImg) {
-      var blocks = [];
-      blocks.push({ text: occ.title, size: 6.4 * u, weight: "700", color: t.ink, gap: 2.2 * u });
-      if (state.to.trim()) blocks.push({ text: state.to, size: (isInvite ? 6 : 5) * u, weight: "600", color: t.accent, gap: 1.8 * u });
-      if (isInvite && (state.when.trim() || state.place.trim())) {
-        var wl = state.when.trim() && state.place.trim() ? state.when + " · " + state.place : state.when + state.place;
-        blocks.push({ text: wl, size: 3.8 * u, weight: "400", color: t.ink, gap: 1.8 * u });
-      }
-      var msg = currentMessage();
-      if (msg.trim()) blocks.push({ text: msg, size: 3.7 * u, weight: "400", color: t.ink, gap: 1.8 * u });
-      if (state.from.trim()) blocks.push({ text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.6 * u, weight: "400", color: t.ink, italic: true, alpha: 0.92, gap: 0 });
-      function font(bk) { return (bk.italic ? "italic " : "") + bk.weight + " " + bk.size + "px " + FONT; }
-      function measure(maxWidth) { var h = 0; blocks.forEach(function (bk) { ctx.font = font(bk); h += wrapText(ctx, bk.text, maxWidth).length * bk.size * 1.35 + bk.gap; }); return h; }
-      function drawBlocks(x, top, maxWidth) {
-        var y = top;
-        blocks.forEach(function (bk) {
-          ctx.font = font(bk); ctx.fillStyle = bk.color; ctx.globalAlpha = bk.alpha == null ? 1 : bk.alpha;
-          ctx.textAlign = "center"; ctx.textBaseline = "top";
-          wrapText(ctx, bk.text, maxWidth).forEach(function (ln) { ctx.fillText(ln, x, y); y += bk.size * 1.35; });
-          y += bk.gap;
-        });
-        ctx.globalAlpha = 1;
-      }
-      function shrink(total, avail) { if (total <= avail || total <= 0) return; var k = avail / total; blocks.forEach(function (bk) { bk.size *= k; bk.gap *= k; }); }
+    // Content blocks
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ text: "✦  " + occ.subtitle + "  ✦", size: 2.9 * u, weight: "600", color: t.gold1, font: FONT_SANS, gap: 1.4 * u });
+    }
+    blocks.push({ text: occ.title, size: (wide ? 5.6 : 6.1) * u, weight: "700", color: t.ink, font: FONT_SERIF, goldTitle: true, gap: 2.0 * u });
+    if (state.to.trim()) {
+      blocks.push({ text: state.to, size: (isInvite ? 5.8 : 5.0) * u, weight: "700", color: t.gold1, font: FONT_SERIF, gap: 1.6 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ text: wl, size: 3.5 * u, weight: "600", color: t.ink, font: FONT_SANS, pill: true, gap: 1.8 * u });
+    }
+    var msg = currentMessage();
+    if (msg.trim()) {
+      blocks.push({ text: msg, size: 3.35 * u, weight: "400", color: t.ink, font: FONT_SANS, gap: 1.8 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: t.gold1, font: FONT_SERIF, italic: true, gap: 0 });
+    }
 
-      if (size.wide) {
-        var left = 0.08 * W, right = 0.92 * W, textLeft = left;
-        if (photoImg) {
-          var r = 0.2 * H, cx = left + r;
-          drawCover(ctx, photoImg, cx, H / 2, r);
-          ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(3, 0.008 * W);
-          ctx.beginPath(); ctx.arc(cx, H / 2, r, 0, Math.PI * 2); ctx.stroke();
-          textLeft = cx + r + 0.04 * W;
+    function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
+    function measure(maxW) {
+      var totalH = 0;
+      for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        ctx.font = fontStr(b);
+        totalH += wrapText(ctx, b.text, maxW).length * b.size * 1.38 + b.gap + (b.pill ? u * 1.4 : 0);
+      }
+      return totalH;
+    }
+    function shrink(totalH, availH) {
+      if (totalH <= availH || totalH <= 0) return;
+      var k = availH / totalH;
+      for (var i = 0; i < blocks.length; i++) { blocks[i].size *= k; blocks[i].gap *= k; }
+    }
+    function drawBlockList(list, cx, startY, maxW) {
+      var cy = startY;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = fontStr(b);
+        var lines = wrapText(ctx, b.text, maxW);
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 5);
+          var ph = lines.length * b.size * 1.38 + u * 1.2;
+          ctx.save();
+          ctx.fillStyle = "rgba(232, 196, 116, 0.14)";
+          ctx.strokeStyle = t.gold1;
+          ctx.lineWidth = Math.max(1, u * 0.2);
+          ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - u * 0.3, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          cy += u * 0.35;
         }
-        var tw = right - textLeft;
-        shrink(measure(tw * 0.96), 0.8 * H);
-        drawBlocks(textLeft + tw / 2, (H - measure(tw * 0.96)) / 2, tw * 0.96);
+        if (b.goldTitle && t.id !== "ivory-gold") {
+          var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          tg.addColorStop(0, "#fffdf5"); tg.addColorStop(1, t.gold1);
+          ctx.fillStyle = tg;
+        } else {
+          ctx.fillStyle = b.color;
+        }
+        for (var j = 0; j < lines.length; j++) {
+          ctx.fillText(lines[j], cx, cy);
+          cy += b.size * 1.38;
+        }
+        cy += b.gap + (b.pill ? u * 0.8 : 0);
+      }
+      return cy;
+    }
+
+    if (wide) {
+      var left = x + w * 0.08, right = x + w * 0.92, textLeft = left;
+      if (hasPhoto) {
+        var pr = h * 0.23, pcx = left + pr, pcy = y + h * 0.5;
+        draw3DMandala(ctx, pcx, pcy, pr * 1.24, -tSec * 0.8, t.gold1, t.gold2, 0.55);
+        drawCoverCircle(ctx, photoImg, pcx, pcy, pr);
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(2, u * 0.7);
+        ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+        textLeft = pcx + pr + w * 0.04;
+      }
+      var tw = right - textLeft;
+      shrink(measure(tw * 0.94), h * 0.78);
+      var th = measure(tw * 0.94);
+      drawBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.94);
+    } else {
+      var maxW = w * 0.78;
+      var motifSz = 7.4 * u;
+      var photoR = hasPhoto ? Math.min(w * 0.165, h * 0.125) : 0;
+      var extra = motifSz * 1.15 + 1.4 * u + (hasPhoto ? photoR * 2 + 2.8 * u : 0);
+      shrink(extra + measure(maxW), h * 0.78);
+      var totH = extra + measure(maxW);
+      var cy = Math.max(y + h * 0.095, y + (h - totH) / 2);
+
+      // Motif
+      ctx.font = "400 " + motifSz + "px " + FONT_SANS;
+      ctx.fillStyle = t.gold1; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(occ.motif, x + w / 2, cy);
+      cy += motifSz * 1.15 + 1.4 * u;
+
+      // Subtitle + Title first
+      var headCount = occ.subtitle ? 2 : 1;
+      cy = drawBlockList(blocks.slice(0, headCount), x + w / 2, cy, maxW);
+
+      // Photo portrait with 3D gold halo
+      if (hasPhoto) {
+        var py = cy + photoR;
+        draw3DMandala(ctx, x + w / 2, py, photoR * 1.24, -tSec * 0.85, t.gold1, t.gold2, 0.6);
+        drawCoverCircle(ctx, photoImg, x + w / 2, py, photoR);
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(2, u * 0.75);
+        ctx.beginPath(); ctx.arc(x + w / 2, py, photoR, 0, Math.PI * 2); ctx.stroke();
+        cy += photoR * 2 + 2.8 * u;
+      }
+
+      drawBlockList(blocks.slice(headCount), x + w / 2, cy, maxW);
+    }
+
+    // Cinematic diagonal gold light sweep across the card
+    var sweepCycle = ((tSec * 0.32) % 1.6) - 0.3;
+    var sx = x + sweepCycle * (w + h);
+    var sg = ctx.createLinearGradient(sx - w * 0.25, y, sx + w * 0.25, y + h);
+    sg.addColorStop(0, "rgba(255, 245, 210, 0)");
+    sg.addColorStop(0.5, "rgba(255, 243, 200, 0.16)");
+    sg.addColorStop(1, "rgba(255, 245, 210, 0)");
+    ctx.fillStyle = sg;
+    ctx.fillRect(x, y, w, h);
+
+    if (hasWatermark()) {
+      ctx.font = "600 " + (2.4 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = t.gold1; ctx.globalAlpha = 0.72;
+      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", x + w - pad - u * 1.4, y + h - pad - u * 0.8);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  /* Draw 3D Opening Luxury Envelope over/around the card */
+  function draw3DEnvelopeReveal(ctx, W, H, tSec, photoImg, wide) {
+    var t = currentTpl(), occ = currentOcc();
+    var pOpen = easeInOutCubic(tSec / 1.15);          // 0 -> 1: flap opens in 3D
+    var pRise = easeOutCubic((tSec - 0.65) / 1.45);   // 0 -> 1: card rises out & expands
+    var pFadeEnv = easeInOutCubic((tSec - 1.75) / 0.75); // 0 -> 1: envelope recedes away
+
+    var cardW = W * (0.76 + 0.14 * pRise);
+    var cardH = H * (0.76 + 0.14 * pRise);
+    var envW = W * 0.82;
+    var envH = H * (wide ? 0.56 : 0.44);
+    var envX = (W - envW) / 2;
+    var envY = H * 0.52 - envH * 0.42 + pFadeEnv * H * 0.55;
+
+    // 1) Envelope back inside
+    if (pFadeEnv < 0.99) {
+      ctx.save();
+      ctx.globalAlpha = 1 - pFadeEnv;
+      ctx.fillStyle = t.env2;
+      ctx.strokeStyle = t.gold1;
+      ctx.lineWidth = Math.max(1.5, W * 0.004);
+      ctx.beginPath(); ctx.roundRect(envX, envY, envW, envH, W * 0.02); ctx.fill(); ctx.stroke();
+
+      // Top flap when OPEN (behind card, flipped upward in 3D)
+      if (pOpen > 0.5) {
+        var flapH = envH * 0.52 * Math.sin((pOpen - 0.5) * Math.PI);
+        ctx.fillStyle = t.env1;
+        ctx.beginPath();
+        ctx.moveTo(envX, envY);
+        ctx.lineTo(envX + envW / 2, envY - flapH);
+        ctx.lineTo(envX + envW, envY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2) Rising Invitation Card with 3D perspective scale
+    var cardX = (W - cardW) / 2;
+    var cardYStart = envY + envH * 0.15;
+    var cardYEnd = (H - cardH) / 2;
+    var cardY = cardYStart + (cardYEnd - cardYStart) * pRise;
+    if (pRise > 0.02) {
+      ctx.save();
+      // Clip card inside envelope pocket only while rising early
+      if (pFadeEnv < 0.85) {
+        ctx.beginPath();
+        ctx.rect(0, 0, W, envY + envH * (1 - pFadeEnv * 0.2) + H * pFadeEnv);
+        ctx.clip();
+      }
+      // Subtle 3D tilt during float
+      var sway = pRise >= 0.99 ? Math.sin((tSec - 2.1) * 1.1) * 0.015 : 0;
+      ctx.translate(W / 2, H / 2);
+      ctx.transform(1 - Math.abs(sway), sway * 0.4, -sway * 0.2, 1, 0, Math.sin(tSec * 1.4) * H * 0.004 * pRise);
+      ctx.translate(-W / 2, -H / 2);
+      drawInvitationCard(ctx, cardX, cardY, cardW, cardH, tSec, photoImg, wide);
+      ctx.restore();
+    }
+
+    // 3) Envelope front pocket + closing flap + wax seal
+    if (pFadeEnv < 0.99) {
+      ctx.save();
+      ctx.globalAlpha = 1 - pFadeEnv;
+      var eg = ctx.createLinearGradient(envX, envY, envX + envW, envY + envH);
+      eg.addColorStop(0, t.env1); eg.addColorStop(1, t.env2);
+      ctx.fillStyle = eg;
+      ctx.strokeStyle = t.gold1;
+      ctx.lineWidth = Math.max(1.5, W * 0.004);
+
+      // Left & right & bottom triangular pocket folds
+      ctx.beginPath();
+      ctx.moveTo(envX, envY);
+      ctx.lineTo(envX + envW * 0.5, envY + envH * 0.52);
+      ctx.lineTo(envX + envW, envY);
+      ctx.lineTo(envX + envW, envY + envH);
+      ctx.lineTo(envX, envY + envH);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Gold V-trim
+      ctx.beginPath();
+      ctx.moveTo(envX, envY + envH);
+      ctx.lineTo(envX + envW * 0.5, envY + envH * 0.46);
+      ctx.lineTo(envX + envW, envY + envH);
+      ctx.stroke();
+
+      // Top flap when CLOSED (in front of card, folding upward in 3D)
+      if (pOpen <= 0.5) {
+        var flapDown = envH * 0.56 * Math.cos(pOpen * Math.PI);
+        ctx.fillStyle = t.env1;
+        ctx.beginPath();
+        ctx.moveTo(envX, envY);
+        ctx.lineTo(envX + envW * 0.5, envY + flapDown);
+        ctx.lineTo(envX + envW, envY);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Gold Wax Seal
+        var sealY = envY + flapDown;
+        var sealR = W * 0.075;
+        var sg = ctx.createRadialGradient(envX + envW * 0.5 - sealR * 0.3, sealY - sealR * 0.3, sealR * 0.1, envX + envW * 0.5, sealY, sealR);
+        sg.addColorStop(0, "#fff5cc"); sg.addColorStop(0.5, t.gold1); sg.addColorStop(1, t.gold2);
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(envX + envW * 0.5, sealY, sealR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = t.env2;
+        ctx.font = "700 " + (sealR * 0.95) + "px " + FONT_SERIF;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(occ.motif, envX + envW * 0.5, sealY + sealR * 0.05);
+      }
+      ctx.restore();
+    }
+  }
+
+  /* Draw 3D Velvet Curtain Reveal */
+  function draw3DCurtainReveal(ctx, W, H, tSec, photoImg, wide) {
+    var t = currentTpl();
+    var p = easeInOutCubic(tSec / 1.9);
+    var scale = 0.86 + 0.04 * p;
+    var cw = W * scale, ch = H * scale;
+    drawInvitationCard(ctx, (W - cw) / 2, (H - ch) / 2, cw, ch, tSec, photoImg, wide);
+
+    if (p < 0.99) {
+      var half = (W / 2) * (1 - p);
+      for (var side = 0; side < 2; side++) {
+        ctx.save();
+        var sx = side === 0 ? 0 : W - half;
+        var g = ctx.createLinearGradient(sx, 0, sx + half, 0);
+        g.addColorStop(0, t.env2);
+        g.addColorStop(0.35, t.env1);
+        g.addColorStop(0.7, t.env2);
+        g.addColorStop(1, t.env1);
+        ctx.fillStyle = g;
+        ctx.fillRect(sx, 0, half, H);
+        // Gold tassel trim edge
+        ctx.fillStyle = t.gold1;
+        var edgeX = side === 0 ? half - W * 0.012 : sx;
+        ctx.fillRect(edgeX, 0, W * 0.012, H);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* Draw 3D tumbling foreground petals & gold sparkles */
+  function draw3DPetals(ctx, W, H, tSec, t) {
+    for (var i = 0; i < PETALS.length; i++) {
+      var p = PETALS[i];
+      var yNorm = (p.y + tSec * p.speed) % 1.12 - 0.06;
+      var xNorm = p.x + Math.sin(tSec * 1.1 + p.phase) * p.sway;
+      var px = xNorm * W;
+      var py = yNorm * H;
+      var rx = tSec * p.rotSpeed + p.phase;
+      var ry = tSec * p.rotSpeed * 0.7 + p.phase;
+      var sz = Math.min(W, H) * 0.016 * p.size * p.z;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rx * 0.5);
+      // 3D foreshortening of tumbling petal
+      ctx.scale(Math.cos(ry) * 0.85 + 0.15, Math.sin(rx) * 0.75 + 0.25);
+      ctx.globalAlpha = Math.min(0.92, 0.35 + p.z * 0.45);
+      if (p.kind === 0) {
+        // Rose/gold petal
+        ctx.fillStyle = t.petal;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sz, sz * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.kind === 1) {
+        // 3D Gold diamond sparkle
+        ctx.fillStyle = t.gold1;
+        ctx.beginPath();
+        ctx.moveTo(0, -sz * 0.9); ctx.lineTo(sz * 0.35, 0); ctx.lineTo(0, sz * 0.9); ctx.lineTo(-sz * 0.35, 0);
+        ctx.closePath(); ctx.fill();
       } else {
-        var maxWidth = 0.8 * W, motifSize = 9 * u, photoR = hasPhoto ? 0.15 * W : 0;
-        var extra = motifSize * 1.2 + 2.2 * u;
-        if (hasPhoto) extra += photoR * 2 + 2.5 * u;
-        shrink(extra + measure(maxWidth), 0.82 * H);
-        var total = extra + measure(maxWidth);
-        var y = Math.max(0.09 * H, (H - total) / 2);
-        ctx.font = "400 " + motifSize + "px " + FONT; ctx.fillStyle = t.accent; ctx.textAlign = "center"; ctx.textBaseline = "top";
-        ctx.fillText(occ.motif, W / 2, y);
-        y += motifSize * 1.2 + 2.2 * u;
-        var title = blocks[0];
-        ctx.font = font(title); ctx.fillStyle = title.color;
-        wrapText(ctx, title.text, maxWidth).forEach(function (ln) { ctx.fillText(ln, W / 2, y); y += title.size * 1.35; });
-        y += title.gap;
-        if (photoImg) {
-          drawCover(ctx, photoImg, W / 2, y + photoR, photoR);
-          ctx.strokeStyle = t.accent; ctx.lineWidth = Math.max(3, 0.008 * W);
-          ctx.beginPath(); ctx.arc(W / 2, y + photoR, photoR, 0, Math.PI * 2); ctx.stroke();
-          y += photoR * 2 + 2.5 * u;
-        }
-        var rest = blocks.slice(1); blocks.length = 0; rest.forEach(function (x) { blocks.push(x); });
-        drawBlocks(W / 2, y, maxWidth);
+        // Soft bokeh orb
+        var bg = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 1.4);
+        bg.addColorStop(0, "rgba(255, 240, 190, 0.75)");
+        bg.addColorStop(1, "rgba(255, 240, 190, 0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.arc(0, 0, sz * 1.4, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.restore();
+    }
+  }
 
-      if (hasWatermark()) {
-        ctx.font = "400 " + (3 * (W / 100)) + "px " + FONT;
-        ctx.fillStyle = t.ink; ctx.globalAlpha = 0.7; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
-        ctx.fillText("Wishora", W * 0.95, H * 0.965); ctx.globalAlpha = 1;
+  /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, and HD/4K Video!) */
+  function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
+    var t = currentTpl();
+    // 1. Luxury Velvet Backdrop + Moving Spotlight
+    var bg = ctx.createRadialGradient(
+      W * (0.5 + Math.sin(tSec * 0.4) * 0.12),
+      H * (0.25 + Math.cos(tSec * 0.3) * 0.08),
+      0,
+      W * 0.5, H * 0.5, Math.max(W, H) * 0.85
+    );
+    bg.addColorStop(0, t.bg1);
+    bg.addColorStop(1, t.bg2);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle outer 3D rotating halo behind the card
+    draw3DMandala(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.46, tSec * 0.5, t.gold1, t.gold2, 0.18);
+
+    // 3. Reveal or Revealed 3D Card
+    if (forceRevealed || state.reveal === "float") {
+      var cw = W * 0.9, ch = H * 0.9;
+      ctx.save();
+      if (!forceRevealed) {
+        var sway = Math.sin(tSec * 1.0) * 0.016;
+        ctx.translate(W / 2, H / 2);
+        ctx.transform(1 - Math.abs(sway), sway * 0.35, -sway * 0.2, 1, 0, Math.sin(tSec * 1.3) * H * 0.005);
+        ctx.translate(-W / 2, -H / 2);
       }
+      drawInvitationCard(ctx, (W - cw) / 2, (H - ch) / 2, cw, ch, tSec, photoImg, wide);
+      ctx.restore();
+    } else if (state.reveal === "envelope") {
+      draw3DEnvelopeReveal(ctx, W, H, tSec, photoImg, wide);
+    } else {
+      draw3DCurtainReveal(ctx, W, H, tSec, photoImg, wide);
+    }
+
+    // 4. Foreground 3D tumbling petals & gold glints
+    draw3DPetals(ctx, W, H, tSec, t);
+  }
+
+  /* ---------- Original Generated Music (Web Audio API) ---------- */
+  function scheduleMusic(audioCtx, dest, trackId, durationSec) {
+    if (trackId === "none") return;
+    var now = audioCtx.currentTime + 0.05;
+    var master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(0.28, now + 0.6);
+    master.gain.setValueAtTime(0.28, now + Math.max(1, durationSec - 1.0));
+    master.gain.linearRampToValueAtTime(0.001, now + durationSec);
+    master.connect(dest);
+
+    // Warm Tanpura / Pad Drone (Sa & Pa)
+    var droneFreqs = trackId === "celebration" ? [261.63, 392.0] : trackId === "festive" ? [293.66, 440.0] : [261.63, 392.0, 523.25];
+    droneFreqs.forEach(function (f, idx) {
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      osc.type = idx === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(f * 0.5, now);
+      g.gain.setValueAtTime(idx === 0 ? 0.16 : 0.07, now);
+      osc.connect(g); g.connect(master);
+      osc.start(now); osc.stop(now + durationSec + 0.1);
+    });
+
+    // Original Pentatonic / Mohanam-inspired Melody
+    var scales = {
+      wedding: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25], // Mohanam (C D E G A C)
+      festive: [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25],        // D Mohanam
+      celebration: [261.63, 329.63, 392.0, 493.88, 523.25, 659.25, 783.99]     // Bright Major 7
+    };
+    var pattern = trackId === "wedding"
+      ? [0, 2, 3, 5, 4, 3, 2, 0, 3, 4, 5, 7, 5, 4, 3, 2]
+      : trackId === "festive"
+      ? [0, 2, 3, 4, 5, 3, 4, 5, 6, 5, 4, 3, 2, 0, 3, 5]
+      : [0, 1, 2, 4, 5, 4, 2, 1, 2, 4, 5, 6, 5, 4, 2, 4];
+    var sc = scales[trackId] || scales.wedding;
+    var stepDur = trackId === "wedding" ? 0.48 : 0.42;
+
+    for (var t = 0, step = 0; t < durationSec - 0.3; t += stepDur, step++) {
+      var freq = sc[pattern[step % pattern.length]];
+      var osc = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      var flt = audioCtx.createBiquadFilter();
+      osc.type = trackId === "celebration" ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(freq, now + t);
+      flt.type = "lowpass"; flt.frequency.setValueAtTime(2200, now + t);
+      g.gain.setValueAtTime(0.0001, now + t);
+      g.gain.linearRampToValueAtTime(0.24, now + t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + t + stepDur * 1.35);
+      osc.connect(flt); flt.connect(g); g.connect(master);
+      osc.start(now + t); osc.stop(now + t + stepDur * 1.4);
+
+      // Soft temple chime accent every 4th beat
+      if (step % 4 === 0) {
+        var bell = audioCtx.createOscillator();
+        var bg = audioCtx.createGain();
+        bell.type = "sine";
+        bell.frequency.setValueAtTime(freq * 2, now + t);
+        bg.gain.setValueAtTime(0.0001, now + t);
+        bg.gain.linearRampToValueAtTime(0.09, now + t + 0.015);
+        bg.gain.exponentialRampToValueAtTime(0.0008, now + t + 1.2);
+        bell.connect(bg); bg.connect(master);
+        bell.start(now + t); bell.stop(now + t + 1.25);
+      }
+    }
+  }
+
+  function stopLiveAudio() {
+    if (liveAudioTimer) { clearTimeout(liveAudioTimer); liveAudioTimer = null; }
+    if (liveAudioCtx) {
+      try { liveAudioCtx.close(); } catch (_) {}
+      liveAudioCtx = null;
+    }
+  }
+
+  function playLiveWithAudio() {
+    stopLiveAudio();
+    stageStart = performance.now();
+    if (state.track === "none") return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      liveAudioCtx = new AC();
+      if (liveAudioCtx.state === "suspended") liveAudioCtx.resume();
+      scheduleMusic(liveAudioCtx, liveAudioCtx.destination, state.track, 8.0);
+      liveAudioTimer = setTimeout(stopLiveAudio, 8200);
+    } catch (_) {}
+  }
+
+  /* ---------- Live Animation Loop ---------- */
+  function startLoop() {
+    var canvas = $("stage-canvas");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    function tick(now) {
+      var r = currentRatio();
+      var targetW = r.wide ? 640 : 480;
+      var targetH = Math.round(targetW * (r.hd[1] / r.hd[0]));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      var tSec = (now - stageStart) / 1000;
+      renderFrame(ctx, targetW, targetH, tSec, cachedPhotoImg, r.wide, false);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- HD / 4K PNG Download ---------- */
+  var lastPngUrl = null;
+  function downloadPng() {
+    var dims = currentDims();
+    var note = $("download-note");
+    note.textContent = "படம் (" + dims.w + "×" + dims.h + ") தயாராகிறது...";
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
+      var photoImg = res[1];
+      var canvas = document.createElement("canvas");
+      canvas.width = dims.w; canvas.height = dims.h;
+      var ctx = canvas.getContext("2d");
+      renderFrame(ctx, dims.w, dims.h, 3.8, photoImg, dims.wide, true);
       return new Promise(function (resolve, reject) {
-        canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("toBlob failed")); }, "image/png");
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("toBlob failed")); }, "image/png");
       });
+    }).then(function (blob) {
+      if (lastPngUrl) URL.revokeObjectURL(lastPngUrl);
+      var url = URL.createObjectURL(blob);
+      lastPngUrl = url;
+      var name = "wishora-" + currentOcc().id + "-" + state.quality + "-" + dims.w + "x" + dims.h + ".png";
+      var a = document.createElement("a");
+      a.href = url; a.download = name; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      var img = $("download-img");
+      img.src = url; img.hidden = false;
+      var link = $("download-link");
+      link.href = url; link.download = name; link.hidden = false;
+      link.textContent = "PNG மீண்டும் பதிவிறக்கு: " + name;
+      note.textContent = "படம் தயார்: " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
+      window.__wishoraLastPng = { name: name, w: dims.w, h: dims.h, bytes: blob.size };
+    }).catch(function () {
+      note.textContent = "படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
     });
   }
 
-  /* ---------- UI ---------- */
+  /* ---------- HD / 4K 3D Video with Audio Download ---------- */
+  var lastVidUrl = null;
+  var recording = false;
+  function downloadVideo() {
+    if (recording) return;
+    if (typeof MediaRecorder === "undefined") {
+      $("download-note").textContent = "இந்த உலாவியில் வீடியோ பதிவு வசதி இல்லை. PNG படத்தைப் பதிவிறக்கலாம்.";
+      return;
+    }
+    recording = true;
+    var btn = $("download-video-btn");
+    btn.disabled = true;
+    var dims = currentDims();
+    var durSec = 6.5;
+    var note = $("download-note");
+    note.textContent = "3D வீடியோ & இசை (" + dims.w + "×" + dims.h + ") பதிவாகிறது... 0%";
+
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
+      var photoImg = res[1];
+      var canvas = document.createElement("canvas");
+      canvas.width = dims.w; canvas.height = dims.h;
+      canvas.style.cssText = "position:fixed;left:-99999px;top:-99999px;width:2px;height:2px;opacity:0.01;pointer-events:none;";
+      document.body.appendChild(canvas);
+      var ctx = canvas.getContext("2d");
+      renderFrame(ctx, dims.w, dims.h, 0, photoImg, dims.wide, false);
+
+      var fps = state.quality === "4k" ? 20 : 25;
+      var stream = canvas.captureStream(0);
+      var vTrack = stream.getVideoTracks()[0];
+      var audioCtx = null;
+
+      if (state.track !== "none") {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            audioCtx = new AC();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var dest = audioCtx.createMediaStreamDestination();
+            scheduleMusic(audioCtx, dest, state.track, durSec + 0.3);
+            dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+          }
+        } catch (_) {}
+      }
+
+      var mimes = [
+        "video/webm;codecs=vp8,opus",
+        "video/webm;codecs=vp9,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      var mime = "";
+      for (var i = 0; i < mimes.length; i++) {
+        if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
+      }
+      var recOpts = {
+        videoBitsPerSecond: state.quality === "4k" ? 14000000 : 6000000,
+        audioBitsPerSecond: 128000
+      };
+      if (mime) recOpts.mimeType = mime;
+
+      var recorder = new MediaRecorder(stream, recOpts);
+      var chunks = [];
+      recorder.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      function cleanup() {
+        if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+        if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+        recording = false;
+        btn.disabled = false;
+      }
+
+      recorder.onstop = function () {
+        cleanup();
+        var ext = (mime && mime.indexOf("mp4") >= 0) ? "mp4" : "webm";
+        var blob = new Blob(chunks, { type: mime || "video/webm" });
+        if (lastVidUrl) URL.revokeObjectURL(lastVidUrl);
+        var url = URL.createObjectURL(blob);
+        lastVidUrl = url;
+        var name = "wishora-3d-" + currentOcc().id + "-" + state.quality + "-" + dims.w + "x" + dims.h + "." + ext;
+        var a = document.createElement("a");
+        a.href = url; a.download = name; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+
+        var vid = $("download-video");
+        vid.src = url; vid.hidden = false;
+        var vlink = $("download-video-link");
+        vlink.href = url; vlink.download = name; vlink.hidden = false;
+        vlink.textContent = "3D வீடியோ மீண்டும் பதிவிறக்கு: " + name;
+        note.textContent = "3D வீடியோ தயார்: " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
+        window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: mime };
+      };
+
+      recorder.start(250);
+      var t0 = performance.now();
+      var frameMs = Math.round(1000 / fps);
+      var timer = setInterval(function () {
+        var elapsed = (performance.now() - t0) / 1000;
+        var tClamped = Math.min(elapsed, durSec);
+        var pct = Math.min(100, Math.round((tClamped / durSec) * 100));
+        note.textContent = "3D வீடியோ & இசை (" + dims.w + "×" + dims.h + ") பதிவாகிறது... " + pct + "%";
+        renderFrame(ctx, dims.w, dims.h, tClamped, photoImg, dims.wide, false);
+        if (vTrack && typeof vTrack.requestFrame === "function") vTrack.requestFrame();
+        if (elapsed >= durSec) {
+          clearInterval(timer);
+          setTimeout(function () { if (recorder.state !== "inactive") recorder.stop(); }, 150);
+        }
+      }, frameMs);
+    }).catch(function () {
+      note.textContent = "வீடியோவை உருவாக்க முடியவில்லை. HD அளவில் மீண்டும் முயற்சிக்கவும்.";
+      recording = false;
+      btn.disabled = false;
+    });
+  }
+
+  /* ---------- Real AI Message Generator (Cloudflare Workers AI) ---------- */
+  function generateAiMessage() {
+    var btn = $("ai-btn");
+    var status = $("ai-status");
+    btn.disabled = true;
+    status.textContent = "AI உங்கள் தமிழ் செய்தியை எழுதுகிறது...";
+    var payload = {
+      section: state.section,
+      occasion: currentOcc().label,
+      to: state.to,
+      from: state.from,
+      when: state.when,
+      place: state.place,
+      tone: state.aiTone,
+      hint: ($("ai-hint") ? $("ai-hint").value : "")
+    };
+    fetch(AI_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      if (data && data.message) {
+        state.messages[msgKey()] = data.message;
+        $("message").value = data.message;
+        status.textContent = "AI செய்தி உருவாக்கப்பட்டது. விரும்பினால் திருத்திக்கொள்ளலாம்.";
+        window.__wishoraLastAi = data;
+      } else {
+        throw new Error("Empty AI response");
+      }
+    }).catch(function () {
+      status.textContent = "இப்போது AI சேவையைத் தொடர்புகொள்ள முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.";
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  }
+
+  /* ---------- UI Controls ---------- */
   function chipButton(label, active, onClick) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = label;
@@ -387,7 +1060,6 @@
     $("section-hint").textContent = hint ? hint.hint : "";
 
     var list = OCCASIONS[state.section];
-    var occWrap = $("occasion-wrap");
     var sel = $("occasion");
     sel.innerHTML = "";
     list.forEach(function (o) {
@@ -396,7 +1068,7 @@
       sel.appendChild(op);
     });
     sel.value = currentOcc().id;
-    occWrap.hidden = list.length < 2;
+    $("occasion-wrap").hidden = list.length < 2;
 
     var isInvite = state.section === "invite";
     $("to-label").textContent = isInvite ? "3. மணமக்கள் / விழா நாயகர் பெயர்" : "3. யாருக்கு (பெயர்)";
@@ -408,12 +1080,22 @@
     $("place").value = state.place;
     $("message").value = currentMessage();
 
+    var aiTones = $("ai-tones");
+    if (aiTones) {
+      aiTones.innerHTML = "";
+      AI_TONES.forEach(function (tn) {
+        aiTones.appendChild(chipButton(tn.label, state.aiTone === tn.id, function () { state.aiTone = tn.id; update(); }));
+      });
+    }
+
     var ph = $("photos");
     ph.innerHTML = "";
     PHOTOS.forEach(function (p) {
-      ph.appendChild(chipButton(p.label, state.upload === null && state.photo === p.id, function () { state.photo = p.id; state.upload = null; update(); }));
+      ph.appendChild(chipButton(p.label, state.upload === null && state.photo === p.id, function () { state.photo = p.id; state.upload = null; ensurePhotoLoaded(); update(); }));
     });
-    $("photo-note").textContent = state.upload !== null ? "உங்கள் புகைப்படம் முன்னோட்டத்தில் உள்ளது." : "உங்கள் சொந்த புகைப்படத்தைத் தேர்ந்தெடுக்கலாம். அது உங்கள் மொபைல் அல்லது கணினியிலேயே பயன்படுத்தப்படும்; எங்கும் பதிவேற்றப்படாது.";
+    $("photo-note").textContent = state.upload !== null
+      ? "உங்கள் புகைப்படம் 3D முன்னோட்டத்தில் உள்ளது."
+      : "உங்கள் சொந்தப் புகைப்படத்தைத் தேர்ந்தெடுக்கலாம். அது உங்கள் உலாவியிலேயே பயன்படுத்தப்படும்; எங்கும் பதிவேற்றப்படாது.";
 
     var tb = $("templates");
     tb.innerHTML = "";
@@ -422,24 +1104,46 @@
       b.type = "button"; b.className = "tpl";
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
-      b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 20%, ' + t.bg2 + ", " + t.bg + "); color: " + t.accent + '">' + esc(currentOcc().motif) + '</div><div class="nm">' + esc(t.name) + '</div><div class="pr">' + (t.paid ? (locked ? "கட்டணம் · மாதிரி" : "கட்டணம்") : "இலவசம்") + "</div>";
-      b.addEventListener("click", function () { state.template = t.id; update(); });
+      b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + t.name + '</div><div class="pr">' + (t.paid ? (locked ? "கட்டணம் · மாதிரி" : "கட்டணம்") : "இலவசம்") + "</div>";
+      b.addEventListener("click", function () { state.template = t.id; stageStart = performance.now(); update(); });
       tb.appendChild(b);
     });
 
-    var sz = $("sizes");
-    sz.innerHTML = "";
-    SIZES.forEach(function (z) {
-      sz.appendChild(chipButton(z.label, state.size === z.id, function () { state.size = z.id; update(); }));
+    var rv = $("reveals");
+    rv.innerHTML = "";
+    REVEALS.forEach(function (r) {
+      rv.appendChild(chipButton(r.label, state.reveal === r.id, function () { state.reveal = r.id; stageStart = performance.now(); update(); }));
     });
-    $("motion-wrap").hidden = !currentTpl().paid;
-    $("motion").checked = state.motion;
+
+    var tr = $("tracks");
+    tr.innerHTML = "";
+    TRACKS.forEach(function (tk) {
+      tr.appendChild(chipButton(tk.label, state.track === tk.id, function () { state.track = tk.id; update(); }));
+    });
+
+    var rz = $("ratios");
+    rz.innerHTML = "";
+    RATIOS.forEach(function (z) {
+      rz.appendChild(chipButton(z.label, state.ratio === z.id, function () { state.ratio = z.id; update(); }));
+    });
+
+    var qz = $("qualities");
+    qz.innerHTML = "";
+    QUALITIES.forEach(function (q) {
+      qz.appendChild(chipButton(q.label, state.quality === q.id, function () { state.quality = q.id; update(); }));
+    });
+
     $("premium").checked = state.premium;
   }
 
   function pickSection(s) {
     state.section = s;
     state.to = DEFAULTS[s].to; state.from = DEFAULTS[s].from; state.when = DEFAULTS[s].when; state.place = DEFAULTS[s].place;
+    if (s === "invite") { state.track = "wedding"; if (state.upload === null) state.photo = "couple"; }
+    else if (s === "festival") { state.track = "festive"; if (state.upload === null) state.photo = "pot"; }
+    else { state.track = "celebration"; if (state.upload === null) state.photo = s === "birthday" ? "child" : "couple"; }
+    stageStart = performance.now();
+    ensurePhotoLoaded();
     update();
   }
 
@@ -448,45 +1152,33 @@
     state.occ[sec] = occId;
     state.to = DEFAULTS[sec].to; state.from = DEFAULTS[sec].from; state.when = DEFAULTS[sec].when; state.place = DEFAULTS[sec].place;
     if (photo && state.upload === null) state.photo = photo;
+    state.track = sec === "invite" ? "wedding" : sec === "festival" ? "festive" : "celebration";
+    stageStart = performance.now();
+    ensurePhotoLoaded();
     update();
   }
 
   function update() {
     buildControls();
-    renderPreview($("preview"), 400, 500, false, false);
-    var t = currentTpl();
-    $("preview-caption").textContent = "நேரடி முன்னோட்டம் · " + t.name + " · " + (hasWatermark() ? "வாட்டர்மார்க் உள்ளது" : "வாட்டர்மார்க் இல்லை");
-    renderPreview($("share-status"), 450, 800, false, true);
-    renderPreview($("share-post"), 400, 500, false, true);
-    renderPreview($("share-facebook"), 764, 400, true, true);
+    var t = currentTpl(), dims = currentDims();
+    $("preview-caption").textContent = "நேரடி 3D முன்னோட்டம் · " + t.name + " · " + dims.w + "×" + dims.h + " · " + (hasWatermark() ? "வாட்டர்மார்க் உள்ளது" : "வாட்டர்மார்க் இல்லை");
     var st = $("plan-status");
-    if (st) st.textContent = t.paid ? (state.premium ? "கட்டண டெம்ப்ளேட், வாட்டர்மார்க் இல்லை" : "கட்டண டெம்ப்ளேட்டின் மாதிரி, வாட்டர்மார்க்குடன்") : "இலவச டெம்ப்ளேட், வாட்டர்மார்க்குடன்";
+    if (st) st.textContent = t.paid ? (state.premium ? "கட்டண 3D டெம்ப்ளேட், வாட்டர்மார்க் இல்லை" : "கட்டண 3D டெம்ப்ளேட்டின் மாதிரி, வாட்டர்மார்க்குடன்") : "இலவச 3D டெம்ப்ளேட், வாட்டர்மார்க்குடன்";
   }
 
-  var lastUrl = null;
-  function download() {
-    var size = SIZES.filter(function (z) { return z.id === state.size; })[0] || SIZES[0];
-    var note = $("download-note");
-    note.textContent = "படம் தயாராகிறது...";
-    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    ready.then(function () { return renderCardPng(size); }).then(function (blob) {
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      var url = URL.createObjectURL(blob);
-      lastUrl = url;
-      var name = "wishora-" + currentOcc().id + "-" + size.w + "x" + size.h + ".png";
-      var a = document.createElement("a");
-      a.href = url; a.download = name; a.rel = "noopener";
-      document.body.appendChild(a); a.click(); a.remove();
-      var img = $("download-img");
-      img.src = url; img.hidden = false;
-      var link = $("download-link");
-      link.href = url; link.download = name; link.hidden = false;
-      link.textContent = "மீண்டும் பதிவிறக்கு: " + name;
-      note.textContent = "படம் தயார்: " + name + " (" + Math.round(blob.size / 1024) + " KB). பதிவிறக்கம் தொடங்கவில்லை என்றால், கீழே உள்ள படத்தை நீண்ட நேரம் அழுத்தி (மொபைல்) அல்லது வலது கிளிக் செய்து (கணினி) சேமிக்கவும்.";
-      window.__wishoraLastDownload = { name: name, size: blob.size, w: size.w, h: size.h };
-    }).catch(function () {
-      note.textContent = "படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
-    });
+  function init3DTilt() {
+    var stage = $("stage-3d"), card = $("stage-card");
+    if (!stage || !card) return;
+    function setTilt(cx, cy) {
+      var rect = stage.getBoundingClientRect();
+      var nx = ((cx - rect.left) / rect.width - 0.5) * 2;
+      var ny = ((cy - rect.top) / rect.height - 0.5) * 2;
+      tiltY = Math.max(-12, Math.min(12, nx * 10));
+      tiltX = Math.max(-10, Math.min(10, -ny * 8));
+      card.style.transform = "rotateX(" + tiltX.toFixed(1) + "deg) rotateY(" + tiltY.toFixed(1) + "deg)";
+    }
+    stage.addEventListener("pointermove", function (e) { setTilt(e.clientX, e.clientY); });
+    stage.addEventListener("pointerleave", function () { card.style.transform = "rotateX(0deg) rotateY(0deg)"; });
   }
 
   function init() {
@@ -500,26 +1192,31 @@
       state.to = DEFAULTS[ps].to; state.from = DEFAULTS[ps].from; state.when = DEFAULTS[ps].when; state.place = DEFAULTS[ps].place;
       if (po) state.occ[ps] = po;
       if (pp) state.photo = pp;
+      state.track = ps === "invite" ? "wedding" : ps === "festival" ? "festive" : "celebration";
     }
-    $("occasion").addEventListener("change", function (e) { state.occ[state.section] = e.target.value; update(); });
-    $("to").addEventListener("input", function (e) { state.to = e.target.value; update(); });
-    $("from").addEventListener("input", function (e) { state.from = e.target.value; update(); });
-    $("when").addEventListener("input", function (e) { state.when = e.target.value; update(); });
-    $("place").addEventListener("input", function (e) { state.place = e.target.value; update(); });
-    $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; update(); });
+    $("occasion").addEventListener("change", function (e) { state.occ[state.section] = e.target.value; stageStart = performance.now(); update(); });
+    $("to").addEventListener("input", function (e) { state.to = e.target.value; });
+    $("from").addEventListener("input", function (e) { state.from = e.target.value; });
+    $("when").addEventListener("input", function (e) { state.when = e.target.value; });
+    $("place").addEventListener("input", function (e) { state.place = e.target.value; });
+    $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; });
     $("reset-message").addEventListener("click", function () { delete state.messages[msgKey()]; update(); });
     $("photo-file").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = "படக் கோப்பை மட்டும் தேர்ந்தெடுக்கவும்."; return; }
       var reader = new FileReader();
-      reader.onload = function () { if (typeof reader.result === "string") { state.upload = reader.result; update(); } };
+      reader.onload = function () { if (typeof reader.result === "string") { state.upload = reader.result; ensurePhotoLoaded(); update(); } };
       reader.onerror = function () { $("photo-note").textContent = "புகைப்படத்தைத் திறக்க முடியவில்லை. மாதிரி புகைப்படத்தைத் தேர்வு செய்யலாம்."; };
       reader.readAsDataURL(f);
     });
-    $("motion").addEventListener("change", function (e) { state.motion = e.target.checked; update(); });
     $("premium").addEventListener("change", function (e) { state.premium = e.target.checked; update(); });
-    $("download-btn").addEventListener("click", download);
+    $("play-3d-btn").addEventListener("click", playLiveWithAudio);
+    $("stop-audio-btn").addEventListener("click", stopLiveAudio);
+    $("download-png-btn").addEventListener("click", downloadPng);
+    $("download-video-btn").addEventListener("click", downloadVideo);
+    if ($("ai-btn")) $("ai-btn").addEventListener("click", generateAiMessage);
+
     Array.prototype.forEach.call(document.querySelectorAll("[data-choose-section]"), function (btn) {
       btn.addEventListener("click", function () {
         chooseOccasion(btn.getAttribute("data-choose-section"), btn.getAttribute("data-choose-occasion"), btn.getAttribute("data-choose-photo"));
@@ -527,7 +1224,11 @@
         if (m) m.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+
+    init3DTilt();
+    ensurePhotoLoaded();
     update();
+    startLoop();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

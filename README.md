@@ -1,11 +1,10 @@
 # Wishora
 
-Wishora is a Tamil greetings and invitations website by JMR Apps. It runs in the browser, with nothing to install.
+Wishora is a Tamil 3D greetings and digital invitations website by JMR Apps. It runs directly in a phone or desktop browser, with nothing to install.
 
-- Festival greetings (Pongal, New Year, Diwali, Christmas, Eid, and more), invitations (wedding, engagement, birthday party, housewarming, naming ceremony), birthday wishes and wedding anniversary wishes.
-- Enter names and a message, add a photo, choose a template, preview, and download the card as a PNG in Instagram 4:5, WhatsApp Status 9:16, square 1:1 or Facebook 1.91:1 sizes.
-- Photos and text stay in the visitor's browser and are not uploaded.
-- Occasion pages for search: Pongal, New Year, Diwali, wedding invitation, housewarming invitation, birthday wishes, anniversary wishes. See sitemap.xml and robots.txt.
-- Free templates and a paid-upgrade preview. The ₹49/month price is an example only; there are no payments.
-
-Static site hosted on GitHub Pages.
+- **3D animated invitations:** 3D opening luxury gold envelope, 3D velvet curtain reveal, rotating 3D gold mandala, tumbling 3D petals, gold shimmer light sweeps, and interactive 3D tilt.
+- **Original audio & video export:** Synthesized Web Audio music (wedding, festive, celebration) with live playback and direct 3D video + audio download.
+- **HD (1080p) and 4K Ultra HD (2160p) export:** Download still PNGs or 3D animated videos in 9:16, 4:5, 1:1, or 16:9.
+- **AI Tamil message generator:** Connected to Cloudflare Workers AI via a serverless proxy (no API keys in this repo).
+- **SEO occasion pages:** Separate pages for wedding invitations, Pongal, New Year, Diwali, housewarming, birthday, and anniversary wishes, plus sitemap.xml and robots.txt.
+- **Privacy & pricing:** Visitor photos stay in the browser. ₹49/month is an example price only; no real payments.
