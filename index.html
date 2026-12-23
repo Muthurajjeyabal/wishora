@@ -421,6 +421,10 @@
           <div class="lbl" data-i18n="dlFormat">3. வீடியோ வகை</div>
           <div class="chips" id="video-formats"></div>
         </div>
+        <div>
+          <div class="lbl" data-i18n="dlDuration">வீடியோ நீளம்</div>
+          <div class="chips" id="durations" role="group"></div>
+        </div>
         <div class="caption" id="download-summary" style="text-align:left"></div>
         <div class="dl-choice">
           <div class="lbl" data-i18n="dlImage">படம்</div>
@@ -430,6 +434,12 @@
           <div class="lbl" data-i18n="dlVideo">வீடியோ</div>
           <button type="button" class="btn video" id="download-video-btn">🎬 வீடியோ + இசை</button>
         </div>
+        <div class="dl-choice">
+          <div class="lbl" data-i18n="dlGif">GIF (ஒலியில்லா அனிமேஷன்)</div>
+          <button type="button" class="btn gif" id="download-gif-btn">🎞 GIF அனிமேஷன்</button>
+        </div>
+        <a id="download-gif-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
+        <img id="download-gif-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய GIF அனிமேஷன்" hidden>
         <div class="caption" id="download-note" style="text-align:left"></div>
         <a id="download-video-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
         <video id="download-video" controls playsinline hidden></video>

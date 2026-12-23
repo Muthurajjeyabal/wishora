@@ -152,6 +152,7 @@
     ratio: "status",
     quality: "hd",
     videoFormat: "auto",
+    duration: 10,
     text: { font: "default", scale: 1, title: "", names: "", message: "" },
     crop: { zoom: 1, x: 0, y: 0 },
     lang: "ta",
@@ -1414,22 +1415,134 @@
     });
   }
 
+
+  /* ---------- Export duration (10 / 15 / 30 s) + busy state ---------- */
+  var DURATIONS = [10, 15, 30];
+  function exportDuration() { return DURATIONS.indexOf(state.duration) >= 0 ? state.duration : 10; }
+  var gifBusy = false;
+  function setExportBusy(on) {
+    ["download-png-btn", "download-video-btn", "download-gif-btn"].forEach(function (id) {
+      var b = $(id); if (b) b.disabled = !!on;
+    });
+  }
+
+  /* ---------- Animated GIF export (no audio, phone-friendly size) ---------- */
+  var lastGifUrl = null, lastGifBlob = null, lastGifName = "";
+  var gifEncPromise = null;
+  function loadGifEncoder() {
+    if (window.gifenc) return Promise.resolve(window.gifenc);
+    if (gifEncPromise) return gifEncPromise;
+    gifEncPromise = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = "assets/gifenc.js";
+      sc.onload = function () { window.gifenc ? resolve(window.gifenc) : reject(new Error("gifenc missing")); };
+      sc.onerror = function () { gifEncPromise = null; reject(new Error("gifenc load failed")); };
+      document.head.appendChild(sc);
+    });
+    return gifEncPromise;
+  }
+  function gifDims() {
+    var r = currentRatio();
+    var long = 400;
+    var hw = r.hd[1] / r.hd[0];
+    if (hw >= 1) { var h = long, w = Math.round(long / hw); return { w: w - (w % 2), h: h, wide: r.wide }; }
+    var w2 = long, h2 = Math.round(long * hw);
+    return { w: w2, h: h2 - (h2 % 2), wide: r.wide };
+  }
+  function triggerDownload(url, name) {
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function downloadGif() {
+    if (recording || gifBusy) return;
+    gifBusy = true;
+    setExportBusy(true);
+    var note = $("download-note");
+    var dims = gifDims();
+    var durSec = exportDuration();
+    var fps = 8;
+    var frames = Math.round(durSec * fps);
+    var delayCs = Math.round(100 / fps); // GIF delay is in 1/100 s
+    note.textContent = tr("gifBusy") + " " + durSec + " " + tr("sec") + " · 0%";
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    Promise.all([ready, ensurePhotoLoaded(), loadGifEncoder()]).then(function (res) {
+      var photoImg = res[1], G = res[2];
+      var canvas = document.createElement("canvas");
+      canvas.width = dims.w; canvas.height = dims.h;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      // One shared palette (sampled from frames across the clip) keeps colours stable and the file small.
+      var samples = [];
+      var sampleCount = Math.min(6, frames);
+      for (var si = 0; si < sampleCount; si++) {
+        var ts = (frames > 1 ? (si / (sampleCount - 1)) : 0) * (durSec - 1 / fps);
+        renderFrame(ctx, dims.w, dims.h, ts, photoImg, dims.wide, false);
+        samples.push(ctx.getImageData(0, 0, dims.w, dims.h).data);
+      }
+      var merged = new Uint8Array(samples.length * dims.w * dims.h * 4);
+      samples.forEach(function (d, i) { merged.set(d, i * d.length); });
+      var palette = G.quantize(merged, 128, { format: "rgb565" });
+      samples = null; merged = null;
+      var gif = G.GIFEncoder();
+      var i = 0;
+      return new Promise(function (resolve, reject) {
+        function step() {
+          try {
+            var budget = performance.now() + 40;
+            while (i < frames && performance.now() < budget) {
+              var t = i / fps;
+              renderFrame(ctx, dims.w, dims.h, t, photoImg, dims.wide, false);
+              var data = ctx.getImageData(0, 0, dims.w, dims.h).data;
+              var index = G.applyPalette(data, palette, "rgb565");
+              gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
+              i++;
+            }
+            note.textContent = tr("gifBusy") + " " + durSec + " " + tr("sec") + " · " + Math.round((i / frames) * 100) + "%";
+            if (i < frames) { setTimeout(step, 0); return; }
+            gif.finish();
+            resolve(new Blob([gif.bytes()], { type: "image/gif" }));
+          } catch (e) { reject(e); }
+        }
+        step();
+      });
+    }).then(function (blob) {
+      if (lastGifUrl) URL.revokeObjectURL(lastGifUrl);
+      var url = URL.createObjectURL(blob);
+      lastGifUrl = url;
+      var name = "wishora-gif-" + currentOcc().id + "-" + durSec + "s-" + dims.w + "x" + dims.h + ".gif";
+      triggerDownload(url, name);
+      var img = $("download-gif-img");
+      if (img) { img.src = url; img.hidden = false; }
+      var link = $("download-gif-link");
+      if (link) { link.href = url; link.download = name; link.hidden = false; link.textContent = tr("gifAgain") + ": " + name; }
+      var kb = blob.size / 1024;
+      note.textContent = tr("gifReady") + ": " + name + " (" + dims.w + "×" + dims.h + ", " + (kb > 1024 ? (kb / 1024).toFixed(1) + " MB" : Math.round(kb) + " KB") + ")";
+      window.__wishoraLastGif = { name: name, w: dims.w, h: dims.h, bytes: blob.size, seconds: durSec, fps: fps, frames: frames };
+      lastGifBlob = blob; lastGifName = name; lastKind = "gif";
+    }).catch(function () {
+      note.textContent = tr("gifFail");
+    }).then(function () {
+      gifBusy = false;
+      setExportBusy(false);
+    });
+  }
+
   /* ---------- HD / 4K 3D Video with Audio Download ---------- */
   var lastVidUrl = null;
   var recording = false;
   function downloadVideo() {
-    if (recording) return;
+    if (recording || gifBusy) return;
     if (typeof MediaRecorder === "undefined") {
       $("download-note").textContent = "இந்த உலாவியில் வீடியோ பதிவு வசதி இல்லை. PNG படத்தைப் பதிவிறக்கலாம்.";
       return;
     }
     recording = true;
     var btn = $("download-video-btn");
-    btn.disabled = true;
+    setExportBusy(true);
     var dims = currentDims();
-    var durSec = 8.0;
+    var durSec = exportDuration();
     var note = $("download-note");
-    note.textContent = "3D வீடியோ & இசை (" + dims.w + "×" + dims.h + ") பதிவாகிறது... 0%";
+    note.textContent = tr("vidBusy") + " " + durSec + " " + tr("sec") + " · " + dims.w + "×" + dims.h + " · 0%";
 
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
@@ -1441,7 +1554,7 @@
       var ctx = canvas.getContext("2d");
       renderFrame(ctx, dims.w, dims.h, 0, photoImg, dims.wide, false);
 
-      var fps = state.quality === "4k" ? 20 : 25;
+      var fps = state.quality === "4k" ? (durSec >= 30 ? 15 : 20) : 24;
       var stream = canvas.captureStream(0);
       var vTrack = stream.getVideoTracks()[0];
       var audioCtx = null;
@@ -1481,7 +1594,7 @@
       var mime = want === "mp4" ? (mp4Ok || webmOk) : (webmOk || mp4Ok);
       if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4")) mime = "video/mp4";
       var recOpts = {
-        videoBitsPerSecond: state.quality === "4k" ? 14000000 : 6000000,
+        videoBitsPerSecond: state.quality === "4k" ? (durSec >= 30 ? 8000000 : 12000000) : (durSec >= 30 ? 4500000 : 6000000),
         audioBitsPerSecond: 128000
       };
       if (mime) recOpts.mimeType = mime;
@@ -1494,7 +1607,7 @@
         if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
         if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
         recording = false;
-        btn.disabled = false;
+        setExportBusy(false);
       }
 
       recorder.onstop = function () {
@@ -1505,7 +1618,7 @@
         if (lastVidUrl) URL.revokeObjectURL(lastVidUrl);
         var url = URL.createObjectURL(blob);
         lastVidUrl = url;
-        var name = "wishora-3d-" + currentOcc().id + "-" + state.quality + "-" + dims.w + "x" + dims.h + "." + ext;
+        var name = "wishora-3d-" + currentOcc().id + "-" + durSec + "s-" + state.quality + "-" + dims.w + "x" + dims.h + "." + ext;
         var a = document.createElement("a");
         a.href = url; a.download = name; a.rel = "noopener";
         document.body.appendChild(a); a.click(); a.remove();
@@ -1516,8 +1629,8 @@
         vlink.href = url; vlink.download = name; vlink.hidden = false;
         vlink.textContent = "⬇ " + (ext === "mp4" ? "MP4" : "WebM") + " வீடியோவை மீண்டும் பதிவிறக்கு: " + name;
         var fmtLabel = ext === "mp4" ? "MP4" : "WebM";
-        note.textContent = "3D வீடியோ + இசை தயார் (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.";
-        window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: blobType };
+        note.textContent = tr("vidReady") + " · " + durSec + " " + tr("sec") + " (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.";
+        window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: blobType, seconds: durSec };
         lastVidBlob = blob; lastVidName = name; lastKind = "video";
       };
 
@@ -1528,7 +1641,7 @@
         var elapsed = (performance.now() - t0) / 1000;
         var tClamped = Math.min(elapsed, durSec);
         var pct = Math.min(100, Math.round((tClamped / durSec) * 100));
-        note.textContent = "3D வீடியோ & இசை (" + dims.w + "×" + dims.h + ") பதிவாகிறது... " + pct + "%";
+        note.textContent = tr("vidBusy") + " " + durSec + " " + tr("sec") + " · " + dims.w + "×" + dims.h + " · " + pct + "%";
         renderFrame(ctx, dims.w, dims.h, tClamped, photoImg, dims.wide, false);
         if (vTrack && typeof vTrack.requestFrame === "function") vTrack.requestFrame();
         if (elapsed >= durSec) {
@@ -1539,7 +1652,7 @@
     }).catch(function () {
       note.textContent = "வீடியோவை உருவாக்க முடியவில்லை. HD அளவில் மீண்டும் முயற்சிக்கவும்.";
       recording = false;
-      btn.disabled = false;
+      setExportBusy(false);
     });
   }
 
@@ -2364,8 +2477,19 @@
     var vb = $("download-video-btn");
     if (vb) {
       var fmt = state.videoFormat === "webm" ? "WebM" : (mp4ok && state.videoFormat !== "webm" ? "MP4" : "WebM");
-      vb.textContent = "🎬 வீடியோ + இசை · " + fmt + " · " + q + " " + dims.w + "×" + dims.h;
+      vb.textContent = "🎬 வீடியோ + இசை · " + exportDuration() + " " + tr("sec") + " · " + fmt + " · " + q + " " + dims.w + "×" + dims.h;
     }
+    var dz = $("durations");
+    if (dz) {
+      dz.innerHTML = "";
+      DURATIONS.forEach(function (d) {
+        var b = chipButton(d + " " + tr("sec"), exportDuration() === d, function () { state.duration = d; update(); });
+        b.setAttribute("data-duration", String(d));
+        dz.appendChild(b);
+      });
+    }
+    var gb = $("download-gif-btn");
+    if (gb) { var gd = gifDims(); gb.textContent = tr("gifBtn") + " · " + exportDuration() + " " + tr("sec") + " · " + gd.w + "×" + gd.h; }
     var sum = $("download-summary");
     if (sum) sum.textContent = "தேர்வு: " + q + " · " + dims.w + "×" + dims.h + " · " + (state.track === "none" ? "இசை இல்லை" : "சொந்த இசையுடன்");
   }
@@ -2623,6 +2747,7 @@
     $("stop-audio-btn").addEventListener("click", stopLiveAudio);
     $("download-png-btn").addEventListener("click", downloadPng);
     $("download-video-btn").addEventListener("click", downloadVideo);
+    if ($("download-gif-btn")) $("download-gif-btn").addEventListener("click", downloadGif);
     if ($("ai-btn")) $("ai-btn").addEventListener("click", generateAiMessage);
     if ($("ai-design-btn")) $("ai-design-btn").addEventListener("click", generateAiDesign);
     if ($("ai-design-undo")) $("ai-design-undo").addEventListener("click", undoAiDesign);
@@ -2697,8 +2822,10 @@
   window.WishoraExport = {
     latest: function () {
       if (lastKind === "video" && lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
+      if (lastKind === "gif" && lastGifBlob) return { blob: lastGifBlob, name: lastGifName, kind: "gif" };
       if (lastPngBlob) return { blob: lastPngBlob, name: lastPngName, kind: "png" };
       if (lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
+      if (lastGifBlob) return { blob: lastGifBlob, name: lastGifName, kind: "gif" };
       return null;
     },
     makePng: function () {

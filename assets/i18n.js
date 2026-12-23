@@ -1754,6 +1754,32 @@
     Object.keys(SHARE_UI[lg]).forEach(function (k) { UI[lg][k] = SHARE_UI[lg][k]; });
   });
 
+  /* ===== GIF export + video duration labels (6 languages) ===== */
+  var EXPORT_UI = {
+    ta: { dlDuration: "வீடியோ நீளம்", dlGif: "GIF (ஒலியில்லா அனிமேஷன்)", gifBtn: "🎞 GIF அனிமேஷன்", sec: "வினாடி",
+          gifBusy: "GIF தயாராகிறது…", gifReady: "GIF தயார்", gifAgain: "⬇ GIF மீண்டும் பதிவிறக்கு", gifFail: "GIF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+          vidBusy: "3D வீடியோ & இசை பதிவாகிறது…", vidReady: "3D வீடியோ + இசை தயார்", exporting: "ஏற்றுமதி நடக்கிறது…" },
+    en: { dlDuration: "Video length", dlGif: "GIF (animation, no sound)", gifBtn: "🎞 Animated GIF", sec: "sec",
+          gifBusy: "Making GIF…", gifReady: "GIF ready", gifAgain: "⬇ Download GIF again", gifFail: "Could not make the GIF. Please try again.",
+          vidBusy: "Recording 3D video & music…", vidReady: "3D video + music ready", exporting: "Export in progress…" },
+    hi: { dlDuration: "वीडियो अवधि", dlGif: "GIF (एनिमेशन, बिना आवाज़)", gifBtn: "🎞 GIF एनिमेशन", sec: "सेकंड",
+          gifBusy: "GIF बन रहा है…", gifReady: "GIF तैयार", gifAgain: "⬇ GIF फिर से डाउनलोड करें", gifFail: "GIF नहीं बन सका। फिर से कोशिश करें।",
+          vidBusy: "3D वीडियो और संगीत रिकॉर्ड हो रहा है…", vidReady: "3D वीडियो + संगीत तैयार", exporting: "एक्सपोर्ट चल रहा है…" },
+    te: { dlDuration: "వీడియో నిడివి", dlGif: "GIF (యానిమేషన్, శబ్దం లేదు)", gifBtn: "🎞 GIF యానిమేషన్", sec: "సెకన్లు",
+          gifBusy: "GIF తయారవుతోంది…", gifReady: "GIF సిద్ధం", gifAgain: "⬇ GIF మళ్లీ డౌన్‌లోడ్ చేయండి", gifFail: "GIF తయారు చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి.",
+          vidBusy: "3D వీడియో & సంగీతం రికార్డ్ అవుతోంది…", vidReady: "3D వీడియో + సంగీతం సిద్ధం", exporting: "ఎగుమతి జరుగుతోంది…" },
+    ml: { dlDuration: "വീഡിയോ ദൈർഘ്യം", dlGif: "GIF (ആനിമേഷൻ, ശബ്ദമില്ല)", gifBtn: "🎞 GIF ആനിമേഷൻ", sec: "സെക്കൻഡ്",
+          gifBusy: "GIF തയ്യാറാക്കുന്നു…", gifReady: "GIF തയ്യാർ", gifAgain: "⬇ GIF വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക", gifFail: "GIF ഉണ്ടാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+          vidBusy: "3D വീഡിയോയും സംഗീതവും റെക്കോർഡ് ചെയ്യുന്നു…", vidReady: "3D വീഡിയോ + സംഗീതം തയ്യാർ", exporting: "എക്സ്പോർട്ട് നടക്കുന്നു…" },
+    kn: { dlDuration: "ವೀಡಿಯೊ ಅವಧಿ", dlGif: "GIF (ಅನಿಮೇಷನ್, ಧ್ವನಿ ಇಲ್ಲ)", gifBtn: "🎞 GIF ಅನಿಮೇಷನ್", sec: "ಸೆಕೆಂಡ್",
+          gifBusy: "GIF ಸಿದ್ಧವಾಗುತ್ತಿದೆ…", gifReady: "GIF ಸಿದ್ಧ", gifAgain: "⬇ GIF ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ", gifFail: "GIF ಮಾಡಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          vidBusy: "3D ವೀಡಿಯೊ ಮತ್ತು ಸಂಗೀತ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ…", vidReady: "3D ವೀಡಿಯೊ + ಸಂಗೀತ ಸಿದ್ಧ", exporting: "ರಫ್ತು ನಡೆಯುತ್ತಿದೆ…" }
+  };
+  Object.keys(EXPORT_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(EXPORT_UI[lg]).forEach(function (k) { UI[lg][k] = EXPORT_UI[lg][k]; });
+  });
+
   Object.keys(MENU_UI).forEach(function (lg) {
     if (!UI[lg]) UI[lg] = {};
     Object.keys(MENU_UI[lg]).forEach(function (k) { UI[lg][k] = MENU_UI[lg][k]; });

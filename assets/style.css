@@ -870,3 +870,13 @@ footer.site { padding: 18px 0 24px; text-align: center; font-size: 13px; }
 .wa-link-btn:hover { border-color: var(--gold); }
 .wa-footer { text-align: center; padding: 8px 16px 16px; }
 .wa-footer .wa-link-btn { display: inline-block; }
+
+/* GIF export + video duration */
+.btn.gif {
+  background: linear-gradient(135deg, #6d3bd1, #3b1d86);
+  color: #fff6df; border-color: var(--gold); font-weight: 700;
+}
+#download-gif-img { display: block; max-width: 220px; width: 100%; margin: 6px auto 0; border-radius: 10px; border: 1px solid var(--border); }
+#download-gif-img[hidden] { display: none; }
+/* Keep empty preview image/video hidden until a file is generated (display:block above overrode [hidden]) */
+.download-box img[hidden], .download-box video[hidden] { display: none !important; }
