@@ -112,8 +112,8 @@
     { id: "4k", label: "4K Ultra HD (2160p)" }
   ];
 
-  var FONT_SERIF = '"Noto Serif Tamil", "Noto Sans Tamil", "Catamaran", Georgia, serif';
-  var FONT_SANS = '"Noto Sans Tamil", "Catamaran", "Hind Madurai", system-ui, sans-serif';
+  var FONT_SERIF = '"Noto Serif Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", "Noto Sans Tamil", "Catamaran", Georgia, serif';
+  var FONT_SANS = '"Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", "Catamaran", "Hind Madurai", system-ui, sans-serif';
 
   var state = {
     section: "invite",
@@ -136,7 +136,15 @@
     quality: "hd",
     videoFormat: "auto",
     text: { font: "default", scale: 1, title: "", names: "", message: "" },
-    crop: { zoom: 1, x: 0, y: 0 }
+    crop: { zoom: 1, x: 0, y: 0 },
+    lang: "ta",
+    aiLang: "ta",
+    uploadOriginal: null,
+    bgRemoved: false,
+    bgMethod: "",
+    bgSensitivity: 50,
+    bgHalo: true,
+    prevDesign: null
   };
 
   var TEXT_FONTS = [
@@ -175,10 +183,16 @@
   var liveAudioTimer = null;
 
   function $(id) { return document.getElementById(id); }
+  function tr(key) { return window.WishoraI18n ? window.WishoraI18n.t(state.lang, key) : key; }
+  function trLbl(group, id, fallback) { return window.WishoraI18n ? window.WishoraI18n.label(state.lang, group, id, fallback) : fallback; }
+  function currentDefaults(sec) {
+    return window.WishoraI18n ? window.WishoraI18n.defaultsFor(state.lang, sec) : DEFAULTS[sec];
+  }
   function currentOcc() {
     var list = OCCASIONS[state.section];
-    for (var i = 0; i < list.length; i++) if (list[i].id === state.occ[state.section]) return list[i];
-    return list[0];
+    var found = list[0];
+    for (var i = 0; i < list.length; i++) if (list[i].id === state.occ[state.section]) { found = list[i]; break; }
+    return window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, found) : found;
   }
   function currentTpl() {
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === state.template) return TEMPLATES[i];
@@ -193,7 +207,7 @@
     var pair = state.quality === "4k" ? r.k4 : r.hd;
     return { w: pair[0], h: pair[1], wide: r.wide };
   }
-  function msgKey() { return state.section + ":" + currentOcc().id; }
+  function msgKey() { return state.lang + ":" + state.section + ":" + currentOcc().id; }
   function currentMessage() {
     var k = msgKey();
     return Object.prototype.hasOwnProperty.call(state.messages, k) ? state.messages[k] : currentOcc().message;
@@ -284,6 +298,14 @@
     var oy = Math.max(-maxY, Math.min(maxY, (crop.y || 0) * 2 * r));
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    if (state.bgRemoved && state.bgHalo && img === cachedPhotoImg) {
+      var aura = ctx.createRadialGradient(cx, cy - r * 0.1, r * 0.1, cx, cy, r * 1.05);
+      aura.addColorStop(0, "rgba(250, 225, 156, 0.45)");
+      aura.addColorStop(0.65, "rgba(194, 142, 50, 0.22)");
+      aura.addColorStop(1, "rgba(18, 12, 24, 0.35)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
     ctx.drawImage(img, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
     ctx.restore();
   }
@@ -1447,20 +1469,48 @@
   }
 
   /* ---------- Real AI Message Generator (Cloudflare Workers AI) ---------- */
+  function renderAiChoices(messages, activeIdx) {
+    var box = $("ai-results");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!messages || !messages.length) return;
+    messages.forEach(function (m, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ai-choice";
+      b.setAttribute("aria-pressed", idx === activeIdx ? "true" : "false");
+      var sm = document.createElement("small");
+      sm.textContent = tr("aiChoiceLabel") + " " + (idx + 1);
+      b.appendChild(sm);
+      b.appendChild(document.createTextNode(m));
+      b.addEventListener("click", function () {
+        state.messages[msgKey()] = m;
+        $("message").value = m;
+        renderAiChoices(messages, idx);
+        stageStart = performance.now();
+      });
+      box.appendChild(b);
+    });
+  }
+
   function generateAiMessage() {
     var btn = $("ai-btn");
     var status = $("ai-status");
     btn.disabled = true;
-    status.textContent = "AI உங்கள் தமிழ் செய்தியை எழுதுகிறது...";
+    status.textContent = tr("aiWriterLoading");
     var payload = {
+      action: "greeting",
+      lang: state.aiLang || state.lang,
       section: state.section,
       occasion: currentOcc().label,
+      occasionId: currentOcc().id,
       to: state.to,
       from: state.from,
       when: state.when,
       place: state.place,
       tone: state.aiTone,
-      hint: ($("ai-hint") ? $("ai-hint").value : "")
+      hint: ($("ai-hint") ? $("ai-hint").value : ""),
+      count: 3
     };
     fetch(AI_ENDPOINT, {
       method: "POST",
@@ -1470,19 +1520,188 @@
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (data) {
-      if (data && data.message) {
-        state.messages[msgKey()] = data.message;
-        $("message").value = data.message;
-        status.textContent = "AI செய்தி உருவாக்கப்பட்டது. விரும்பினால் திருத்திக்கொள்ளலாம்.";
+      var list = (data && Array.isArray(data.messages) && data.messages.length)
+        ? data.messages
+        : (data && data.message ? [data.message] : []);
+      if (list.length) {
+        state.messages[msgKey()] = list[0];
+        $("message").value = list[0];
+        renderAiChoices(list, 0);
+        status.textContent = tr("aiWriterDone");
+        stageStart = performance.now();
         window.__wishoraLastAi = data;
       } else {
         throw new Error("Empty AI response");
       }
     }).catch(function () {
-      status.textContent = "இப்போது AI சேவையைத் தொடர்புகொள்ள முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.";
+      status.textContent = tr("aiWriterErr");
     }).finally(function () {
       btn.disabled = false;
     });
+  }
+
+  function renderAiDesignCard(sug) {
+    var card = $("ai-design-card");
+    if (!card) return;
+    if (!sug) { card.hidden = true; card.innerHTML = ""; return; }
+    card.hidden = false;
+    var tplObj = TEMPLATES.filter(function (x) { return x.id === sug.template; })[0] || TEMPLATES[0];
+    var revObj = REVEALS.filter(function (x) { return x.id === sug.reveal; })[0] || REVEALS[0];
+    var fxObj = LETTER_FX.filter(function (x) { return x.id === sug.letterFx; })[0] || LETTER_FX[0];
+    var camObj = CAMERA_FX.filter(function (x) { return x.id === sug.cameraFx; })[0] || CAMERA_FX[0];
+    var trkObj = TRACKS.filter(function (x) { return x.id === sug.track; })[0] || TRACKS[0];
+    var cols = sug.colors || {};
+    card.innerHTML =
+      (sug.reason ? '<div class="ai-design-reason">✨ ' + sug.reason.replace(/</g, "&lt;") + "</div>" : "") +
+      '<div class="ai-design-pills">' +
+        '<span class="ai-design-pill">' + tr("aiDesignTpl") + ": " + trLbl("templates", tplObj.id, tplObj.name) + "</span>" +
+        '<span class="ai-design-pill">' + tr("aiDesignReveal") + ": " + trLbl("reveals", revObj.id, revObj.label) + "</span>" +
+        '<span class="ai-design-pill">' + tr("aiDesignFx") + ": " + trLbl("letterFx", fxObj.id, fxObj.label) + "</span>" +
+        '<span class="ai-design-pill">' + tr("aiDesignCam") + ": " + trLbl("cameraFx", camObj.id, camObj.label) + "</span>" +
+        '<span class="ai-design-pill">' + tr("aiDesignMusic") + ": " + trLbl("tracks", trkObj.id, trkObj.label) + "</span>" +
+        '<span class="ai-design-pill">' + tr("aiDesignColors") +
+          '<i class="ai-color-dot" style="background:' + (cols.title || "#fae19c") + '"></i>' +
+          '<i class="ai-color-dot" style="background:' + (cols.names || "#ffffff") + '"></i>' +
+          '<i class="ai-color-dot" style="background:' + (cols.message || "#fff1c9") + '"></i>' +
+        "</span>" +
+      "</div>";
+  }
+
+  function generateAiDesign() {
+    var btn = $("ai-design-btn");
+    var status = $("ai-design-status");
+    if (!btn || !status) return;
+    btn.disabled = true;
+    status.textContent = tr("aiDesignLoading");
+    var payload = {
+      action: "design",
+      lang: state.lang,
+      section: state.section,
+      occasion: currentOcc().label,
+      occasionId: currentOcc().id,
+      to: state.to,
+      hint: ($("ai-design-hint") ? $("ai-design-hint").value : ""),
+      templates: TEMPLATES.map(function (x) { return x.id; }),
+      reveals: REVEALS.map(function (x) { return x.id; }),
+      letterFx: LETTER_FX.map(function (x) { return x.id; }),
+      cameraFx: CAMERA_FX.map(function (x) { return x.id; }),
+      tracks: TRACKS.map(function (x) { return x.id; }),
+      colors: TEXT_COLORS.filter(function (x) { return !!x.id; }).map(function (x) { return x.id; })
+    };
+    fetch(AI_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (data) {
+      var sug = data && data.suggestion;
+      if (!sug || !sug.template) throw new Error("Invalid design suggestion");
+      state.prevDesign = {
+        template: state.template,
+        reveal: state.reveal,
+        letterFx: state.letterFx,
+        cameraFx: state.cameraFx,
+        track: state.track,
+        text: JSON.parse(JSON.stringify(state.text))
+      };
+      state.template = sug.template;
+      state.reveal = sug.reveal || state.reveal;
+      state.letterFx = sug.letterFx || state.letterFx;
+      state.cameraFx = sug.cameraFx || state.cameraFx;
+      state.track = sug.track || state.track;
+      if (sug.colors) {
+        state.text.title = sug.colors.title || "";
+        state.text.names = sug.colors.names || "";
+        state.text.message = sug.colors.message || "";
+      }
+      stageStart = performance.now();
+      renderAiDesignCard(sug);
+      if ($("ai-design-undo")) $("ai-design-undo").hidden = false;
+      status.textContent = tr("aiDesignDone");
+      window.__wishoraLastDesign = data;
+      update();
+    }).catch(function () {
+      status.textContent = tr("aiDesignErr");
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  }
+
+  function undoAiDesign() {
+    if (!state.prevDesign) return;
+    var p = state.prevDesign;
+    state.template = p.template;
+    state.reveal = p.reveal;
+    state.letterFx = p.letterFx;
+    state.cameraFx = p.cameraFx;
+    state.track = p.track;
+    state.text = p.text;
+    state.prevDesign = null;
+    if ($("ai-design-undo")) $("ai-design-undo").hidden = true;
+    renderAiDesignCard(null);
+    stageStart = performance.now();
+    update();
+  }
+
+  function runBgRemove(mode) {
+    if (!state.uploadOriginal || !window.WishoraBgRemover) return;
+    var status = $("bg-status");
+    var aiBtn = $("bg-remove-ai-btn");
+    var colBtn = $("bg-remove-color-btn");
+    if (aiBtn) aiBtn.disabled = true;
+    if (colBtn) colBtn.disabled = true;
+    if (status) status.textContent = mode === "color" ? tr("bgWorkingColor") : tr("bgWorkingAi");
+    window.WishoraBgRemover.removeBackground(state.uploadOriginal, {
+      mode: mode,
+      sensitivity: state.bgSensitivity
+    }).then(function (res) {
+      state.upload = res.dataUrl;
+      state.bgRemoved = true;
+      state.bgMethod = res.method || mode;
+      window.__wishoraLastBg = res;
+      if (status) {
+        if (res.method === "ai-mediapipe") status.textContent = tr("bgDoneAi");
+        else if (res.fallback) status.textContent = tr("bgDoneFallback");
+        else status.textContent = tr("bgDoneColor");
+      }
+      if ($("bg-restore-btn")) $("bg-restore-btn").hidden = false;
+      ensurePhotoLoaded().then(function () { update(); });
+    }).catch(function () {
+      if (status) status.textContent = tr("bgErr");
+    }).finally(function () {
+      if (aiBtn) aiBtn.disabled = false;
+      if (colBtn) colBtn.disabled = false;
+    });
+  }
+
+  function restoreOriginalPhoto() {
+    if (!state.uploadOriginal) return;
+    state.upload = state.uploadOriginal;
+    state.bgRemoved = false;
+    state.bgMethod = "";
+    if ($("bg-restore-btn")) $("bg-restore-btn").hidden = true;
+    if ($("bg-status")) $("bg-status").textContent = tr("bgRestored");
+    ensurePhotoLoaded().then(function () { update(); });
+  }
+
+  function setLanguage(lang) {
+    var prevLang = state.lang;
+    var prevDef = window.WishoraI18n ? window.WishoraI18n.defaultsFor(prevLang, state.section) : DEFAULTS[state.section];
+    state.lang = lang;
+    state.aiLang = lang;
+    try { localStorage.setItem("wishora_lang", lang); } catch (_) {}
+    var nextDef = currentDefaults(state.section);
+    if (!state.to || state.to === prevDef.to) state.to = nextDef.to;
+    if (!state.from || state.from === prevDef.from) state.from = nextDef.from;
+    if (!state.when || state.when === prevDef.when) state.when = nextDef.when;
+    if (!state.place || state.place === prevDef.place) state.place = nextDef.place;
+    if (window.WishoraI18n) window.WishoraI18n.applyDom(lang);
+    galleryBuilt = false;
+    buildGallery();
+    stageStart = performance.now();
+    update();
   }
 
   /* ---------- UI Controls ---------- */
@@ -1498,25 +1717,28 @@
     var secBox = $("sections");
     secBox.innerHTML = "";
     SECTIONS.forEach(function (s) {
-      secBox.appendChild(chipButton(s.label, state.section === s.id, function () { pickSection(s.id); }));
+      var si = window.WishoraI18n ? window.WishoraI18n.sectionInfo(state.lang, s.id, s) : s;
+      secBox.appendChild(chipButton(si.label, state.section === s.id, function () { pickSection(s.id); }));
     });
     var hint = SECTIONS.filter(function (s) { return s.id === state.section; })[0];
-    $("section-hint").textContent = hint ? hint.hint : "";
+    var hintInfo = hint && window.WishoraI18n ? window.WishoraI18n.sectionInfo(state.lang, hint.id, hint) : hint;
+    $("section-hint").textContent = hintInfo ? hintInfo.hint : "";
 
     var list = OCCASIONS[state.section];
     var sel = $("occasion");
     sel.innerHTML = "";
     list.forEach(function (o) {
+      var oi = window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, o) : o;
       var op = document.createElement("option");
-      op.value = o.id; op.textContent = o.label;
+      op.value = o.id; op.textContent = oi.label;
       sel.appendChild(op);
     });
     sel.value = currentOcc().id;
     $("occasion-wrap").hidden = list.length < 2;
 
     var isInvite = state.section === "invite";
-    $("to-label").textContent = isInvite ? "3. மணமக்கள் / விழா நாயகர் பெயர்" : "3. யாருக்கு (பெயர்)";
-    $("from-label").textContent = isInvite ? "அழைப்பவர்" : "அனுப்புபவர் பெயர்";
+    $("to-label").textContent = isInvite ? tr("lblToInvite") : tr("lblToWish");
+    $("from-label").textContent = isInvite ? tr("lblFromInvite") : tr("lblFromWish");
     $("to").value = state.to;
     $("from").value = state.from;
     $("invite-extra").hidden = !isInvite;
@@ -1524,22 +1746,42 @@
     $("place").value = state.place;
     $("message").value = currentMessage();
 
+    var aiLangs = $("ai-langs");
+    if (aiLangs) {
+      aiLangs.innerHTML = "";
+      [
+        { id: "ta", label: "தமிழ்" },
+        { id: "en", label: "English" },
+        { id: "hi", label: "हिन्दी" },
+        { id: "te", label: "తెలుగు" },
+        { id: "ml", label: "മലയാളം" },
+        { id: "kn", label: "ಕನ್ನಡ" }
+      ].forEach(function (lg) {
+        aiLangs.appendChild(chipButton(lg.label, state.aiLang === lg.id, function () { state.aiLang = lg.id; update(); }));
+      });
+    }
+
     var aiTones = $("ai-tones");
     if (aiTones) {
       aiTones.innerHTML = "";
       AI_TONES.forEach(function (tn) {
-        aiTones.appendChild(chipButton(tn.label, state.aiTone === tn.id, function () { state.aiTone = tn.id; update(); }));
+        aiTones.appendChild(chipButton(trLbl("aiTones", tn.id, tn.label), state.aiTone === tn.id, function () { state.aiTone = tn.id; update(); }));
       });
     }
 
     var ph = $("photos");
     ph.innerHTML = "";
     PHOTOS.forEach(function (p) {
-      ph.appendChild(chipButton(p.label, state.upload === null && state.photo === p.id, function () { state.photo = p.id; state.upload = null; ensurePhotoLoaded(); update(); }));
+      ph.appendChild(chipButton(trLbl("photos", p.id, p.label), state.upload === null && state.photo === p.id, function () {
+        state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = "";
+        ensurePhotoLoaded(); update();
+      }));
     });
     $("photo-note").textContent = state.upload !== null
-      ? "உங்கள் புகைப்படம் 3D முன்னோட்டத்தில் உள்ளது."
-      : "உங்கள் சொந்தப் புகைப்படத்தைத் தேர்ந்தெடுக்கலாம். அது உங்கள் உலாவியிலேயே பயன்படுத்தப்படும்; எங்கும் பதிவேற்றப்படாது.";
+      ? tr("photoNoteUpload")
+      : (state.photo === "none" ? tr("photoNoteNone") : tr("photoNoteSample"));
+    if ($("bg-remove-box")) $("bg-remove-box").hidden = state.upload === null;
+    if ($("bg-restore-btn")) $("bg-restore-btn").hidden = !state.bgRemoved;
 
     var tb = $("templates");
     tb.innerHTML = "";
@@ -1548,7 +1790,7 @@
       b.type = "button"; b.className = "tpl";
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
-      b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + t.name + '</div><div class="pr">' + (t.paid ? (locked ? "கட்டணம் · மாதிரி" : "கட்டணம்") : "இலவசம்") + "</div>";
+      b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
       b.addEventListener("click", function () { state.template = t.id; stageStart = performance.now(); update(); });
       tb.appendChild(b);
     });
@@ -1556,14 +1798,14 @@
     var rv = $("reveals");
     rv.innerHTML = "";
     REVEALS.forEach(function (r) {
-      rv.appendChild(chipButton(r.label, state.reveal === r.id, function () { state.reveal = r.id; stageStart = performance.now(); update(); }));
+      rv.appendChild(chipButton(trLbl("reveals", r.id, r.label), state.reveal === r.id, function () { state.reveal = r.id; stageStart = performance.now(); update(); }));
     });
 
     var lfx = $("letter-fx");
     if (lfx) {
       lfx.innerHTML = "";
       LETTER_FX.forEach(function (f) {
-        lfx.appendChild(chipButton(f.label, state.letterFx === f.id, function () { state.letterFx = f.id; stageStart = performance.now(); update(); }));
+        lfx.appendChild(chipButton(trLbl("letterFx", f.id, f.label), state.letterFx === f.id, function () { state.letterFx = f.id; stageStart = performance.now(); update(); }));
       });
     }
 
@@ -1571,20 +1813,20 @@
     if (cfx) {
       cfx.innerHTML = "";
       CAMERA_FX.forEach(function (c) {
-        cfx.appendChild(chipButton(c.label, state.cameraFx === c.id, function () { state.cameraFx = c.id; stageStart = performance.now(); update(); }));
+        cfx.appendChild(chipButton(trLbl("cameraFx", c.id, c.label), state.cameraFx === c.id, function () { state.cameraFx = c.id; stageStart = performance.now(); update(); }));
       });
     }
 
     var tr = $("tracks");
     tr.innerHTML = "";
     TRACKS.forEach(function (tk) {
-      tr.appendChild(chipButton(tk.label, state.track === tk.id, function () { state.track = tk.id; update(); }));
+      tr.appendChild(chipButton(trLbl("tracks", tk.id, tk.label), state.track === tk.id, function () { state.track = tk.id; update(); }));
     });
 
     var rz = $("ratios");
     rz.innerHTML = "";
     RATIOS.forEach(function (z) {
-      rz.appendChild(chipButton(z.label, state.ratio === z.id, function () { state.ratio = z.id; update(); }));
+      rz.appendChild(chipButton(trLbl("ratios", z.id, z.label), state.ratio === z.id, function () { state.ratio = z.id; update(); }));
     });
 
     var qz = $("qualities");
@@ -1598,7 +1840,7 @@
 
   function pickSection(s) {
     state.section = s;
-    state.to = DEFAULTS[s].to; state.from = DEFAULTS[s].from; state.when = DEFAULTS[s].when; state.place = DEFAULTS[s].place;
+    var df = currentDefaults(s); state.to = df.to; state.from = df.from; state.when = df.when; state.place = df.place;
     if (s === "invite") { state.track = "wedding"; if (state.upload === null) state.photo = "couple"; }
     else if (s === "festival") { state.track = "festive"; if (state.upload === null) state.photo = "pot"; }
     else { state.track = "celebration"; if (state.upload === null) state.photo = s === "birthday" ? "child" : "couple"; }
@@ -1610,7 +1852,7 @@
   function chooseOccasion(sec, occId, photo) {
     state.section = sec;
     state.occ[sec] = occId;
-    state.to = DEFAULTS[sec].to; state.from = DEFAULTS[sec].from; state.when = DEFAULTS[sec].when; state.place = DEFAULTS[sec].place;
+    var df = currentDefaults(sec); state.to = df.to; state.from = df.from; state.when = df.when; state.place = df.place;
     if (photo && state.upload === null) state.photo = photo;
     state.track = sec === "invite" ? "wedding" : sec === "festival" ? "festive" : "celebration";
     stageStart = performance.now();
@@ -1670,8 +1912,8 @@
       try {
         state.section = group.section;
         state.occ[group.section] = group.occ;
-        state.to = DEFAULTS[group.section].to; state.from = DEFAULTS[group.section].from;
-        state.when = DEFAULTS[group.section].when; state.place = DEFAULTS[group.section].place;
+        var gdf = currentDefaults(group.section); state.to = gdf.to; state.from = gdf.from;
+        state.when = gdf.when; state.place = gdf.place;
         state.messages = {};
         state.upload = null;
         state.photo = group.photo;
@@ -1694,8 +1936,10 @@
     root.innerHTML = "";
     if (tabs) tabs.innerHTML = "";
     GALLERY_GROUPS.forEach(function (g, gi) {
+      var gOccObj = (OCCASIONS[g.section] || []).filter(function (x) { return x.id === g.occ; })[0] || { id: g.occ, label: g.label };
+      var gLabel = window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, gOccObj).label : g.label;
       if (tabs) {
-        var tb = chipButton(g.label, gi === 0, function () {
+        var tb = chipButton(gLabel, gi === 0, function () {
           var el = $("gallery-" + g.section + "-" + g.occ);
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           Array.prototype.forEach.call(tabs.children, function (c) { c.setAttribute("aria-pressed", c === tb ? "true" : "false"); });
@@ -1706,7 +1950,7 @@
       grp.className = "gallery-group";
       grp.id = "gallery-" + g.section + "-" + g.occ;
       var h = document.createElement("h3");
-      h.textContent = g.label;
+      h.textContent = gLabel;
       grp.appendChild(h);
       var row = document.createElement("div");
       row.className = "gallery-row";
@@ -1722,11 +1966,11 @@
         b.appendChild(c);
         var nm = document.createElement("span");
         nm.className = "g-name";
-        nm.textContent = t.name;
+        nm.textContent = trLbl("templates", t.id, t.name);
         b.appendChild(nm);
         var pr = document.createElement("span");
         pr.className = "g-price";
-        pr.textContent = t.paid ? "கட்டணம் · மாதிரி" : "இலவசம்";
+        pr.textContent = t.paid ? tr("paidTag") : tr("freeTag");
         b.appendChild(pr);
         b.addEventListener("click", function () {
           chooseOccasion(g.section, g.occ, g.photo);
@@ -1790,7 +2034,7 @@
     if (fonts) {
       fonts.innerHTML = "";
       TEXT_FONTS.forEach(function (f) {
-        fonts.appendChild(chipButton(f.label, state.text.font === f.id, function () {
+        fonts.appendChild(chipButton(trLbl("fonts", f.id, f.label), state.text.font === f.id, function () {
           state.text.font = f.id;
           if (f.css && document.fonts && document.fonts.load) {
             document.fonts.load('700 32px ' + f.css.split(",")[0]).then(function () { update(); }).catch(function () {});
@@ -2017,7 +2261,7 @@
       if (!f) return;
       if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = "படக் கோப்பை மட்டும் தேர்ந்தெடுக்கவும்."; return; }
       var reader = new FileReader();
-      reader.onload = function () { if (typeof reader.result === "string") { state.upload = reader.result; state.crop = { zoom: 1, x: 0, y: 0 }; ensurePhotoLoaded().then(function () { update(); openCrop(); }); } };
+      reader.onload = function () { if (typeof reader.result === "string") { state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); }); } };
       e.target.value = "";
       reader.onerror = function () { $("photo-note").textContent = "புகைப்படத்தைத் திறக்க முடியவில்லை. மாதிரி புகைப்படத்தைத் தேர்வு செய்யலாம்."; };
       reader.readAsDataURL(f);
@@ -2028,6 +2272,37 @@
     $("download-png-btn").addEventListener("click", downloadPng);
     $("download-video-btn").addEventListener("click", downloadVideo);
     if ($("ai-btn")) $("ai-btn").addEventListener("click", generateAiMessage);
+    if ($("ai-design-btn")) $("ai-design-btn").addEventListener("click", generateAiDesign);
+    if ($("ai-design-undo")) $("ai-design-undo").addEventListener("click", undoAiDesign);
+    if ($("bg-remove-ai-btn")) $("bg-remove-ai-btn").addEventListener("click", function () { runBgRemove("ai"); });
+    if ($("bg-remove-color-btn")) $("bg-remove-color-btn").addEventListener("click", function () { runBgRemove("color"); });
+    if ($("bg-restore-btn")) $("bg-restore-btn").addEventListener("click", restoreOriginalPhoto);
+    if ($("bg-sens")) $("bg-sens").addEventListener("input", function (e) {
+      state.bgSensitivity = Number(e.target.value) || 50;
+      if ($("bg-sens-val")) $("bg-sens-val").textContent = state.bgSensitivity + "%";
+    });
+    if ($("bg-halo")) $("bg-halo").addEventListener("change", function (e) { state.bgHalo = e.target.checked; });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lang-btn]"), function (btn) {
+      btn.addEventListener("click", function () {
+        setLanguage(btn.getAttribute("data-lang-btn"));
+      });
+    });
+
+    var urlLang = "";
+    try { urlLang = (new URLSearchParams(window.location.search)).get("lang") || ""; } catch (_) {}
+    var savedLang = "";
+    try { savedLang = localStorage.getItem("wishora_lang") || ""; } catch (_) {}
+    var initialLang = urlLang || savedLang || "ta";
+    if (["ta", "en", "hi", "te", "ml", "kn"].indexOf(initialLang) !== -1 && initialLang !== "ta") {
+      state.lang = initialLang;
+      state.aiLang = initialLang;
+      var idf = currentDefaults(state.section);
+      state.to = idf.to; state.from = idf.from; state.when = idf.when; state.place = idf.place;
+      if (window.WishoraI18n) window.WishoraI18n.applyDom(initialLang);
+    } else if (window.WishoraI18n) {
+      window.WishoraI18n.applyDom("ta");
+    }
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-choose-section]"), function (btn) {
       btn.addEventListener("click", function () {
