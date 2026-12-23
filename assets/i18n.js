@@ -1028,6 +1028,201 @@
     colors: { "": "ಡೀಫಾಲ್ಟ್", "#fae19c": "ಚಿನ್ನ", "#ffffff": "ಬಿಳಿ", "#fff1c9": "ಕ್ರೀಮ್", "#ff8fb3": "ಗುಲಾಬಿ", "#8ff0d0": "ಪಚ್ಚೆ", "#7fd4ff": "ನೀಲಿ", "#3a2210": "ಕಡು ಕಂದು" }
   };
 
+
+  /* ===== Wishora 2.0 Cinematic UI Additions (6 languages) ===== */
+  var V2_UI = {
+    ta: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 சினிமா 3D ஸ்டுடியோ",
+      studioLead: "1. நிகழ்வு → 2. சினிமா பாணி → 3. டெம்ப்ளேட் (முழு திரைப்பட முன்னோட்டம்) → 4. புகைப்படம் → 5. பெயர் & செய்தி → 6. மொழி → 7. இசை.",
+      step1: "1. நிகழ்வு",
+      step2: "2. பாணி",
+      step3: "3. டெம்ப்ளேட்",
+      step4: "4. புகைப்படம்",
+      step5: "5. பெயர்",
+      step6: "6. மொழி",
+      step7: "7. இசை",
+      lblStep1: "1. நிகழ்வைத் தேர்ந்தெடுக்கவும்",
+      lblStep2: "2. சினிமா வடிவமைப்பு பாணி (4 தனி 3D இன்ஜின்கள்)",
+      styleHint: "ஒவ்வொரு பாணியும் தனித்தனியாக ஏற்றப்படும்; அதனால் உங்கள் போன் வேகமாக இயங்கும்.",
+      lblStep3: "3. பிரீமியம் 3D டெம்ப்ளேட் (தொட்டால் சினிமா முன்னோட்டம் இயங்கும்)",
+      lblStep4: "4. புகைப்படம் & பின்னணி நீக்கம்",
+      lblStep5: "5. பெயர், விவரம் & AI செய்தி",
+      lblStep6: "6. மொழி (6 மொழிகள்)",
+      langFlowHint: "எந்த மொழியைத் தேர்ந்தெடுத்தாலும் அட்டை, AI செய்தி மற்றும் பொத்தான்கள் உடனே மாறும்.",
+      lblStep7: "7. இசை & 3D அனிமேஷன் எபெக்ட்",
+      btnWatchCinema: "🎬 சினிமா முன்னோட்டம்",
+      cinemaBadge: "WISHORA 2.0 · சினிமா முன்னோட்டம்",
+      cinemaPersonalize: "✨ புகைப்படம், பெயர், மொழி & இசையை மாற்று →",
+      cinemaReplay: "↻ மீண்டும் இயக்கு",
+      cinemaSound: "♪ இசையுடன் இயக்கு",
+      cinemaSoundOff: "■ இசை நிறுத்து",
+      cinemaSkip: "தனிப்பயனாக்கச் செல் ✕",
+      cinemaHint: "முதலில் திரைப்படம் போன்ற 3D முன்னோட்டத்தைப் பாருங்கள். பிறகு உங்கள் புகைப்படம், பெயர், மொழி மற்றும் இசையைச் சேர்க்கலாம்."
+    },
+    en: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 Cinematic 3D Studio",
+      studioLead: "1. Event → 2. Style → 3. Template (Full Movie Intro) → 4. Photo → 5. Name & Message → 6. Language → 7. Music.",
+      step1: "1. Event",
+      step2: "2. Style",
+      step3: "3. Template",
+      step4: "4. Photo",
+      step5: "5. Name",
+      step6: "6. Language",
+      step7: "7. Music",
+      lblStep1: "1. Choose Event",
+      lblStep2: "2. Choose Cinematic Style (4 Lazy-Loaded Engines)",
+      styleHint: "Each design engine loads separately on demand so your phone stays fast.",
+      lblStep3: "3. Choose Template (Tap to Watch Full Movie Intro First)",
+      lblStep4: "4. Photo & Background Remover",
+      lblStep5: "5. Name, Details & AI Greeting Writer",
+      lblStep6: "6. Choose Language (6 Languages)",
+      langFlowHint: "Switch language anytime — headings, defaults, and AI greetings adapt instantly.",
+      lblStep7: "7. Music & 3D Kinetic Effects",
+      btnWatchCinema: "🎬 Watch Movie Intro",
+      cinemaBadge: "WISHORA 2.0 · CINEMA PREVIEW",
+      cinemaPersonalize: "✨ Personalize Photo, Name, Language & Music →",
+      cinemaReplay: "↻ Replay Intro",
+      cinemaSound: "♪ Play with Music",
+      cinemaSoundOff: "■ Mute Music",
+      cinemaSkip: "Skip to Personalize ✕",
+      cinemaHint: "Enjoy the full movie-style opening first, then personalize photo, name, language, and music."
+    },
+    hi: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 सिनेमा 3D स्टूडियो",
+      studioLead: "1. अवसर → 2. शैली → 3. टेम्पलेट (मूवी इंट्रो) → 4. फ़ोटो → 5. नाम → 6. भाषा → 7. संगीत।",
+      step1: "1. अवसर", step2: "2. शैली", step3: "3. टेम्पलेट", step4: "4. फ़ोटो", step5: "5. नाम", step6: "6. भाषा", step7: "7. संगीत",
+      lblStep1: "1. अवसर चुनें",
+      lblStep2: "2. सिनेमा डिज़ाइन शैली (4 अलग 3D इंजन)",
+      styleHint: "हर इंजन अलग से लोड होता है ताकि आपका फ़ोन तेज़ रहे।",
+      lblStep3: "3. प्रीमियम 3D टेम्पलेट (टच करते ही मूवी प्रीव्यू चलेगा)",
+      lblStep4: "4. फ़ोटो और बैकग्राउंड रिमूवर",
+      lblStep5: "5. नाम, विवरण और AI संदेश",
+      lblStep6: "6. भाषा चुनें (6 भाषाएँ)",
+      langFlowHint: "अपनी पसंदीदा भाषा चुनें — कार्ड और AI संदेश तुरंत बदल जाएँगे।",
+      lblStep7: "7. संगीत और 3D एनीमेशन इफेक्ट",
+      btnWatchCinema: "🎬 मूवी इंट्रो देखें",
+      cinemaBadge: "WISHORA 2.0 · सिनेमा प्रीव्यू",
+      cinemaPersonalize: "✨ फ़ोटो, नाम, भाषा और संगीत बदलें →",
+      cinemaReplay: "↻ फिर से चलाएँ",
+      cinemaSound: "♪ संगीत के साथ चलाएँ",
+      cinemaSoundOff: "■ संगीत बंद करें",
+      cinemaSkip: "पर्सनलाइज़ करें ✕",
+      cinemaHint: "पहले फिल्म जैसा 3D प्रीव्यू देखें, फिर अपना फ़ोटो, नाम, भाषा और संगीत जोड़ें।"
+    },
+    te: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 సినిమా 3D స్టూడియో",
+      studioLead: "1. వేడుక → 2. శైలి → 3. టెంప్లేట్ (మూవీ ఇంట్రో) → 4. ఫోటో → 5. పేరు → 6. భాష → 7. సంగీతం.",
+      step1: "1. వేడుక", step2: "2. శైలి", step3: "3. టెంప్లేట్", step4: "4. ఫోటో", step5: "5. పేరు", step6: "6. భాష", step7: "7. సంగీతం",
+      lblStep1: "1. వేడుకను ఎంచుకోండి",
+      lblStep2: "2. సినిమా డిజైన్ శైలి (4 వేర్వేరు 3D ఇంజిన్లు)",
+      styleHint: "ప్రతి ఇంజిన్ వేరుగా లోడ్ అవుతుంది, ఫోన్ వేగంగా పనిచేస్తుంది.",
+      lblStep3: "3. ప్రీమియం 3D టెంప్లేట్ (నొక్కితే మూవీ ఇంట్రో ప్లే అవుతుంది)",
+      lblStep4: "4. ఫోటో & బ్యాక్‌గ్రౌండ్ రిమూవర్",
+      lblStep5: "5. పేరు, వివరాలు & AI సందేశం",
+      lblStep6: "6. భాషను ఎంచుకోండి (6 భాషలు)",
+      langFlowHint: "మీ భాషను ఎంచుకోండి — కార్డు మరియు AI సందేశం వెంటనే మారతాయి.",
+      lblStep7: "7. సంగీతం & 3D యానిమేషన్ ఎఫెక్ట్స్",
+      btnWatchCinema: "🎬 మూవీ ఇంట్రో చూడండి",
+      cinemaBadge: "WISHORA 2.0 · సినిమా ప్రివ్యూ",
+      cinemaPersonalize: "✨ ఫోటో, పేరు, భాష & సంగీతం మార్చండి →",
+      cinemaReplay: "↻ మళ్లీ ప్లే చేయండి",
+      cinemaSound: "♪ సంగీతంతో ప్లే",
+      cinemaSoundOff: "■ సంగీతం ఆపండి",
+      cinemaSkip: "పర్సనలైజ్ చేయండి ✕",
+      cinemaHint: "ముందుగా సినిమా స్టైల్ 3D ప్రివ్యూ చూడండి, తర్వాత ఫోటో, పేరు, భాష మరియు సంగీతాన్ని మార్చుకోండి."
+    },
+    ml: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 സിനിമ 3D സ്റ്റുഡിയോ",
+      studioLead: "1. ആഘോഷം → 2. ശൈലി → 3. ടെംപ്ലേറ്റ് (മൂവി ഇൻട്രോ) → 4. ഫോട്ടോ → 5. പേര് → 6. ഭാഷ → 7. സംഗീതം.",
+      step1: "1. ആഘോഷം", step2: "2. ശൈലി", step3: "3. ടെംപ്ലേറ്റ്", step4: "4. ഫോട്ടോ", step5: "5. പേര്", step6: "6. ഭാഷ", step7: "7. സംഗീതം",
+      lblStep1: "1. ആഘോഷം തിരഞ്ഞെടുക്കുക",
+      lblStep2: "2. സിനിമാ ഡിസൈൻ ശൈലി (4 പ്രത്യേക 3D എഞ്ചിനുകൾ)",
+      styleHint: "ഓരോ എഞ്ചിനും ആവശ്യമുള്ളപ്പോൾ മാത്രം ലോഡ് ആകും; ഫോൺ വേഗത്തിൽ പ്രവർത്തിക്കും.",
+      lblStep3: "3. പ്രീമിയം 3D ടെംപ്ലേറ്റ് (തൊട്ടാൽ മൂവി ഇൻട്രോ പ്ലേ ആകും)",
+      lblStep4: "4. ഫോട്ടോ & ബാക്ക്ഗ്രൗണ്ട് റിമൂവർ",
+      lblStep5: "5. പേര്, വിവരങ്ങൾ & AI സന്ദേശം",
+      lblStep6: "6. ഭാഷ തിരഞ്ഞെടുക്കുക (6 ഭാഷകൾ)",
+      langFlowHint: "ഭാഷ തിരഞ്ഞെടുക്കൂ — കാർഡും AI സന്ദേശവും ഉടൻ മാറും.",
+      lblStep7: "7. സംഗീതവും 3D ആനിമേഷൻ എഫക്റ്റുകളും",
+      btnWatchCinema: "🎬 മൂവി ഇൻട്രോ കാണുക",
+      cinemaBadge: "WISHORA 2.0 · സിനിമ പ്രിവ്യൂ",
+      cinemaPersonalize: "✨ ഫോട്ടോ, പേര്, ഭാഷ & സംഗീതം മാറ്റുക →",
+      cinemaReplay: "↻ വീണ്ടും പ്ലേ ചെയ്യുക",
+      cinemaSound: "♪ സംഗീതത്തോടെ പ്ലേ",
+      cinemaSoundOff: "■ സംഗീതം നിർത്തുക",
+      cinemaSkip: "പേഴ്സണലൈസ് ചെയ്യുക ✕",
+      cinemaHint: "ആദ്യം സിനിമാ സ്റ്റൈൽ 3D പ്രിവ്യൂ കാണുക, തുടർന്ന് ഫോട്ടോ, പേര്, ഭാഷ, സംഗീതം എന്നിവ മാറ്റാം."
+    },
+    kn: {
+      heroTagline: "Every Moment. Every Emotion. Every Celebration.",
+      studioTitle: "Wishora 2.0 ಸಿನಿಮಾ 3D ಸ್ಟುಡಿಯೋ",
+      studioLead: "1. ಕಾರ್ಯಕ್ರಮ → 2. ಶೈಲಿ → 3. ಟೆಂಪ್ಲೇಟ್ (ಮೂವಿ ಇಂಟ್ರೋ) → 4. ಫೋಟೋ → 5. ಹೆಸರು → 6. ಭಾಷೆ → 7. ಸಂಗೀತ.",
+      step1: "1. ಕಾರ್ಯಕ್ರಮ", step2: "2. ಶೈಲಿ", step3: "3. ಟೆಂಪ್ಲೇಟ್", step4: "4. ಫೋಟೋ", step5: "5. ಹೆಸರು", step6: "6. ಭಾಷೆ", step7: "7. ಸಂಗೀತ",
+      lblStep1: "1. ಕಾರ್ಯಕ್ರಮ ಆಯ್ಕೆಮಾಡಿ",
+      lblStep2: "2. ಸಿನಿಮಾ ಡಿಸೈನ್ ಶೈಲಿ (4 ಪ್ರತ್ಯೇಕ 3D ಎಂಜಿನ್‌ಗಳು)",
+      styleHint: "ಪ್ರತಿ ಎಂಜಿನ್ ಪ್ರತ್ಯೇಕವಾಗಿ ಲೋಡ್ ಆಗುತ್ತದೆ, ಇದರಿಂದ ಫೋನ್ ವೇಗವಾಗಿರುತ್ತದೆ.",
+      lblStep3: "3. ಪ್ರೀಮಿಯಂ 3D ಟೆಂಪ್ಲೇಟ್ (ಒತ್ತಿದರೆ ಮೂವಿ ಇಂಟ್ರೋ ಪ್ಲೇ ಆಗುತ್ತದೆ)",
+      lblStep4: "4. ಫೋಟೋ & ಬ್ಯಾಕ್‌ಗ್ರೌಂಡ್ ರಿಮೂವರ್",
+      lblStep5: "5. ಹೆಸರು, ವಿವರಗಳು & AI ಸಂದೇಶ",
+      lblStep6: "6. ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ (6 ಭಾಷೆಗಳು)",
+      langFlowHint: "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ — ಕಾರ್ಡ್ ಮತ್ತು AI ಸಂದೇಶ ತಕ್ಷಣ ಬದಲಾಗುತ್ತದೆ.",
+      lblStep7: "7. ಸಂಗೀತ & 3D ಅನಿಮೇಷನ್ ಎಫೆಕ್ಟ್ಸ್",
+      btnWatchCinema: "🎬 ಮೂವಿ ಇಂಟ್ರೋ ನೋಡಿ",
+      cinemaBadge: "WISHORA 2.0 · ಸಿನಿಮಾ ಪ್ರಿವ್ಯೂ",
+      cinemaPersonalize: "✨ ಫೋಟೋ, ಹೆಸರು, ಭಾಷೆ & ಸಂಗೀತ ಬದಲಿಸಿ →",
+      cinemaReplay: "↻ ಮತ್ತೆ ಪ್ಲೇ ಮಾಡಿ",
+      cinemaSound: "♪ ಸಂಗೀತದೊಂದಿಗೆ ಪ್ಲೇ",
+      cinemaSoundOff: "■ ಸಂಗೀತ ನಿಲ್ಲಿಸಿ",
+      cinemaSkip: "ಪರ್ಸನಲೈಸ್ ಮಾಡಿ ✕",
+      cinemaHint: "ಮೊದಲು ಸಿನಿಮಾ ಶೈಲಿಯ 3D ಪ್ರಿವ್ಯೂ ನೋಡಿ, ನಂತರ ನಿಮ್ಮ ಫೋಟೋ, ಹೆಸರು, ಭಾಷೆ ಮತ್ತು ಸಂಗೀತ ಸೇರಿಸಿ."
+    }
+  };
+  var V2_ENGINES = {
+    en: {
+      "luxury-3d": "Ultra Luxury 3D",
+      "hollywood": "Hollywood Cinematic",
+      "magical": "Magical Animation",
+      "pro-motion": "Professional Motion"
+    },
+    hi: {
+      "luxury-3d": "अल्ट्रा लक्ज़री 3D",
+      "hollywood": "हॉलीवुड सिनेमैटिक",
+      "magical": "जादुई एनीमेशन",
+      "pro-motion": "प्रोफेशनल मोशन"
+    },
+    te: {
+      "luxury-3d": "అల్ట్రా లగ్జరీ 3D",
+      "hollywood": "హాలీవుడ్ సినిమాటిక్",
+      "magical": "మ్యాజికల్ యానిమేషన్",
+      "pro-motion": "ప్రొఫెషనల్ మోషన్"
+    },
+    ml: {
+      "luxury-3d": "അൾട്രാ ലക്ഷ്വറി 3D",
+      "hollywood": "ഹോളിവുഡ് സിനിമാറ്റിക്",
+      "magical": "മാജിക്കൽ ആനിമേഷൻ",
+      "pro-motion": "പ്രൊഫഷണൽ മോഷൻ"
+    },
+    kn: {
+      "luxury-3d": "ಅಲ್ಟ್ರಾ ಲಕ್ಸರಿ 3D",
+      "hollywood": "ಹಾಲಿವುಡ್ ಸಿನಿಮ್ಯಾಟಿಕ್",
+      "magical": "ಮ್ಯಾಜಿಕಲ್ ಅನಿಮೇಷನ್",
+      "pro-motion": "ಪ್ರೊಫೆಷನಲ್ ಮೋಷನ್"
+    }
+  };
+  Object.keys(V2_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(V2_UI[lg]).forEach(function (k) { UI[lg][k] = V2_UI[lg][k]; });
+  });
+  Object.keys(V2_ENGINES).forEach(function (lg) {
+    if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+    LABELS_I18N[lg].engines = V2_ENGINES[lg];
+  });
+
   var ALL_LANGS = ["ta", "en", "hi", "te", "ml", "kn"];
   function norm(lang) {
     return ALL_LANGS.indexOf(lang) !== -1 ? lang : "ta";

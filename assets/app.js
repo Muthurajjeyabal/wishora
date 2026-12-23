@@ -49,6 +49,22 @@
     { id: "imperial-violet", name: "அரச ஒளி 3D", paid: true, bg1: "#2f1552", bg2: "#100620", card1: "#3c1c69", card2: "#1b0a33", ink: "#ffffff", gold1: "#ffe494", gold2: "#d69c36", petal: "#f6cf78", env1: "#35175c", env2: "#18082d", arch: "celestial" }
   ];
 
+  var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
+
+  var ENGINES = [
+    { id: "luxury-3d", icon: "💎", pill: "3D Gold", name: "Ultra Luxury 3D", desc: "தங்கம், வைரங்கள், 3D சுழலும் வடிவங்கள்" },
+    { id: "hollywood", icon: "🎬", pill: "Cinema", name: "Hollywood Cinematic", desc: "திரைப்பட அறிமுகம், கேமரா நகர்வு, ஒளி விளைவுகள்" },
+    { id: "magical", icon: "🌸", pill: "Fantasy", name: "Magical Animation", desc: "பூக்கள், மின்மினித் துகள்கள், மாயாஜால ஒளி" },
+    { id: "pro-motion", icon: "⚡", pill: "Motion", name: "Professional Motion", desc: "டைப்போகிராபி அனிமேஷன், வீடியோ கிராபிக்ஸ்" }
+  ];
+
+  var SAMPLE_ART = {
+    couple: "assets/samples/couple.jpg",
+    family: "assets/samples/family.jpg",
+    child: "assets/samples/child.jpg",
+    pot: "assets/samples/pot.jpg"
+  };
+
   var REVEALS = [
     { id: "envelope", label: "3D தங்க உறை திறப்பு" },
     { id: "curtain", label: "3D வெல்வெட் திரை" },
@@ -125,6 +141,7 @@
     messages: {},
     photo: "couple",
     upload: null,
+    engine: "luxury-3d",
     template: "royal-crimson",
     reveal: "envelope",
     letterFx: "mega",
@@ -181,6 +198,34 @@
   var tiltX = 0, tiltY = 0;
   var liveAudioCtx = null;
   var liveAudioTimer = null;
+  var engineLoadPromises = {};
+
+  function getActiveEngine() {
+    var map = window.WishoraEngines || {};
+    return map[state.engine] || null;
+  }
+
+  function ensureEngineLoaded(engineId) {
+    var id = engineId || state.engine || "luxury-3d";
+    if (window.WishoraEngines && window.WishoraEngines[id]) {
+      return Promise.resolve(window.WishoraEngines[id]);
+    }
+    if (engineLoadPromises[id]) return engineLoadPromises[id];
+    engineLoadPromises[id] = new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = "assets/engines/" + id + ".js";
+      s.async = true;
+      s.onload = function () {
+        resolve((window.WishoraEngines && window.WishoraEngines[id]) || null);
+      };
+      s.onerror = function () {
+        delete engineLoadPromises[id];
+        resolve(null);
+      };
+      document.head.appendChild(s);
+    });
+    return engineLoadPromises[id];
+  }
 
   function $(id) { return document.getElementById(id); }
   function tr(key) { return window.WishoraI18n ? window.WishoraI18n.t(state.lang, key) : key; }
@@ -227,9 +272,13 @@
     if (id === "pot") body = '<path d="M70 72 C60 42 80 30 75 10 M100 68 C95 40 110 30 105 5 M130 72 C125 45 140 35 135 12" stroke="#fff7df" stroke-width="6" fill="none" opacity="0.85" stroke-linecap="round"/><ellipse cx="100" cy="78" rx="48" ry="11" fill="#fffdf5"/><path d="M52 78 C52 152 70 182 100 182 C130 182 148 152 148 78 Z" fill="#c46a2b"/><path d="M60 102 L140 102" stroke="#f7d67e" stroke-width="6"/><path d="M58 122 C80 134 120 134 142 122" stroke="#6e3310" stroke-width="3.5" fill="none"/>';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><defs><radialGradient id="sg" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#f7d788" stop-opacity="0.35"/><stop offset="1" stop-color="' + bg + '"/></radialGradient></defs><rect width="200" height="200" fill="' + bg + '"/><rect width="200" height="200" fill="url(#sg)"/>' + body + "</svg>";
   }
+  function samplePhotoSrc(id) {
+    return SAMPLE_ART[id] || ("data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(id)));
+  }
   function loadImage(src) {
     return new Promise(function (resolve, reject) {
       var img = document.createElement("img");
+      if (src.indexOf("data:") !== 0) img.crossOrigin = "anonymous";
       img.onload = function () { resolve(img); };
       img.onerror = function () { reject(new Error("image load failed")); };
       img.src = src;
@@ -243,11 +292,19 @@
       cachedPhotoImg = null;
       return Promise.resolve(null);
     }
-    var src = state.upload !== null ? state.upload : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(state.photo));
+    var src = state.upload !== null ? state.upload : samplePhotoSrc(state.photo);
     return loadImage(src).then(function (img) {
       if (cachedPhotoKey === key) cachedPhotoImg = img;
       return img;
-    }).catch(function () { return null; });
+    }).catch(function () {
+      if (state.upload === null && SAMPLE_ART[state.photo]) {
+        return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(state.photo))).then(function (fb) {
+          if (cachedPhotoKey === key) cachedPhotoImg = fb;
+          return fb;
+        }).catch(function () { return null; });
+      }
+      return null;
+    });
   }
 
   /* ---------- Deterministic 3D Particles ---------- */
@@ -1159,7 +1216,11 @@
     ctx.save();
     applyCameraSweep(ctx, W, H, tSec, forceRevealed);
 
-    // 3. Outer 3D rotating halo + glowing lights + background fireworks
+    // 3. Lazy-loaded Cinematic Design Engine Backdrop + 3D Mandala + Glowing Lights + Fireworks
+    var activeEng = getActiveEngine();
+    if (activeEng && activeEng.drawBackdrop) {
+      activeEng.drawBackdrop(ctx, W, H, tSec, t, state);
+    }
     draw3DMandala(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.46, tSec * 0.5, t.gold1, t.gold2, 0.22);
     drawGlowingLights(ctx, W, H, tSec, isNeon);
     if (fx === "mega" || fx === "fireworks" || fx === "neon-zoom") {
@@ -1191,6 +1252,9 @@
     }
     if (fx === "mega" || fx === "fireworks") {
       drawFireworks(ctx, W, H, tSec + 0.9, fx === "fireworks" ? 5 : 3);
+    }
+    if (activeEng && activeEng.drawOverlay) {
+      activeEng.drawOverlay(ctx, W, H, tSec, t, state);
     }
 
     ctx.restore();
@@ -1769,13 +1833,48 @@
       });
     }
 
+    var engBox = $("engines");
+    if (engBox) {
+      engBox.innerHTML = "";
+      ENGINES.forEach(function (en) {
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "engine-card" + (state.engine === en.id ? " active" : "");
+        card.setAttribute("aria-pressed", state.engine === en.id ? "true" : "false");
+        card.setAttribute("data-engine-id", en.id);
+        var loaded = !!(window.WishoraEngines && window.WishoraEngines[en.id]);
+        card.innerHTML = '<div class="engine-card-head"><span class="engine-icon">' + en.icon + '</span><span class="engine-pill">' + en.pill + (loaded ? " ✓" : "") + '</span></div>'
+          + '<div class="engine-title">' + trLbl("engines", en.id, en.name) + '</div>'
+          + '<div class="engine-desc">' + en.desc + '</div>';
+        card.addEventListener("click", function () {
+          state.engine = en.id;
+          stageStart = performance.now();
+          ensureEngineLoaded(en.id).then(function () { update(); });
+          update();
+        });
+        engBox.appendChild(card);
+      });
+    }
+
     var ph = $("photos");
     ph.innerHTML = "";
+    ph.className = "photo-grid";
     PHOTOS.forEach(function (p) {
-      ph.appendChild(chipButton(trLbl("photos", p.id, p.label), state.upload === null && state.photo === p.id, function () {
+      var tile = document.createElement("button");
+      tile.type = "button";
+      var active = state.upload === null && state.photo === p.id;
+      tile.className = "photo-tile" + (active ? " active" : "");
+      tile.setAttribute("aria-pressed", active ? "true" : "false");
+      if (p.id === "none") {
+        tile.innerHTML = '<span class="photo-none-icon" aria-hidden="true">✕</span><span>' + trLbl("photos", p.id, p.label) + '</span>';
+      } else {
+        tile.innerHTML = '<img src="' + samplePhotoSrc(p.id) + '" alt="' + trLbl("photos", p.id, p.label) + '" loading="lazy"><span>' + trLbl("photos", p.id, p.label) + '</span>';
+      }
+      tile.addEventListener("click", function () {
         state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = "";
         ensurePhotoLoaded(); update();
-      }));
+      });
+      ph.appendChild(tile);
     });
     $("photo-note").textContent = state.upload !== null
       ? tr("photoNoteUpload")
@@ -1791,7 +1890,12 @@
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
       b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
-      b.addEventListener("click", function () { state.template = t.id; stageStart = performance.now(); update(); });
+      b.addEventListener("click", function () {
+        state.template = t.id;
+        stageStart = performance.now();
+        update();
+        openCinemaPreview();
+      });
       tb.appendChild(b);
     });
 
@@ -1902,7 +2006,7 @@
     galleryQueue = galleryQueue.then(function () {
       var key = group.photo;
       if (galleryImgCache[key]) return galleryImgCache[key];
-      return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(key))).then(function (img) {
+      return loadImage(samplePhotoSrc(key)).then(function (img) {
         galleryImgCache[key] = img;
         return img;
       });
@@ -1977,8 +2081,7 @@
           state.template = t.id;
           stageStart = performance.now();
           update();
-          var m = $("maker");
-          if (m) m.scrollIntoView({ behavior: "smooth", block: "start" });
+          openCinemaPreview();
         });
         row.appendChild(b);
         var draw = function () { renderGalleryThumb(c, g, t.id); };
@@ -2236,6 +2339,147 @@
     });
   }
 
+
+  /* ---------- Wishora 2.0 Full Cinematic Movie-Intro Preview Theater ---------- */
+  var cinemaOpen = false;
+  var cinemaStart = 0;
+  var cinemaRaf = 0;
+  var cinemaAudioOn = false;
+  var CINEMA_INTRO_SEC = 2.0;
+  var CINEMA_TOTAL_SEC = 7.6;
+
+  function openCinemaPreview() {
+    var modal = $("cinema-modal");
+    if (!modal) return;
+    cinemaOpen = true;
+    cinemaStart = performance.now();
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var cta = $("cinema-personalize");
+    if (cta) cta.classList.remove("ready");
+    var engName = (ENGINES.filter(function (e) { return e.id === state.engine; })[0] || ENGINES[0]).name;
+    var badge = $("cinema-badge");
+    if (badge) badge.textContent = "WISHORA 2.0 · " + engName.toUpperCase();
+    ensureEngineLoaded(state.engine);
+    ensurePhotoLoaded();
+    if (cinemaRaf) cancelAnimationFrame(cinemaRaf);
+    cinemaTick();
+  }
+
+  function closeCinemaPreview(goToPersonalize) {
+    var modal = $("cinema-modal");
+    cinemaOpen = false;
+    if (cinemaRaf) { cancelAnimationFrame(cinemaRaf); cinemaRaf = 0; }
+    if (cinemaAudioOn) { stopLiveAudio(); cinemaAudioOn = false; updateCinemaSoundBtn(); }
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+    if (goToPersonalize) {
+      var target = $("step-photo") || $("maker");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.add("highlight-pulse");
+        setTimeout(function () { target.classList.remove("highlight-pulse"); }, 1800);
+      }
+      highlightFlowStep("step-photo");
+    }
+  }
+
+  function updateCinemaSoundBtn() {
+    var btn = $("cinema-sound");
+    if (!btn) return;
+    btn.textContent = cinemaAudioOn ? tr("cinemaSoundOff") : tr("cinemaSound");
+  }
+
+  function cinemaTick() {
+    if (!cinemaOpen) return;
+    var c = $("cinema-canvas");
+    if (c) {
+      var ctx = c.getContext("2d");
+      var elapsed = (performance.now() - cinemaStart) / 1000;
+      var tSec = elapsed % (CINEMA_TOTAL_SEC + 1.2);
+      var bar = $("cinema-progress-bar");
+      if (bar) bar.style.width = Math.min(100, (tSec / CINEMA_TOTAL_SEC) * 100).toFixed(1) + "%";
+      if (tSec >= 3.2) {
+        var cta = $("cinema-personalize");
+        if (cta) cta.classList.add("ready");
+      }
+
+      // 0..2.0s: Movie-style opening sting, crossfading into full 3D invitation reveal
+      var cardTime = Math.max(0, tSec - 1.5);
+      renderFrame(ctx, c.width, c.height, cardTime, cachedPhotoImg, false, false);
+      var eng = getActiveEngine();
+      if (tSec < 2.35 && eng && eng.drawIntro) {
+        eng.drawIntro(ctx, c.width, c.height, tSec, currentTpl(), state, TAGLINE);
+      } else if (tSec < 1.8) {
+        // Fallback opening sting while engine script is loading
+        ctx.save();
+        ctx.fillStyle = "rgba(6, 4, 12, " + Math.max(0, 1 - tSec / 1.8) + ")";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = currentTpl().gold1;
+        ctx.font = "700 34px Georgia, serif";
+        ctx.fillText("WISHORA", c.width / 2, c.height * 0.48);
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillStyle = "#fff5dc";
+        ctx.fillText(TAGLINE, c.width / 2, c.height * 0.54);
+        ctx.restore();
+      }
+    }
+    cinemaRaf = requestAnimationFrame(cinemaTick);
+  }
+
+  function highlightFlowStep(stepId) {
+    Array.prototype.forEach.call(document.querySelectorAll(".flow-step"), function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-step-target") === stepId);
+    });
+  }
+
+  function initWishora20() {
+    ensureEngineLoaded(state.engine);
+
+    if ($("watch-cinema-btn")) {
+      $("watch-cinema-btn").addEventListener("click", function () { openCinemaPreview(); });
+    }
+    if ($("cinema-personalize")) {
+      $("cinema-personalize").addEventListener("click", function () { closeCinemaPreview(true); });
+    }
+    if ($("cinema-skip")) {
+      $("cinema-skip").addEventListener("click", function () { closeCinemaPreview(true); });
+    }
+    if ($("cinema-replay")) {
+      $("cinema-replay").addEventListener("click", function () {
+        cinemaStart = performance.now();
+        if (cinemaAudioOn) playLiveWithAudio();
+      });
+    }
+    if ($("cinema-sound")) {
+      $("cinema-sound").addEventListener("click", function () {
+        if (cinemaAudioOn) {
+          stopLiveAudio();
+          cinemaAudioOn = false;
+        } else {
+          cinemaAudioOn = true;
+          playLiveWithAudio();
+        }
+        updateCinemaSoundBtn();
+      });
+    }
+    if ($("cinema-modal")) {
+      $("cinema-modal").addEventListener("click", function (e) {
+        if (e.target === $("cinema-modal")) closeCinemaPreview(true);
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".flow-step"), function (btn) {
+      btn.addEventListener("click", function () {
+        var targetId = btn.getAttribute("data-step-target");
+        highlightFlowStep(targetId);
+        var el = $(targetId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
   function init() {
     if (!$("maker")) return;
     var body = document.body;
@@ -2313,6 +2557,7 @@
     });
 
     initPhase1();
+    initWishora20();
     init3DTilt();
     ensurePhotoLoaded();
     update();

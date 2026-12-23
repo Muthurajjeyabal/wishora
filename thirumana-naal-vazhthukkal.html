@@ -44,6 +44,7 @@
   <div class="crumbs"><a href="index.html">Wishora</a> › 3D திருமண நாள் வாழ்த்துக்கள்</div>
   <section class="hero">
     <span class="eyebrow">Wishora 3D · திருமண நாள்</span>
+    <div class="hero-tagline" data-i18n="heroTagline">Every Moment. Every Emotion. Every Celebration.</div>
     <h1>3D திருமண நாள் வாழ்த்துக்கள்</h1>
     <p class="lead">தம்பதியரின் திருமண நாளுக்கு 3D மலர் மழை அனிமேஷன் மற்றும் இசையுடன் பிரீமியம் வாழ்த்து வீடியோ உருவாக்குங்கள்.</p>
   </section>
@@ -55,113 +56,59 @@
   </section>
 
   <section class="block" id="maker">
-  <h2 data-i18n="studioTitle">Wishora 3D ஸ்டுடியோ</h2>
-  <p class="lead" data-i18n="studioLead">நிகழ்வு, மொழி, பெயர், புகைப்படம் மற்றும் 3D டெம்ப்ளேட்டைத் தேர்ந்தெடுங்கள். AI செய்தி, AI வடிவமைப்பு, பின்னணி நீக்கம் அனைத்தும் உலாவியிலேயே வேலை செய்யும்.</p>
+  <h2 data-i18n="studioTitle">Wishora 2.0 சினிமா 3D ஸ்டுடியோ</h2>
+  <p class="lead" data-i18n="studioLead">1. நிகழ்வு → 2. சினிமா பாணி → 3. டெம்ப்ளேட் (முழு திரைப்பட முன்னோட்டம்) → 4. புகைப்படம் → 5. பெயர் &amp; செய்தி → 6. மொழி → 7. இசை.</p>
+  <div class="flow-steps" id="flow-steps" role="navigation" aria-label="Wishora 2.0 Steps">
+    <button type="button" class="flow-step active" data-step-target="step-event" data-i18n="step1">1. நிகழ்வு</button>
+    <button type="button" class="flow-step" data-step-target="step-style" data-i18n="step2">2. பாணி</button>
+    <button type="button" class="flow-step" data-step-target="step-template" data-i18n="step3">3. டெம்ப்ளேட்</button>
+    <button type="button" class="flow-step" data-step-target="step-photo" data-i18n="step4">4. புகைப்படம்</button>
+    <button type="button" class="flow-step" data-step-target="step-name" data-i18n="step5">5. பெயர்</button>
+    <button type="button" class="flow-step" data-step-target="step-lang" data-i18n="step6">6. மொழி</button>
+    <button type="button" class="flow-step" data-step-target="step-music" data-i18n="step7">7. இசை</button>
+  </div>
   <div class="maker">
     <div class="card-panel controls">
-      <div>
-        <div class="lbl" data-i18n="lblSection">1. பிரிவு</div>
-        <div class="chips" id="sections"></div>
-        <div class="hint" id="section-hint"></div>
-      </div>
-
-      <div class="field" id="occasion-wrap">
-        <label for="occasion" data-i18n="lblOccasion">2. நிகழ்வு</label>
-        <select id="occasion"></select>
-      </div>
-
-      <div class="field">
-        <label for="to" id="to-label">3. மணமக்கள் / விழா நாயகர் பெயர்</label>
-        <input type="text" id="to" data-i18n-ph="phTo" placeholder="பெயர்" maxlength="60">
-      </div>
-
-      <div class="field">
-        <label for="from" id="from-label">அழைப்பவர்</label>
-        <input type="text" id="from" data-i18n-ph="phFrom" placeholder="உங்கள் பெயர் / குடும்பம்" maxlength="60">
-      </div>
-
-      <div class="two" id="invite-extra">
-        <div class="field">
-          <label for="when" data-i18n="lblWhen">நாள் மற்றும் நேரம்</label>
-          <input type="text" id="when" data-i18n-ph="phWhen" placeholder="எ.கா. ஞாயிறு, காலை 9:00" maxlength="60">
+      <div class="step-section" id="step-event">
+        <div>
+          <div class="lbl" data-i18n="lblStep1">1. நிகழ்வைத் தேர்ந்தெடுக்கவும்</div>
+          <div class="chips" id="sections"></div>
+          <div class="hint" id="section-hint"></div>
         </div>
-        <div class="field">
-          <label for="place" data-i18n="lblPlace">இடம்</label>
-          <input type="text" id="place" data-i18n-ph="phPlace" placeholder="எ.கா. மதுரை" maxlength="60">
+        <div class="field" id="occasion-wrap">
+          <label for="occasion" data-i18n="lblOccasion">நிகழ்வு</label>
+          <select id="occasion"></select>
         </div>
       </div>
 
-      <div class="ai-box">
-        <div class="ai-head">
-          <span class="ai-title" data-i18n="aiWriterTitle">✨ AI வாழ்த்து / அழைப்பு எழுத்தாளர்</span>
-          <span class="ai-tag">Cloudflare Workers AI</span>
-        </div>
-        <div class="ai-lang-row">
-          <span class="lbl" data-i18n="aiWriterLang">செய்தி மொழி</span>
-          <div class="chips" id="ai-langs"></div>
-        </div>
-        <div class="chips" id="ai-tones"></div>
-        <input type="text" id="ai-hint" data-i18n-ph="aiWriterPh" placeholder="விருப்பக் குறிப்பு (எ.கா. கோவில் திருமணம், அம்மா பிறந்தநாள்)" maxlength="120">
-        <div class="btn-row">
-          <button type="button" class="btn primary" id="ai-btn" data-i18n="aiWriterBtn">✨ AI 3 செய்திகள் எழுது</button>
-        </div>
-        <div class="hint" id="ai-status" data-i18n="aiWriterIdle">ஒவ்வொரு நிகழ்விற்கும் 3 தனிப்பட்ட செய்திகளை Cloudflare Workers AI உடனே உருவாக்கும்.</div>
-        <div class="ai-results" id="ai-results"></div>
+      <div class="step-section" id="step-style">
+        <div class="lbl" data-i18n="lblStep2">2. சினிமா வடிவமைப்பு பாணி (4 தனி 3D இன்ஜின்கள்)</div>
+        <div class="engine-grid" id="engines"></div>
+        <div class="hint" data-i18n="styleHint">ஒவ்வொரு பாணியும் தனித்தனியாக ஏற்றப்படும்; அதனால் உங்கள் போன் வேகமாக இயங்கும்.</div>
       </div>
 
-      <div class="ai-design-box" id="ai-design-box">
-        <div class="ai-head">
-          <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு பரிந்துரை (Template · நிறம் · 3D எபெக்ட்)</span>
-          <span class="ai-tag">Cloudflare Workers AI</span>
+      <div class="step-section" id="step-template">
+        <div class="lbl" data-i18n="lblStep3">3. பிரீமியம் 3D டெம்ப்ளேட் (தொட்டால் சினிமா முன்னோட்டம் இயங்கும்)</div>
+        <div class="templates" id="templates"></div>
+      </div>
+
+      <div class="step-section" id="step-photo">
+        <div class="lbl" data-i18n="lblStep4">4. புகைப்படம் &amp; பின்னணி நீக்கம்</div>
+        <div class="photo-grid" id="photos"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <label class="file-btn" for="photo-upload" data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</label>
+          <input type="file" id="photo-upload" accept="image/*" hidden>
+          <button type="button" class="btn" id="crop-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
         </div>
-        <input type="text" id="ai-design-hint" data-i18n-ph="aiDesignPh" placeholder="விருப்ப பாணி (எ.கா. அரச தங்கம், மலர் மழை, பட்டாசு கொண்டாட்டம்)" maxlength="120">
-        <div class="btn-row">
-          <button type="button" class="btn primary" id="ai-design-btn" data-i18n="aiDesignBtn">✨ AI வடிவமைப்பு பரிந்துரை</button>
-          <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
-        </div>
-        <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle">தேர்ந்தெடுத்த நிகழ்வுக்குப் பொருத்தமான டெம்ப்ளேட், நிறங்கள், 3D அனிமேஷன் மற்றும் இசையை AI பரிந்துரைக்கும்.</div>
-        <div class="ai-design-card" id="ai-design-card" hidden></div>
-      </div>
-
-      <div class="field">
-        <label for="message" data-i18n="lblMessage">4. செய்தி</label>
-        <textarea id="message" maxlength="240"></textarea>
-        <button type="button" class="btn quiet" id="reset-message" data-i18n="btnResetMsg">இயல்புச் செய்திக்குத் திரும்பு</button>
-      </div>
-
-      <div class="editor-box" id="text-editor">
-        <div class="lbl" data-i18n="editorTitle">✍ உரை திருத்தி · எழுத்துரு, அளவு, நிறம்</div>
-        <div class="hint" style="margin-top:0">மேலே உள்ள பெயர், செய்தி, நாள், இடம் ஆகியவற்றை மாற்றினால் முன்னோட்டத்தில் உடனே தெரியும். கீழே எழுத்துகளின் தோற்றத்தை மாற்றலாம்.</div>
-        <div class="lbl sub" data-i18n="editorFont">எழுத்துரு</div>
-        <div class="chips" id="text-fonts"></div>
-        <div class="lbl sub"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-size-val">100%</span></div>
-        <input type="range" id="text-size" min="70" max="140" step="5" value="100" aria-label="எழுத்து அளவு">
-        <div class="lbl sub" data-i18n="editorTitleColor">தலைப்பு நிறம்</div>
-        <div class="swatches" id="text-color-title"></div>
-        <div class="lbl sub" data-i18n="editorNamesColor">பெயர்கள் நிறம்</div>
-        <div class="swatches" id="text-color-names"></div>
-        <div class="lbl sub" data-i18n="editorMsgColor">செய்தி நிறம்</div>
-        <div class="swatches" id="text-color-message"></div>
-        <button type="button" class="btn quiet" id="text-reset" data-i18n="editorReset">எழுத்து தோற்றத்தை இயல்புக்கு மாற்று</button>
-      </div>
-
-      <div>
-        <div class="lbl" data-i18n="lblPhoto">5. புகைப்படம் &amp; பின்னணி நீக்கம்</div>
-        <div class="chips" id="photos" style="margin-bottom:10px"></div>
-        <label class="chip" style="display:inline-block; position:relative; overflow:hidden">
-          <span data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</span>
-          <input type="file" id="photo-file" accept="image/*" aria-label="உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்" style="position:absolute; inset:0; opacity:0; cursor:pointer">
-        </label>
-        <button type="button" class="btn" id="crop-photo-btn" data-i18n="btnCropPhoto" hidden style="margin-left:8px">✂ வெட்டு / நகர்த்து</button>
         <div class="hint" id="photo-note"></div>
         <div class="bg-box" id="bg-remove-box" hidden>
           <div class="ai-head">
             <span class="ai-title" data-i18n="bgBoxTitle">🪄 புகைப்பட பின்னணி நீக்கம் (உலாவியில் மட்டும்)</span>
-            <span class="ai-tag">On-Device</span>
+            <span class="ai-tag">100% On-Device</span>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn primary" id="bg-remove-ai-btn" data-i18n="bgBtnAi">✨ AI பின்னணி நீக்கு (நபர்)</button>
-            <button type="button" class="btn" id="bg-remove-color-btn" data-i18n="bgBtnColor">🎯 நிறம்/பொருள் பின்னணி நீக்கு</button>
+            <button type="button" class="btn primary" id="bg-ai-btn" data-i18n="bgBtnAi">✨ AI பின்னணி நீக்கு (நபர்)</button>
+            <button type="button" class="btn" id="bg-color-btn" data-i18n="bgBtnColor">🎯 நிறம்/பொருள் பின்னணி நீக்கு</button>
             <button type="button" class="btn" id="bg-restore-btn" data-i18n="bgBtnRestore" hidden>↩ அசல் புகைப்படம்</button>
           </div>
           <div class="bg-slider-row">
@@ -173,41 +120,139 @@
         </div>
       </div>
 
-      <div>
-        <div class="lbl" data-i18n="lblTemplates">6. பிரீமியம் 3D டெம்ப்ளேட்</div>
-        <div class="templates" id="templates"></div>
+      <div class="step-section" id="step-name">
+        <div class="lbl" data-i18n="lblStep5">5. பெயர், விவரம் &amp; AI செய்தி</div>
+        <div class="field">
+          <label for="to" id="to-label">மணமக்கள் / விழா நாயகர் பெயர்</label>
+          <input type="text" id="to" data-i18n-ph="phTo" placeholder="பெயர்" maxlength="60">
+        </div>
+
+        <div class="field">
+          <label for="from" id="from-label">அழைப்பவர்</label>
+          <input type="text" id="from" data-i18n-ph="phFrom" placeholder="உங்கள் பெயர் / குடும்பம்" maxlength="60">
+        </div>
+
+        <div class="two" id="invite-extra">
+          <div class="field">
+            <label for="when" data-i18n="lblWhen">நாள் மற்றும் நேரம்</label>
+            <input type="text" id="when" data-i18n-ph="phWhen" placeholder="எ.கா. ஞாயிறு, காலை 9:00" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="place" data-i18n="lblPlace">இடம்</label>
+            <input type="text" id="place" data-i18n-ph="phPlace" placeholder="எ.கா. மதுரை" maxlength="60">
+          </div>
+        </div>
+
+        <div class="ai-box">
+          <div class="ai-head">
+            <span class="ai-title" data-i18n="aiWriterTitle">✨ AI வாழ்த்து / அழைப்பு எழுத்தாளர்</span>
+            <span class="ai-tag">Cloudflare Workers AI</span>
+          </div>
+          <div class="ai-lang-row">
+            <span class="lbl" data-i18n="aiWriterLang">செய்தி மொழி</span>
+            <div class="chips" id="ai-langs"></div>
+          </div>
+          <div class="chips" id="ai-tones"></div>
+          <input type="text" id="ai-hint" data-i18n-ph="aiWriterPh" placeholder="விருப்பக் குறிப்பு (எ.கா. கோவில் திருமணம், அம்மா பிறந்தநாள்)" maxlength="120">
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="ai-btn" data-i18n="aiWriterBtn">✨ AI 3 செய்திகள் எழுது</button>
+          </div>
+          <div class="hint" id="ai-status" data-i18n="aiWriterIdle">ஒவ்வொரு நிகழ்விற்கும் 3 தனிப்பட்ட செய்திகளை Cloudflare Workers AI உடனே உருவாக்கும்.</div>
+          <div class="ai-results" id="ai-results"></div>
+        </div>
+
+        <div class="ai-design-box" id="ai-design-box">
+          <div class="ai-head">
+            <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு பரிந்துரை (Template · நிறம் · 3D எபெக்ட்)</span>
+            <span class="ai-tag">Cloudflare Workers AI</span>
+          </div>
+          <input type="text" id="ai-design-hint" data-i18n-ph="aiDesignPh" placeholder="விருப்ப பாணி (எ.கா. அரச தங்கம், மலர் மழை, பட்டாசு கொண்டாட்டம்)" maxlength="120">
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="ai-design-btn" data-i18n="aiDesignBtn">✨ AI வடிவமைப்பு பரிந்துரை</button>
+            <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
+          </div>
+          <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle">தேர்ந்தெடுத்த நிகழ்வுக்குப் பொருத்தமான டெம்ப்ளேட், நிறங்கள், 3D அனிமேஷன் மற்றும் இசையை AI பரிந்துரைக்கும்.</div>
+          <div class="ai-design-result" id="ai-design-result"></div>
+        </div>
+
+        <div class="field">
+          <label for="message" data-i18n="lblMessage">செய்தி</label>
+          <textarea id="message" maxlength="220"></textarea>
+          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-msg" data-i18n="btnResetMsg">இயல்புச் செய்திக்குத் திரும்பு</button></div>
+        </div>
+
+        <details class="editor-box" id="text-editor">
+          <summary data-i18n="editorTitle">✍ உரை திருத்தி · எழுத்துரு, அளவு, நிறம்</summary>
+          <div class="editor-body">
+            <div class="hint" style="margin-top:0" data-i18n="editorHint">மேலே உள்ள பெயர், செய்தி, நாள், இடம் ஆகியவற்றை மாற்றினால் முன்னோட்டத்தில் உடனே தெரியும்.</div>
+            <div>
+              <div class="lbl" data-i18n="editorFont">எழுத்துரு</div>
+              <div class="chips" id="text-fonts"></div>
+            </div>
+            <div>
+              <label class="lbl" for="text-scale"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-scale-val">100%</span></label>
+              <input type="range" id="text-scale" min="80" max="125" step="5" value="100">
+            </div>
+            <div>
+              <div class="lbl" data-i18n="editorTitleColor">தலைப்பு நிறம்</div>
+              <div class="swatches" id="color-title"></div>
+            </div>
+            <div>
+              <div class="lbl" data-i18n="editorNamesColor">பெயர்கள் நிறம்</div>
+              <div class="swatches" id="color-names"></div>
+            </div>
+            <div>
+              <div class="lbl" data-i18n="editorMsgColor">செய்தி நிறம்</div>
+              <div class="swatches" id="color-message"></div>
+            </div>
+            <div class="btn-row"><button type="button" class="btn" id="text-reset" data-i18n="editorReset">எழுத்து தோற்றத்தை இயல்புக்கு மாற்று</button></div>
+          </div>
+        </details>
       </div>
 
-      <div>
-        <div class="lbl" data-i18n="lblReveals">7. 3D திறப்பு அனிமேஷன்</div>
-        <div class="chips" id="reveals"></div>
+      <div class="step-section" id="step-lang">
+        <div class="lbl" data-i18n="lblStep6">6. மொழி (6 மொழிகள்)</div>
+        <div class="lang-flow-bar" role="group" aria-label="Studio Language">
+          <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+          <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">English</button>
+          <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+          <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+          <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+          <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+        </div>
+        <div class="hint" data-i18n="langFlowHint">எந்த மொழியைத் தேர்ந்தெடுத்தாலும் அட்டை, AI செய்தி மற்றும் பொத்தான்கள் உடனே மாறும்.</div>
       </div>
 
-      <div>
-        <div class="lbl" data-i18n="lblLetterFx">8. எழுத்து 3D அனிமேஷன் &amp; எபெக்ட் (நியான் · வெடி · பூ)</div>
-        <div class="chips" id="letter-fx"></div>
-      </div>
-
-      <div>
-        <div class="lbl" data-i18n="lblCameraFx">9. காட்சி வியூ அசைவு (கீழ்→மேல் · மேல்→கீழ் · ஜூம்)</div>
-        <div class="chips" id="camera-fx"></div>
-      </div>
-
-      <div>
-        <div class="lbl" data-i18n="lblTracks">10. பின்னணி இசை (சொந்தமாக உருவாக்கிய இசை)</div>
-        <div class="chips" id="tracks"></div>
+      <div class="step-section" id="step-music">
+        <div class="lbl" data-i18n="lblStep7">7. இசை &amp; 3D அனிமேஷன் எபெக்ட்</div>
+        <div>
+          <div class="lbl" data-i18n="lblTracks">பின்னணி இசை (வீடியோவுக்கும் சேரும்)</div>
+          <div class="chips" id="tracks"></div>
+        </div>
+        <div>
+          <div class="lbl" data-i18n="lblReveals">3D திறப்பு அனிமேஷன்</div>
+          <div class="chips" id="reveals"></div>
+        </div>
+        <div>
+          <div class="lbl" data-i18n="lblLetterFx">எழுத்து 3D அனிமேஷன் &amp; எபெக்ட் (நியான் · வெடி · பூ)</div>
+          <div class="chips" id="letter-fx"></div>
+        </div>
+        <div>
+          <div class="lbl" data-i18n="lblCameraFx">காட்சி வியூ அசைவு (கீழ்→மேல் · மேல்→கீழ் · ஜூம்)</div>
+          <div class="chips" id="camera-fx"></div>
+        </div>
       </div>
     </div>
 
-    <div class="card-panel preview-col preview-panel" id="preview-panel">
-      <div class="preview-title" data-i18n="previewTitle">நேரடி முன்னோட்டம்</div>
+    <div class="card-panel preview-col">
       <div class="stage-3d" id="stage-3d">
         <div class="stage-card" id="stage-card">
           <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்"></canvas>
         </div>
       </div>
       <div class="stage-bar">
-        <button type="button" class="btn primary" id="play-3d-btn" data-i18n="btnPlay3d">▶ 3D வீடியோ &amp; இசை இயக்கு</button>
+        <button type="button" class="btn primary" id="watch-cinema-btn" data-i18n="btnWatchCinema">🎬 சினிமா முன்னோட்டம்</button>
+        <button type="button" class="btn" id="play-3d-btn" data-i18n="btnPlay3d">▶ 3D வீடியோ &amp; இசை இயக்கு</button>
         <button type="button" class="btn" id="stop-audio-btn" data-i18n="btnStopAudio">■ இசை நிறுத்து</button>
       </div>
       <div class="caption" id="preview-caption"></div>
@@ -295,6 +340,28 @@
       <button type="button" class="btn primary" id="crop-apply" data-i18n="cropApply">✓ பயன்படுத்து</button>
       <button type="button" class="btn" id="crop-reset" data-i18n="cropReset">மீட்டமை</button>
       <button type="button" class="btn" id="crop-cancel" data-i18n="cropCancel">ரத்து</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="cinema-modal" id="cinema-modal" hidden>
+  <div class="cinema-shell" role="dialog" aria-modal="true" aria-labelledby="cinema-badge">
+    <div class="cinema-top">
+      <span class="cinema-badge" id="cinema-badge" data-i18n="cinemaBadge">WISHORA 2.0 · சினிமா முன்னோட்டம்</span>
+      <button type="button" class="cinema-skip" id="cinema-skip" data-i18n="cinemaSkip">தனிப்பயனாக்கச் செல் ✕</button>
+    </div>
+    <div class="cinema-stage">
+      <canvas id="cinema-canvas" width="540" height="960" aria-label="Wishora Cinematic Movie Intro Preview"></canvas>
+    </div>
+    <div class="cinema-progress-wrap"><div class="cinema-progress-bar" id="cinema-progress-bar"></div></div>
+    <div class="cinema-actions">
+      <button type="button" class="cinema-personalize-btn" id="cinema-personalize" data-i18n="cinemaPersonalize">✨ புகைப்படம், பெயர், மொழி &amp; இசையை மாற்று →</button>
+      <div class="cinema-sub-actions">
+        <button type="button" class="btn" id="cinema-replay" data-i18n="cinemaReplay">↻ மீண்டும் இயக்கு</button>
+        <button type="button" class="btn" id="cinema-sound" data-i18n="cinemaSound">♪ இசையுடன் இயக்கு</button>
+      </div>
+      <p class="cinema-hint" data-i18n="cinemaHint">முதலில் திரைப்படம் போன்ற 3D முன்னோட்டத்தைப் பாருங்கள். பிறகு உங்கள் புகைப்படம், பெயர், மொழி மற்றும் இசையைச் சேர்க்கலாம்.</p>
     </div>
   </div>
 </div>
