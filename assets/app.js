@@ -891,8 +891,9 @@
     var isInvite = state.section === "invite";
     var hasPhoto = photoImg !== null;
     var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
-    var premLight = t.id === "ivory-gold";
     var sceneKey = currentSceneKey();
+    // Housewarming keeps its rich dark doorway scene even on the ivory template (no pale fog)
+    var premLight = t.id === "ivory-gold" && sceneKey !== "housewarming";
     var sceneImg = getCachedSceneImg();
 
     // Distinct composition profile per occasion
