@@ -98,7 +98,7 @@
         <div class="btn-row" style="margin-top:8px">
           <label class="file-btn" for="photo-file" data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</label>
           <input type="file" id="photo-file" accept="image/*" hidden>
-          <button type="button" class="btn" id="crop-open-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
+          <button type="button" class="btn" id="crop-photo-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
         </div>
         <div class="hint" id="photo-note"></div>
         <div class="bg-box" id="bg-remove-box" hidden>
@@ -172,7 +172,7 @@
             <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
           </div>
           <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle">தேர்ந்தெடுத்த நிகழ்வுக்குப் பொருத்தமான டெம்ப்ளேட், நிறங்கள், 3D அனிமேஷன் மற்றும் இசையை AI பரிந்துரைக்கும்.</div>
-          <div class="ai-design-result" id="ai-design-result"></div>
+          <div class="ai-design-result" id="ai-design-card"></div>
         </div>
 
         <div class="field">
@@ -190,8 +190,8 @@
               <div class="chips" id="text-fonts"></div>
             </div>
             <div>
-              <label class="lbl" for="text-scale"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-scale-val">100%</span></label>
-              <input type="range" id="text-scale" min="80" max="125" step="5" value="100">
+              <label class="lbl" for="text-size"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-size-val">100%</span></label>
+              <input type="range" id="text-size" min="80" max="125" step="5" value="100">
             </div>
             <div>
               <div class="lbl" data-i18n="editorTitleColor">தலைப்பு நிறம்</div>
@@ -244,7 +244,7 @@
       </div>
     </div>
 
-    <div class="card-panel preview-col">
+    <div class="card-panel preview-col" id="preview-panel">
       <div class="stage-3d" id="stage-3d">
         <div class="stage-card" id="stage-card">
           <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்"></canvas>
