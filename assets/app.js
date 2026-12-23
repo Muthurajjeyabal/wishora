@@ -183,13 +183,21 @@
   ];
   var GALLERY_GROUPS = [
     { section: "invite", occ: "wedding", photo: "couple", label: "திருமண அழைப்பிதழ்" },
-    { section: "invite", occ: "engagement", photo: "couple", label: "நிச்சயதார்த்த அழைப்பிதழ்" },
-    { section: "invite", occ: "housewarming", photo: "family", label: "வீடு புகுவிழா அழைப்பிதழ்" },
-    { section: "festival", occ: "pongal", photo: "pot", label: "பொங்கல் வாழ்த்துக்கள்" },
-    { section: "festival", occ: "diwali", photo: "family", label: "தீபாவளி வாழ்த்துக்கள்" },
-    { section: "festival", occ: "newyear", photo: "family", label: "புத்தாண்டு வாழ்த்துக்கள்" },
-    { section: "birthday", occ: "bday", photo: "child", label: "பிறந்தநாள் வாழ்த்துக்கள்" },
-    { section: "anniversary", occ: "anniv", photo: "couple", label: "திருமண நாள் வாழ்த்துக்கள்" }
+    { section: "invite", occ: "engagement", photo: "couple", label: "நிச்சயதார்த்தம்" },
+    { section: "invite", occ: "housewarming", photo: "family", label: "வீடு புகுவிழா" },
+    { section: "invite", occ: "bdayparty", photo: "child", label: "பிறந்தநாள் விழா" },
+    { section: "invite", occ: "naming", photo: "family", label: "பெயர் சூட்டு விழா" },
+    { section: "festival", occ: "pongal", photo: "pot", label: "பொங்கல்" },
+    { section: "festival", occ: "diwali", photo: "family", label: "தீபாவளி" },
+    { section: "festival", occ: "newyear", photo: "family", label: "புத்தாண்டு" },
+    { section: "festival", occ: "tamilnewyear", photo: "family", label: "தமிழ்ப் புத்தாண்டு" },
+    { section: "festival", occ: "christmas", photo: "family", label: "கிறிஸ்துமஸ்" },
+    { section: "festival", occ: "eid", photo: "family", label: "ரம்ஜான்" },
+    { section: "festival", occ: "onam", photo: "family", label: "ஓணம்" },
+    { section: "festival", occ: "holi", photo: "family", label: "ஹோலி" },
+    { section: "festival", occ: "republic", photo: "family", label: "குடியரசு தினம்" },
+    { section: "birthday", occ: "bday", photo: "child", label: "பிறந்தநாள்" },
+    { section: "anniversary", occ: "anniv", photo: "couple", label: "திருமண நாள்" }
   ];
 
   var cachedPhotoKey = "";
@@ -1962,6 +1970,7 @@
     stageStart = performance.now();
     ensurePhotoLoaded();
     update();
+    if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(sec, occId);
   }
 
   function update() {
@@ -2032,69 +2041,134 @@
     return galleryQueue;
   }
 
+  /* Gallery shows ONE occasion at a time. Home: one compact row of short tabs. Occasion pages: only that occasion, no tabs. */
+  var galleryActiveKey = "";
+  var galleryGroups = [];
+  var GALLERY_MENU_KEY = {
+    pongal: "occPongal", newyear: "occNewyear", diwali: "occDiwali", tamilnewyear: "occTamilNewyear",
+    christmas: "occChristmas", eid: "occEid", onam: "occOnam", holi: "occHoli", republic: "occRepublic",
+    wedding: "occWedding", housewarming: "occHousewarming", engagement: "occEngagement",
+    bdayparty: "occBdayparty", naming: "occNaming", bday: "occBday", anniv: "occAnniv"
+  };
+  function galleryShortLabel(g) {
+    var key = GALLERY_MENU_KEY[g.occ];
+    var v = key && window.WishoraI18n ? window.WishoraI18n.t(state.lang, key) : "";
+    if (v) return v;
+    var gOccObj = (OCCASIONS[g.section] || []).filter(function (x) { return x.id === g.occ; })[0] || { id: g.occ, label: g.label };
+    var label = window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, gOccObj).label : g.label;
+    return String(label).replace(/\s*\([^)]*[A-Za-z][^)]*\)/g, "").trim();
+  }
+  function galleryPhotoFor(section, occ) {
+    return section === "invite" ? (occ === "bdayparty" ? "child" : (occ === "wedding" || occ === "engagement" ? "couple" : "family"))
+      : section === "birthday" ? "child" : section === "anniversary" ? "couple" : (occ === "pongal" ? "pot" : "family");
+  }
+  function galleryKey(section, occ) { return section + ":" + occ; }
+  function findGalleryGroup(section, occ) {
+    for (var i = 0; i < galleryGroups.length; i++) {
+      if (galleryGroups[i].g.section === section && galleryGroups[i].g.occ === occ) return galleryGroups[i];
+    }
+    return null;
+  }
+  function showGalleryOccasion(section, occ) {
+    if (!galleryBuilt || !galleryGroups.length) return;
+    var isOccasionPage = !!document.body.getAttribute("data-occasion");
+    var target = findGalleryGroup(section, occ);
+    if (!target) {
+      if (isOccasionPage) return;
+      if (!OCCASIONS[section] || !OCCASIONS[section].some(function (o) { return o.id === occ; })) return;
+      target = addGalleryGroup($("template-gallery"), $("gallery-tabs"), { section: section, occ: occ, photo: galleryPhotoFor(section, occ), label: occ });
+    }
+    galleryActiveKey = galleryKey(target.g.section, target.g.occ);
+    galleryGroups.forEach(function (x) {
+      var on = x === target;
+      x.grp.hidden = !on;
+      if (x.tab) x.tab.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (target.tab) {
+      var tb = $("gallery-tabs");
+      if (tb && tb.scrollWidth > tb.clientWidth) tb.scrollLeft = Math.max(0, target.tab.offsetLeft - (tb.clientWidth - target.tab.offsetWidth) / 2);
+    }
+    highlightGallery();
+  }
+  function addGalleryGroup(root, tabs, g) {
+    var isOccasionPage = !!document.body.getAttribute("data-occasion");
+    var entry = { g: g, grp: null, tab: null };
+    if (tabs && !isOccasionPage) {
+      var tb = chipButton(galleryShortLabel(g), false, function () {
+        showGalleryOccasion(g.section, g.occ);
+      });
+      tb.setAttribute("data-gallery-tab", galleryKey(g.section, g.occ));
+      tabs.appendChild(tb);
+      entry.tab = tb;
+    }
+    var grp = document.createElement("div");
+    grp.className = "gallery-group";
+    grp.id = "gallery-" + g.section + "-" + g.occ;
+    grp.hidden = true;
+    var row = document.createElement("div");
+    row.className = "gallery-row";
+    TEMPLATES.forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "gallery-card";
+      b.setAttribute("data-gallery-template", t.id);
+      b.setAttribute("data-gallery-occ", g.occ);
+      var c = document.createElement("canvas");
+      c.width = 216; c.height = 384;
+      c.setAttribute("aria-hidden", "true");
+      b.appendChild(c);
+      var nm = document.createElement("span");
+      nm.className = "g-name";
+      nm.textContent = trLbl("templates", t.id, t.name);
+      b.appendChild(nm);
+      var pr = document.createElement("span");
+      pr.className = "g-price";
+      pr.textContent = t.paid ? tr("paidTag") : tr("freeTag");
+      b.appendChild(pr);
+      b.addEventListener("click", function () {
+        chooseOccasion(g.section, g.occ, g.photo);
+        state.template = t.id;
+        stageStart = performance.now();
+        update();
+        openCinemaPreview();
+      });
+      row.appendChild(b);
+      var draw = function () { renderGalleryThumb(c, g, t.id); };
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) { if (en.isIntersecting) { io.disconnect(); draw(); } });
+        }, { rootMargin: "300px" });
+        io.observe(b);
+      } else draw();
+    });
+    grp.appendChild(row);
+    root.appendChild(grp);
+    entry.grp = grp;
+    galleryGroups.push(entry);
+    return entry;
+  }
   function buildGallery() {
     var root = $("template-gallery");
     if (!root || galleryBuilt) return;
     galleryBuilt = true;
     var tabs = $("gallery-tabs");
+    var isOccasionPage = !!document.body.getAttribute("data-occasion");
+    var prevKey = galleryActiveKey;
+    galleryGroups = [];
     root.innerHTML = "";
-    if (tabs) tabs.innerHTML = "";
-    GALLERY_GROUPS.forEach(function (g, gi) {
-      var gOccObj = (OCCASIONS[g.section] || []).filter(function (x) { return x.id === g.occ; })[0] || { id: g.occ, label: g.label };
-      var gLabel = window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, gOccObj).label : g.label;
-      if (tabs) {
-        var tb = chipButton(gLabel, gi === 0, function () {
-          var el = $("gallery-" + g.section + "-" + g.occ);
-          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-          Array.prototype.forEach.call(tabs.children, function (c) { c.setAttribute("aria-pressed", c === tb ? "true" : "false"); });
-        });
-        tabs.appendChild(tb);
-      }
-      var grp = document.createElement("div");
-      grp.className = "gallery-group";
-      grp.id = "gallery-" + g.section + "-" + g.occ;
-      var h = document.createElement("h3");
-      h.textContent = gLabel;
-      grp.appendChild(h);
-      var row = document.createElement("div");
-      row.className = "gallery-row";
-      TEMPLATES.forEach(function (t) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "gallery-card";
-        b.setAttribute("data-gallery-template", t.id);
-        b.setAttribute("data-gallery-occ", g.occ);
-        var c = document.createElement("canvas");
-        c.width = 216; c.height = 384;
-        c.setAttribute("aria-hidden", "true");
-        b.appendChild(c);
-        var nm = document.createElement("span");
-        nm.className = "g-name";
-        nm.textContent = trLbl("templates", t.id, t.name);
-        b.appendChild(nm);
-        var pr = document.createElement("span");
-        pr.className = "g-price";
-        pr.textContent = t.paid ? tr("paidTag") : tr("freeTag");
-        b.appendChild(pr);
-        b.addEventListener("click", function () {
-          chooseOccasion(g.section, g.occ, g.photo);
-          state.template = t.id;
-          stageStart = performance.now();
-          update();
-          openCinemaPreview();
-        });
-        row.appendChild(b);
-        var draw = function () { renderGalleryThumb(c, g, t.id); };
-        if ("IntersectionObserver" in window) {
-          var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) { if (en.isIntersecting) { io.disconnect(); draw(); } });
-          }, { rootMargin: "300px" });
-          io.observe(b);
-        } else draw();
-      });
-      grp.appendChild(row);
-      root.appendChild(grp);
-    });
+    if (tabs) { tabs.innerHTML = ""; tabs.hidden = isOccasionPage; }
+    if (isOccasionPage) {
+      var ps = document.body.getAttribute("data-section"), po = document.body.getAttribute("data-occasion");
+      var base = GALLERY_GROUPS.filter(function (g) { return g.section === ps && g.occ === po; })[0]
+        || { section: ps, occ: po, photo: document.body.getAttribute("data-photo") || galleryPhotoFor(ps, po), label: po };
+      addGalleryGroup(root, tabs, base);
+      showGalleryOccasion(ps, po);
+      return;
+    }
+    GALLERY_GROUPS.forEach(function (g) { addGalleryGroup(root, tabs, g); });
+    var sec = state.section, occ = state.occ[state.section];
+    if (prevKey) { var pp = prevKey.split(":"); sec = pp[0]; occ = pp[1]; }
+    showGalleryOccasion(sec, occ);
   }
 
   function highlightGallery() {
@@ -2524,7 +2598,7 @@
       if (pp) state.photo = pp;
       state.track = ps === "invite" ? "wedding" : ps === "festival" ? "festive" : "celebration";
     }
-    $("occasion").addEventListener("change", function (e) { state.occ[state.section] = e.target.value; stageStart = performance.now(); update(); });
+    $("occasion").addEventListener("change", function (e) { state.occ[state.section] = e.target.value; stageStart = performance.now(); update(); if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(state.section, state.occ[state.section]); });
     $("to").addEventListener("input", function (e) { state.to = e.target.value; });
     $("from").addEventListener("input", function (e) { state.from = e.target.value; });
     $("when").addEventListener("input", function (e) { state.when = e.target.value; });
