@@ -1,234 +1,150 @@
-/* Wishora 2.0 Engine: Ultra Luxury 3D (Gold, Diamonds, 3D Objects) – Lazy-loaded */
+/* Wishora Engine: Ultra Luxury 3D
+ * Volumetric royal gold light shafts, shimmering gold dust motes, soft bokeh chandeliers & 3D foil gleam. */
 (function () {
-  "use strict";
   window.WishoraEngines = window.WishoraEngines || {};
 
   function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
 
-  function draw3DDiamond(ctx, cx, cy, size, rotY, rotX, gold1, gold2, alpha) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.globalAlpha = alpha;
-    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-    var cosX = Math.cos(rotX);
-    var s = size;
-    // Brilliant-cut diamond crown + pavilion vertices projected in 2.5D
-    var topY = -s * 0.65 * cosX;
-    var girdleY = -s * 0.12 * cosX;
-    var botY = s * 0.95 * cosX;
-    var girdlePts = [];
-    for (var i = 0; i < 6; i++) {
-      var a = (i / 6) * Math.PI * 2 + rotY;
-      girdlePts.push({ x: Math.cos(a) * s * 0.78, y: girdleY + Math.sin(a) * s * 0.18, z: Math.sin(a) });
-    }
-    var crownPts = [];
-    for (var j = 0; j < 6; j++) {
-      var a2 = (j / 6) * Math.PI * 2 + rotY + 0.25;
-      crownPts.push({ x: Math.cos(a2) * s * 0.42, y: topY + Math.sin(a2) * s * 0.10, z: Math.sin(a2) });
-    }
-
-    // Pavilion facets
-    for (var p = 0; p < 6; p++) {
-      var aP = girdlePts[p], bP = girdlePts[(p + 1) % 6];
-      var shade = 0.45 + 0.55 * Math.max(0, (aP.z + bP.z) * 0.5 + 0.5);
-      var g = ctx.createLinearGradient(aP.x, aP.y, 0, botY);
-      g.addColorStop(0, shade > 0.7 ? "#ffffff" : gold1);
-      g.addColorStop(0.45, shade > 0.65 ? "#e9f6ff" : gold2);
-      g.addColorStop(1, "#3b2307");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(aP.x, aP.y);
-      ctx.lineTo(bP.x, bP.y);
-      ctx.lineTo(0, botY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.lineWidth = Math.max(0.8, s * 0.025);
-      ctx.stroke();
-    }
-
-    // Crown facets
-    for (var c = 0; c < 6; c++) {
-      var g1 = girdlePts[c], g2 = girdlePts[(c + 1) % 6];
-      var c1 = crownPts[c], c2 = crownPts[(c + 1) % 6];
-      var glint = (Math.sin(rotY * 2 + c * 1.1) + 1) * 0.5;
-      ctx.fillStyle = glint > 0.65 ? "rgba(255,255,255,0.88)" : (glint > 0.35 ? "rgba(255,244,210,0.68)" : "rgba(218,165,64,0.52)");
-      ctx.beginPath();
-      ctx.moveTo(g1.x, g1.y);
-      ctx.lineTo(g2.x, g2.y);
-      ctx.lineTo(c2.x, c2.y);
-      ctx.lineTo(c1.x, c1.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,250,235,0.55)";
-      ctx.lineWidth = Math.max(0.7, s * 0.022);
-      ctx.stroke();
-    }
-
-    // Table facet
-    ctx.fillStyle = "rgba(255,255,255,0.78)";
-    ctx.beginPath();
-    for (var t = 0; t < 6; t++) {
-      if (t === 0) ctx.moveTo(crownPts[t].x, crownPts[t].y);
-      else ctx.lineTo(crownPts[t].x, crownPts[t].y);
-    }
-    ctx.closePath();
-    ctx.fill();
-
-    // Specular star glint on diamond edge
-    var glintPulse = Math.max(0, Math.sin(rotY * 3.1));
-    if (glintPulse > 0.35) {
-      drawStarGlint(ctx, crownPts[0].x, crownPts[0].y, s * 0.85 * glintPulse, "#ffffff", glintPulse * 0.9);
-    }
-    ctx.restore();
-  }
-
-  function drawStarGlint(ctx, x, y, r, color, alpha) {
+  function drawLightRay(ctx, x, y, angle, length, width, color, alpha) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(angle);
+    var g = ctx.createLinearGradient(0, 0, length, 0);
+    g.addColorStop(0, color);
+    g.addColorStop(0.55, "rgba(255,230,165,0.06)");
+    g.addColorStop(1, "rgba(255,230,165,0)");
+    ctx.globalAlpha = alpha;
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = alpha;
-    var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.65);
-    rg.addColorStop(0, "#ffffff");
-    rg.addColorStop(0.3, color);
-    rg.addColorStop(1, "rgba(255,230,150,0)");
-    ctx.fillStyle = rg;
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+    ctx.moveTo(0, -width * 0.12);
+    ctx.lineTo(length, -width * 0.55);
+    ctx.lineTo(length, width * 0.55);
+    ctx.lineTo(0, width * 0.12);
+    ctx.closePath();
     ctx.fill();
-
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = Math.max(1, r * 0.06);
-    ctx.beginPath();
-    ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
-    ctx.moveTo(0, -r); ctx.lineTo(0, r);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawGold3DRing(ctx, cx, cy, radius, tSec, gold1, gold2, alpha) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(tSec * 0.25);
-    ctx.scale(1, 0.42 + Math.sin(tSec * 0.7) * 0.14);
-    ctx.globalAlpha = alpha;
-    var g = ctx.createLinearGradient(-radius, -radius, radius, radius);
-    g.addColorStop(0, gold2);
-    g.addColorStop(0.3, "#fff6d6");
-    g.addColorStop(0.55, gold1);
-    g.addColorStop(0.85, "#fff8e0");
-    g.addColorStop(1, gold2);
-    ctx.strokeStyle = g;
-    ctx.lineWidth = Math.max(2, radius * 0.025);
-    ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.lineWidth = Math.max(1, radius * 0.01);
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.92, 0, Math.PI * 2);
-    ctx.stroke();
     ctx.restore();
   }
 
   window.WishoraEngines["luxury-3d"] = {
     id: "luxury-3d",
+    name: "Ultra Luxury 3D",
+
     drawBackdrop: function (ctx, W, H, tSec, tpl) {
       var u = Math.min(W, H);
-      // Warm luxury gold radial aura
       ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      var g = ctx.createRadialGradient(W * 0.5, H * 0.38, 0, W * 0.5, H * 0.38, u * 0.72);
-      g.addColorStop(0, "rgba(255, 224, 138, 0.18)");
-      g.addColorStop(0.5, "rgba(212, 154, 42, 0.07)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
+      // Subtle volumetric gold light shafts from upper crown
+      var sway = Math.sin(tSec * 0.45) * 0.08;
+      drawLightRay(ctx, W * 0.15, -H * 0.05, Math.PI * 0.36 + sway, Math.max(W, H) * 1.1, u * 0.32, "rgba(255,224,148,0.16)", 0.85);
+      drawLightRay(ctx, W * 0.85, -H * 0.05, Math.PI * 0.64 - sway, Math.max(W, H) * 1.1, u * 0.30, "rgba(255,212,130,0.14)", 0.80);
 
-      // Orbiting 3D gold rings
-      drawGold3DRing(ctx, W * 0.5, H * 0.5, u * 0.44, tSec * 0.7, tpl.gold1, tpl.gold2, 0.34);
-      drawGold3DRing(ctx, W * 0.5, H * 0.5, u * 0.35, -tSec * 0.55 + 1.4, tpl.gold1, tpl.gold2, 0.24);
-
-      // Floating gold dust bokeh
-      ctx.save();
+      // Soft out-of-focus chandelier bokeh orbs in background
       ctx.globalCompositeOperation = "lighter";
-      for (var i = 0; i < 24; i++) {
-        var x = ((i * 197.3 + tSec * 14 * (0.4 + (i % 4) * 0.2)) % (W + 40)) - 20;
-        var y = H - ((i * 131.7 + tSec * 22 * (0.5 + (i % 3) * 0.25)) % (H + 40)) + 20;
-        var r = u * (0.004 + (i % 5) * 0.0022);
-        var a = 0.22 + 0.35 * Math.abs(Math.sin(tSec * 1.8 + i));
-        var dg = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
-        dg.addColorStop(0, "#fff8dc");
-        dg.addColorStop(0.4, tpl.gold1);
-        dg.addColorStop(1, "rgba(255,220,120,0)");
-        ctx.globalAlpha = a;
-        ctx.fillStyle = dg;
-        ctx.beginPath();
-        ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
-        ctx.fill();
+      for (var i = 0; i < 16; i++) {
+        var bx = W * (((i * 0.193 + 0.07) % 0.88) + 0.06) + Math.sin(tSec * 0.35 + i) * u * 0.015;
+        var by = H * (((i * 0.271 + 0.05 - tSec * 0.008) % 1 + 1) % 1);
+        var br = u * (0.018 + (i % 4) * 0.012);
+        var pulse = 0.45 + 0.55 * Math.sin(tSec * 1.4 + i * 1.7);
+        var g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, "rgba(255,244,204," + (0.28 * pulse) + ")");
+        g.addColorStop(0.5, "rgba(244,196,98," + (0.12 * pulse) + ")");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     },
 
     drawOverlay: function (ctx, W, H, tSec, tpl) {
       var u = Math.min(W, H);
-      // 4 corner floating 3D faceted diamonds
-      var spots = [
-        { x: W * 0.11, y: H * 0.14, s: u * 0.036, sp: 1.1 },
-        { x: W * 0.89, y: H * 0.16, s: u * 0.032, sp: -1.3 },
-        { x: W * 0.12, y: H * 0.86, s: u * 0.030, sp: 0.9 },
-        { x: W * 0.88, y: H * 0.84, s: u * 0.038, sp: -1.0 }
-      ];
-      for (var i = 0; i < spots.length; i++) {
-        var sp = spots[i];
-        var bob = Math.sin(tSec * 1.8 + i * 1.7) * u * 0.012;
-        draw3DDiamond(ctx, sp.x, sp.y + bob, sp.s, tSec * sp.sp + i, 0.35 + Math.sin(tSec + i) * 0.15, tpl.gold1, tpl.gold2, 0.92);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      // Rising fine golden dust motes & candlelit embers
+      for (var i = 0; i < 36; i++) {
+        var seed = i * 1.6180339;
+        var px = W * (((seed * 0.37) % 1)) + Math.sin(tSec * (0.6 + (i % 5) * 0.15) + i) * u * 0.022;
+        var py = H * (1 - ((tSec * (0.028 + (i % 4) * 0.012) + (i * 0.137)) % 1));
+        var tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(tSec * 3.1 + i * 2.3), 2);
+        var pr = u * (0.002 + (i % 3) * 0.0014);
+        var mg = ctx.createRadialGradient(px, py, 0, px, py, pr * 4.2);
+        mg.addColorStop(0, "rgba(255,250,230," + (0.85 * tw) + ")");
+        mg.addColorStop(0.35, "rgba(250,214,125," + (0.35 * tw) + ")");
+        mg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(px, py, pr * 4.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Luxury diagonal metallic light sheen sweeping every 3.5s
-      var sweep = ((tSec * 0.32) % 1.4) - 0.2;
-      if (sweep >= 0 && sweep <= 1) {
+      // Periodic delicate 4-point gold-foil specular glints near upper corners
+      var spots = [
+        { x: W * 0.12, y: H * 0.11 },
+        { x: W * 0.88, y: H * 0.11 },
+        { x: W * 0.10, y: H * 0.89 },
+        { x: W * 0.90, y: H * 0.89 }
+      ];
+      for (var k = 0; k < spots.length; k++) {
+        var sp = Math.pow(Math.max(0, Math.sin(tSec * 1.9 + k * 1.7)), 6);
+        if (sp < 0.05) continue;
+        var sx = spots[k].x, sy = spots[k].y, sr = u * (0.018 + sp * 0.018);
         ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        var sx = W * (sweep * 1.6 - 0.3);
-        var lg = ctx.createLinearGradient(sx - W * 0.18, 0, sx + W * 0.18, H * 0.45);
-        lg.addColorStop(0, "rgba(255,240,190,0)");
-        lg.addColorStop(0.5, "rgba(255,244,205,0.12)");
-        lg.addColorStop(1, "rgba(255,240,190,0)");
-        ctx.fillStyle = lg;
-        ctx.fillRect(0, 0, W, H);
+        ctx.translate(sx, sy);
+        ctx.globalAlpha = sp * 0.85;
+        ctx.strokeStyle = "#fff9e2";
+        ctx.lineWidth = Math.max(1, u * 0.0022);
+        ctx.beginPath();
+        ctx.moveTo(-sr, 0); ctx.lineTo(sr, 0);
+        ctx.moveTo(0, -sr); ctx.lineTo(0, sr);
+        ctx.stroke();
+        var sg = ctx.createRadialGradient(0, 0, 0, 0, 0, sr * 0.55);
+        sg.addColorStop(0, "rgba(255,255,245,0.95)");
+        sg.addColorStop(1, "rgba(255,220,130,0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, sr * 0.55, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
+      ctx.restore();
     },
 
     drawIntro: function (ctx, W, H, tSec, tpl, state, tagline) {
-      // 0..2.2s luxury diamond & gold crest opening sting
       var u = Math.min(W, H);
-      var p = Math.min(1, tSec / 1.5);
-      var fadeOut = tSec > 1.7 ? Math.max(0, 1 - (tSec - 1.7) / 0.55) : 1;
+      var fadeOut = tSec > 1.75 ? Math.max(0, 1 - (tSec - 1.75) / 0.55) : 1;
       if (fadeOut <= 0) return;
 
       ctx.save();
       ctx.globalAlpha = fadeOut;
-      var bg = ctx.createRadialGradient(W * 0.5, H * 0.46, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
-      bg.addColorStop(0, "#241608");
-      bg.addColorStop(1, "#060409");
+      var bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      bg.addColorStop(0, "#24140d");
+      bg.addColorStop(1, "#070405");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      var ep = easeOutCubic(p);
-      drawGold3DRing(ctx, W * 0.5, H * 0.42, u * 0.24 * ep, tSec * 1.4, tpl.gold1, tpl.gold2, 0.7);
-      draw3DDiamond(ctx, W * 0.5, H * 0.42, u * 0.11 * ep, tSec * 2.2, 0.35, tpl.gold1, tpl.gold2, 0.98);
-      drawStarGlint(ctx, W * 0.5, H * 0.42, u * 0.22 * Math.sin(p * Math.PI), tpl.gold1, 0.85);
+      var p = easeOutCubic(Math.min(1, tSec / 1.2));
+      drawLightRay(ctx, W * 0.5, H * 0.48, -Math.PI * 0.25 + p * 0.15, Math.max(W, H) * 0.7, u * 0.22, "rgba(255,225,150,0.22)", 0.9);
+      drawLightRay(ctx, W * 0.5, H * 0.48, Math.PI * 0.75 + p * 0.15, Math.max(W, H) * 0.7, u * 0.22, "rgba(255,225,150,0.22)", 0.9);
 
+      var r = u * (0.13 + p * 0.045);
+      ctx.strokeStyle = tpl.gold1;
+      ctx.lineWidth = Math.max(1.5, u * 0.003);
+      ctx.globalAlpha = fadeOut * 0.65;
+      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.48, r, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.globalAlpha = fadeOut;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = tpl.gold1;
-      ctx.font = "700 " + Math.round(u * 0.068) + "px Georgia, serif";
-      ctx.fillText("WISHORA", W * 0.5, H * 0.59);
-      ctx.fillStyle = "rgba(255,245,220,0.88)";
-      ctx.font = "600 " + Math.round(u * 0.026) + "px system-ui, sans-serif";
-      ctx.fillText(tagline || "Every Moment. Every Emotion. Every Celebration.", W * 0.5, H * 0.65);
+      var tg = ctx.createLinearGradient(W * 0.3, H * 0.44, W * 0.7, H * 0.52);
+      tg.addColorStop(0, "#fff8e0");
+      tg.addColorStop(0.5, tpl.gold1);
+      tg.addColorStop(1, "#fff2c2");
+      ctx.fillStyle = tg;
+      ctx.font = "700 " + Math.round(u * (0.064 + 0.01 * p)) + "px Georgia, serif";
+      ctx.shadowColor = "rgba(250,210,115,0.45)";
+      ctx.shadowBlur = u * 0.03;
+      ctx.fillText("WISHORA", W * 0.5, H * 0.48);
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255,244,224,0.86)";
+      ctx.font = "500 " + Math.round(u * 0.025) + "px system-ui, sans-serif";
+      ctx.fillText(tagline || "Every Moment. Every Emotion. Every Celebration.", W * 0.5, H * 0.57);
       ctx.restore();
     }
   };

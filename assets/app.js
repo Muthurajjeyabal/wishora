@@ -293,16 +293,67 @@
       img.src = src;
     });
   }
+  var SCENE_ART = {
+    wedding: "assets/scenes/wedding.jpg",
+    diwali: "assets/scenes/diwali.jpg",
+    pongal: "assets/scenes/pongal.jpg",
+    birthday: "assets/scenes/birthday.jpg",
+    anniversary: "assets/scenes/anniversary.jpg",
+    housewarming: "assets/scenes/housewarming.jpg"
+  };
+  var sceneCache = {};
+  var scenePromises = {};
+
+  function sceneKeyFor(occId, section) {
+    if (occId === "wedding" || occId === "engagement") return "wedding";
+    if (occId === "diwali" || occId === "newyear" || occId === "christmas" || occId === "eid") return "diwali";
+    if (occId === "pongal" || occId === "tamilnewyear" || occId === "onam" || occId === "holi") return "pongal";
+    if (occId === "housewarming") return "housewarming";
+    if (occId === "anniv" || section === "anniversary") return "anniversary";
+    if (occId === "bday" || occId === "bday-invite" || occId === "naming" || section === "birthday") return "birthday";
+    if (section === "invite") return "wedding";
+    return "pongal";
+  }
+
+  function currentSceneKey() {
+    var occ = currentOcc();
+    return sceneKeyFor(occ ? occ.id : "", state.section);
+  }
+
+  function ensureSceneLoaded(keyOpt) {
+    var key = keyOpt || currentSceneKey();
+    if (sceneCache[key]) return Promise.resolve(sceneCache[key]);
+    if (scenePromises[key]) return scenePromises[key];
+    var src = SCENE_ART[key] || SCENE_ART.wedding;
+    scenePromises[key] = loadImage(src).then(function (img) {
+      sceneCache[key] = img;
+      return img;
+    }).catch(function () {
+      delete scenePromises[key];
+      return null;
+    });
+    return scenePromises[key];
+  }
+
+  function getCachedSceneImg() {
+    var key = currentSceneKey();
+    if (!sceneCache[key]) ensureSceneLoaded(key);
+    return sceneCache[key] || null;
+  }
+
   function ensurePhotoLoaded() {
+    var sceneP = ensureSceneLoaded();
     var key = state.upload !== null ? "up:" + state.upload.slice(0, 64) + ":" + state.upload.length : "sp:" + state.photo;
-    if (key === cachedPhotoKey) return Promise.resolve(cachedPhotoImg);
+    if (key === cachedPhotoKey) {
+      return sceneP.then(function () { return cachedPhotoImg; });
+    }
     cachedPhotoKey = key;
     if (state.upload === null && state.photo === "none") {
       cachedPhotoImg = null;
-      return Promise.resolve(null);
+      return sceneP.then(function () { return null; });
     }
     var src = state.upload !== null ? state.upload : samplePhotoSrc(state.photo);
-    return loadImage(src).then(function (img) {
+    var photoP = loadImage(src).then(function (img) {
       if (cachedPhotoKey === key) cachedPhotoImg = img;
       return img;
     }).catch(function () {
@@ -314,6 +365,7 @@
       }
       return null;
     });
+    return Promise.all([photoP, sceneP]).then(function (res) { return res[0]; });
   }
 
   /* ---------- Deterministic 3D Particles ---------- */
@@ -620,230 +672,375 @@
     ctx.restore();
   }
 
-  // Jewel-like photo frame: layered gold bezel, beaded pearls, gemstones at compass points
-  function drawJewelPhoto(ctx, img, cx, cy, r, t, foil, u, tSec, light) {
-    ctx.save();
-    // soft cast shadow under the medallion
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = r * 0.22; ctx.shadowOffsetY = r * 0.08;
-    ctx.fillStyle = t.gold2;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  function drawCoverRect(ctx, img, x, y, w, h, zoom, panX, panY) {
+    if (!img) return;
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    var z = zoom || 1;
+    var s = Math.max(w / iw, h / ih) * z;
+    var dw = iw * s, dh = ih * s;
+    var dx = x + (w - dw) / 2 + (panX || 0);
+    var dy = y + (h - dh) / 2 + (panY || 0);
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
 
-    // outer sunburst of fine rays (static, elegant)
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(0.8, u * 0.14);
-    for (var k = 0; k < 72; k++) {
-      var a = (k / 72) * Math.PI * 2;
-      var r1 = r * 1.2, r2 = r * (k % 2 ? 1.27 : 1.33);
-      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
+  function traceHeroFramePath(ctx, shape, cx, cy, rx, ry) {
+    ctx.beginPath();
+    if (shape === "circle") {
+      var r = Math.min(rx, ry);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    } else if (shape === "oval") {
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    } else if (shape === "octagon") {
+      var ch = Math.min(rx, ry) * 0.34;
+      ctx.moveTo(cx - rx + ch, cy - ry);
+      ctx.lineTo(cx + rx - ch, cy - ry);
+      ctx.lineTo(cx + rx, cy - ry + ch);
+      ctx.lineTo(cx + rx, cy + ry - ch);
+      ctx.lineTo(cx + rx - ch, cy + ry);
+      ctx.lineTo(cx - rx + ch, cy + ry);
+      ctx.lineTo(cx - rx, cy + ry - ch);
+      ctx.lineTo(cx - rx, cy - ry + ch);
+      ctx.closePath();
+    } else if (shape === "portal") {
+      var pr = rx * 0.96;
+      var topY = cy - ry, botY = cy + ry, archMid = topY + pr;
+      ctx.moveTo(cx - rx, botY);
+      ctx.lineTo(cx - rx, archMid);
+      ctx.arc(cx, archMid, rx, Math.PI, 0, false);
+      ctx.lineTo(cx + rx, botY);
+      ctx.closePath();
+    } else {
+      // "arch": Royal Mughal / South Indian ogee temple arch
+      var top = cy - ry, bot = cy + ry;
+      var shoulder = top + ry * 0.72;
+      ctx.moveTo(cx - rx, bot - rx * 0.14);
+      ctx.quadraticCurveTo(cx - rx, bot, cx - rx * 0.86, bot);
+      ctx.lineTo(cx + rx * 0.86, bot);
+      ctx.quadraticCurveTo(cx + rx, bot, cx + rx, bot - rx * 0.14);
+      ctx.lineTo(cx + rx, shoulder);
+      ctx.bezierCurveTo(cx + rx, top + ry * 0.24, cx + rx * 0.36, top + ry * 0.16, cx, top);
+      ctx.bezierCurveTo(cx - rx * 0.36, top + ry * 0.16, cx - rx, top + ry * 0.24, cx - rx, shoulder);
+      ctx.closePath();
     }
-    ctx.restore();
+  }
 
-    // rotating mandala halo kept from the original animation, behind the bezel
-    draw3DMandala(ctx, cx, cy, r * 1.42, -tSec * 0.85, t.gold1, t.gold2, 0.45);
-
-    // outer bezel ring (gold band)
-    var band = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-    band.addColorStop(0, "#fff8dc"); band.addColorStop(0.25, t.gold1); band.addColorStop(0.5, t.gold2);
-    band.addColorStop(0.7, t.gold1); band.addColorStop(0.85, "#fff4c4"); band.addColorStop(1, t.gold2);
-    ctx.fillStyle = band;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2, true); ctx.fill();
-
-    // beaded pearl ring on the band
-    var n = 36, rb = r * 1.11;
-    for (var i = 0; i < n; i++) {
-      var an = (i / n) * Math.PI * 2;
-      var bx = cx + Math.cos(an) * rb, by = cy + Math.sin(an) * rb, pr = r * 0.05;
-      var pg = ctx.createRadialGradient(bx - pr * 0.35, by - pr * 0.35, pr * 0.1, bx, by, pr);
-      pg.addColorStop(0, "#fffdf2"); pg.addColorStop(0.55, t.gold1); pg.addColorStop(1, t.gold2);
-      ctx.fillStyle = pg;
-      ctx.beginPath(); ctx.arc(bx, by, pr, 0, Math.PI * 2); ctx.fill();
-    }
-    // engraved lines on band edges
-    ctx.strokeStyle = "rgba(60,30,0,0.45)"; ctx.lineWidth = Math.max(0.8, u * 0.12);
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,250,225,0.6)";
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.185, 0, Math.PI * 2); ctx.stroke();
-
-    // photo with inner shadow
-    drawCoverCircle(ctx, img, cx, cy, r * 1.02);
+  function drawCoverInShape(ctx, img, shape, cx, cy, rx, ry) {
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    var crop = (state.upload !== null && img === cachedPhotoImg) ? state.crop : { zoom: 1, x: 0, y: 0 };
+    var bw = rx * 2, bh = ry * 2;
+    var s = Math.max(bw / iw, bh / ih) * (crop.zoom || 1), dw = iw * s, dh = ih * s;
+    var maxX = Math.max(0, (dw - bw) / 2), maxY = Math.max(0, (dh - bh) / 2);
+    var ox = Math.max(-maxX, Math.min(maxX, (crop.x || 0) * bw));
+    var oy = Math.max(-maxY, Math.min(maxY, (crop.y || 0) * bh));
     ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.clip();
-    ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = r * 0.08;
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-
-    // inner gold rim
-    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.5, r * 0.035);
-    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.stroke();
-
-    // gemstones at top/bottom/left/right of the bezel
-    for (var g = 0; g < 4; g++) {
-      var ga = -Math.PI / 2 + g * Math.PI / 2;
-      var gx = cx + Math.cos(ga) * rb, gy = cy + Math.sin(ga) * rb, gs = r * 0.1;
-      ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.PI / 4);
-      ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = gs * 0.6;
-      var gem = ctx.createLinearGradient(-gs, -gs, gs, gs);
-      gem.addColorStop(0, "#ffffff"); gem.addColorStop(0.4, "#ffe9a0"); gem.addColorStop(1, "#9a6516");
-      ctx.fillStyle = gem; ctx.fillRect(-gs, -gs, gs * 2, gs * 2);
-      ctx.shadowColor = "transparent";
-      ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = Math.max(0.6, gs * 0.12); ctx.strokeRect(-gs, -gs, gs * 2, gs * 2);
-      ctx.restore();
+    traceHeroFramePath(ctx, shape, cx, cy, rx, ry);
+    ctx.clip();
+    if (state.bgRemoved && state.bgHalo && img === cachedPhotoImg) {
+      var aura = ctx.createRadialGradient(cx, cy - ry * 0.1, rx * 0.1, cx, cy, Math.max(rx, ry) * 1.1);
+      aura.addColorStop(0, "rgba(255, 232, 175, 0.45)");
+      aura.addColorStop(0.6, "rgba(210, 152, 58, 0.18)");
+      aura.addColorStop(1, "rgba(18, 8, 12, 0.45)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(cx - rx, cy - ry, bw, bh);
     }
+    ctx.drawImage(img, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
+    // Warm cinematic edge lighting & subtle vignette so the portrait sits naturally inside the scene
+    var iv = ctx.createRadialGradient(cx, cy - ry * 0.08, Math.min(rx, ry) * 0.55, cx, cy, Math.max(rx, ry) * 1.08);
+    iv.addColorStop(0, "rgba(255, 235, 200, 0.04)");
+    iv.addColorStop(0.72, "rgba(0, 0, 0, 0)");
+    iv.addColorStop(1, "rgba(18, 8, 4, 0.46)");
+    ctx.fillStyle = iv;
+    ctx.fillRect(cx - rx, cy - ry, bw, bh);
     ctx.restore();
   }
 
-  /* Draw ornate royal card interior into (x, y, w, h) */
+  // Sculpted 3D Hero Portrait Frame with scene-matched rim glow, multi-bevel brushed gold & moving specular sheen
+  function drawJewelPhoto(ctx, img, cx, cy, rx, ry, shape, t, foil, u, tSec, light) {
+    ctx.save();
+    var rimR = Math.max(rx, ry);
+
+    // 1. Ambient scene rim-glow behind frame
+    ctx.save();
+    ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+    var glow = ctx.createRadialGradient(cx, cy, rimR * 0.65, cx, cy, rimR * 1.48);
+    glow.addColorStop(0, light ? "rgba(210,160,72,0.22)" : "rgba(255,214,128,0.34)");
+    glow.addColorStop(0.55, light ? "rgba(210,160,72,0.06)" : "rgba(235,155,65,0.10)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(cx, cy, rimR * 1.48, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 2. Subtle sunburst rays for Diwali/Pongal medallion/heritage styles
+    if (shape === "circle") {
+      ctx.save();
+      ctx.globalAlpha = light ? 0.35 : 0.45;
+      ctx.strokeStyle = foil;
+      ctx.lineWidth = Math.max(0.8, u * 0.14);
+      var rot = tSec * 0.08;
+      for (var k = 0; k < 48; k++) {
+        var a = rot + (k / 48) * Math.PI * 2;
+        var r1 = rx * 1.07, r2 = rx * (k % 2 ? 1.15 : 1.24);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 3. Deep 3D cast shadow behind the sculpted frame
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.78)";
+    ctx.shadowBlur = u * 4.8;
+    ctx.shadowOffsetY = u * 1.8;
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.055, ry * 1.055);
+    var bevel = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    bevel.addColorStop(0, "#fff8df");
+    bevel.addColorStop(0.22, t.gold1);
+    bevel.addColorStop(0.48, "#8e5c14");
+    bevel.addColorStop(0.72, t.gold1);
+    bevel.addColorStop(0.88, "#fff5cf");
+    bevel.addColorStop(1, t.gold2);
+    ctx.fillStyle = bevel;
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Recessed dark antique channel between outer bezel and inner photo rim
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.018, ry * 1.018);
+    ctx.fillStyle = light ? "#5e3c14" : "#221008";
+    ctx.fill();
+    ctx.restore();
+
+    // 5. Hero Photo clipped into the sculpted frame
+    drawCoverInShape(ctx, img, shape, cx, cy, rx * 0.985, ry * 0.985);
+
+    // 6. Crisp inner brushed-gold rim + outer specular highlight
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 0.988, ry * 0.988);
+    ctx.strokeStyle = bevel;
+    ctx.lineWidth = Math.max(1.4, u * 0.42);
+    ctx.stroke();
+
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.055, ry * 1.055);
+    ctx.strokeStyle = "rgba(255,250,226,0.72)";
+    ctx.lineWidth = Math.max(0.8, u * 0.16);
+    ctx.stroke();
+    ctx.restore();
+
+    // 7. Moving metallic light sheen sweeping across the gold bezel
+    ctx.save();
+    traceHeroFramePath(ctx, shape, cx, cy, rx * 1.06, ry * 1.06);
+    ctx.clip();
+    var shP = ((tSec * 0.35) % 2.2) - 0.5;
+    var sx = cx - rx * 1.4 + shP * rx * 2.8;
+    var shg = ctx.createLinearGradient(sx - rx * 0.28, cy - ry, sx + rx * 0.28, cy + ry);
+    shg.addColorStop(0, "rgba(255,255,255,0)");
+    shg.addColorStop(0.5, "rgba(255,250,225,0.22)");
+    shg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = shg;
+    ctx.fillRect(cx - rx * 1.2, cy - ry * 1.2, rx * 2.4, ry * 2.4);
+    ctx.restore();
+
+    // 8. Delicate royal crown jewel dot at top apex (for arch/oval/portal)
+    if (shape === "arch" || shape === "oval" || shape === "portal") {
+      var apexY = cy - ry * 1.06;
+      ctx.save();
+      ctx.translate(cx, apexY);
+      ctx.rotate(Math.PI / 4);
+      var ds = u * 0.95;
+      ctx.fillStyle = "#fff7d6";
+      ctx.shadowColor = "rgba(255,220,130,0.85)";
+      ctx.shadowBlur = u * 1.4;
+      ctx.fillRect(-ds, -ds, ds * 2, ds * 2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawLuxuryOrnamentDivider(ctx, cx, cy, halfW, foil, u, light) {
+    ctx.save();
+    var grad = ctx.createLinearGradient(cx - halfW, cy, cx + halfW, cy);
+    grad.addColorStop(0, "rgba(250,225,156,0)");
+    grad.addColorStop(0.25, light ? "#a8701a" : "#fae19c");
+    grad.addColorStop(0.5, light ? "#c98b2c" : "#fff7dc");
+    grad.addColorStop(0.75, light ? "#a8701a" : "#fae19c");
+    grad.addColorStop(1, "rgba(250,225,156,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(1, u * 0.22);
+    ctx.beginPath();
+    ctx.moveTo(cx - halfW, cy);
+    ctx.lineTo(cx - u * 1.6, cy);
+    ctx.moveTo(cx + u * 1.6, cy);
+    ctx.lineTo(cx + halfW, cy);
+    ctx.stroke();
+
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.PI / 4);
+    var d = u * 0.72;
+    ctx.fillStyle = light ? "#a8701a" : "#fff4cc";
+    ctx.fillRect(-d, -d, d * 2, d * 2);
+    ctx.restore();
+  }
+
+  /* Draw luxury cinematic 3D invitation card interior into (x, y, w, h) */
   function drawInvitationCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
     var t = currentTpl(), occ = currentOcc();
     var isInvite = state.section === "invite";
     var hasPhoto = photoImg !== null;
     var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+    var premLight = t.id === "ivory-gold";
+    var sceneKey = currentSceneKey();
+    var sceneImg = getCachedSceneImg();
+
+    // Distinct composition profile per occasion
+    var compMap = {
+      wedding:      { shape: "arch",    heroY: 0.34, rx: 0.235, ry: 0.275, topTitle: true,  scrimStart: 0.42 },
+      diwali:       { shape: "circle",  heroY: 0.33, rx: 0.225, ry: 0.225, topTitle: true,  scrimStart: 0.40 },
+      pongal:       { shape: "arch",    heroY: 0.35, rx: 0.230, ry: 0.255, topTitle: true,  scrimStart: 0.44 },
+      birthday:     { shape: "octagon", heroY: 0.34, rx: 0.230, ry: 0.255, topTitle: true,  scrimStart: 0.42 },
+      anniversary:  { shape: "oval",    heroY: 0.34, rx: 0.225, ry: 0.275, topTitle: true,  scrimStart: 0.42 },
+      housewarming: { shape: "portal",  heroY: 0.35, rx: 0.235, ry: 0.260, topTitle: true,  scrimStart: 0.43 }
+    };
+    var comp = compMap[sceneKey] || compMap.wedding;
 
     ctx.save();
-    // Card drop shadow for 3D elevation
-    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-    ctx.shadowBlur = u * 4.5;
-    ctx.shadowOffsetY = u * 2.2;
+    // Deep 3D card elevation drop shadow
+    ctx.shadowColor = "rgba(0, 0, 0, 0.82)";
+    ctx.shadowBlur = u * 6.0;
+    ctx.shadowOffsetY = u * 2.6;
 
-    // Rounded card path
-    var rad = u * 2.6;
+    var rad = u * 2.8;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, rad);
-    var premLight = t.id === "ivory-gold";
-    var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.3, 0, x + w * 0.5, y + h * 0.45, Math.max(w, h) * 0.8);
-    cg.addColorStop(0, t.card1); cg.addColorStop(0.62, t.card1); cg.addColorStop(1, t.card2);
-    ctx.fillStyle = cg;
+    ctx.fillStyle = t.card2;
     ctx.fill();
     ctx.shadowColor = "transparent";
     ctx.clip();
 
-    // Velvet / paper grain texture
-    ctx.save();
-    ctx.globalAlpha = premLight ? 0.55 : 0.9;
-    ctx.fillStyle = velvetPattern(ctx);
-    ctx.fillRect(x, y, w, h);
-    ctx.restore();
+    // 1. Full-bleed Original Cinematic Scenic Background (with gentle 3D Ken Burns & parallax)
+    if (sceneImg) {
+      var kbZoom = isStatic ? 1.03 : (1.05 + 0.03 * Math.sin(tSec * 0.42));
+      var px = isStatic ? 0 : Math.sin(tSec * 0.45) * w * 0.014;
+      var py = isStatic ? 0 : Math.cos(tSec * 0.38) * h * 0.010;
+      drawCoverRect(ctx, sceneImg, x, y, w, h, kbZoom, px, py);
+    } else {
+      var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.3, 0, x + w * 0.5, y + h * 0.45, Math.max(w, h) * 0.8);
+      cg.addColorStop(0, t.card1); cg.addColorStop(1, t.card2);
+      ctx.fillStyle = cg;
+      ctx.fillRect(x, y, w, h);
+    }
 
-    // Soft light falloff from the top and deep vignette at the edges (layered depth)
-    var vg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.22, Math.min(w, h) * 0.1, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
-    vg.addColorStop(0, premLight ? "rgba(255,255,255,0.35)" : "rgba(255,220,170,0.10)");
-    vg.addColorStop(0.55, "rgba(0,0,0,0)");
-    vg.addColorStop(1, premLight ? "rgba(110,70,20,0.22)" : "rgba(0,0,0,0.5)");
-    ctx.fillStyle = vg;
-    ctx.fillRect(x, y, w, h);
-
-    // Subtle silk damask pattern
+    // 2. Template-specific Cinematic Color Grade (keeps rich photography while differentiating all 6 themes!)
     ctx.save();
-    ctx.strokeStyle = t.gold1;
-    ctx.globalAlpha = premLight ? 0.07 : 0.05;
-    ctx.lineWidth = Math.max(1, u * 0.16);
-    var step = u * 11;
-    for (var gx = x; gx < x + w + step; gx += step) {
-      for (var gy = y; gy < y + h + step; gy += step) {
-        ctx.beginPath();
-        ctx.arc(gx, gy, step * 0.42, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+    if (premLight) {
+      // Warm champagne-ivory pearl atmosphere for Ivory Gold — crisp contrast at top & bottom while scene glows through middle
+      var lightGrade = ctx.createLinearGradient(x, y, x, y + h);
+      lightGrade.addColorStop(0, "rgba(255, 248, 234, 0.82)");
+      lightGrade.addColorStop(0.18, "rgba(255, 246, 226, 0.56)");
+      lightGrade.addColorStop(0.36, "rgba(255, 246, 224, 0.16)");
+      lightGrade.addColorStop(0.56, "rgba(252, 239, 210, 0.62)");
+      lightGrade.addColorStop(0.74, "rgba(255, 248, 232, 0.90)");
+      lightGrade.addColorStop(1, "rgba(246, 230, 198, 0.95)");
+      ctx.fillStyle = lightGrade;
+      ctx.fillRect(x, y, w, h);
+    } else {
+      // Rich tinted multiply veil matching the template palette
+      var tintAlpha = t.id === "royal-crimson" ? 0.20 : 0.32;
+      ctx.globalCompositeOperation = "color";
+      ctx.globalAlpha = tintAlpha;
+      ctx.fillStyle = t.card1;
+      ctx.fillRect(x, y, w, h);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+
+      // Upper soft readability mist behind title + deep velvety lower stage for typography
+      var topScrim = ctx.createLinearGradient(x, y, x, y + h * 0.28);
+      topScrim.addColorStop(0, "rgba(8, 3, 6, 0.62)");
+      topScrim.addColorStop(0.65, "rgba(8, 3, 6, 0.26)");
+      topScrim.addColorStop(1, "rgba(8, 3, 6, 0)");
+      ctx.fillStyle = topScrim;
+      ctx.fillRect(x, y, w, h * 0.28);
+
+      var botScrim = ctx.createLinearGradient(x, y + h * comp.scrimStart, x, y + h);
+      botScrim.addColorStop(0, "rgba(10, 4, 8, 0)");
+      botScrim.addColorStop(0.28, "rgba(10, 4, 8, 0.52)");
+      botScrim.addColorStop(0.68, "rgba(10, 4, 8, 0.72)");
+      botScrim.addColorStop(1, "rgba(6, 2, 5, 0.64)");
+      ctx.fillStyle = botScrim;
+      ctx.fillRect(x, y + h * comp.scrimStart, w, h * (1 - comp.scrimStart));
+
+      // Subtle template-hue bottom glow so each theme feels unmistakably distinct
+      var hueGlow = ctx.createRadialGradient(x + w * 0.5, y + h * 0.82, 0, x + w * 0.5, y + h * 0.82, w * 0.72);
+      hueGlow.addColorStop(0, t.card1);
+      hueGlow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = hueGlow;
+      ctx.fillRect(x, y + h * 0.45, w, h * 0.55);
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
 
-    // Background rotating 3D mandala inside card
-    draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.28), Math.min(w, h) * 0.34, tSec, t.gold1, t.gold2, 0.22);
+    // 3. Soft cinematic edge vignette for 3D depth
+    var vig = ctx.createRadialGradient(x + w * 0.5, y + h * 0.36, Math.min(w, h) * 0.22, x + w * 0.5, y + h * 0.48, Math.max(w, h) * 0.76);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, premLight ? "rgba(85, 52, 16, 0.28)" : "rgba(0, 0, 0, 0.52)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(x, y, w, h);
 
-    // Metallic gold foil gradient for borders
+    // 4. Refined Architectural Gold Hairline Frame (sculpted, never cluttered)
     var gg = foilGradient(ctx, x, y, x + w, y + h, t);
-
-    // Outer foil rim hugging the card edge (embossed gold edge)
-    // Wide embossed gold foil band around the card edge, with fine engraved lines
-    var bandW = u * 1.35;
+    var pad = u * 2.4;
     ctx.save();
+    // Outer metallic rim
     ctx.strokeStyle = gg;
-    ctx.lineWidth = bandW;
-    ctx.beginPath(); ctx.roundRect(x + bandW * 0.75, y + bandW * 0.75, w - bandW * 1.5, h - bandW * 1.5, rad * 0.9); ctx.stroke();
-    ctx.lineWidth = Math.max(0.8, u * 0.12);
-    ctx.strokeStyle = "rgba(70,35,0,0.5)";
-    ctx.beginPath(); ctx.roundRect(x + bandW * 0.12, y + bandW * 0.12, w - bandW * 0.24, h - bandW * 0.24, rad); ctx.stroke();
-    ctx.strokeStyle = "rgba(60,30,0,0.55)";
-    var bi = bandW * 1.42;
-    ctx.beginPath(); ctx.roundRect(x + bi, y + bi, w - 2 * bi, h - 2 * bi, rad * 0.8); ctx.stroke();
-    ctx.strokeStyle = "rgba(255,250,225,0.55)";
-    ctx.beginPath(); ctx.roundRect(x + bandW * 0.75, y + bandW * 0.75, w - bandW * 1.5, h - bandW * 1.5, rad * 0.9); ctx.stroke();
+    ctx.lineWidth = Math.max(1.6, u * 0.55);
+    ctx.beginPath(); ctx.roundRect(x + pad * 0.45, y + pad * 0.45, w - pad * 0.9, h - pad * 0.9, rad * 0.9); ctx.stroke();
+    // Fine inner hairline inset
+    ctx.globalAlpha = 0.68;
+    ctx.lineWidth = Math.max(0.8, u * 0.18);
+    ctx.beginPath(); ctx.roundRect(x + pad * 1.15, y + pad * 1.15, w - pad * 2.3, h - pad * 2.3, rad * 0.72); ctx.stroke();
+    // Minimal sculpted corner L-filigree accents
+    var ca = u * 4.5, cp = pad * 1.15;
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = Math.max(1.3, u * 0.36);
+    [
+      [x + cp, y + cp, 1, 1],
+      [x + w - cp, y + cp, -1, 1],
+      [x + cp, y + h - cp, 1, -1],
+      [x + w - cp, y + h - cp, -1, -1]
+    ].forEach(function (c) {
+      ctx.beginPath();
+      ctx.moveTo(c[0], c[1] + c[3] * ca);
+      ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(c[0] + c[2] * ca, c[1]);
+      ctx.stroke();
+    });
     ctx.restore();
 
-    // Inset panel: raised inner card with its own shadow (layered depth)
-    var pad = u * 3.4;
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7);
-    var pg2 = ctx.createLinearGradient(x, y, x, y + h);
-    pg2.addColorStop(0, premLight ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.035)");
-    pg2.addColorStop(1, premLight ? "rgba(120,80,20,0.06)" : "rgba(0,0,0,0.22)");
-    ctx.fillStyle = pg2; ctx.fill();
-    ctx.restore();
-
-    // Outer royal border (embossed foil)
-    embossStroke(ctx, function (c) { c.beginPath(); c.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); }, gg, Math.max(1.5, u * 0.62), u, premLight);
-
-    // Beaded gold line just inside the outer border
-    ctx.save();
-    ctx.strokeStyle = gg;
-    ctx.globalAlpha = 0.85;
-    ctx.lineWidth = Math.max(1.2, u * 0.34);
-    ctx.lineCap = "round";
-    ctx.setLineDash([0.01, u * 1.25]);
-    var padb = pad + u * 1.0;
-    ctx.beginPath(); ctx.roundRect(x + padb, y + padb, w - 2 * padb, h - 2 * padb, rad * 0.6); ctx.stroke();
-    ctx.restore();
-
-    // Inner frame (arch for temple/royal), with a fine companion line
-    var pad2 = pad + u * 2.1;
-    var ix = x + pad2, iy = y + pad2, iw = w - 2 * pad2, ih = h - 2 * pad2;
-    embossStroke(ctx, function (c) { innerFramePath(c, t, ix, iy, iw, ih, u, rad * 0.5); }, gg, Math.max(1, u * 0.3), u, premLight);
-    ctx.save();
-    ctx.strokeStyle = gg; ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(0.8, u * 0.12);
-    var pl = u * 0.7;
-    innerFramePath(ctx, t, ix + pl, iy + pl, iw - 2 * pl, ih - 2 * pl, u, rad * 0.45);
-    ctx.stroke();
-    ctx.restore();
-
-    // Ornate gold filigree in the four corners
-    var cs = u * 8.0;
-    var cOff = pad + u * 0.55;
-    drawCornerFiligree(ctx, x + cOff, y + cOff, 1, 1, cs, gg, u, premLight);
-    drawCornerFiligree(ctx, x + w - cOff, y + cOff, -1, 1, cs, gg, u, premLight);
-    drawCornerFiligree(ctx, x + cOff, y + h - cOff, 1, -1, cs, gg, u, premLight);
-    drawCornerFiligree(ctx, x + w - cOff, y + h - cOff, -1, -1, cs, gg, u, premLight);
-
-    // Side-centre ornaments on the outer border
-    var es = u * 2.6;
-    drawEdgeOrnament(ctx, x + w / 2, y + pad, 0, es, gg, u, premLight);
-    drawEdgeOrnament(ctx, x + w / 2, y + h - pad, Math.PI, es, gg, u, premLight);
-    if (!wide) {
-      drawEdgeOrnament(ctx, x + pad, y + h * 0.5, -Math.PI / 2, es, gg, u, premLight);
-      drawEdgeOrnament(ctx, x + w - pad, y + h * 0.5, Math.PI / 2, es, gg, u, premLight);
-    }
-
-    // Content blocks
+    // 5. Typography blocks
+    var inkMain = premLight ? "#2a1506" : "#fff8eb";
+    var inkGold = premLight ? "#8f550d" : t.gold1;
     var blocks = [];
     if (occ.subtitle) {
-      blocks.push({ text: "✦  " + occ.subtitle + "  ✦", size: 2.9 * u, weight: "600", color: t.gold1, font: FONT_SANS, gap: 1.4 * u });
+      blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: (wide ? 2.6 : 2.95) * u, weight: "600", color: inkGold, font: FONT_SANS, gap: 0.9 * u });
     }
-    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.6 : 6.1) * u, weight: "700", color: t.ink, font: FONT_SERIF, goldTitle: true, gap: 2.0 * u });
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.2 : 5.9) * u, weight: "700", color: inkMain, font: FONT_SERIF, goldTitle: true, gap: 1.5 * u });
     if (state.to.trim()) {
-      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.8 : 5.0) * u, weight: "700", color: t.gold1, font: FONT_SERIF, gap: 1.6 * u });
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.9 : 5.1) * u, weight: "700", color: inkGold, font: FONT_SERIF, gap: 1.4 * u });
     }
     if (isInvite && (state.when.trim() || state.place.trim())) {
       var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
-      blocks.push({ text: wl, size: 3.5 * u, weight: "600", color: t.ink, font: FONT_SANS, pill: true, gap: 1.8 * u });
+      blocks.push({ role: "when", text: wl, size: 3.35 * u, weight: "600", color: inkMain, font: FONT_SANS, pill: true, gap: 1.6 * u });
     }
     var msg = currentMessage();
     if (msg.trim()) {
-      blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "400", color: t.ink, font: FONT_SANS, gap: 1.8 * u });
+      blocks.push({ role: "message", text: msg, size: 3.3 * u, weight: "500", color: inkMain, font: FONT_SANS, gap: 1.6 * u });
     }
     if (state.from.trim()) {
-      blocks.push({ role: "names", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: t.gold1, font: FONT_SERIF, italic: true, gap: 0 });
+      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.25 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
     }
 
     var tx = state.text || {};
@@ -854,51 +1051,55 @@
       b.size *= txScale;
       if (txFont) b.font = txFont;
       if (b.role === "title" && tx.title) { b.color = tx.title; b.goldTitle = false; }
-      if (b.role === "names" && tx.names) b.color = tx.names;
+      if ((b.role === "names" || b.role === "from") && tx.names) b.color = tx.names;
       if (b.role === "message" && tx.message) b.color = tx.message;
     });
 
     function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
-    function measure(maxW) {
+    function measureList(list, maxW) {
       var totalH = 0;
-      for (var i = 0; i < blocks.length; i++) {
-        var b = blocks[i];
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
         ctx.font = fontStr(b);
-        totalH += wrapText(ctx, b.text, maxW).length * b.size * 1.38 + b.gap + (b.pill ? u * 1.4 : 0);
+        totalH += wrapText(ctx, b.text, maxW).length * b.size * 1.35 + b.gap + (b.pill ? u * 1.5 : 0);
       }
       return totalH;
     }
-    function shrink(totalH, availH) {
+    function shrinkList(list, availH, maxW) {
+      var totalH = measureList(list, maxW);
       if (totalH <= availH || totalH <= 0) return;
       var k = availH / totalH;
-      for (var i = 0; i < blocks.length; i++) { blocks[i].size *= k; blocks[i].gap *= k; }
+      for (var i = 0; i < list.length; i++) { list[i].size *= k; list[i].gap *= k; }
     }
+
     var blockCursor = 0;
-    function drawBlockList(list, cx, startY, maxW, isStatic) {
+    function drawBlockList(list, cx, startY, maxW, isStaticMode) {
       var cy = startY;
       ctx.textAlign = "center"; ctx.textBaseline = "top";
       var fx = state.letterFx || "mega";
-      var isNeonMode = fx === "mega" || fx === "neon-zoom";
-      var revealBase = (state.reveal === "float" || isStatic) ? 0.15 : 1.35;
+      var revealBase = (state.reveal === "float" || isStaticMode) ? 0.12 : 1.3;
 
       for (var i = 0; i < list.length; i++) {
         var b = list[i];
         var bIdx = blockCursor++;
         ctx.font = fontStr(b);
         var lines = wrapText(ctx, b.text, maxW);
-        var blockStart = revealBase + bIdx * 0.55;
-        var pillAlpha = isStatic ? 1 : easeOutCubic((tSec - blockStart) / 0.55);
+        var blockStart = revealBase + bIdx * 0.52;
+        var pillAlpha = isStaticMode ? 1 : easeOutCubic((tSec - blockStart) / 0.55);
 
         if (b.pill) {
-          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 5);
-          var ph = lines.length * b.size * 1.38 + u * 1.2;
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 6.5);
+          var ph = lines.length * b.size * 1.35 + u * 1.4;
           ctx.save();
           ctx.globalAlpha = Math.max(0, Math.min(1, pillAlpha));
-          ctx.fillStyle = isNeonMode ? "rgba(255, 62, 181, 0.14)" : "rgba(232, 196, 116, 0.14)";
-          ctx.strokeStyle = isNeonMode ? "#ff77e9" : t.gold1;
+          ctx.fillStyle = premLight ? "rgba(255, 250, 238, 0.85)" : "rgba(16, 8, 10, 0.62)";
+          ctx.strokeStyle = premLight ? "#a66c18" : t.gold1;
           ctx.lineWidth = Math.max(1, u * 0.24);
-          if (isNeonMode) { ctx.shadowColor = "#ff4fd8"; ctx.shadowBlur = u * 2.2; }
-          ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - u * 0.3, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - u * 0.35, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
+          // Subtle inner gold accent dots at left & right of plaque
+          ctx.fillStyle = premLight ? "#a66c18" : t.gold1;
+          ctx.beginPath(); ctx.arc(cx - pw / 2 + u * 1.6, cy - u * 0.35 + ph / 2, u * 0.32, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + pw / 2 - u * 1.6, cy - u * 0.35 + ph / 2, u * 0.32, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
           cy += u * 0.35;
         }
@@ -906,121 +1107,102 @@
         var fillStyle = b.color;
         if (b.role === "names" && !tx.names) {
           var ng = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
-          ng.addColorStop(0, "#fff8dc"); ng.addColorStop(0.45, t.gold1); ng.addColorStop(0.75, t.gold2); ng.addColorStop(1, t.gold1);
+          if (premLight) {
+            ng.addColorStop(0, "#5e3307"); ng.addColorStop(0.5, "#9c6010"); ng.addColorStop(1, "#4e2805");
+          } else {
+            ng.addColorStop(0, "#fffbe8"); ng.addColorStop(0.4, "#fae095"); ng.addColorStop(0.75, "#d89c34"); ng.addColorStop(1, "#fff2c2");
+          }
           fillStyle = ng;
         }
-        if (b.goldTitle && t.id !== "ivory-gold") {
+        if (b.goldTitle && !tx.title) {
           var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
-          tg.addColorStop(0, "#fffdf5"); tg.addColorStop(1, t.gold1);
+          if (premLight) {
+            tg.addColorStop(0, "#3d1e05"); tg.addColorStop(0.55, "#874f0b"); tg.addColorStop(1, "#2c1404");
+          } else {
+            tg.addColorStop(0, "#ffffff"); tg.addColorStop(0.45, "#fff2cc"); tg.addColorStop(0.85, t.gold1); tg.addColorStop(1, "#d69b36");
+          }
           fillStyle = tg;
         }
 
-        var isHero = b.goldTitle || b.weight === 700;
+        var isHero = b.goldTitle || b.role === "names";
         for (var j = 0; j < lines.length; j++) {
-          var lineStart = blockStart + j * 0.22;
-          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStatic, fx, bIdx * 17 + j * 7);
-          cy += b.size * 1.38;
+          var lineStart = blockStart + j * 0.20;
+          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, premLight);
+          cy += b.size * 1.35;
         }
-        cy += b.gap + (b.pill ? u * 0.8 : 0);
+        cy += b.gap + (b.pill ? u * 0.85 : 0);
       }
       return cy;
     }
 
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+
     if (wide) {
-      var left = x + w * 0.08, right = x + w * 0.92, textLeft = left;
+      var left = x + w * 0.06, right = x + w * 0.94, textLeft = left;
       if (hasPhoto) {
-        var pr = h * 0.23, pcx = left + pr, pcy = y + h * 0.5;
-        drawJewelPhoto(ctx, photoImg, pcx, pcy, pr * 0.92, t, gg, u, tSec, premLight);
-        textLeft = pcx + pr + w * 0.04;
+        var prx = Math.min(w * 0.19, h * 0.34);
+        var pry = comp.shape === "circle" ? prx : prx * 1.15;
+        var pcx = left + prx + w * 0.02, pcy = y + h * 0.5;
+        drawJewelPhoto(ctx, photoImg, pcx, pcy, prx, pry, comp.shape, t, gg, u, tSec, premLight);
+        textLeft = pcx + prx + w * 0.045;
       }
       var tw = right - textLeft;
-      shrink(measure(tw * 0.94), h * 0.78);
-      var th = measure(tw * 0.94);
+      shrinkList(blocks, h * 0.78, tw * 0.94);
+      var th = measureList(blocks, tw * 0.94);
       drawBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.94, !!isStatic);
     } else {
-      var maxW = w * 0.78;
-      var motifSz = 7.4 * u;
-      var photoR = hasPhoto ? Math.min(w * 0.165, h * 0.125) : 0;
-      var extra = motifSz * 1.15 + 1.4 * u + (hasPhoto ? photoR * 2 + 2.8 * u : 0);
-      shrink(extra + measure(maxW), h * 0.78);
-      var totH = extra + measure(maxW);
-      var cy = Math.max(y + h * 0.095, y + (h - totH) / 2);
+      var maxW = w * 0.84;
+      // Top header zone (centered nicely if no photo, or crowning the hero photo)
+      var headY = hasPhoto ? (y + h * 0.062) : (y + h * 0.24);
+      shrinkList(headBlocks, h * 0.16, maxW);
+      var afterHeadY = drawBlockList(headBlocks, x + w / 2, headY, maxW, !!isStatic);
 
-      // Motif
-      (function () {
-        var mcx = x + w / 2, mcy = cy + motifSz * 0.52, mr = motifSz * 0.62;
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = u * 1.2; ctx.shadowOffsetY = u * 0.4;
-        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.28);
-        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-        ctx.save();
-        ctx.globalAlpha = 0.16; ctx.fillStyle = gg;
-        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        // small flourishes either side of the medallion (stop before the ring)
-        (function () {
-          var gapR = mr * 1.25, endX = w * 0.29;
-          ctx.save();
-          ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.2);
-          [-1, 1].forEach(function (sd) {
-            ctx.beginPath(); ctx.moveTo(mcx + sd * gapR, mcy); ctx.lineTo(mcx + sd * endX, mcy); ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(mcx + sd * (gapR + u * 0.4), mcy);
-            ctx.bezierCurveTo(mcx + sd * (gapR + u * 1.6), mcy - u * 1.3, mcx + sd * (gapR + u * 3.0), mcy - u * 1.0, mcx + sd * (gapR + u * 3.2), mcy + u * 0.1);
-            ctx.stroke();
-            ctx.save(); ctx.translate(mcx + sd * (endX + u * 0.7), mcy); ctx.rotate(Math.PI / 4);
-            ctx.fillStyle = gg; ctx.fillRect(-u * 0.45, -u * 0.45, u * 0.9, u * 0.9);
-            ctx.restore();
-          });
-          ctx.restore();
-        })();
-        ctx.save();
-        var mg = ctx.createRadialGradient(mcx, mcy - mr * 0.3, mr * 0.1, mcx, mcy, mr);
-        mg.addColorStop(0, premLight ? "#fffdf6" : t.card1);
-        mg.addColorStop(1, premLight ? "#f1e2c5" : t.card2);
-        ctx.fillStyle = mg;
-        ctx.beginPath(); ctx.arc(mcx, mcy, mr * 0.98, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.28);
-        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = gg; ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(0.6, u * 0.1);
-        ctx.beginPath(); ctx.arc(mcx, mcy, mr * 0.84, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-        ctx.font = "400 " + (motifSz * 0.86) + "px " + FONT_SANS;
-        ctx.fillStyle = gg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(occ.motif, mcx, mcy + motifSz * 0.03);
-      })();
-      cy += motifSz * 1.15 + 1.4 * u;
-
-      // Subtitle + Title first
-      var headCount = occ.subtitle ? 2 : 1;
-      cy = drawBlockList(blocks.slice(0, headCount), x + w / 2, cy, maxW, !!isStatic);
-
-      // Photo portrait with 3D gold halo
+      // Large Hero Photo with sculpted occasion-specific gold frame
+      var bodyStartY = afterHeadY + (hasPhoto ? u * 2.0 : u * 5.0);
       if (hasPhoto) {
-        var py = cy + photoR;
-        drawJewelPhoto(ctx, photoImg, x + w / 2, py, photoR * 0.9, t, gg, u, tSec, premLight);
-        cy += photoR * 2 + 2.8 * u;
+        var prxP = w * comp.rx;
+        var pryP = comp.shape === "circle" ? prxP : w * comp.ry;
+        // Clamp hero photo nicely in vertical space between header and lower typography
+        var maxPry = h * 0.175;
+        if (pryP > maxPry) {
+          var rScale = maxPry / pryP;
+          pryP *= rScale;
+          prxP *= rScale;
+        }
+        var pcyP = Math.max(afterHeadY + pryP + u * 2.2, y + h * comp.heroY);
+        drawJewelPhoto(ctx, photoImg, x + w / 2, pcyP, prxP, pryP, comp.shape, t, gg, u, tSec, premLight);
+        bodyStartY = pcyP + pryP + u * 4.4;
       }
 
-      drawBlockList(blocks.slice(headCount), x + w / 2, cy, maxW, !!isStatic);
+      // Delicate gold divider above names/body
+      drawLuxuryOrnamentDivider(ctx, x + w / 2, bodyStartY - u * 2.0, w * 0.24, gg, u, premLight);
+
+      var availBodyH = (y + h - u * 8.2) - bodyStartY;
+      shrinkList(bodyBlocks, Math.max(h * 0.22, availBodyH), maxW);
+      var endBodyY = drawBlockList(bodyBlocks, x + w / 2, bodyStartY, maxW, !!isStatic);
+      if (endBodyY < y + h - u * 7.5) {
+        drawLuxuryOrnamentDivider(ctx, x + w / 2, endBodyY + u * 1.8, w * 0.14, gg, u * 0.85, premLight);
+      }
     }
 
-    // Cinematic diagonal gold light sweep across the card
-    var sweepCycle = ((tSec * 0.32) % 1.6) - 0.3;
+    // Subtle cinematic diagonal gold light sweep across the card
+    var sweepCycle = ((tSec * 0.28) % 2.0) - 0.4;
     var sx = x + sweepCycle * (w + h);
-    var sg = ctx.createLinearGradient(sx - w * 0.25, y, sx + w * 0.25, y + h);
-    sg.addColorStop(0, "rgba(255, 245, 210, 0)");
-    sg.addColorStop(0.5, "rgba(255, 243, 200, 0.16)");
-    sg.addColorStop(1, "rgba(255, 245, 210, 0)");
+    var sg = ctx.createLinearGradient(sx - w * 0.22, y, sx + w * 0.22, y + h);
+    sg.addColorStop(0, "rgba(255, 245, 215, 0)");
+    sg.addColorStop(0.5, "rgba(255, 243, 205, 0.11)");
+    sg.addColorStop(1, "rgba(255, 245, 215, 0)");
     ctx.fillStyle = sg;
     ctx.fillRect(x, y, w, h);
 
     if (hasWatermark()) {
-      ctx.font = "600 " + (2.4 * u) + "px " + FONT_SANS;
-      ctx.fillStyle = t.gold1; ctx.globalAlpha = 0.72;
+      ctx.font = "600 " + (2.15 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = premLight ? "#7a4c14" : t.gold1;
+      ctx.globalAlpha = 0.72;
       ctx.textAlign = "center"; ctx.textBaseline = "bottom";
-      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - pad - u * 0.9);
+      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - pad * 1.55);
       ctx.globalAlpha = 1;
     }
 
@@ -1173,39 +1355,39 @@
   function draw3DPetals(ctx, W, H, tSec, t) {
     for (var i = 0; i < PETALS.length; i++) {
       var p = PETALS[i];
-      var yNorm = (p.y + tSec * p.speed) % 1.12 - 0.06;
-      var xNorm = p.x + Math.sin(tSec * 1.1 + p.phase) * p.sway;
+      var yNorm = (p.y + tSec * p.speed * 0.65) % 1.12 - 0.06;
+      var xNorm = p.x + Math.sin(tSec * 0.9 + p.phase) * p.sway;
+      var inCenter = xNorm > 0.18 && xNorm < 0.82 && yNorm > 0.45 && yNorm < 0.88;
       var px = xNorm * W;
       var py = yNorm * H;
       var rx = tSec * p.rotSpeed + p.phase;
       var ry = tSec * p.rotSpeed * 0.7 + p.phase;
-      var sz = Math.min(W, H) * 0.016 * p.size * p.z;
+      var sz = Math.min(W, H) * 0.011 * p.size * p.z;
 
       ctx.save();
       ctx.translate(px, py);
-      ctx.rotate(rx * 0.5);
-      // 3D foreshortening of tumbling petal
-      ctx.scale(Math.cos(ry) * 0.85 + 0.15, Math.sin(rx) * 0.75 + 0.25);
-      ctx.globalAlpha = Math.min(0.92, 0.35 + p.z * 0.45);
-      if (p.kind === 0) {
-        // Rose/gold petal
+      if (p.kind === 0 && !inCenter) {
+        // Subtle translucent drifting gold-tinted silk petal near edges
+        ctx.rotate(rx * 0.45);
+        ctx.scale(Math.max(0.25, Math.abs(Math.cos(ry))), 1);
+        ctx.globalAlpha = Math.min(0.55, 0.18 + p.z * 0.28);
         ctx.fillStyle = t.petal;
         ctx.beginPath();
-        ctx.ellipse(0, 0, sz, sz * 0.55, 0, 0, Math.PI * 2);
+        ctx.moveTo(0, -sz);
+        ctx.bezierCurveTo(sz * 0.85, -sz * 0.45, sz * 0.75, sz * 0.55, 0, sz);
+        ctx.bezierCurveTo(-sz * 0.7, sz * 0.45, -sz * 0.8, -sz * 0.4, 0, -sz);
+        ctx.closePath();
         ctx.fill();
-      } else if (p.kind === 1) {
-        // 3D Gold diamond sparkle
-        ctx.fillStyle = t.gold1;
-        ctx.beginPath();
-        ctx.moveTo(0, -sz * 0.9); ctx.lineTo(sz * 0.35, 0); ctx.lineTo(0, sz * 0.9); ctx.lineTo(-sz * 0.35, 0);
-        ctx.closePath(); ctx.fill();
       } else {
-        // Soft bokeh orb
-        var bg = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 1.4);
-        bg.addColorStop(0, "rgba(255, 240, 190, 0.75)");
+        // Soft shimmering gold dust bokeh orb
+        var a = inCenter ? 0.18 : 0.42;
+        ctx.globalCompositeOperation = "lighter";
+        var bg = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 1.6);
+        bg.addColorStop(0, "rgba(255, 244, 205, " + a + ")");
+        bg.addColorStop(0.45, "rgba(248, 208, 118, " + (a * 0.4) + ")");
         bg.addColorStop(1, "rgba(255, 240, 190, 0)");
         ctx.fillStyle = bg;
-        ctx.beginPath(); ctx.arc(0, 0, sz * 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, sz * 1.6, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -1229,12 +1411,11 @@
     return str.match(re) || [str];
   }
 
-  /* ---------- Kinetic 3D Tamil Letter-by-Letter Renderer ---------- */
-  function drawKineticTamilLine(ctx, line, cx, cy, fontSize, fillStyle, tpl, u, tSec, startSec, isHero, isStatic, fx, seedOffset) {
+  /* ---------- Kinetic 3D Tamil Letter-by-Letter Renderer (Refined Gold Foil, Zero Garish Neon) ---------- */
+  function drawKineticTamilLine(ctx, line, cx, cy, fontSize, fillStyle, tpl, u, tSec, startSec, isHero, isStatic, fx, seedOffset, isLight) {
     var clusters = splitTamilGraphemes(line);
     if (!clusters.length) return;
 
-    // Measure each whole Tamil grapheme cluster so spacing & shaping remain intact
     var widths = [];
     var totalW = 0;
     for (var i = 0; i < clusters.length; i++) {
@@ -1243,10 +1424,10 @@
       totalW += cw;
     }
 
-    var isNeon = (fx === "mega" || fx === "neon-zoom");
-    var neonPalette = ["#ff4fd8", "#38f6ff", "#ffe066", "#7cff8a"];
-    var stagger = isHero ? 0.085 : 0.028;
-    var animDur = isHero ? 0.95 : 0.62;
+    var isAccentGlow = (fx === "mega" || fx === "neon-zoom");
+    var luxuryGlowPalette = ["#fae19c", "#ffd8a8", "#ffe8b3", "#f7c58a"];
+    var stagger = isHero ? 0.08 : 0.025;
+    var animDur = isHero ? 0.92 : 0.58;
     var xCursor = cx - totalW / 2;
 
     ctx.save();
@@ -1257,7 +1438,7 @@
       var ch = clusters[idx];
       var gw = widths[idx];
       var gx = xCursor + gw / 2;
-      var gy = cy + fontSize * 0.56;
+      var gy = cy + fontSize * 0.54;
       xCursor += gw;
 
       if (!ch || !ch.trim()) continue;
@@ -1275,41 +1456,36 @@
       var dy = 0, dx = 0, rotZ = 0, spinY = 0, scale = 1, alpha = Math.min(1, rawP * 2.2);
 
       if (fx === "mega" || fx === "updown-spin") {
-        // Dramatic alternating top/bottom arrival + full 3D spin + zoom punch
-        dy = dir * inv * fontSize * (isHero ? 4.8 : 2.8);
-        dx = Math.sin(inv * Math.PI * 2 + idx) * inv * fontSize * 0.7;
-        spinY = inv * Math.PI * (isHero ? 3.0 : 2.0) * dir;
-        rotZ = inv * Math.PI * (isHero ? 1.4 : 0.75) * -dir;
-        var zoomWave = rawP < 0.7 ? (0.35 + rawP * 1.35) : (1.3 - (rawP - 0.7) * 1.0);
-        scale = isStatic ? 1 : (p < 1 ? zoomWave : 1 + Math.sin(tSec * 3.2 + idx * 0.45) * (isHero ? 0.03 : 0));
+        dy = dir * inv * fontSize * (isHero ? 4.4 : 2.5);
+        dx = Math.sin(inv * Math.PI * 2 + idx) * inv * fontSize * 0.65;
+        spinY = inv * Math.PI * (isHero ? 2.8 : 1.8) * dir;
+        rotZ = inv * Math.PI * (isHero ? 1.2 : 0.65) * -dir;
+        var zoomWave = rawP < 0.7 ? (0.38 + rawP * 1.3) : (1.29 - (rawP - 0.7) * 0.96);
+        scale = isStatic ? 1 : (p < 1 ? zoomWave : 1 + Math.sin(tSec * 2.8 + idx * 0.45) * (isHero ? 0.022 : 0));
       } else if (fx === "neon-zoom") {
-        // Electric neon zoom-out from giant -> snap in -> alternating wave
-        dy = dir * inv * fontSize * 3.2;
+        dy = dir * inv * fontSize * 3.0;
         spinY = inv * Math.PI * 2.0 * dir;
-        rotZ = inv * 0.9 * dir;
-        scale = isStatic ? 1 : (p < 1 ? (2.6 - 1.6 * p) : 1 + Math.sin(tSec * 4.5 + idx * 0.5) * (isHero ? 0.05 : 0.015));
+        rotZ = inv * 0.85 * dir;
+        scale = isStatic ? 1 : (p < 1 ? (2.4 - 1.4 * p) : 1 + Math.sin(tSec * 3.8 + idx * 0.5) * (isHero ? 0.035 : 0.01));
       } else if (fx === "fireworks") {
-        // Bursting radial spiral arrival + 3D spin
         var ang = (idx * 1.15 + seedOffset) % (Math.PI * 2);
-        dx = Math.cos(ang) * inv * fontSize * 3.8;
-        dy = (Math.sin(ang) * 0.6 + dir * 0.9) * inv * fontSize * 3.8;
-        spinY = inv * Math.PI * 3.5 * dir;
-        rotZ = inv * Math.PI * 1.8 * dir;
-        scale = isStatic ? 1 : (0.2 + 0.8 * p + Math.sin(p * Math.PI) * 0.35);
+        dx = Math.cos(ang) * inv * fontSize * 3.5;
+        dy = (Math.sin(ang) * 0.6 + dir * 0.9) * inv * fontSize * 3.5;
+        spinY = inv * Math.PI * 3.2 * dir;
+        rotZ = inv * Math.PI * 1.5 * dir;
+        scale = isStatic ? 1 : (0.25 + 0.75 * p + Math.sin(p * Math.PI) * 0.3);
       } else {
-        // "flowers": graceful swirling breeze from above & below + 3D flutter
-        dy = dir * inv * fontSize * 4.2;
-        dx = Math.cos(inv * Math.PI * 1.5 + idx * 0.8) * inv * fontSize * 2.0;
-        spinY = inv * Math.PI * 2.2 * dir;
-        rotZ = Math.sin(inv * Math.PI * 2) * 0.7 * dir;
-        scale = isStatic ? 1 : (0.45 + 0.55 * p + Math.sin(p * Math.PI) * 0.22);
+        dy = dir * inv * fontSize * 3.8;
+        dx = Math.cos(inv * Math.PI * 1.5 + idx * 0.8) * inv * fontSize * 1.8;
+        spinY = inv * Math.PI * 2.0 * dir;
+        rotZ = Math.sin(inv * Math.PI * 2) * 0.65 * dir;
+        scale = isStatic ? 1 : (0.48 + 0.52 * p + Math.sin(p * Math.PI) * 0.2);
       }
 
-      // True 3D horizontal foreshortening from Y-axis spin
       var cosY = Math.cos(spinY);
       var sinY = Math.sin(spinY);
       var scaleX3d = (Math.abs(cosY) < 0.18 ? (cosY < 0 ? -0.18 : 0.18) : cosY) * scale;
-      var skewY3d = sinY * 0.22 * inv;
+      var skewY3d = sinY * 0.2 * inv;
 
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -1317,49 +1493,46 @@
       ctx.rotate(rotZ);
       ctx.transform(scaleX3d, skewY3d, 0, scale, 0, 0);
 
-      // Glowing light burst right as the letter lands!
-      if (!isStatic && rawP > 0.15 && rawP < 0.98 && isHero) {
-        var burstA = Math.sin(rawP * Math.PI) * 0.65;
-        var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, fontSize * 1.05);
-        var glowCol = isNeon ? neonPalette[(idx + seedOffset) % neonPalette.length] : tpl.gold1;
-        rg.addColorStop(0, "rgba(255,255,255," + (burstA * 0.9) + ")");
-        rg.addColorStop(0.35, glowCol);
+      // Subtle warm gold light flash as letter lands
+      if (!isStatic && rawP > 0.18 && rawP < 0.96 && isHero) {
+        var burstA = Math.sin(rawP * Math.PI) * 0.45;
+        var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, fontSize * 0.95);
+        rg.addColorStop(0, "rgba(255,250,235," + (burstA * 0.85) + ")");
+        rg.addColorStop(0.4, "rgba(250,215,130," + (burstA * 0.45) + ")");
         rg.addColorStop(1, "rgba(0,0,0,0)");
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = burstA * 0.55;
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(0, 0, fontSize * 1.05, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, fontSize * 0.95, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      // Neon Effect + Warm Glowing Lights on letters
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
-      if (isNeon && isHero) {
-        var nCol = neonPalette[(idx + Math.floor(tSec * 1.4)) % neonPalette.length];
-        var pulse = 0.78 + 0.22 * Math.sin(tSec * 5.2 + idx * 0.7);
-        ctx.shadowColor = nCol;
-        ctx.shadowBlur = u * (2.6 + pulse * 1.8);
-        ctx.lineWidth = Math.max(1.2, fontSize * 0.055);
-        ctx.strokeStyle = nCol;
-        ctx.strokeText(ch, 0, 0);
-        ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = u * 1.0;
-        ctx.fillStyle = "#fffdf8";
-        ctx.fillText(ch, 0, 0);
-      } else if (isHero) {
-        ctx.shadowColor = tpl.gold1;
-        ctx.shadowBlur = u * (1.8 + 0.8 * Math.sin(tSec * 4.0 + idx * 0.6));
+      // Crisp luxury drop shadow for readability + tasteful embossed gold-foil aura (zero rainbow neon)
+      if (isLight) {
+        ctx.shadowColor = "rgba(255, 250, 240, 0.85)";
+        ctx.shadowBlur = u * 0.6;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = u * 0.18;
         ctx.fillStyle = fillStyle;
         ctx.fillText(ch, 0, 0);
       } else {
-        if (isNeon) {
-          ctx.shadowColor = tpl.gold1;
-          ctx.shadowBlur = u * 0.9;
-        }
+        // Dark sculpted depth shadow first
+        ctx.shadowColor = "rgba(0, 0, 0, 0.88)";
+        ctx.shadowBlur = u * (isHero ? 1.8 : 1.1);
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = u * (isHero ? 0.42 : 0.25);
         ctx.fillStyle = fillStyle;
         ctx.fillText(ch, 0, 0);
+
+        // Tasteful champagne-gold rim glow on hero lettering
+        if (isHero && isAccentGlow) {
+          var gCol = luxuryGlowPalette[(idx + Math.floor(tSec * 0.8)) % luxuryGlowPalette.length];
+          ctx.shadowOffsetY = 0;
+          ctx.shadowColor = gCol;
+          ctx.shadowBlur = u * (fx === "neon-zoom" ? 2.2 : 1.35);
+          ctx.fillStyle = fillStyle;
+          ctx.fillText(ch, 0, 0);
+        }
       }
 
       ctx.restore();
@@ -1367,137 +1540,132 @@
     ctx.restore();
   }
 
-  /* ---------- Bursting Fireworks Renderer ---------- */
+  /* ---------- Realistic Champagne-Gold Fireworks Renderer ---------- */
   function drawFireworks(ctx, W, H, tSec, count) {
-    var colors = ["#ffe066", "#ff4fd8", "#38f6ff", "#7cff8a", "#ff8c42", "#ffffff"];
+    var colors = ["#fff4cc", "#ffd27d", "#ffbe6b", "#ffe3a8", "#ffd4c2"];
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    for (var i = 0; i < count; i++) {
-      var period = 2.3 + (i % 4) * 0.45;
-      var phase = ((tSec + i * 0.71) % period) / period; // 0..1
-      var cx = W * (0.12 + ((i * 0.317 + 0.09) % 0.76));
-      var cy = H * (0.10 + ((i * 0.233 + 0.05) % 0.42));
-      var col1 = colors[i % colors.length];
-      var col2 = colors[(i + 2) % colors.length];
+    var capped = Math.min(count, 5);
+    for (var i = 0; i < capped; i++) {
+      var period = 2.8 + (i % 3) * 0.55;
+      var phase = ((tSec + i * 0.93) % period) / period;
+      var cx = W * (0.14 + ((i * 0.317 + 0.08) % 0.72));
+      var cy = H * (0.09 + ((i * 0.173 + 0.04) % 0.26));
+      var col = colors[i % colors.length];
 
-      if (phase < 0.22) {
-        // Rising glowing rocket trail
-        var rp = phase / 0.22;
-        var ry = cy + H * 0.32 * (1 - rp);
-        ctx.strokeStyle = col1;
-        ctx.lineWidth = Math.max(1.5, Math.min(W, H) * 0.003);
-        ctx.globalAlpha = 0.75 * rp;
+      if (phase < 0.20) {
+        var rp = phase / 0.20;
+        var ry = cy + H * 0.22 * (1 - rp);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = Math.max(1, Math.min(W, H) * 0.002);
+        ctx.globalAlpha = 0.45 * rp;
         ctx.beginPath();
-        ctx.moveTo(cx, ry + H * 0.05);
+        ctx.moveTo(cx, ry + H * 0.035);
         ctx.lineTo(cx, ry);
         ctx.stroke();
       } else {
-        // Explosive multi-ring firework burst
-        var bp = (phase - 0.22) / 0.78; // 0..1
+        var bp = (phase - 0.20) / 0.80;
         var easeB = 1 - Math.pow(1 - bp, 3);
-        var fade = Math.max(0, 1 - bp * 1.08);
-        var maxR = Math.min(W, H) * (0.13 + (i % 3) * 0.045);
+        var fade = Math.max(0, 1 - bp * 1.05);
+        var maxR = Math.min(W, H) * (0.10 + (i % 3) * 0.035);
 
-        // Central bright flash
-        if (bp < 0.28) {
-          var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.55);
-          fg.addColorStop(0, "rgba(255,255,255," + ((1 - bp / 0.28) * 0.9) + ")");
-          fg.addColorStop(0.4, col1);
+        if (bp < 0.25) {
+          var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.45);
+          fg.addColorStop(0, "rgba(255,250,235," + ((1 - bp / 0.25) * 0.55) + ")");
+          fg.addColorStop(0.5, "rgba(255,210,120," + ((1 - bp / 0.25) * 0.22) + ")");
           fg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.globalAlpha = 0.75 * (1 - bp / 0.28);
+          ctx.globalAlpha = 1;
           ctx.fillStyle = fg;
-          ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.45, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 22 glowing sparks with trails & gravity
-        var sparks = 22;
+        var sparks = 24;
         for (var s = 0; s < sparks; s++) {
-          var ang = (s / sparks) * Math.PI * 2 + i * 0.4;
-          var spd = (s % 2 === 0 ? 1.0 : 0.62);
+          var a = (s / sparks) * Math.PI * 2 + i * 0.4;
+          var spd = (s % 2 === 0 ? 1.0 : 0.65);
           var dist = maxR * easeB * spd;
-          var sx = cx + Math.cos(ang) * dist;
-          var sy = cy + Math.sin(ang) * dist + bp * bp * maxR * 0.36;
-          var tx = cx + Math.cos(ang) * dist * 0.78;
-          var ty = cy + Math.sin(ang) * dist * 0.78 + bp * bp * maxR * 0.24;
+          var grav = bp * bp * maxR * 0.42;
+          var sx = cx + Math.cos(a) * dist;
+          var sy = cy + Math.sin(a) * dist + grav;
+          var tx = cx + Math.cos(a) * Math.max(0, dist - maxR * 0.16 * (1 - bp * 0.4));
+          var ty = cy + Math.sin(a) * Math.max(0, dist - maxR * 0.16 * (1 - bp * 0.4)) + grav * 0.72;
 
-          ctx.globalAlpha = fade * (0.65 + 0.35 * Math.sin(tSec * 22 + s));
-          ctx.strokeStyle = s % 2 === 0 ? col1 : col2;
-          ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0028 * (1 - bp * 0.5));
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = fade * 0.48;
+          ctx.lineWidth = Math.max(0.8, Math.min(W, H) * 0.0018 * (1 - bp * 0.5));
           ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(sx, sy); ctx.stroke();
 
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.2, Math.min(W, H) * 0.0032 * fade), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fffdf5";
+          ctx.globalAlpha = fade * 0.75;
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(0.9, Math.min(W, H) * 0.0022 * fade), 0, Math.PI * 2); ctx.fill();
         }
       }
     }
     ctx.restore();
   }
 
-  /* ---------- 3D Flying Flowers Renderer ---------- */
+  /* ---------- Realistic Drifting Silk Petals (Rose, Jasmine, Marigold — Zero Clip-Art!) ---------- */
   function drawFlyingFlowers(ctx, W, H, tSec, count) {
     var palettes = [
-      { p: "#ff85b3", c: "#ffe066" }, // Pink lotus
-      { p: "#ffb703", c: "#ff595e" }, // Marigold
-      { p: "#fff5e1", c: "#f4c430" }, // Jasmine
-      { p: "#ff5d8f", c: "#ffd166" }, // Rose blossom
-      { p: "#c77dff", c: "#ffe066" }  // Royal orchid
+      { c1: "#fff8ec", c2: "#f3d7a8" }, // Ivory jasmine
+      { c1: "#f5c26b", c2: "#d47e18" }, // Warm marigold
+      { c1: "#f2a6b6", c2: "#a82d4a" }, // Velvet rose
+      { c1: "#ffe7b8", c2: "#c99238" }  // Gold-dusted petal
     ];
     ctx.save();
-    for (var i = 0; i < count; i++) {
+    var n = Math.min(count, 16);
+    for (var i = 0; i < n; i++) {
       var seed = (i + 1) * 19.37;
-      var z = 0.45 + (i % 5) * 0.16;
-      var fx = ((seed * 0.137 + tSec * (0.045 + (i % 3) * 0.018) * (i % 2 === 0 ? 1 : -1)) % 1.2 + 1.2) % 1.2 - 0.1;
-      var fy = ((seed * 0.291 + tSec * (0.075 + z * 0.06)) % 1.24) - 0.12;
-      var px = fx * W + Math.sin(tSec * 1.9 + seed) * W * 0.03;
+      var z = 0.4 + (i % 5) * 0.15;
+      // Keep most petals drifting gracefully near the left/right edges so center typography stays spotless
+      var lane = (i % 2 === 0) ? (0.04 + ((seed * 0.07) % 0.18)) : (0.78 + ((seed * 0.07) % 0.18));
+      var px = lane * W + Math.sin(tSec * 1.1 + seed) * W * 0.045;
+      var fy = ((seed * 0.291 + tSec * (0.048 + z * 0.04)) % 1.24) - 0.12;
       var py = fy * H;
-      var r = Math.min(W, H) * (0.016 + z * 0.013);
-      var rotZ = tSec * (1.2 + (i % 4) * 0.45) * (i % 2 === 0 ? 1 : -1) + seed;
-      var tilt3d = Math.cos(tSec * 2.1 + seed);
+      var r = Math.min(W, H) * (0.009 + z * 0.008);
+      var rotZ = tSec * (0.7 + (i % 4) * 0.28) * (i % 2 === 0 ? 1 : -1) + seed;
+      var tilt3d = Math.cos(tSec * 1.6 + seed);
       var pal = palettes[i % palettes.length];
 
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(rotZ);
-      ctx.scale(1, Math.max(0.28, Math.abs(tilt3d)));
-      ctx.globalAlpha = 0.45 + z * 0.45;
+      ctx.scale(Math.max(0.24, Math.abs(tilt3d)), 1);
+      ctx.globalAlpha = 0.35 + z * 0.42;
 
-      // 5 petals
-      ctx.fillStyle = pal.p;
-      for (var p = 0; p < 5; p++) {
-        ctx.save();
-        ctx.rotate((p / 5) * Math.PI * 2);
-        ctx.beginPath();
-        ctx.ellipse(r * 0.55, 0, r * 0.55, r * 0.30, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      // Golden flower center
-      ctx.fillStyle = pal.c;
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      var pg = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 1.2);
+      pg.addColorStop(0, pal.c1);
+      pg.addColorStop(1, pal.c2);
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.bezierCurveTo(r * 0.95, -r * 0.55, r * 0.85, r * 0.65, 0, r);
+      ctx.bezierCurveTo(-r * 0.75, r * 0.55, -r * 0.85, -r * 0.45, 0, -r);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
     ctx.restore();
   }
 
-  /* ---------- Glowing Festival & Neon Lights ---------- */
+  /* ---------- Soft Volumetric Bokeh & Warm Festival Lights ---------- */
   function drawGlowingLights(ctx, W, H, tSec, isNeon) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    var cols = isNeon ? ["#ff4fd8", "#38f6ff", "#ffe066", "#7cff8a"] : ["#ffe494", "#ffbe55", "#fff4d2", "#ff8fa3"];
-    // Top festoon glowing string lights
-    var bulbs = 11;
+    var cols = isNeon ? ["#fff2cc", "#ffd27d", "#ffcaa6", "#ffe8b8"] : ["#ffe494", "#ffbe55", "#fff4d2", "#ffd8a8"];
+    var bulbs = 9;
     for (var i = 0; i < bulbs; i++) {
       var frac = (i + 0.5) / bulbs;
-      var bx = W * (0.06 + frac * 0.88);
-      var by = H * 0.03 + Math.sin(frac * Math.PI) * H * 0.045;
-      var twinkle = 0.55 + 0.45 * Math.sin(tSec * 4.8 + i * 1.1);
-      var rad = Math.min(W, H) * (0.032 + twinkle * 0.022);
+      var bx = W * (0.08 + frac * 0.84);
+      var by = H * 0.025 + Math.sin(frac * Math.PI) * H * 0.032;
+      var twinkle = 0.5 + 0.5 * Math.sin(tSec * 3.2 + i * 1.3);
+      var rad = Math.min(W, H) * (0.028 + twinkle * 0.018);
       var c = cols[i % cols.length];
       var g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
-      g.addColorStop(0, "rgba(255,255,255," + (0.85 * twinkle) + ")");
-      g.addColorStop(0.32, c);
+      g.addColorStop(0, "rgba(255,252,240," + (0.65 * twinkle) + ")");
+      g.addColorStop(0.35, c);
       g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.globalAlpha = 0.72 * twinkle;
+      ctx.globalAlpha = 0.42 * twinkle;
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
     }
@@ -1512,31 +1680,30 @@
 
     var scale = 1.0, panY = 0;
     if (cam === "both-zoom") {
-      // 0..2.8s: reveal from bottom to top + zoom in; 2.8..5.6s: sweep top to bottom + zoom out; 5.6..8.5s: gentle settle
       if (tSec < 2.8) {
         var p1 = easeInOutCubic(tSec / 2.8);
-        scale = 1.0 + 0.16 * Math.sin(p1 * Math.PI * 0.85);
-        panY = H * (0.11 * (1 - p1 * 2)); // bottom -> top
+        scale = 1.0 + 0.14 * Math.sin(p1 * Math.PI * 0.85);
+        panY = H * (0.09 * (1 - p1 * 2));
       } else if (tSec < 5.8) {
         var p2 = easeInOutCubic((tSec - 2.8) / 3.0);
-        scale = 1.14 - 0.18 * Math.sin(p2 * Math.PI * 0.9);
-        panY = H * (-0.11 + p2 * 0.20); // top -> bottom
+        scale = 1.12 - 0.15 * Math.sin(p2 * Math.PI * 0.9);
+        panY = H * (-0.09 + p2 * 0.16);
       } else {
         var p3 = easeOutCubic((tSec - 5.8) / 1.8);
-        scale = 1.0 + Math.sin(tSec * 1.4) * 0.03 * p3;
-        panY = H * 0.09 * (1 - p3);
+        scale = 1.0 + Math.sin(tSec * 1.2) * 0.025 * p3;
+        panY = H * 0.07 * (1 - p3);
       }
     } else if (cam === "bottom-up") {
       var pb = easeOutCubic(tSec / 3.2);
-      scale = 1.16 - 0.16 * pb;
-      panY = H * 0.16 * (1 - pb);
+      scale = 1.14 - 0.14 * pb;
+      panY = H * 0.14 * (1 - pb);
     } else if (cam === "top-down") {
       var pt = easeOutCubic(tSec / 3.2);
-      scale = 1.16 - 0.16 * pt;
-      panY = -H * 0.16 * (1 - pt);
+      scale = 1.14 - 0.14 * pt;
+      panY = -H * 0.14 * (1 - pt);
     } else if (cam === "zoom-in-out") {
-      scale = 1.0 + 0.16 * Math.sin(tSec * 1.25);
-      panY = Math.sin(tSec * 0.8) * H * 0.03;
+      scale = 1.0 + 0.13 * Math.sin(tSec * 1.15);
+      panY = Math.sin(tSec * 0.75) * H * 0.025;
     }
 
     ctx.translate(W / 2, H / 2 + panY);
@@ -1544,16 +1711,17 @@
     ctx.translate(-W / 2, -H / 2);
   }
 
-  /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, and HD/4K Video!) */
+  /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, GIF, and HD/4K Video!) */
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
     var fx = state.letterFx || "mega";
     var isNeon = (fx === "mega" || fx === "neon-zoom");
+    var sceneImg = getCachedSceneImg();
 
-    // 1. Luxury Velvet Backdrop + Moving Spotlight
+    // 1. Deep Atmospheric Outer Backdrop (subtle darkened scenic echo behind the floating 3D card)
     var bg = ctx.createRadialGradient(
-      W * (0.5 + Math.sin(tSec * 0.4) * 0.12),
-      H * (0.25 + Math.cos(tSec * 0.3) * 0.08),
+      W * (0.5 + Math.sin(tSec * 0.35) * 0.1),
+      H * (0.25 + Math.cos(tSec * 0.3) * 0.06),
       0,
       W * 0.5, H * 0.5, Math.max(W, H) * 0.85
     );
@@ -1562,29 +1730,32 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
+    if (sceneImg) {
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      drawCoverRect(ctx, sceneImg, 0, 0, W, H, 1.12, 0, 0);
+      ctx.restore();
+    }
+
     // 2. Camera Sweep (bottom->top, top->bottom, zoom in & out)
     ctx.save();
     applyCameraSweep(ctx, W, H, tSec, forceRevealed);
 
-    // 3. Lazy-loaded Cinematic Design Engine Backdrop + 3D Mandala + Glowing Lights + Fireworks
+    // 3. Active Cinematic Design Engine Backdrop + Soft Glowing Lights
     var activeEng = getActiveEngine();
     if (activeEng && activeEng.drawBackdrop) {
       activeEng.drawBackdrop(ctx, W, H, tSec, t, state);
     }
-    draw3DMandala(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.46, tSec * 0.5, t.gold1, t.gold2, 0.22);
     drawGlowingLights(ctx, W, H, tSec, isNeon);
-    if (fx === "mega" || fx === "fireworks" || fx === "neon-zoom") {
-      drawFireworks(ctx, W, H, tSec, fx === "fireworks" ? 9 : 5);
-    }
 
-    // 4. Reveal or Revealed 3D Card
+    // 4. Reveal or Revealed 3D Card (fills ~93% of frame for edge-to-edge luxury presence)
     if (forceRevealed || state.reveal === "float") {
-      var cw = W * 0.9, ch = H * 0.9;
+      var cw = W * 0.93, ch = H * 0.935;
       ctx.save();
       if (!forceRevealed) {
-        var sway = Math.sin(tSec * 1.0) * 0.016;
+        var sway = Math.sin(tSec * 0.95) * 0.014;
         ctx.translate(W / 2, H / 2);
-        ctx.transform(1 - Math.abs(sway), sway * 0.35, -sway * 0.2, 1, 0, Math.sin(tSec * 1.3) * H * 0.005);
+        ctx.transform(1 - Math.abs(sway), sway * 0.32, -sway * 0.18, 1, 0, Math.sin(tSec * 1.2) * H * 0.004);
         ctx.translate(-W / 2, -H / 2);
       }
       drawInvitationCard(ctx, (W - cw) / 2, (H - ch) / 2, cw, ch, tSec, photoImg, wide, !!forceRevealed);
@@ -1595,10 +1766,10 @@
       draw3DCurtainReveal(ctx, W, H, tSec, photoImg, wide);
     }
 
-    // 5. Foreground 3D flying flowers, celebratory fireworks overlay, and gold petals
+    // 5. Foreground 3D Silk Petals, Champagne-Gold Fireworks & Engine Overlay
     draw3DPetals(ctx, W, H, tSec, t);
     if (fx === "mega" || fx === "flowers" || fx === "updown-spin") {
-      drawFlyingFlowers(ctx, W, H, tSec, fx === "flowers" ? 22 : 13);
+      drawFlyingFlowers(ctx, W, H, tSec, fx === "flowers" ? 16 : 10);
     }
     if (fx === "mega" || fx === "fireworks") {
       drawFireworks(ctx, W, H, tSec + 0.9, fx === "fireworks" ? 5 : 3);

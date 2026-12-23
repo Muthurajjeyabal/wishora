@@ -1,62 +1,48 @@
-/* Wishora 2.0 Engine: Hollywood Cinematic (Movie Intro, Camera, Light Effects) – Lazy-loaded */
+/* Wishora Engine: Hollywood Cinematic
+ * Anamorphic golden lens flares, dramatic cinema letterbox framing, sweeping spotlights & filmic dust. */
 (function () {
-  "use strict";
   window.WishoraEngines = window.WishoraEngines || {};
 
   function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
 
-  function drawAnamorphicFlare(ctx, x, y, W, color, intensity) {
+  function drawAnamorphicFlare(ctx, x, y, W, color, alpha) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = intensity;
-    // Wide horizontal anamorphic streak
-    var lg = ctx.createLinearGradient(0, y, W, y);
-    lg.addColorStop(0, "rgba(120,190,255,0)");
-    lg.addColorStop(Math.max(0.05, Math.min(0.95, x / W - 0.25)), "rgba(120,195,255,0.18)");
-    lg.addColorStop(Math.max(0.06, Math.min(0.96, x / W)), "#ffffff");
-    lg.addColorStop(Math.max(0.07, Math.min(0.98, x / W + 0.25)), "rgba(255,215,130,0.18)");
-    lg.addColorStop(1, "rgba(255,215,130,0)");
-    ctx.fillStyle = lg;
-    ctx.fillRect(0, y - 3, W, 6);
+    ctx.globalAlpha = alpha;
+    var g = ctx.createLinearGradient(x - W * 0.52, y, x + W * 0.52, y);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(0.32, "rgba(255,205,130,0.18)");
+    g.addColorStop(0.5, color);
+    g.addColorStop(0.68, "rgba(255,205,130,0.18)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - W * 0.52, y - 3, W * 1.04, 6);
 
-    // Core glow
-    var rg = ctx.createRadialGradient(x, y, 0, x, y, W * 0.22);
-    rg.addColorStop(0, "rgba(255,255,255,0.95)");
-    rg.addColorStop(0.22, color);
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.arc(x, y, W * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Cinema bokeh ghosts along axis
-    var ghosts = [0.22, 0.38, 0.72, 0.85];
-    for (var i = 0; i < ghosts.length; i++) {
-      var gx = W * ghosts[i];
-      var gr = W * (0.018 + (i % 2) * 0.012);
-      ctx.fillStyle = i % 2 === 0 ? "rgba(125,200,255,0.18)" : "rgba(255,215,135,0.16)";
-      ctx.beginPath();
-      ctx.arc(gx, y + (i - 1.5) * 6, gr, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    var core = ctx.createRadialGradient(x, y, 0, x, y, W * 0.09);
+    core.addColorStop(0, "rgba(255,252,240,0.92)");
+    core.addColorStop(0.35, color);
+    core.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.arc(x, y, W * 0.09, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
-  function drawSearchlight(ctx, ox, oy, angle, length, spread, color, alpha) {
+  function drawSearchlight(ctx, x, y, angle, length, width, color, alpha) {
     ctx.save();
-    ctx.translate(ox, oy);
+    ctx.translate(x, y);
     ctx.rotate(angle);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = alpha;
     var g = ctx.createLinearGradient(0, 0, length, 0);
     g.addColorStop(0, color);
-    g.addColorStop(0.65, "rgba(255,230,170,0.08)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
+    g.addColorStop(0.65, "rgba(255,210,145,0.04)");
+    g.addColorStop(1, "rgba(255,210,145,0)");
+    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(length, -spread);
-    ctx.lineTo(length, spread);
+    ctx.moveTo(0, -width * 0.08);
+    ctx.lineTo(length, -width * 0.52);
+    ctx.lineTo(length, width * 0.52);
+    ctx.lineTo(0, width * 0.08);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
@@ -64,49 +50,42 @@
 
   window.WishoraEngines["hollywood"] = {
     id: "hollywood",
-    drawBackdrop: function (ctx, W, H, tSec, tpl) {
-      var L = Math.max(W, H) * 1.15;
-      // Sweeping cinema premiere searchlights
-      var a1 = 0.65 + Math.sin(tSec * 0.65) * 0.32;
-      var a2 = Math.PI - 0.65 - Math.cos(tSec * 0.58) * 0.32;
-      drawSearchlight(ctx, W * 0.05, -H * 0.05, a1, L, W * 0.22, "rgba(255,222,140,0.22)", 0.85);
-      drawSearchlight(ctx, W * 0.95, -H * 0.05, a2, L, W * 0.22, "rgba(130,200,255,0.18)", 0.85);
+    name: "Hollywood Cinematic",
 
-      // Subtle atmospheric film dust motes
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      for (var i = 0; i < 20; i++) {
-        var x = ((i * 157 + tSec * 18) % W);
-        var y = ((i * 211 + Math.sin(tSec + i) * 35) % H);
-        ctx.globalAlpha = 0.16 + 0.2 * Math.abs(Math.sin(tSec * 1.5 + i));
-        ctx.fillStyle = i % 3 === 0 ? "#a8d8ff" : tpl.gold1;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.max(1.2, Math.min(W, H) * 0.003), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
+    drawBackdrop: function (ctx, W, H, tSec) {
+      var L = Math.max(W, H) * 1.25;
+      var a1 = Math.PI * 0.28 + Math.sin(tSec * 0.5) * 0.16;
+      var a2 = Math.PI * 0.72 - Math.cos(tSec * 0.45) * 0.16;
+      drawSearchlight(ctx, -W * 0.05, H * 0.04, a1, L, W * 0.36, "rgba(255,212,135,0.22)", 0.85);
+      drawSearchlight(ctx, W * 1.05, H * 0.04, a2, L, W * 0.36, "rgba(135,195,255,0.16)", 0.75);
     },
 
-    drawOverlay: function (ctx, W, H, tSec, tpl) {
-      // Sweeping anamorphic lens flare across top & bottom frame edges
-      var flareX = W * (0.5 + Math.sin(tSec * 0.75) * 0.42);
-      var flareAlpha = 0.35 + 0.28 * Math.abs(Math.sin(tSec * 1.1));
-      drawAnamorphicFlare(ctx, flareX, H * 0.09, W, "rgba(255,220,140,0.38)", flareAlpha);
-      drawAnamorphicFlare(ctx, W - flareX, H * 0.91, W, "rgba(125,205,255,0.32)", flareAlpha * 0.75);
+    drawOverlay: function (ctx, W, H, tSec) {
+      var u = Math.min(W, H);
+      ctx.save();
+      // Sweeping warm anamorphic cinema lens flare across upper third
+      var fx = W * (0.15 + 0.70 * (0.5 + 0.5 * Math.sin(tSec * 0.48)));
+      var fy = H * (0.20 + 0.04 * Math.cos(tSec * 0.65));
+      drawAnamorphicFlare(ctx, fx, fy, W, "rgba(255,222,155,0.52)", 0.52 + 0.22 * Math.sin(tSec * 1.6));
 
-      // Cinematic vignette
-      var vig = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      // Subtle cinematic vignette
+      var vig = ctx.createRadialGradient(W * 0.5, H * 0.5, u * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.74);
       vig.addColorStop(0, "rgba(0,0,0,0)");
-      vig.addColorStop(1, "rgba(0,0,0,0.46)");
+      vig.addColorStop(1, "rgba(4,5,10,0.44)");
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
 
-      // Opening movie letterbox bars that smoothly glide open in first 2.6s
-      var openP = easeOutCubic(Math.min(1, tSec / 2.6));
-      var barH = H * 0.11 * (1 - openP) + H * 0.018;
-      ctx.fillStyle = "#040307";
+      // Cinema letterbox bars (smoothly settle to sleek film frame)
+      var openP = easeOutCubic(Math.min(1, tSec / 2.2));
+      var barH = H * 0.09 * (1 - openP) + H * 0.026;
+      ctx.fillStyle = "#050408";
       ctx.fillRect(0, 0, W, barH);
       ctx.fillRect(0, H - barH, W, barH);
+      // Hairline gold cinema edge inside letterbox
+      ctx.fillStyle = "rgba(245,212,135,0.35)";
+      ctx.fillRect(0, barH, W, Math.max(1, u * 0.0018));
+      ctx.fillRect(0, H - barH - Math.max(1, u * 0.0018), W, Math.max(1, u * 0.0018));
+      ctx.restore();
     },
 
     drawIntro: function (ctx, W, H, tSec, tpl, state, tagline) {
@@ -127,7 +106,7 @@
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(175,215,255,0.85)";
+      ctx.fillStyle = "rgba(255,224,160,0.85)";
       ctx.font = "700 " + Math.round(u * 0.024) + "px system-ui, sans-serif";
       ctx.fillText("WISHORA CINEMA PRESENTS", W * 0.5, H * 0.42);
 
@@ -144,7 +123,6 @@
       ctx.font = "600 " + Math.round(u * 0.026) + "px system-ui, sans-serif";
       ctx.fillText(tagline || "Every Moment. Every Emotion. Every Celebration.", W * 0.5, H * 0.58);
 
-      // Cinema bars
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, W, H * 0.11);
       ctx.fillRect(0, H * 0.89, W, H * 0.11);

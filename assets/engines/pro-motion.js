@@ -1,54 +1,42 @@
-/* Wishora 2.0 Engine: Professional Motion (Typography, Transitions, Video Graphics) – Lazy-loaded */
+/* Wishora Engine: Professional Motion
+ * Crisp editorial luxury motion graphics: animated hairline gold corner brackets, kinetic light sweeps & minimal equalizer. */
 (function () {
-  "use strict";
   window.WishoraEngines = window.WishoraEngines || {};
 
   function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
 
   window.WishoraEngines["pro-motion"] = {
     id: "pro-motion",
-    drawBackdrop: function (ctx, W, H, tSec, tpl) {
-      var u = Math.min(W, H);
-      // Precision architectural kinetic grid lines
-      ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.05)";
-      ctx.lineWidth = Math.max(1, u * 0.0015);
-      var step = u * 0.12;
-      var offset = (tSec * 18) % step;
-      for (var x = -step + offset; x < W + step; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      }
-      for (var y = -step + offset; y < H + step; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
+    name: "Professional Motion",
 
-      // Diagonal moving glass motion bars
+    drawBackdrop: function (ctx, W, H, tSec, tpl) {
+      ctx.save();
+      // Subtle diagonal architectural light bars
+      var shift = (tSec * 0.06) % 1;
       ctx.globalCompositeOperation = "lighter";
-      for (var b = 0; b < 3; b++) {
-        var bx = ((tSec * (60 + b * 22) + b * W * 0.45) % (W * 1.6)) - W * 0.3;
-        ctx.fillStyle = b % 2 === 0 ? "rgba(255,225,145,0.06)" : "rgba(120,210,255,0.05)";
-        ctx.beginPath();
-        ctx.moveTo(bx, 0);
-        ctx.lineTo(bx + W * 0.12, 0);
-        ctx.lineTo(bx - W * 0.06, H);
-        ctx.lineTo(bx - W * 0.18, H);
-        ctx.closePath();
-        ctx.fill();
+      ctx.globalAlpha = 0.09;
+      ctx.fillStyle = tpl.gold1;
+      for (var i = -1; i < 3; i++) {
+        var bx = (i * 0.45 + shift * 0.45) * W;
+        ctx.save();
+        ctx.translate(bx, 0);
+        ctx.transform(1, 0, -0.35, 1, 0, 0);
+        ctx.fillRect(0, 0, W * 0.04, H);
+        ctx.restore();
       }
       ctx.restore();
     },
 
     drawOverlay: function (ctx, W, H, tSec, tpl) {
       var u = Math.min(W, H);
-      var pad = u * 0.038;
+      var pad = u * 0.042;
       var arm = u * 0.055;
-      var p = easeOutCubic(Math.min(1, tSec / 1.4));
-
-      // Animated studio motion-graphics corner brackets
       ctx.save();
+
+      // Precision animated gold editorial corner brackets
       ctx.strokeStyle = tpl.gold1;
-      ctx.lineWidth = Math.max(2, u * 0.004);
-      ctx.globalAlpha = 0.85 * p;
+      ctx.lineWidth = Math.max(1.5, u * 0.003);
+      ctx.globalAlpha = 0.72;
       var corners = [
         [pad, pad, 1, 1],
         [W - pad, pad, -1, 1],
@@ -56,32 +44,33 @@
         [W - pad, H - pad, -1, -1]
       ];
       for (var i = 0; i < corners.length; i++) {
-        var c = corners[i];
+        var cx = corners[i][0], cy = corners[i][1], sx = corners[i][2], sy = corners[i][3];
         ctx.beginPath();
-        ctx.moveTo(c[0] + c[2] * arm * p, c[1]);
-        ctx.lineTo(c[0], c[1]);
-        ctx.lineTo(c[0], c[1] + c[3] * arm * p);
+        ctx.moveTo(cx, cy + sy * arm);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx + sx * arm, cy);
         ctx.stroke();
       }
 
-      // Rhythmic lower-edge motion accent bars
-      var barCount = 9;
-      var barW = u * 0.012;
-      var gap = u * 0.01;
+      // Sleek minimal audio-reactive gold equalizer bars centered at very bottom
+      var barCount = 13;
+      var barW = Math.max(2, u * 0.0042);
+      var gap = u * 0.008;
       var totalW = barCount * barW + (barCount - 1) * gap;
       var startX = (W - totalW) * 0.5;
       ctx.fillStyle = tpl.gold1;
       for (var j = 0; j < barCount; j++) {
-        var h = u * (0.006 + 0.014 * Math.abs(Math.sin(tSec * 4.2 + j * 0.65)));
+        var centerBias = 1 - Math.abs(j - (barCount - 1) / 2) / (barCount / 2);
+        var h = u * (0.004 + (0.008 + 0.008 * centerBias) * Math.abs(Math.sin(tSec * 4.2 + j * 0.65)));
         ctx.globalAlpha = 0.55;
-        ctx.fillRect(startX + j * (barW + gap), H - pad * 0.72 - h, barW, h);
+        ctx.fillRect(startX + j * (barW + gap), H - pad * 0.42 - h, barW, h);
       }
 
-      // Crisp opening geometric shutter wipe (0..0.9s)
-      if (tSec < 0.9) {
-        var wp = easeOutCubic(tSec / 0.9);
-        ctx.globalAlpha = 1 - wp;
-        ctx.fillStyle = tpl.gold1;
+      // Crisp opening geometric shutter wipe (0..0.75s)
+      if (tSec < 0.75) {
+        var wp = easeOutCubic(tSec / 0.75);
+        ctx.globalAlpha = (1 - wp) * 0.85;
+        ctx.fillStyle = "#0a080e";
         ctx.fillRect(0, 0, W * 0.5 * (1 - wp), H);
         ctx.fillRect(W - W * 0.5 * (1 - wp), 0, W * 0.5 * (1 - wp), H);
       }
@@ -99,9 +88,8 @@
       ctx.fillRect(0, 0, W, H);
 
       var p = easeOutCubic(Math.min(1, tSec / 1.1));
-      // Precision animated motion rules
       ctx.strokeStyle = tpl.gold1;
-      ctx.lineWidth = Math.max(2, u * 0.005);
+      ctx.lineWidth = Math.max(2, u * 0.004);
       var lineW = W * 0.56 * p;
       ctx.beginPath();
       ctx.moveTo(W * 0.5 - lineW * 0.5, H * 0.43);
