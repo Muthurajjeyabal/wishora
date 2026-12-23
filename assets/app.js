@@ -1377,6 +1377,7 @@
   }
 
   /* ---------- HD / 4K PNG Download ---------- */
+  var lastPngBlob = null, lastPngName = "", lastVidBlob = null, lastVidName = "", lastKind = "";
   var lastPngUrl = null;
   function downloadPng() {
     var dims = currentDims();
@@ -1407,6 +1408,7 @@
       link.textContent = "PNG மீண்டும் பதிவிறக்கு: " + name;
       note.textContent = "படம் தயார்: " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
       window.__wishoraLastPng = { name: name, w: dims.w, h: dims.h, bytes: blob.size };
+      lastPngBlob = blob; lastPngName = name; lastKind = "png";
     }).catch(function () {
       note.textContent = "படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
     });
@@ -1516,6 +1518,7 @@
         var fmtLabel = ext === "mp4" ? "MP4" : "WebM";
         note.textContent = "3D வீடியோ + இசை தயார் (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.";
         window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: blobType };
+        lastVidBlob = blob; lastVidName = name; lastKind = "video";
       };
 
       recorder.start(250);
@@ -2689,6 +2692,32 @@
     update();
     startLoop();
   }
+
+  /* Exposed for WhatsApp share (assets/share.js): the rendered greeting file. */
+  window.WishoraExport = {
+    latest: function () {
+      if (lastKind === "video" && lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
+      if (lastPngBlob) return { blob: lastPngBlob, name: lastPngName, kind: "png" };
+      if (lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
+      return null;
+    },
+    makePng: function () {
+      var dims = currentDims();
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      return Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
+        var canvas = document.createElement("canvas");
+        canvas.width = dims.w; canvas.height = dims.h;
+        var ctx = canvas.getContext("2d");
+        renderFrame(ctx, dims.w, dims.h, 3.8, res[1], dims.wide, true);
+        return new Promise(function (resolve, reject) {
+          canvas.toBlob(function (b) {
+            if (!b) { reject(new Error("toBlob failed")); return; }
+            resolve({ blob: b, name: "wishora-" + currentOcc().id + "-" + state.quality + "-" + dims.w + "x" + dims.h + ".png", kind: "png" });
+          }, "image/png");
+        });
+      });
+    }
+  };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

@@ -1740,6 +1740,20 @@
       footerNote: "Wishora · JMR Apps"
     }
   };
+  /* ===== WhatsApp share labels (6 languages) ===== */
+  var SHARE_UI = {
+    ta: { waShare: "WhatsApp-இல் பகிர்", waLink: "🔗 Wishora இணைப்பைப் பகிர்" },
+    en: { waShare: "Share on WhatsApp", waLink: "🔗 Share Wishora link" },
+    hi: { waShare: "WhatsApp पर भेजें", waLink: "🔗 Wishora लिंक भेजें" },
+    te: { waShare: "WhatsAppలో పంచుకోండి", waLink: "🔗 Wishora లింక్ పంచుకోండి" },
+    ml: { waShare: "WhatsApp-ൽ പങ്കിടുക", waLink: "🔗 Wishora ലിങ്ക് പങ്കിടുക" },
+    kn: { waShare: "WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ", waLink: "🔗 Wishora ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ" }
+  };
+  Object.keys(SHARE_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(SHARE_UI[lg]).forEach(function (k) { UI[lg][k] = SHARE_UI[lg][k]; });
+  });
+
   Object.keys(MENU_UI).forEach(function (lg) {
     if (!UI[lg]) UI[lg] = {};
     Object.keys(MENU_UI[lg]).forEach(function (k) { UI[lg][k] = MENU_UI[lg][k]; });
