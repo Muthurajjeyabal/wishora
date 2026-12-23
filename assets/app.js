@@ -2380,7 +2380,7 @@
         target.classList.add("highlight-pulse");
         setTimeout(function () { target.classList.remove("highlight-pulse"); }, 1800);
       }
-      highlightFlowStep("step-photo");
+      showStudioStep("step-photo", false);
     }
   }
 
@@ -2428,6 +2428,29 @@
     cinemaRaf = requestAnimationFrame(cinemaTick);
   }
 
+  /* ---------- Studio shows one step at a time ---------- */
+  var STEP_IDS = ["step-event", "step-style", "step-template", "step-photo", "step-name", "step-lang", "step-music"];
+  var currentStepIdx = 0;
+
+  function showStudioStep(stepId, scroll) {
+    var idx = STEP_IDS.indexOf(stepId);
+    if (idx === -1) return;
+    currentStepIdx = idx;
+    STEP_IDS.forEach(function (id, i) {
+      var el = $(id);
+      if (el) el.classList.toggle("is-current", i === idx);
+    });
+    highlightFlowStep(stepId);
+    var prev = $("step-prev"), next = $("step-next"), count = $("step-count");
+    if (prev) prev.disabled = idx === 0;
+    if (next) next.disabled = idx === STEP_IDS.length - 1;
+    if (count) count.textContent = (idx + 1) + " / " + STEP_IDS.length;
+    if (scroll) {
+      var anchor = $("flow-steps") || $("maker");
+      if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function highlightFlowStep(stepId) {
     Array.prototype.forEach.call(document.querySelectorAll(".flow-step"), function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-step-target") === stepId);
@@ -2473,9 +2496,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".flow-step"), function (btn) {
       btn.addEventListener("click", function () {
         var targetId = btn.getAttribute("data-step-target");
-        highlightFlowStep(targetId);
-        var el = $(targetId);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        showStudioStep(targetId, false);
       });
     });
   }
@@ -2486,6 +2507,16 @@
     var ps = body.getAttribute("data-section");
     var po = body.getAttribute("data-occasion");
     var pp = body.getAttribute("data-photo");
+    var pickPhoto = "";
+    try {
+      var pickRaw = (new URLSearchParams(window.location.search)).get("occ") || "";
+      var pickParts = pickRaw.split(":");
+      if (pickParts.length === 2 && OCCASIONS[pickParts[0]] && OCCASIONS[pickParts[0]].some(function (o) { return o.id === pickParts[1]; })) {
+        ps = pickParts[0]; po = pickParts[1];
+        pp = ps === "invite" ? (po === "bdayparty" ? "child" : (po === "wedding" || po === "engagement" ? "couple" : "family")) : ps === "birthday" ? "child" : ps === "anniversary" ? "couple" : (po === "pongal" ? "pot" : "family");
+        pickPhoto = pp;
+      }
+    } catch (_) {}
     if (ps && OCCASIONS[ps]) {
       state.section = ps;
       state.to = DEFAULTS[ps].to; state.from = DEFAULTS[ps].from; state.when = DEFAULTS[ps].when; state.place = DEFAULTS[ps].place;
@@ -2555,6 +2586,27 @@
         if (m) m.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+
+    window.WishoraStudio = {
+      pick: function (sec, occId, photo) {
+        if (!OCCASIONS[sec]) return;
+        chooseOccasion(sec, occId, photo);
+        showStudioStep("step-template", false);
+      },
+      showStep: showStudioStep
+    };
+
+    if ($("step-prev")) $("step-prev").addEventListener("click", function () {
+      if (currentStepIdx > 0) showStudioStep(STEP_IDS[currentStepIdx - 1], true);
+    });
+    if ($("step-next")) $("step-next").addEventListener("click", function () {
+      if (currentStepIdx < STEP_IDS.length - 1) showStudioStep(STEP_IDS[currentStepIdx + 1], true);
+    });
+    showStudioStep(pickPhoto ? "step-template" : "step-event", false);
+    if (pickPhoto) {
+      var mk = $("maker");
+      if (mk) setTimeout(function () { mk.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+    }
 
     initPhase1();
     initWishora20();

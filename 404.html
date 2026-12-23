@@ -25,24 +25,101 @@
     <span class="brand-mark" aria-hidden="true">✦</span>
     <span class="brand-text"><strong>Wishora</strong><small>by JMR Apps · 3D Invitations</small></span>
   </a>
-  <nav class="site" aria-label="முதன்மை">
-    <a href="index.html#maker">3D ஸ்டுடியோ</a>
-    <a href="index.html#occasions">நிகழ்வுகள்</a>
-    <a href="index.html#plans">இலவசம் / கட்டணம்</a>
-  </nav>
+  <div class="head-actions">
+    <div class="lang-bar lang-compact" role="group" aria-label="Language">
+      <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+      <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+      <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+      <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+    </div>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-ico" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="menu-btn-text" data-i18n="menuBtn">மெனு</span>
+    </button>
+  </div>
 </div></header>
+<div class="menu-backdrop" id="menu-backdrop" hidden></div>
+<aside class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-labelledby="site-menu-title" aria-hidden="true" hidden>
+  <div class="site-menu-head">
+    <span class="site-menu-title" id="site-menu-title" data-i18n="menuBtn">மெனு</span>
+    <button type="button" class="menu-close" id="menu-close" aria-label="மூடு" data-i18n-aria="menuClose">✕</button>
+  </div>
+  <nav class="menu-nav" aria-label="Wishora menu">
+    <div class="menu-top">
+      <a class="menu-link" href="index.html" data-i18n="menuHome">முகப்பு</a>
+      <a class="menu-link" href="index.html#maker" data-jump="maker" data-i18n="menuStudio">ஸ்டுடியோ</a>
+      <a class="menu-link" href="index.html#gallery" data-jump="gallery" data-i18n="menuGallery">கேலரி</a>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuFestivals">பண்டிகைகள்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="pongal-vazhthukkal.html" data-i18n="occPongal">பொங்கல்</a>
+        <a class="menu-link" href="puthandu-vazhthukkal.html" data-i18n="occNewyear">புத்தாண்டு</a>
+        <a class="menu-link" href="deepavali-vazhthukkal.html" data-i18n="occDiwali">தீபாவளி</a>
+        <a class="menu-link" href="index.html?occ=festival:tamilnewyear#maker" data-pick-section="festival" data-pick-occ="tamilnewyear" data-pick-photo="family" data-i18n="occTamilNewyear">தமிழ்ப் புத்தாண்டு</a>
+        <a class="menu-link" href="index.html?occ=festival:christmas#maker" data-pick-section="festival" data-pick-occ="christmas" data-pick-photo="family" data-i18n="occChristmas">கிறிஸ்துமஸ்</a>
+        <a class="menu-link" href="index.html?occ=festival:eid#maker" data-pick-section="festival" data-pick-occ="eid" data-pick-photo="family" data-i18n="occEid">ரம்ஜான்</a>
+        <a class="menu-link" href="index.html?occ=festival:onam#maker" data-pick-section="festival" data-pick-occ="onam" data-pick-photo="family" data-i18n="occOnam">ஓணம்</a>
+        <a class="menu-link" href="index.html?occ=festival:holi#maker" data-pick-section="festival" data-pick-occ="holi" data-pick-photo="family" data-i18n="occHoli">ஹோலி</a>
+        <a class="menu-link" href="index.html?occ=festival:republic#maker" data-pick-section="festival" data-pick-occ="republic" data-pick-photo="family" data-i18n="occRepublic">குடியரசு தினம்</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuInvites">அழைப்பிதழ்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="thirumana-azhaippithazh.html" data-i18n="occWedding">திருமண அழைப்பிதழ்</a>
+        <a class="menu-link" href="veedu-puguvizha-azhaippithazh.html" data-i18n="occHousewarming">வீடு புகுவிழா</a>
+        <a class="menu-link" href="index.html?occ=invite:engagement#maker" data-pick-section="invite" data-pick-occ="engagement" data-pick-photo="couple" data-i18n="occEngagement">நிச்சயதார்த்தம்</a>
+        <a class="menu-link" href="index.html?occ=invite:bdayparty#maker" data-pick-section="invite" data-pick-occ="bdayparty" data-pick-photo="child" data-i18n="occBdayparty">பிறந்தநாள் விழா</a>
+        <a class="menu-link" href="index.html?occ=invite:naming#maker" data-pick-section="invite" data-pick-occ="naming" data-pick-photo="family" data-i18n="occNaming">பெயர் சூட்டு விழா</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuWishes">வாழ்த்துகள்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="pirandhanaal-vazhthukkal.html" data-i18n="occBday">பிறந்தநாள்</a>
+        <a class="menu-link" href="thirumana-naal-vazhthukkal.html" data-i18n="occAnniv">திருமண நாள்</a>
+      </div>
+    </div>
+  </nav>
+  <div class="menu-lang">
+    <div class="menu-group-title" data-i18n="menuLang">மொழி</div>
+    <div class="lang-bar lang-menu" role="group" aria-label="Language">
+      <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+      <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+      <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+      <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+    </div>
+  </div>
+  <details class="menu-extra" id="plans">
+    <summary data-i18n="navPlans">கட்டணம் / இலவசம்</summary>
+    <div class="menu-extra-body">
+      <label class="switch"><input type="checkbox" id="premium"> <span data-i18n="plansPremium">கட்டண முன்னோட்டம் (பணம் இல்லை)</span></label>
+      <div class="plan-row"><span data-i18n="planFree">இலவசம்</span><span>₹0 · 3 டெம்ப்ளேட் · வாட்டர்மார்க்</span></div>
+      <div class="plan-row"><span data-i18n="planPro">கட்டணம்</span><span>₹49 · எல்லா டெம்ப்ளேட் · வாட்டர்மார்க் இல்லை</span></div>
+      <p class="hint" data-i18n="plansNote">விலை உதாரணம் மட்டும். பணம் வசூலிக்கப்படாது.</p>
+      <p class="hint plan-status-line"><span id="plan-status"></span></p>
+    </div>
+  </details>
+  <details class="menu-extra" id="faq">
+    <summary data-i18n="menuFaq">கேள்விகள்</summary>
+    <div class="menu-extra-body faq">
+      <details><summary data-i18n="faqQ1">ஆப் நிறுவ வேண்டுமா?</summary><p data-i18n="faqA1">இல்லை. உலாவியில் நேரடியாகப் பயன்படுத்தலாம்.</p></details>
+      <details><summary data-i18n="faqQ2">வீடியோ + இசை?</summary><p data-i18n="faqA2">ஆம். 3D வீடியோ இசையுடன் பதிவிறக்கலாம்.</p></details>
+      <details><summary data-i18n="faqQ3">HD &amp; 4K?</summary><p data-i18n="faqA3">ஆம். இரண்டும் உள்ளது.</p></details>
+      <details><summary data-i18n="faqQ4">புகைப்படம் பதிவேறுமா?</summary><p data-i18n="faqA4">இல்லை. உங்கள் உலாவியிலேயே செயலாக்கப்படும்.</p></details>
+    </div>
+  </details>
+</aside>
 <main class="wrap"><section class="hero"><h1>பக்கம் கிடைக்கவில்லை</h1><p class="lead"><a href="index.html">Wishora 3D ஸ்டுடியோவுக்குத் திரும்பு</a></p></section></main>
 <footer class="site"><div class="wrap">
-  <div class="links">
-    <a href="thirumana-azhaippithazh.html">திருமண அழைப்பிதழ்</a>
-    <a href="pongal-vazhthukkal.html">பொங்கல்</a>
-    <a href="puthandu-vazhthukkal.html">புத்தாண்டு</a>
-    <a href="deepavali-vazhthukkal.html">தீபாவளி</a>
-    <a href="veedu-puguvizha-azhaippithazh.html">வீடு புகுவிழா</a>
-    <a href="pirandhanaal-vazhthukkal.html">பிறந்தநாள்</a>
-    <a href="thirumana-naal-vazhthukkal.html">திருமண நாள்</a>
-  </div>
-  <div>Wishora · JMR Apps உருவாக்கியது · உலாவியில் இயங்கும் 3D வாழ்த்து & அழைப்பிதழ் இணையதளம்</div>
+  <div>Wishora · JMR Apps</div>
 </div></footer>
+<script src="assets/i18n.js" defer></script>
+<script src="assets/menu.js" defer></script>
 </body>
 </html>

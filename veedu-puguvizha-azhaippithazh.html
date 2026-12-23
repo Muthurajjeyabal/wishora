@@ -25,39 +25,109 @@
     <span class="brand-mark" aria-hidden="true">✦</span>
     <span class="brand-text"><strong>Wishora</strong><small>by JMR Apps · 3D Invitations</small></span>
   </a>
-  <nav class="site" aria-label="முதன்மை">
-    <a href="index.html#maker" data-i18n="navStudio">3D ஸ்டுடியோ</a>
-    <a href="#gallery" data-i18n="navGallery">டெம்ப்ளேட் கேலரி</a>
-    <a href="index.html#occasions" data-i18n="navOccasions">நிகழ்வுகள்</a>
-    <a href="index.html#plans" data-i18n="navPlans">இலவசம் / கட்டணம்</a>
-  </nav>
-  <div class="lang-bar" role="group" aria-label="Language">
-    <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
-    <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
-    <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
-    <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
-    <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
-    <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+  <div class="head-actions">
+    <div class="lang-bar lang-compact" role="group" aria-label="Language">
+      <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+      <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+      <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+      <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+    </div>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-ico" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="menu-btn-text" data-i18n="menuBtn">மெனு</span>
+    </button>
   </div>
 </div></header>
+<div class="menu-backdrop" id="menu-backdrop" hidden></div>
+<aside class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-labelledby="site-menu-title" aria-hidden="true" hidden>
+  <div class="site-menu-head">
+    <span class="site-menu-title" id="site-menu-title" data-i18n="menuBtn">மெனு</span>
+    <button type="button" class="menu-close" id="menu-close" aria-label="மூடு" data-i18n-aria="menuClose">✕</button>
+  </div>
+  <nav class="menu-nav" aria-label="Wishora menu">
+    <div class="menu-top">
+      <a class="menu-link" href="index.html" data-i18n="menuHome">முகப்பு</a>
+      <a class="menu-link" href="index.html#maker" data-jump="maker" data-i18n="menuStudio">ஸ்டுடியோ</a>
+      <a class="menu-link" href="index.html#gallery" data-jump="gallery" data-i18n="menuGallery">கேலரி</a>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuFestivals">பண்டிகைகள்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="pongal-vazhthukkal.html" data-i18n="occPongal">பொங்கல்</a>
+        <a class="menu-link" href="puthandu-vazhthukkal.html" data-i18n="occNewyear">புத்தாண்டு</a>
+        <a class="menu-link" href="deepavali-vazhthukkal.html" data-i18n="occDiwali">தீபாவளி</a>
+        <a class="menu-link" href="index.html?occ=festival:tamilnewyear#maker" data-pick-section="festival" data-pick-occ="tamilnewyear" data-pick-photo="family" data-i18n="occTamilNewyear">தமிழ்ப் புத்தாண்டு</a>
+        <a class="menu-link" href="index.html?occ=festival:christmas#maker" data-pick-section="festival" data-pick-occ="christmas" data-pick-photo="family" data-i18n="occChristmas">கிறிஸ்துமஸ்</a>
+        <a class="menu-link" href="index.html?occ=festival:eid#maker" data-pick-section="festival" data-pick-occ="eid" data-pick-photo="family" data-i18n="occEid">ரம்ஜான்</a>
+        <a class="menu-link" href="index.html?occ=festival:onam#maker" data-pick-section="festival" data-pick-occ="onam" data-pick-photo="family" data-i18n="occOnam">ஓணம்</a>
+        <a class="menu-link" href="index.html?occ=festival:holi#maker" data-pick-section="festival" data-pick-occ="holi" data-pick-photo="family" data-i18n="occHoli">ஹோலி</a>
+        <a class="menu-link" href="index.html?occ=festival:republic#maker" data-pick-section="festival" data-pick-occ="republic" data-pick-photo="family" data-i18n="occRepublic">குடியரசு தினம்</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuInvites">அழைப்பிதழ்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="thirumana-azhaippithazh.html" data-i18n="occWedding">திருமண அழைப்பிதழ்</a>
+        <a class="menu-link" href="veedu-puguvizha-azhaippithazh.html" data-i18n="occHousewarming">வீடு புகுவிழா</a>
+        <a class="menu-link" href="index.html?occ=invite:engagement#maker" data-pick-section="invite" data-pick-occ="engagement" data-pick-photo="couple" data-i18n="occEngagement">நிச்சயதார்த்தம்</a>
+        <a class="menu-link" href="index.html?occ=invite:bdayparty#maker" data-pick-section="invite" data-pick-occ="bdayparty" data-pick-photo="child" data-i18n="occBdayparty">பிறந்தநாள் விழா</a>
+        <a class="menu-link" href="index.html?occ=invite:naming#maker" data-pick-section="invite" data-pick-occ="naming" data-pick-photo="family" data-i18n="occNaming">பெயர் சூட்டு விழா</a>
+      </div>
+    </div>
+    <div class="menu-group">
+      <div class="menu-group-title" data-i18n="menuWishes">வாழ்த்துகள்</div>
+      <div class="menu-grid">
+        <a class="menu-link" href="pirandhanaal-vazhthukkal.html" data-i18n="occBday">பிறந்தநாள்</a>
+        <a class="menu-link" href="thirumana-naal-vazhthukkal.html" data-i18n="occAnniv">திருமண நாள்</a>
+      </div>
+    </div>
+  </nav>
+  <div class="menu-lang">
+    <div class="menu-group-title" data-i18n="menuLang">மொழி</div>
+    <div class="lang-bar lang-menu" role="group" aria-label="Language">
+      <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+      <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+      <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+      <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+      <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+    </div>
+  </div>
+  <details class="menu-extra" id="plans">
+    <summary data-i18n="navPlans">கட்டணம் / இலவசம்</summary>
+    <div class="menu-extra-body">
+      <label class="switch"><input type="checkbox" id="premium"> <span data-i18n="plansPremium">கட்டண முன்னோட்டம் (பணம் இல்லை)</span></label>
+      <div class="plan-row"><span data-i18n="planFree">இலவசம்</span><span>₹0 · 3 டெம்ப்ளேட் · வாட்டர்மார்க்</span></div>
+      <div class="plan-row"><span data-i18n="planPro">கட்டணம்</span><span>₹49 · எல்லா டெம்ப்ளேட் · வாட்டர்மார்க் இல்லை</span></div>
+      <p class="hint" data-i18n="plansNote">விலை உதாரணம் மட்டும். பணம் வசூலிக்கப்படாது.</p>
+      <p class="hint plan-status-line"><span id="plan-status"></span></p>
+    </div>
+  </details>
+  <details class="menu-extra" id="faq">
+    <summary data-i18n="menuFaq">கேள்விகள்</summary>
+    <div class="menu-extra-body faq">
+      <details><summary data-i18n="faqQ1">ஆப் நிறுவ வேண்டுமா?</summary><p data-i18n="faqA1">இல்லை. உலாவியில் நேரடியாகப் பயன்படுத்தலாம்.</p></details>
+      <details><summary data-i18n="faqQ2">வீடியோ + இசை?</summary><p data-i18n="faqA2">ஆம். 3D வீடியோ இசையுடன் பதிவிறக்கலாம்.</p></details>
+      <details><summary data-i18n="faqQ3">HD &amp; 4K?</summary><p data-i18n="faqA3">ஆம். இரண்டும் உள்ளது.</p></details>
+      <details><summary data-i18n="faqQ4">புகைப்படம் பதிவேறுமா?</summary><p data-i18n="faqA4">இல்லை. உங்கள் உலாவியிலேயே செயலாக்கப்படும்.</p></details>
+    </div>
+  </details>
+</aside>
 <main class="wrap">
-  <div class="crumbs"><a href="index.html">Wishora</a> › 3D வீடு புகுவிழா அழைப்பிதழ்</div>
-  <section class="hero">
-    <span class="eyebrow">Wishora 3D · வீடு புகுவிழா</span>
+  <section class="hero hero-short">
     <div class="hero-tagline" data-i18n="heroTagline">Every Moment. Every Emotion. Every Celebration.</div>
     <h1>3D வீடு புகுவிழா அழைப்பிதழ்</h1>
-    <p class="lead">உங்கள் புதிய இல்லப் புகுவிழாவிற்கு உறவினர்களை அழைக்க, 3D தங்க உறை திறப்புடன் பிரீமியம் அழைப்பிதழ் வீடியோ உருவாக்குங்கள்.</p>
   </section>
   <section class="block" id="gallery">
     <h2 data-i18n="galleryTitle">டெம்ப்ளேட் கேலரி</h2>
-    <p class="lead" data-i18n="galleryLead">நிகழ்வு வாரியாக 3D டெம்ப்ளேட்களைப் பாருங்கள். பிடித்த டெம்ப்ளேட்டைத் தொட்டால் அது 3D ஸ்டுடியோவில் திறக்கும்.</p>
     <div class="chips gallery-tabs" id="gallery-tabs"></div>
     <div id="template-gallery" class="template-gallery"></div>
   </section>
 
   <section class="block" id="maker">
-  <h2 data-i18n="studioTitle">Wishora 2.0 சினிமா 3D ஸ்டுடியோ</h2>
-  <p class="lead" data-i18n="studioLead">1. நிகழ்வு → 2. சினிமா பாணி → 3. டெம்ப்ளேட் (முழு திரைப்பட முன்னோட்டம்) → 4. புகைப்படம் → 5. பெயர் &amp; செய்தி → 6. மொழி → 7. இசை.</p>
+  <h2 data-i18n="studioTitle">3D ஸ்டுடியோ</h2>
   <div class="flow-steps" id="flow-steps" role="navigation" aria-label="Wishora 2.0 Steps">
     <button type="button" class="flow-step active" data-step-target="step-event" data-i18n="step1">1. நிகழ்வு</button>
     <button type="button" class="flow-step" data-step-target="step-style" data-i18n="step2">2. பாணி</button>
@@ -68,42 +138,41 @@
     <button type="button" class="flow-step" data-step-target="step-music" data-i18n="step7">7. இசை</button>
   </div>
   <div class="maker">
-    <div class="card-panel controls">
+    <div class="card-panel controls step-mode" id="studio-controls">
       <div class="step-section" id="step-event">
         <div>
-          <div class="lbl" data-i18n="lblStep1">1. நிகழ்வைத் தேர்ந்தெடுக்கவும்</div>
+          <div class="lbl" data-i18n="lblStep1">நிகழ்வு</div>
           <div class="chips" id="sections"></div>
           <div class="hint" id="section-hint"></div>
         </div>
         <div class="field" id="occasion-wrap">
-          <label for="occasion" data-i18n="lblOccasion">நிகழ்வு</label>
+          <label for="occasion" data-i18n="lblOccasion">வகை</label>
           <select id="occasion"></select>
         </div>
       </div>
 
       <div class="step-section" id="step-style">
-        <div class="lbl" data-i18n="lblStep2">2. சினிமா வடிவமைப்பு பாணி (4 தனி 3D இன்ஜின்கள்)</div>
+        <div class="lbl" data-i18n="lblStep2">பாணி</div>
         <div class="engine-grid" id="engines"></div>
-        <div class="hint" data-i18n="styleHint">ஒவ்வொரு பாணியும் தனித்தனியாக ஏற்றப்படும்; அதனால் உங்கள் போன் வேகமாக இயங்கும்.</div>
       </div>
 
       <div class="step-section" id="step-template">
-        <div class="lbl" data-i18n="lblStep3">3. பிரீமியம் 3D டெம்ப்ளேட் (தொட்டால் சினிமா முன்னோட்டம் இயங்கும்)</div>
+        <div class="lbl" data-i18n="lblStep3">டெம்ப்ளேட்</div>
         <div class="templates" id="templates"></div>
       </div>
 
       <div class="step-section" id="step-photo">
-        <div class="lbl" data-i18n="lblStep4">4. புகைப்படம் &amp; பின்னணி நீக்கம்</div>
+        <div class="lbl" data-i18n="lblStep4">புகைப்படம்</div>
         <div class="photo-grid" id="photos"></div>
         <div class="btn-row" style="margin-top:8px">
-          <label class="file-btn" for="photo-file" data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</label>
+          <label class="file-btn" for="photo-file" data-i18n="btnUploadPhoto">புகைப்படம் சேர்</label>
           <input type="file" id="photo-file" accept="image/*" hidden>
           <button type="button" class="btn" id="crop-photo-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
         </div>
         <div class="hint" id="photo-note"></div>
         <div class="bg-box" id="bg-remove-box" hidden>
           <div class="ai-head">
-            <span class="ai-title" data-i18n="bgBoxTitle">🪄 புகைப்பட பின்னணி நீக்கம் (உலாவியில் மட்டும்)</span>
+            <span class="ai-title" data-i18n="bgBoxTitle">🪄 பின்னணி நீக்கம்</span>
             <span class="ai-tag">100% On-Device</span>
           </div>
           <div class="btn-row">
@@ -115,13 +184,13 @@
             <label class="lbl" for="bg-sens" style="margin:0"><span data-i18n="bgSensLbl">விளிம்பு நுட்பம்</span> <span id="bg-sens-val">50%</span></label>
             <input type="range" id="bg-sens" min="15" max="85" step="5" value="50">
           </div>
-          <label class="switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம் (கட்-அவுட் பின்புலம்)</span></label>
-          <div class="hint" id="bg-status" data-i18n="bgIdle">புகைப்படம் எந்த சேவையகத்திற்கும் அனுப்பப்படாது. உங்கள் உலாவியிலேயே பின்னணி நீக்கப்படும்.</div>
+          <label class="switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம்</span></label>
+          <div class="hint" id="bg-status" data-i18n="bgIdle"></div>
         </div>
       </div>
 
       <div class="step-section" id="step-name">
-        <div class="lbl" data-i18n="lblStep5">5. பெயர், விவரம் &amp; AI செய்தி</div>
+        <div class="lbl" data-i18n="lblStep5">பெயர் &amp; செய்தி</div>
         <div class="field">
           <label for="to" id="to-label">மணமக்கள் / விழா நாயகர் பெயர்</label>
           <input type="text" id="to" data-i18n-ph="phTo" placeholder="பெயர்" maxlength="60">
@@ -145,7 +214,7 @@
 
         <div class="ai-box">
           <div class="ai-head">
-            <span class="ai-title" data-i18n="aiWriterTitle">✨ AI வாழ்த்து / அழைப்பு எழுத்தாளர்</span>
+            <span class="ai-title" data-i18n="aiWriterTitle">✨ AI எழுத்தாளர்</span>
             <span class="ai-tag">Cloudflare Workers AI</span>
           </div>
           <div class="ai-lang-row">
@@ -157,13 +226,13 @@
           <div class="btn-row">
             <button type="button" class="btn primary" id="ai-btn" data-i18n="aiWriterBtn">✨ AI 3 செய்திகள் எழுது</button>
           </div>
-          <div class="hint" id="ai-status" data-i18n="aiWriterIdle">ஒவ்வொரு நிகழ்விற்கும் 3 தனிப்பட்ட செய்திகளை Cloudflare Workers AI உடனே உருவாக்கும்.</div>
+          <div class="hint" id="ai-status" data-i18n="aiWriterIdle"></div>
           <div class="ai-results" id="ai-results"></div>
         </div>
 
         <div class="ai-design-box" id="ai-design-box">
           <div class="ai-head">
-            <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு பரிந்துரை (Template · நிறம் · 3D எபெக்ட்)</span>
+            <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு</span>
             <span class="ai-tag">Cloudflare Workers AI</span>
           </div>
           <input type="text" id="ai-design-hint" data-i18n-ph="aiDesignPh" placeholder="விருப்ப பாணி (எ.கா. அரச தங்கம், மலர் மழை, பட்டாசு கொண்டாட்டம்)" maxlength="120">
@@ -171,20 +240,19 @@
             <button type="button" class="btn primary" id="ai-design-btn" data-i18n="aiDesignBtn">✨ AI வடிவமைப்பு பரிந்துரை</button>
             <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
           </div>
-          <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle">தேர்ந்தெடுத்த நிகழ்வுக்குப் பொருத்தமான டெம்ப்ளேட், நிறங்கள், 3D அனிமேஷன் மற்றும் இசையை AI பரிந்துரைக்கும்.</div>
+          <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle"></div>
           <div class="ai-design-result" id="ai-design-card"></div>
         </div>
 
         <div class="field">
           <label for="message" data-i18n="lblMessage">செய்தி</label>
           <textarea id="message" maxlength="220"></textarea>
-          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-message" data-i18n="btnResetMsg">இயல்புச் செய்திக்குத் திரும்பு</button></div>
+          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-message" data-i18n="btnResetMsg">மீட்டமை</button></div>
         </div>
 
         <details class="editor-box" id="text-editor">
-          <summary data-i18n="editorTitle">✍ உரை திருத்தி · எழுத்துரு, அளவு, நிறம்</summary>
+          <summary data-i18n="editorTitle">✍ உரை திருத்தி</summary>
           <div class="editor-body">
-            <div class="hint" style="margin-top:0" data-i18n="editorHint">மேலே உள்ள பெயர், செய்தி, நாள், இடம் ஆகியவற்றை மாற்றினால் முன்னோட்டத்தில் உடனே தெரியும்.</div>
             <div>
               <div class="lbl" data-i18n="editorFont">எழுத்துரு</div>
               <div class="chips" id="text-fonts"></div>
@@ -205,13 +273,13 @@
               <div class="lbl" data-i18n="editorMsgColor">செய்தி நிறம்</div>
               <div class="swatches" id="color-message"></div>
             </div>
-            <div class="btn-row"><button type="button" class="btn" id="text-reset" data-i18n="editorReset">எழுத்து தோற்றத்தை இயல்புக்கு மாற்று</button></div>
+            <div class="btn-row"><button type="button" class="btn" id="text-reset" data-i18n="editorReset">மீட்டமை</button></div>
           </div>
         </details>
       </div>
 
       <div class="step-section" id="step-lang">
-        <div class="lbl" data-i18n="lblStep6">6. மொழி (6 மொழிகள்)</div>
+        <div class="lbl" data-i18n="lblStep6">மொழி</div>
         <div class="lang-flow-bar" role="group" aria-label="Studio Language">
           <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
           <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">English</button>
@@ -220,30 +288,33 @@
           <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
           <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
         </div>
-        <div class="hint" data-i18n="langFlowHint">எந்த மொழியைத் தேர்ந்தெடுத்தாலும் அட்டை, AI செய்தி மற்றும் பொத்தான்கள் உடனே மாறும்.</div>
       </div>
 
       <div class="step-section" id="step-music">
-        <div class="lbl" data-i18n="lblStep7">7. இசை &amp; 3D அனிமேஷன் எபெக்ட்</div>
+        <div class="lbl" data-i18n="lblStep7">இசை &amp; எபெக்ட்</div>
         <div>
-          <div class="lbl" data-i18n="lblTracks">பின்னணி இசை (வீடியோவுக்கும் சேரும்)</div>
+          <div class="lbl" data-i18n="lblTracks">இசை</div>
           <div class="chips" id="tracks"></div>
         </div>
         <div>
-          <div class="lbl" data-i18n="lblReveals">3D திறப்பு அனிமேஷன்</div>
+          <div class="lbl" data-i18n="lblReveals">திறப்பு அனிமேஷன்</div>
           <div class="chips" id="reveals"></div>
         </div>
         <div>
-          <div class="lbl" data-i18n="lblLetterFx">எழுத்து 3D அனிமேஷன் &amp; எபெக்ட் (நியான் · வெடி · பூ)</div>
+          <div class="lbl" data-i18n="lblLetterFx">எழுத்து எபெக்ட்</div>
           <div class="chips" id="letter-fx"></div>
         </div>
         <div>
-          <div class="lbl" data-i18n="lblCameraFx">காட்சி வியூ அசைவு (கீழ்→மேல் · மேல்→கீழ் · ஜூம்)</div>
+          <div class="lbl" data-i18n="lblCameraFx">காட்சி அசைவு</div>
           <div class="chips" id="camera-fx"></div>
         </div>
       </div>
     </div>
-
+<div class="step-nav" id="step-nav">
+      <button type="button" class="btn" id="step-prev" data-i18n="stepPrev">← முன்</button>
+      <span class="step-count" id="step-count" aria-live="polite">1 / 7</span>
+      <button type="button" class="btn primary" id="step-next" data-i18n="stepNext">அடுத்து →</button>
+    </div>
     <div class="card-panel preview-col" id="preview-panel">
       <div class="stage-3d" id="stage-3d">
         <div class="stage-card" id="stage-card">
@@ -260,24 +331,24 @@
       <div class="download-box" id="download-box">
         <div class="lbl dl-head" data-i18n="dlHead">⬇ பதிவிறக்கம்</div>
         <div>
-          <div class="lbl" data-i18n="dlRatio">1. அளவு விகிதம்</div>
+          <div class="lbl" data-i18n="dlRatio">1. அளவு</div>
           <div class="chips" id="ratios"></div>
         </div>
         <div>
-          <div class="lbl" data-i18n="dlQuality">2. தரம் – HD (1080p) அல்லது 4K (2160p)</div>
+          <div class="lbl" data-i18n="dlQuality">2. தரம் HD / 4K</div>
           <div class="chips" id="qualities"></div>
         </div>
         <div>
-          <div class="lbl" data-i18n="dlFormat">3. வீடியோ கோப்பு வகை</div>
+          <div class="lbl" data-i18n="dlFormat">3. வீடியோ வகை</div>
           <div class="chips" id="video-formats"></div>
         </div>
         <div class="caption" id="download-summary" style="text-align:left"></div>
         <div class="dl-choice">
-          <div class="lbl">4. படமாக (அசையாத படம்)</div>
+          <div class="lbl" data-i18n="dlImage">படம்</div>
           <button type="button" class="btn primary" id="download-png-btn">🖼 படம் PNG</button>
         </div>
         <div class="dl-choice">
-          <div class="lbl">5. வீடியோவாக (3D அனிமேஷன் + எழுத்து எபெக்ட் + இசை)</div>
+          <div class="lbl" data-i18n="dlVideo">வீடியோ</div>
           <button type="button" class="btn video" id="download-video-btn">🎬 வீடியோ + இசை</button>
         </div>
         <div class="caption" id="download-note" style="text-align:left"></div>
@@ -289,50 +360,11 @@
     </div>
   </div>
 </section>
-  <section class="block">
-    <h2>3D வீடு புகுவிழா அழைப்பிதழ்: சில குறிப்புகள்</h2>
-    <ul>
-      <li>புதிய வீட்டின் புகைப்படம் அல்லது குடும்பப் புகைப்படத்தைச் சேர்க்கலாம்.</li>
-      <li>நாள், நேரம், இடம் ஆகியவற்றை எழுதி HD/4K வீடியோவாகப் பதிவிறக்கலாம்.</li>
-      <li>AI செய்தி பொத்தான் மூலம் கௌரவமான கிரகப்பிரவேச அழைப்பு வாசகம் பெறலாம்.</li>
-    </ul>
-  </section>
-  <section class="block" id="plans">
-  <h2>இலவசம் மற்றும் கட்டண மேம்படுத்தல்</h2>
-  <label class="switch"><input type="checkbox" id="premium"> கட்டண 3D மேம்படுத்தல் முன்னோட்டத்தை இயக்கு (பணம் எதுவும் வசூலிக்கப்படாது)</label>
-  <div style="overflow-x:auto; margin-top:12px">
-  <table class="plans">
-    <thead><tr><th>வசதி</th><th>இலவசம்</th><th>மேம்படுத்தல்</th></tr></thead>
-    <tbody>
-      <tr><td>3D டெம்ப்ளேட்கள்</td><td>3</td><td>அனைத்தும் (6+)</td></tr>
-      <tr><td>3D உறை / திரை வீடியோ + இசை</td><td>உள்ளது</td><td>அனைத்து டெம்ப்ளேட்களிலும்</td></tr>
-      <tr><td>HD (1080p) &amp; 4K (2160p) பதிவிறக்கம்</td><td>உள்ளது</td><td>உள்ளது</td></tr>
-      <tr><td>AI தமிழ் செய்தி எழுத்தாளர்</td><td>உள்ளது</td><td>உள்ளது</td></tr>
-      <tr><td>வாட்டர்மார்க்</td><td>Wishora உள்ளது</td><td>இல்லை</td></tr>
-      <tr><td>உதாரண விலை</td><td>₹0</td><td>₹49 / மாதம்</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="lead" style="margin-top:12px">விலைகள் உதாரணத்திற்கு மட்டும்; இவை உண்மையான சலுகை அல்ல. இந்த இணையதளத்தில் பணம் செலுத்தும் வசதி இல்லை, கடவுச்சொல் அல்லது கட்டண விவரங்கள் எதுவும் கேட்கப்படாது.</p>
-  <p style="color:var(--gold)">இப்போது முன்னோட்டத்தில்: <span id="plan-status"></span></p>
-</section>
-  <section class="block">
-    <h2>மற்ற நிகழ்வுகள்</h2>
-    <div style="display:flex; flex-wrap:wrap; gap:14px">
-      <a href="thirumana-azhaippithazh.html">3D திருமண அழைப்பிதழ்</a>
-      <a href="pongal-vazhthukkal.html">3D பொங்கல் வாழ்த்துக்கள்</a>
-      <a href="puthandu-vazhthukkal.html">3D புத்தாண்டு வாழ்த்துக்கள்</a>
-      <a href="deepavali-vazhthukkal.html">3D தீபாவளி வாழ்த்துக்கள்</a>
-      <a href="pirandhanaal-vazhthukkal.html">3D பிறந்தநாள் வாழ்த்துக்கள்</a>
-      <a href="thirumana-naal-vazhthukkal.html">3D திருமண நாள் வாழ்த்துக்கள்</a>
-    </div>
-  </section>
 </main>
 
 <div class="modal-backdrop" id="crop-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
     <h3 id="crop-title" data-i18n="cropTitle">புகைப்படத்தை வெட்டு / நகர்த்து</h3>
-    <p class="hint" style="margin-top:0">படத்தை விரலால் இழுத்து நகர்த்துங்கள். ஜூம் மூலம் பெரிதாக்கலாம். வட்டத்திற்குள் தெரிவதே அட்டையில் வரும்.</p>
     <canvas id="crop-canvas" width="280" height="280" aria-label="புகைப்பட வெட்டு முன்னோட்டம்"></canvas>
     <label class="lbl" for="crop-zoom">ஜூம்</label>
     <input type="range" id="crop-zoom" min="100" max="300" step="2" value="100">
@@ -356,12 +388,11 @@
     </div>
     <div class="cinema-progress-wrap"><div class="cinema-progress-bar" id="cinema-progress-bar"></div></div>
     <div class="cinema-actions">
-      <button type="button" class="cinema-personalize-btn" id="cinema-personalize" data-i18n="cinemaPersonalize">✨ புகைப்படம், பெயர், மொழி &amp; இசையை மாற்று →</button>
+      <button type="button" class="cinema-personalize-btn" id="cinema-personalize" data-i18n="cinemaPersonalize">✨ தனிப்பயனாக்கு →</button>
       <div class="cinema-sub-actions">
         <button type="button" class="btn" id="cinema-replay" data-i18n="cinemaReplay">↻ மீண்டும் இயக்கு</button>
         <button type="button" class="btn" id="cinema-sound" data-i18n="cinemaSound">♪ இசையுடன் இயக்கு</button>
       </div>
-      <p class="cinema-hint" data-i18n="cinemaHint">முதலில் திரைப்படம் போன்ற 3D முன்னோட்டத்தைப் பாருங்கள். பிறகு உங்கள் புகைப்படம், பெயர், மொழி மற்றும் இசையைச் சேர்க்கலாம்.</p>
     </div>
   </div>
 </div>
@@ -371,18 +402,10 @@
   <span>நேரடி<br>முன்னோட்டம்</span>
 </div>
 <footer class="site"><div class="wrap">
-  <div class="links">
-    <a href="thirumana-azhaippithazh.html">திருமண அழைப்பிதழ்</a>
-    <a href="pongal-vazhthukkal.html">பொங்கல்</a>
-    <a href="puthandu-vazhthukkal.html">புத்தாண்டு</a>
-    <a href="deepavali-vazhthukkal.html">தீபாவளி</a>
-    <a href="veedu-puguvizha-azhaippithazh.html">வீடு புகுவிழா</a>
-    <a href="pirandhanaal-vazhthukkal.html">பிறந்தநாள்</a>
-    <a href="thirumana-naal-vazhthukkal.html">திருமண நாள்</a>
-  </div>
-  <div data-i18n="footerNote">Wishora · JMR Apps உருவாக்கியது · தமிழ், English, हिन्दी, తెలుగు, മലയാളം, ಕನ್ನಡ 3D &amp; AI வாழ்த்து இணையதளம்</div>
+  <div data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
 <script src="assets/i18n.js" defer></script>
+<script src="assets/menu.js" defer></script>
 <script src="assets/bg-remover.js" defer></script>
 <script src="assets/app.js" defer></script>
 </body>
