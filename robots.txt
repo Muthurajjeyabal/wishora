@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://muthurajjeyabal.github.io/wishora/sitemap.xml

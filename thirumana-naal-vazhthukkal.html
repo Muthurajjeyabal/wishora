@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>திருமண நாள் வாழ்த்துக்கள் – திருமண நாள் வாழ்த்து அட்டை | Wishora</title>
+<meta name="description" content="திருமண நாள் வாழ்த்துக்களை தம்பதியரின் பெயர், புகைப்படத்துடன் உருவாக்கி படமாகப் பதிவிறக்கலாம். தமிழில், உலாவியில்.">
+<link rel="canonical" href="https://muthurajjeyabal.github.io/wishora/thirumana-naal-vazhthukkal.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="திருமண நாள் வாழ்த்துக்கள் – திருமண நாள் வாழ்த்து அட்டை | Wishora">
+<meta property="og:description" content="திருமண நாள் வாழ்த்துக்களை தம்பதியரின் பெயர், புகைப்படத்துடன் உருவாக்கி படமாகப் பதிவிறக்கலாம். தமிழில், உலாவியில்.">
+<meta property="og:url" content="https://muthurajjeyabal.github.io/wishora/thirumana-naal-vazhthukkal.html">
+<meta property="og:locale" content="ta_IN">
+<meta property="og:site_name" content="Wishora">
+<meta name="theme-color" content="#7A1F2B">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="anniversary" data-occasion="anniv" data-photo="couple">
+<header class="site"><div class="wrap">
+    <a class="brand" href="index.html">Wishora<small>by JMR Apps</small></a>
+    <nav class="site" aria-label="முதன்மை">
+      <a href="index.html#maker">வாழ்த்து உருவாக்க</a>
+      <a href="index.html#occasions">நிகழ்வுகள்</a>
+      <a href="index.html#plans">இலவசம் / கட்டணம்</a>
+    </nav>
+  </div></header>
+<main class="wrap">
+  <div class="crumbs"><a href="index.html">Wishora</a> › திருமண நாள் வாழ்த்துக்கள்</div>
+  <h1>திருமண நாள் வாழ்த்துக்கள்</h1>
+  <p class="lead">உங்கள் பெற்றோர், உறவினர் அல்லது நண்பர்களின் திருமண நாளுக்கு மனமார்ந்த வாழ்த்து அட்டையை உருவாக்கி அனுப்புங்கள்.</p>
+  <section class="block" id="maker">
+    <h2>உங்கள் வாழ்த்தை உருவாக்குங்கள்</h2>
+    <p class="lead">பிரிவு, நிகழ்வு, பெயர், செய்தி, புகைப்படம், டெம்ப்ளேட் ஆகியவற்றைத் தேர்ந்தெடுங்கள். மாற்றம் செய்தவுடன் முன்னோட்டம் உடனே மாறும். நீங்கள் எழுதுவதும் சேர்க்கும் புகைப்படமும் உங்கள் உலாவியிலேயே இருக்கும்; எங்கும் பதிவேற்றப்படாது.</p>
+    <div class="maker">
+      <div class="card-panel controls">
+        <div>
+          <div class="lbl">1. பிரிவு</div>
+          <div class="chips" id="sections"></div>
+          <div class="hint" id="section-hint"></div>
+        </div>
+        <div class="field" id="occasion-wrap">
+          <label for="occasion">2. நிகழ்வு</label>
+          <select id="occasion"></select>
+        </div>
+        <div class="field">
+          <label for="to" id="to-label">3. யாருக்கு (பெயர்)</label>
+          <input type="text" id="to" placeholder="பெயர்" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="from" id="from-label">அனுப்புபவர் பெயர்</label>
+          <input type="text" id="from" placeholder="உங்கள் பெயர்" maxlength="60">
+        </div>
+        <div class="two" id="invite-extra" hidden>
+          <div class="field">
+            <label for="when">நாள் மற்றும் நேரம்</label>
+            <input type="text" id="when" placeholder="எ.கா. ஞாயிறு, காலை 9:00" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="place">இடம்</label>
+            <input type="text" id="place" placeholder="எ.கா. மதுரை" maxlength="60">
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">4. செய்தி</label>
+          <textarea id="message" maxlength="240"></textarea>
+          <button type="button" class="btn quiet" id="reset-message">இயல்புச் செய்திக்குத் திரும்பு</button>
+        </div>
+        <div>
+          <div class="lbl">5. புகைப்படம்</div>
+          <div class="chips" id="photos" style="margin-bottom:10px"></div>
+          <label class="chip" style="display:inline-block; position:relative; overflow:hidden">
+            உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்
+            <input type="file" id="photo-file" accept="image/*" aria-label="உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்" style="position:absolute; inset:0; opacity:0; cursor:pointer">
+          </label>
+          <div class="hint" id="photo-note"></div>
+        </div>
+        <div>
+          <div class="lbl">6. டெம்ப்ளேட்</div>
+          <div class="templates" id="templates"></div>
+        </div>
+      </div>
+      <div class="card-panel preview-col">
+        <div class="preview-box"><svg class="greeting-card" id="preview" role="img" aria-label="வாழ்த்து முன்னோட்டம்"></svg></div>
+        <div class="caption" id="preview-caption"></div>
+        <label class="switch" id="motion-wrap" hidden><input type="checkbox" id="motion" checked> அசைவைக் காட்டு (animated)</label>
+        <div class="download-box">
+          <div class="lbl" style="text-align:left">7. பதிவிறக்க அளவு</div>
+          <div class="chips" id="sizes"></div>
+          <button type="button" class="btn primary" id="download-btn">படமாகப் பதிவிறக்கு (PNG)</button>
+          <a id="download-link" href="#" download hidden style="text-align:center; font-size:15px"></a>
+          <div class="caption" id="download-note" style="text-align:left"></div>
+          <img id="download-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய வாழ்த்துப் படம்" hidden>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="share">
+    <h2>பகிர்வு முன்னோட்டம்</h2>
+    <p class="lead">ஒவ்வொரு தளத்திற்கும் பொருத்தமான பட அளவில் உங்கள் வாழ்த்து எப்படித் தெரியும் என்பதை இது காட்டுகிறது. பதிவிறக்க அளவைத் தேர்ந்தெடுத்து அந்த அளவில் படத்தைச் சேமிக்கலாம்.</p>
+    <div class="share-grid">
+      <div class="share-item"><div class="s1"><svg class="greeting-card" id="share-status" role="img" aria-label="WhatsApp Status முன்னோட்டம்"></svg></div><div class="caption">WhatsApp Status · 9:16</div></div>
+      <div class="share-item"><div class="s2"><svg class="greeting-card" id="share-post" role="img" aria-label="Instagram முன்னோட்டம்"></svg></div><div class="caption">Instagram பதிவு · 4:5</div></div>
+      <div class="share-item"><div class="s3"><svg class="greeting-card" id="share-facebook" role="img" aria-label="Facebook முன்னோட்டம்"></svg></div><div class="caption">Facebook பதிவு · 1.91:1</div></div>
+    </div>
+  </section>
+  <section class="block">
+    <h2>திருமண நாள் வாழ்த்துக்கள்: சில குறிப்புகள்</h2>
+    <ul>
+      <li>தம்பதியரின் பெயர்களை இரு பெயர்களாக இணைத்து எழுதலாம்.</li>
+      <li>தம்பதியரின் புகைப்படத்தைச் சேர்க்கலாம்.</li>
+      <li>அனுப்புபவர் பெயரில் உங்கள் குடும்பம் என்று எழுதலாம்.</li>
+    </ul>
+  </section>
+  <section class="block" id="plans">
+    <h2>இலவசம் மற்றும் கட்டண மேம்படுத்தல்</h2>
+    <label class="switch"><input type="checkbox" id="premium"> கட்டண மேம்படுத்தல் முன்னோட்டத்தை இயக்கு (பணம் எதுவும் வசூலிக்கப்படாது)</label>
+    <div style="overflow-x:auto; margin-top:12px">
+    <table class="plans">
+      <thead><tr><th>வசதி</th><th>இலவசம்</th><th>மேம்படுத்தல்</th></tr></thead>
+      <tbody>
+        <tr><td>பட டெம்ப்ளேட்கள்</td><td>3</td><td>அனைத்தும்</td></tr>
+        <tr><td>அசைவு டெம்ப்ளேட்கள்</td><td>மாதிரி மட்டும்</td><td>பயன்படுத்தலாம்</td></tr>
+        <tr><td>வாட்டர்மார்க்</td><td>Wishora உள்ளது</td><td>இல்லை</td></tr>
+        <tr><td>படமாகப் பதிவிறக்கம்</td><td>உள்ளது</td><td>உள்ளது</td></tr>
+        <tr><td>உதாரண விலை</td><td>₹0</td><td>₹49 / மாதம்</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="lead" style="margin-top:12px">விலைகள் உதாரணத்திற்கு மட்டும்; இவை உண்மையான சலுகை அல்ல. இந்த இணையதளத்தில் பணம் செலுத்தும் வசதி இல்லை, கடவுச்சொல் அல்லது கட்டண விவரங்கள் எதுவும் கேட்கப்படாது.</p>
+    <p>இப்போது முன்னோட்டத்தில்: <span id="plan-status"></span></p>
+  </section>
+  <section class="block">
+    <h2>மற்ற நிகழ்வுகள்</h2>
+    <div style="display:flex; flex-wrap:wrap; gap:12px">
+      <a href="pongal-vazhthukkal.html">பொங்கல் வாழ்த்துக்கள்</a>
+      <a href="puthandu-vazhthukkal.html">புத்தாண்டு வாழ்த்துக்கள்</a>
+      <a href="deepavali-vazhthukkal.html">தீபாவளி வாழ்த்துக்கள்</a>
+      <a href="thirumana-azhaippithazh.html">திருமண அழைப்பிதழ்</a>
+      <a href="veedu-puguvizha-azhaippithazh.html">வீடு புகுவிழா அழைப்பிதழ்</a>
+      <a href="pirandhanaal-vazhthukkal.html">பிறந்தநாள் வாழ்த்துக்கள்</a>
+    </div>
+  </section>
+</main>
+<footer class="site"><div class="wrap">
+    <div class="links">
+      <a href="pongal-vazhthukkal.html">பொங்கல்</a>
+      <a href="puthandu-vazhthukkal.html">புத்தாண்டு</a>
+      <a href="deepavali-vazhthukkal.html">தீபாவளி</a>
+      <a href="thirumana-azhaippithazh.html">திருமண அழைப்பிதழ்</a>
+      <a href="veedu-puguvizha-azhaippithazh.html">வீடு புகுவிழா</a>
+      <a href="pirandhanaal-vazhthukkal.html">பிறந்தநாள்</a>
+      <a href="thirumana-naal-vazhthukkal.html">திருமண நாள்</a>
+    </div>
+    <div>Wishora · JMR Apps உருவாக்கியது · உலாவியில் இயங்கும் வாழ்த்து இணையதளம்</div>
+  </div></footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
