@@ -271,3 +271,83 @@ footer.site { border-top: 1px solid var(--border); padding: 26px 0 36px; color: 
 footer.site .links { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
 .crumbs { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
 .crumbs a { color: var(--gold); }
+
+/* ===== Phase 1: Template Gallery, Text Editor, Photo Crop, Downloads, Mobile Preview ===== */
+.gallery-tabs { margin-bottom: 14px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.gallery-tabs .chip { flex: 0 0 auto; white-space: nowrap; }
+.template-gallery { display: flex; flex-direction: column; gap: 18px; }
+.gallery-group { scroll-margin-top: 90px; }
+.gallery-group h3 { color: var(--gold-bright); font-size: 16px; margin-bottom: 8px; }
+.gallery-row {
+  display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 12px;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+}
+.gallery-card {
+  flex: 0 0 132px; scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 14px; cursor: pointer;
+  border: 2px solid var(--border); background: rgba(11, 9, 16, 0.6);
+  color: var(--text); font: inherit; transition: transform .18s, border-color .18s;
+}
+.gallery-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.gallery-card[aria-pressed=true] { border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(232, 196, 116, 0.3); }
+.gallery-card canvas { width: 100%; height: auto; border-radius: 9px; display: block; background: #120c18; }
+.gallery-card .g-name { font-size: 12px; font-weight: 600; line-height: 1.25; text-align: center; }
+.gallery-card .g-price { font-size: 11px; color: var(--gold); }
+
+.editor-box {
+  padding: 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: rgba(11, 9, 16, 0.45); display: flex; flex-direction: column; gap: 8px;
+}
+.editor-box .lbl.sub { margin: 6px 0 0; color: var(--muted); font-weight: 500; }
+.editor-box input[type=range], .modal input[type=range] { width: 100%; accent-color: var(--gold); }
+#text-size-val { color: var(--gold-bright); margin-left: 6px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.swatch {
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255, 255, 255, 0.25); padding: 0;
+}
+.swatch.auto { background: rgba(255,255,255,0.06); color: var(--gold-bright); font: inherit; font-size: 13px; font-weight: 700; }
+.swatch[aria-pressed=true] { border-color: var(--gold-bright); box-shadow: 0 0 0 3px rgba(232, 196, 116, 0.35); }
+.swatch-custom { width: 36px; height: 34px; padding: 0; border: 1px dashed var(--border-strong); border-radius: 8px; background: transparent; cursor: pointer; }
+
+.preview-title { display: none; font-size: 12px; letter-spacing: .6px; color: var(--gold); font-weight: 600; }
+.download-box .dl-head { font-size: 15px; }
+.dl-choice {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, 0.025);
+}
+.dl-choice .btn { width: 100%; }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 3, 8, 0.78); padding: 16px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  width: 100%; max-width: 360px; padding: 18px; border-radius: 18px; text-align: center;
+  background: var(--paper-solid); border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+}
+.modal canvas#crop-canvas {
+  width: 280px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%;
+  touch-action: none; cursor: grab; margin: 8px auto 10px; display: block;
+}
+.modal .lbl { text-align: left; }
+
+.mini-preview {
+  position: fixed; right: 10px; bottom: 14px; z-index: 40;
+  display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px;
+  border-radius: 14px; background: rgba(18, 14, 26, 0.94);
+  border: 1px solid var(--border-strong); box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  color: var(--gold-bright); font-size: 11px; line-height: 1.2; cursor: pointer;
+}
+.mini-preview[hidden] { display: none; }
+.mini-preview canvas { width: 46px; height: auto; border-radius: 6px; display: block; }
+
+@media (max-width: 860px) {
+  .preview-panel { order: -1; position: static; padding: 12px; scroll-margin-top: 70px; }
+  .preview-title { display: block; }
+  .stage-3d { max-width: min(64vw, 250px); }
+  .download-box { max-width: 420px; }
+}

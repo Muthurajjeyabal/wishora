@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0b0910">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -27,6 +27,7 @@
   </a>
   <nav class="site" aria-label="முதன்மை">
     <a href="index.html#maker">3D ஸ்டுடியோ</a>
+    <a href="#gallery">டெம்ப்ளேட் கேலரி</a>
     <a href="index.html#occasions">நிகழ்வுகள்</a>
     <a href="index.html#plans">இலவசம் / கட்டணம்</a>
   </nav>
@@ -38,6 +39,13 @@
     <h1>3D பிறந்தநாள் வாழ்த்துக்கள்</h1>
     <p class="lead">அன்பானவர்களின் பிறந்தநாளுக்கு அவர்கள் புகைப்படம், கொண்டாட்ட இசை மற்றும் 3D அனிமேஷனுடன் மறக்க முடியாத வாழ்த்து உருவாக்குங்கள்.</p>
   </section>
+  <section class="block" id="gallery">
+    <h2>டெம்ப்ளேட் கேலரி</h2>
+    <p class="lead">நிகழ்வு வாரியாக 3D டெம்ப்ளேட்களைப் பாருங்கள். பிடித்த டெம்ப்ளேட்டைத் தொட்டால் அது 3D ஸ்டுடியோவில் திறக்கும்.</p>
+    <div class="chips gallery-tabs" id="gallery-tabs"></div>
+    <div id="template-gallery" class="template-gallery"></div>
+  </section>
+
   <section class="block" id="maker">
   <h2>Wishora 3D ஸ்டுடியோ</h2>
   <p class="lead">நிகழ்வு, பெயர், புகைப்படம், 3D டெம்ப்ளேட் மற்றும் இசையைத் தேர்ந்தெடுங்கள். AI மூலம் தமிழ் செய்தி எழுதி, HD அல்லது 4K தரம் கொண்ட படம் அல்லது இசையுடன் கூடிய 3D வீடியோவாகப் பதிவிறக்கலாம்.</p>
@@ -94,6 +102,22 @@
         <button type="button" class="btn quiet" id="reset-message">இயல்புச் செய்திக்குத் திரும்பு</button>
       </div>
 
+      <div class="editor-box" id="text-editor">
+        <div class="lbl">✍ உரை திருத்தி · எழுத்துரு, அளவு, நிறம்</div>
+        <div class="hint" style="margin-top:0">மேலே உள்ள பெயர், செய்தி, நாள், இடம் ஆகியவற்றை மாற்றினால் முன்னோட்டத்தில் உடனே தெரியும். கீழே எழுத்துகளின் தோற்றத்தை மாற்றலாம்.</div>
+        <div class="lbl sub">எழுத்துரு</div>
+        <div class="chips" id="text-fonts"></div>
+        <div class="lbl sub">எழுத்து அளவு <span id="text-size-val">100%</span></div>
+        <input type="range" id="text-size" min="70" max="140" step="5" value="100" aria-label="எழுத்து அளவு">
+        <div class="lbl sub">தலைப்பு நிறம்</div>
+        <div class="swatches" id="text-color-title"></div>
+        <div class="lbl sub">பெயர்கள் நிறம்</div>
+        <div class="swatches" id="text-color-names"></div>
+        <div class="lbl sub">செய்தி நிறம்</div>
+        <div class="swatches" id="text-color-message"></div>
+        <button type="button" class="btn quiet" id="text-reset">எழுத்து தோற்றத்தை இயல்புக்கு மாற்று</button>
+      </div>
+
       <div>
         <div class="lbl">5. புகைப்படம்</div>
         <div class="chips" id="photos" style="margin-bottom:10px"></div>
@@ -101,6 +125,7 @@
           உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்
           <input type="file" id="photo-file" accept="image/*" aria-label="உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்" style="position:absolute; inset:0; opacity:0; cursor:pointer">
         </label>
+        <button type="button" class="btn" id="crop-photo-btn" hidden style="margin-left:8px">✂ புகைப்படத்தை வெட்டு / நகர்த்து</button>
         <div class="hint" id="photo-note"></div>
       </div>
 
@@ -130,7 +155,8 @@
       </div>
     </div>
 
-    <div class="card-panel preview-col preview-panel">
+    <div class="card-panel preview-col preview-panel" id="preview-panel">
+      <div class="preview-title">நேரடி முன்னோட்டம்</div>
       <div class="stage-3d" id="stage-3d">
         <div class="stage-card" id="stage-card">
           <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்"></canvas>
@@ -142,18 +168,28 @@
       </div>
       <div class="caption" id="preview-caption"></div>
 
-      <div class="download-box">
+      <div class="download-box" id="download-box">
+        <div class="lbl dl-head">⬇ பதிவிறக்கம்</div>
         <div>
-          <div class="lbl">பதிவிறக்க வடிவம் (Aspect Ratio)</div>
+          <div class="lbl">1. அளவு விகிதம்</div>
           <div class="chips" id="ratios"></div>
         </div>
         <div>
-          <div class="lbl">தரம் (Quality)</div>
+          <div class="lbl">2. தரம் – HD (1080p) அல்லது 4K (2160p)</div>
           <div class="chips" id="qualities"></div>
         </div>
-        <div class="btn-row">
-          <button type="button" class="btn video" id="download-video-btn" style="flex:1">🎬 3D வீடியோ + இசை பதிவிறக்கு</button>
-          <button type="button" class="btn primary" id="download-png-btn" style="flex:1">⬇ PNG படம் பதிவிறக்கு</button>
+        <div>
+          <div class="lbl">3. வீடியோ கோப்பு வகை</div>
+          <div class="chips" id="video-formats"></div>
+        </div>
+        <div class="caption" id="download-summary" style="text-align:left"></div>
+        <div class="dl-choice">
+          <div class="lbl">4. படமாக (அசையாத படம்)</div>
+          <button type="button" class="btn primary" id="download-png-btn">🖼 படம் PNG</button>
+        </div>
+        <div class="dl-choice">
+          <div class="lbl">5. வீடியோவாக (3D அனிமேஷன் + எழுத்து எபெக்ட் + இசை)</div>
+          <button type="button" class="btn video" id="download-video-btn">🎬 வீடியோ + இசை</button>
         </div>
         <div class="caption" id="download-note" style="text-align:left"></div>
         <a id="download-video-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
@@ -203,6 +239,26 @@
     </div>
   </section>
 </main>
+
+<div class="modal-backdrop" id="crop-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+    <h3 id="crop-title">புகைப்படத்தை வெட்டு / நகர்த்து</h3>
+    <p class="hint" style="margin-top:0">படத்தை விரலால் இழுத்து நகர்த்துங்கள். ஜூம் மூலம் பெரிதாக்கலாம். வட்டத்திற்குள் தெரிவதே அட்டையில் வரும்.</p>
+    <canvas id="crop-canvas" width="280" height="280" aria-label="புகைப்பட வெட்டு முன்னோட்டம்"></canvas>
+    <label class="lbl" for="crop-zoom">ஜூம்</label>
+    <input type="range" id="crop-zoom" min="100" max="300" step="2" value="100">
+    <div class="btn-row" style="justify-content:center; margin-top:12px">
+      <button type="button" class="btn primary" id="crop-apply">✓ பயன்படுத்து</button>
+      <button type="button" class="btn" id="crop-reset">மீட்டமை</button>
+      <button type="button" class="btn" id="crop-cancel">ரத்து</button>
+    </div>
+  </div>
+</div>
+
+<div class="mini-preview" id="mini-preview" hidden role="button" aria-label="நேரடி முன்னோட்டம் – பெரிதாகப் பார்க்கத் தொடவும்">
+  <canvas id="mini-canvas" width="90" height="160"></canvas>
+  <span>நேரடி<br>முன்னோட்டம்</span>
+</div>
 <footer class="site"><div class="wrap">
   <div class="links">
     <a href="thirumana-azhaippithazh.html">திருமண அழைப்பிதழ்</a>

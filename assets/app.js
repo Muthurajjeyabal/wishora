@@ -133,8 +133,39 @@
     aiTone: AI_TONES[0].id,
     premium: false,
     ratio: "status",
-    quality: "hd"
+    quality: "hd",
+    videoFormat: "auto",
+    text: { font: "default", scale: 1, title: "", names: "", message: "" },
+    crop: { zoom: 1, x: 0, y: 0 }
   };
+
+  var TEXT_FONTS = [
+    { id: "default", label: "டெம்ப்ளேட் இயல்பு", css: "" },
+    { id: "serif", label: "நோட்டோ செரிஃப்", css: '"Noto Serif Tamil", "Noto Sans Tamil", serif' },
+    { id: "sans", label: "நோட்டோ சான்ஸ்", css: '"Noto Sans Tamil", "Catamaran", sans-serif' },
+    { id: "catamaran", label: "கடமரம்", css: '"Catamaran", "Noto Sans Tamil", sans-serif' },
+    { id: "hind", label: "ஹிந்த் மதுரை", css: '"Hind Madurai", "Noto Sans Tamil", sans-serif' }
+  ];
+  var TEXT_COLORS = [
+    { id: "", label: "இயல்பு நிறம்" },
+    { id: "#fae19c", label: "தங்கம்" },
+    { id: "#ffffff", label: "வெள்ளை" },
+    { id: "#fff1c9", label: "கிரீம்" },
+    { id: "#ff8fb3", label: "இளஞ்சிவப்பு" },
+    { id: "#8ff0d0", label: "மரகதம்" },
+    { id: "#7fd4ff", label: "நீலம்" },
+    { id: "#3a2210", label: "அடர் பழுப்பு" }
+  ];
+  var GALLERY_GROUPS = [
+    { section: "invite", occ: "wedding", photo: "couple", label: "திருமண அழைப்பிதழ்" },
+    { section: "invite", occ: "engagement", photo: "couple", label: "நிச்சயதார்த்த அழைப்பிதழ்" },
+    { section: "invite", occ: "housewarming", photo: "family", label: "வீடு புகுவிழா அழைப்பிதழ்" },
+    { section: "festival", occ: "pongal", photo: "pot", label: "பொங்கல் வாழ்த்துக்கள்" },
+    { section: "festival", occ: "diwali", photo: "family", label: "தீபாவளி வாழ்த்துக்கள்" },
+    { section: "festival", occ: "newyear", photo: "family", label: "புத்தாண்டு வாழ்த்துக்கள்" },
+    { section: "birthday", occ: "bday", photo: "child", label: "பிறந்தநாள் வாழ்த்துக்கள்" },
+    { section: "anniversary", occ: "anniv", photo: "couple", label: "திருமண நாள் வாழ்த்துக்கள்" }
+  ];
 
   var cachedPhotoKey = "";
   var cachedPhotoImg = null;
@@ -246,10 +277,14 @@
 
   function drawCoverCircle(ctx, img, cx, cy, r) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-    var s = Math.max(2 * r / iw, 2 * r / ih), dw = iw * s, dh = ih * s;
+    var crop = (state.upload !== null && img === cachedPhotoImg) ? state.crop : { zoom: 1, x: 0, y: 0 };
+    var s = Math.max(2 * r / iw, 2 * r / ih) * (crop.zoom || 1), dw = iw * s, dh = ih * s;
+    var maxX = Math.max(0, (dw - 2 * r) / 2), maxY = Math.max(0, (dh - 2 * r) / 2);
+    var ox = Math.max(-maxX, Math.min(maxX, (crop.x || 0) * 2 * r));
+    var oy = Math.max(-maxY, Math.min(maxY, (crop.y || 0) * 2 * r));
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-    ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.drawImage(img, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
     ctx.restore();
   }
 
@@ -405,9 +440,9 @@
     if (occ.subtitle) {
       blocks.push({ text: "✦  " + occ.subtitle + "  ✦", size: 2.9 * u, weight: "600", color: t.gold1, font: FONT_SANS, gap: 1.4 * u });
     }
-    blocks.push({ text: occ.title, size: (wide ? 5.6 : 6.1) * u, weight: "700", color: t.ink, font: FONT_SERIF, goldTitle: true, gap: 2.0 * u });
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.6 : 6.1) * u, weight: "700", color: t.ink, font: FONT_SERIF, goldTitle: true, gap: 2.0 * u });
     if (state.to.trim()) {
-      blocks.push({ text: state.to, size: (isInvite ? 5.8 : 5.0) * u, weight: "700", color: t.gold1, font: FONT_SERIF, gap: 1.6 * u });
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.8 : 5.0) * u, weight: "700", color: t.gold1, font: FONT_SERIF, gap: 1.6 * u });
     }
     if (isInvite && (state.when.trim() || state.place.trim())) {
       var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
@@ -415,11 +450,23 @@
     }
     var msg = currentMessage();
     if (msg.trim()) {
-      blocks.push({ text: msg, size: 3.35 * u, weight: "400", color: t.ink, font: FONT_SANS, gap: 1.8 * u });
+      blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "400", color: t.ink, font: FONT_SANS, gap: 1.8 * u });
     }
     if (state.from.trim()) {
-      blocks.push({ text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: t.gold1, font: FONT_SERIF, italic: true, gap: 0 });
+      blocks.push({ role: "names", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: t.gold1, font: FONT_SERIF, italic: true, gap: 0 });
     }
+
+    var tx = state.text || {};
+    var txScale = tx.scale || 1;
+    var txFont = "";
+    for (var fi = 0; fi < TEXT_FONTS.length; fi++) if (TEXT_FONTS[fi].id === tx.font) txFont = TEXT_FONTS[fi].css;
+    blocks.forEach(function (b) {
+      b.size *= txScale;
+      if (txFont) b.font = txFont;
+      if (b.role === "title" && tx.title) { b.color = tx.title; b.goldTitle = false; }
+      if (b.role === "names" && tx.names) b.color = tx.names;
+      if (b.role === "message" && tx.message) b.color = tx.message;
+    });
 
     function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
     function measure(maxW) {
@@ -1316,16 +1363,27 @@
         } catch (_) {}
       }
 
-      var mimes = [
+      var mp4Mimes = [
+        "video/mp4;codecs=avc1.4d0028,opus",
+        "video/mp4;codecs=avc1.42E01E,opus",
+        "video/mp4;codecs=avc1,opus",
+        "video/mp4;codecs=avc1"
+      ];
+      var webmMimes = [
         "video/webm;codecs=vp8,opus",
         "video/webm;codecs=vp9,opus",
-        "video/webm",
-        "video/mp4"
+        "video/webm"
       ];
-      var mime = "";
-      for (var i = 0; i < mimes.length; i++) {
-        if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
+      function firstSupported(list) {
+        if (typeof MediaRecorder.isTypeSupported !== "function") return "";
+        for (var k = 0; k < list.length; k++) { try { if (MediaRecorder.isTypeSupported(list[k])) return list[k]; } catch (_) {} }
+        return "";
       }
+      var mp4Ok = firstSupported(mp4Mimes);
+      var webmOk = firstSupported(webmMimes);
+      var want = state.videoFormat === "auto" ? (mp4Ok ? "mp4" : "webm") : state.videoFormat;
+      var mime = want === "mp4" ? (mp4Ok || webmOk) : (webmOk || mp4Ok);
+      if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4")) mime = "video/mp4";
       var recOpts = {
         videoBitsPerSecond: state.quality === "4k" ? 14000000 : 6000000,
         audioBitsPerSecond: 128000
@@ -1345,8 +1403,9 @@
 
       recorder.onstop = function () {
         cleanup();
-        var ext = (mime && mime.indexOf("mp4") >= 0) ? "mp4" : "webm";
-        var blob = new Blob(chunks, { type: mime || "video/webm" });
+        var blobType = (recorder.mimeType || mime || "video/webm");
+        var ext = blobType.indexOf("mp4") >= 0 ? "mp4" : "webm";
+        var blob = new Blob(chunks, { type: blobType });
         if (lastVidUrl) URL.revokeObjectURL(lastVidUrl);
         var url = URL.createObjectURL(blob);
         lastVidUrl = url;
@@ -1359,9 +1418,10 @@
         vid.src = url; vid.hidden = false;
         var vlink = $("download-video-link");
         vlink.href = url; vlink.download = name; vlink.hidden = false;
-        vlink.textContent = "3D வீடியோ மீண்டும் பதிவிறக்கு: " + name;
-        note.textContent = "3D வீடியோ தயார்: " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
-        window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: mime };
+        vlink.textContent = "⬇ " + (ext === "mp4" ? "MP4" : "WebM") + " வீடியோவை மீண்டும் பதிவிறக்கு: " + name;
+        var fmtLabel = ext === "mp4" ? "MP4" : "WebM";
+        note.textContent = "3D வீடியோ + இசை தயார் (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.";
+        window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: blobType };
       };
 
       recorder.start(250);
@@ -1562,6 +1622,11 @@
     buildControls();
     var t = currentTpl(), dims = currentDims();
     $("preview-caption").textContent = "நேரடி 3D முன்னோட்டம் · " + t.name + " · " + dims.w + "×" + dims.h + " · " + (hasWatermark() ? "வாட்டர்மார்க் உள்ளது" : "வாட்டர்மார்க் இல்லை");
+    buildTextEditor();
+    buildDownloadChoices();
+    highlightGallery();
+    var cb = $("crop-photo-btn");
+    if (cb) cb.hidden = state.upload === null;
     var st = $("plan-status");
     if (st) st.textContent = t.paid ? (state.premium ? "கட்டண 3D டெம்ப்ளேட், வாட்டர்மார்க் இல்லை" : "கட்டண 3D டெம்ப்ளேட்டின் மாதிரி, வாட்டர்மார்க்குடன்") : "இலவச 3D டெம்ப்ளேட், வாட்டர்மார்க்குடன்";
   }
@@ -1579,6 +1644,352 @@
     }
     stage.addEventListener("pointermove", function (e) { setTilt(e.clientX, e.clientY); });
     stage.addEventListener("pointerleave", function () { card.style.transform = "rotateX(0deg) rotateY(0deg)"; });
+  }
+
+
+  /* ================= Phase 1: Gallery, Text Editor, Photo Crop, Downloads, Mobile Preview ================= */
+
+  function snapshotState() { return JSON.parse(JSON.stringify(state)); }
+  function restoreState(s) { state = s; }
+
+  /* ---------- Template Gallery (grouped by occasion, real rendered previews) ---------- */
+  var galleryBuilt = false;
+  var galleryQueue = Promise.resolve();
+  var galleryImgCache = {};
+  function renderGalleryThumb(canvas, group, tplId) {
+    galleryQueue = galleryQueue.then(function () {
+      var key = group.photo;
+      if (galleryImgCache[key]) return galleryImgCache[key];
+      return loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(samplePhotoSvg(key))).then(function (img) {
+        galleryImgCache[key] = img;
+        return img;
+      });
+    }).then(function (img) {
+      var saved = snapshotState();
+      var savedKey = cachedPhotoKey, savedImg = cachedPhotoImg;
+      try {
+        state.section = group.section;
+        state.occ[group.section] = group.occ;
+        state.to = DEFAULTS[group.section].to; state.from = DEFAULTS[group.section].from;
+        state.when = DEFAULTS[group.section].when; state.place = DEFAULTS[group.section].place;
+        state.messages = {};
+        state.upload = null;
+        state.photo = group.photo;
+        state.template = tplId;
+        state.text = { font: "default", scale: 1, title: "", names: "", message: "" };
+        renderFrame(canvas.getContext("2d"), canvas.width, canvas.height, 4.2, img, false, true);
+      } finally {
+        restoreState(saved);
+        cachedPhotoKey = savedKey; cachedPhotoImg = savedImg;
+      }
+    }).catch(function () {});
+    return galleryQueue;
+  }
+
+  function buildGallery() {
+    var root = $("template-gallery");
+    if (!root || galleryBuilt) return;
+    galleryBuilt = true;
+    var tabs = $("gallery-tabs");
+    root.innerHTML = "";
+    if (tabs) tabs.innerHTML = "";
+    GALLERY_GROUPS.forEach(function (g, gi) {
+      if (tabs) {
+        var tb = chipButton(g.label, gi === 0, function () {
+          var el = $("gallery-" + g.section + "-" + g.occ);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          Array.prototype.forEach.call(tabs.children, function (c) { c.setAttribute("aria-pressed", c === tb ? "true" : "false"); });
+        });
+        tabs.appendChild(tb);
+      }
+      var grp = document.createElement("div");
+      grp.className = "gallery-group";
+      grp.id = "gallery-" + g.section + "-" + g.occ;
+      var h = document.createElement("h3");
+      h.textContent = g.label;
+      grp.appendChild(h);
+      var row = document.createElement("div");
+      row.className = "gallery-row";
+      TEMPLATES.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "gallery-card";
+        b.setAttribute("data-gallery-template", t.id);
+        b.setAttribute("data-gallery-occ", g.occ);
+        var c = document.createElement("canvas");
+        c.width = 216; c.height = 384;
+        c.setAttribute("aria-hidden", "true");
+        b.appendChild(c);
+        var nm = document.createElement("span");
+        nm.className = "g-name";
+        nm.textContent = t.name;
+        b.appendChild(nm);
+        var pr = document.createElement("span");
+        pr.className = "g-price";
+        pr.textContent = t.paid ? "கட்டணம் · மாதிரி" : "இலவசம்";
+        b.appendChild(pr);
+        b.addEventListener("click", function () {
+          chooseOccasion(g.section, g.occ, g.photo);
+          state.template = t.id;
+          stageStart = performance.now();
+          update();
+          var m = $("maker");
+          if (m) m.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        row.appendChild(b);
+        var draw = function () { renderGalleryThumb(c, g, t.id); };
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) { if (en.isIntersecting) { io.disconnect(); draw(); } });
+          }, { rootMargin: "300px" });
+          io.observe(b);
+        } else draw();
+      });
+      grp.appendChild(row);
+      root.appendChild(grp);
+    });
+  }
+
+  function highlightGallery() {
+    Array.prototype.forEach.call(document.querySelectorAll(".gallery-card"), function (b) {
+      var on = b.getAttribute("data-gallery-template") === state.template && b.getAttribute("data-gallery-occ") === currentOcc().id;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  /* ---------- Text Editor: font, size, colours ---------- */
+  function colorRow(container, key) {
+    container.innerHTML = "";
+    TEXT_COLORS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (c.id ? "" : " auto");
+      b.title = c.label;
+      b.setAttribute("aria-label", c.label);
+      if (c.id) b.style.background = c.id; else b.textContent = "A";
+      b.setAttribute("aria-pressed", (state.text[key] || "") === c.id ? "true" : "false");
+      b.addEventListener("click", function () { state.text[key] = c.id; update(); });
+      container.appendChild(b);
+    });
+    var custom = document.createElement("input");
+    custom.type = "color";
+    custom.className = "swatch-custom";
+    custom.setAttribute("aria-label", "வேறு நிறம் தேர்ந்தெடுக்க");
+    custom.value = state.text[key] || "#fae19c";
+    custom.addEventListener("input", function (e) { state.text[key] = e.target.value; highlightSwatches(container, key); });
+    container.appendChild(custom);
+  }
+  function highlightSwatches(container, key) {
+    Array.prototype.forEach.call(container.querySelectorAll(".swatch"), function (b, i) {
+      b.setAttribute("aria-pressed", (state.text[key] || "") === TEXT_COLORS[i].id ? "true" : "false");
+    });
+  }
+
+  function buildTextEditor() {
+    var fonts = $("text-fonts");
+    if (fonts) {
+      fonts.innerHTML = "";
+      TEXT_FONTS.forEach(function (f) {
+        fonts.appendChild(chipButton(f.label, state.text.font === f.id, function () {
+          state.text.font = f.id;
+          if (f.css && document.fonts && document.fonts.load) {
+            document.fonts.load('700 32px ' + f.css.split(",")[0]).then(function () { update(); }).catch(function () {});
+          }
+          update();
+        }));
+      });
+    }
+    var size = $("text-size");
+    if (size) {
+      size.value = String(Math.round((state.text.scale || 1) * 100));
+      if ($("text-size-val")) $("text-size-val").textContent = Math.round((state.text.scale || 1) * 100) + "%";
+    }
+    [["text-color-title", "title"], ["text-color-names", "names"], ["text-color-message", "message"]].forEach(function (p) {
+      var el = $(p[0]);
+      if (el) colorRow(el, p[1]);
+    });
+  }
+
+  /* ---------- Photo Crop & Reposition ---------- */
+  var cropImg = null;
+  var cropDraft = { zoom: 1, x: 0, y: 0 };
+  var CROP_D = 280;
+
+  function cropClamp() {
+    if (!cropImg) return;
+    var iw = cropImg.naturalWidth || cropImg.width, ih = cropImg.naturalHeight || cropImg.height;
+    var s = Math.max(CROP_D / iw, CROP_D / ih) * cropDraft.zoom;
+    var maxX = Math.max(0, (iw * s - CROP_D) / 2) / CROP_D;
+    var maxY = Math.max(0, (ih * s - CROP_D) / 2) / CROP_D;
+    cropDraft.x = Math.max(-maxX, Math.min(maxX, cropDraft.x));
+    cropDraft.y = Math.max(-maxY, Math.min(maxY, cropDraft.y));
+  }
+
+  function drawCropPreview() {
+    var c = $("crop-canvas");
+    if (!c || !cropImg) return;
+    cropClamp();
+    var ctx = c.getContext("2d");
+    var D = CROP_D;
+    ctx.clearRect(0, 0, D, D);
+    ctx.fillStyle = "#120c18"; ctx.fillRect(0, 0, D, D);
+    var iw = cropImg.naturalWidth || cropImg.width, ih = cropImg.naturalHeight || cropImg.height;
+    var s = Math.max(D / iw, D / ih) * cropDraft.zoom, dw = iw * s, dh = ih * s;
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(cropImg, D / 2 - dw / 2 + cropDraft.x * D, D / 2 - dh / 2 + cropDraft.y * D, dw, dh);
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(D / 2, D / 2, D / 2 - 3, 0, Math.PI * 2); ctx.clip();
+    ctx.drawImage(cropImg, D / 2 - dw / 2 + cropDraft.x * D, D / 2 - dh / 2 + cropDraft.y * D, dw, dh);
+    ctx.restore();
+    ctx.strokeStyle = "#fae3a2"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(D / 2, D / 2, D / 2 - 3, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function openCrop() {
+    if (state.upload === null) return;
+    var modal = $("crop-modal");
+    if (!modal) return;
+    loadImage(state.upload).then(function (img) {
+      cropImg = img;
+      cropDraft = { zoom: state.crop.zoom || 1, x: state.crop.x || 0, y: state.crop.y || 0 };
+      if ($("crop-zoom")) $("crop-zoom").value = String(Math.round(cropDraft.zoom * 100));
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      drawCropPreview();
+    });
+  }
+  function closeCrop() {
+    var modal = $("crop-modal");
+    if (modal) modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function initCrop() {
+    var modal = $("crop-modal");
+    if (!modal) return;
+    var c = $("crop-canvas");
+    var drag = null;
+    c.addEventListener("pointerdown", function (e) {
+      drag = { x: e.clientX, y: e.clientY, cx: cropDraft.x, cy: cropDraft.y };
+      try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    c.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var rect = c.getBoundingClientRect();
+      var k = CROP_D / rect.width;
+      cropDraft.x = drag.cx + (e.clientX - drag.x) * k / CROP_D;
+      cropDraft.y = drag.cy + (e.clientY - drag.y) * k / CROP_D;
+      drawCropPreview();
+    });
+    function end() { drag = null; }
+    c.addEventListener("pointerup", end);
+    c.addEventListener("pointercancel", end);
+    c.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      cropDraft.zoom = Math.max(1, Math.min(3, cropDraft.zoom * (e.deltaY < 0 ? 1.08 : 0.93)));
+      if ($("crop-zoom")) $("crop-zoom").value = String(Math.round(cropDraft.zoom * 100));
+      drawCropPreview();
+    }, { passive: false });
+    $("crop-zoom").addEventListener("input", function (e) { cropDraft.zoom = Number(e.target.value) / 100; drawCropPreview(); });
+    $("crop-apply").addEventListener("click", function () {
+      cropClamp();
+      state.crop = { zoom: cropDraft.zoom, x: cropDraft.x, y: cropDraft.y };
+      closeCrop();
+      update();
+    });
+    $("crop-reset").addEventListener("click", function () {
+      cropDraft = { zoom: 1, x: 0, y: 0 };
+      $("crop-zoom").value = "100";
+      drawCropPreview();
+    });
+    $("crop-cancel").addEventListener("click", closeCrop);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeCrop(); });
+    if ($("crop-photo-btn")) $("crop-photo-btn").addEventListener("click", openCrop);
+  }
+
+  /* ---------- Download choices ---------- */
+  function mp4Supported() {
+    if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") return false;
+    var list = ["video/mp4;codecs=avc1.4d0028,opus", "video/mp4;codecs=avc1.42E01E,opus", "video/mp4;codecs=avc1,opus", "video/mp4;codecs=avc1"];
+    for (var i = 0; i < list.length; i++) { try { if (MediaRecorder.isTypeSupported(list[i])) return true; } catch (_) {} }
+    return false;
+  }
+
+  function buildDownloadChoices() {
+    var dims = currentDims();
+    var q = state.quality === "4k" ? "4K" : "HD";
+    var vf = $("video-formats");
+    var mp4ok = mp4Supported();
+    if (vf) {
+      vf.innerHTML = "";
+      var opts = [
+        { id: "auto", label: mp4ok ? "தானியங்கி (MP4)" : "தானியங்கி (WebM)" },
+        { id: "mp4", label: mp4ok ? "MP4 · மொபைலில் எளிதாக இயங்கும்" : "MP4 (இந்த உலாவியில் இல்லை)", disabled: !mp4ok },
+        { id: "webm", label: "WebM" }
+      ];
+      opts.forEach(function (o) {
+        var b = chipButton(o.label, state.videoFormat === o.id, function () { if (!o.disabled) { state.videoFormat = o.id; update(); } });
+        if (o.disabled) b.disabled = true;
+        vf.appendChild(b);
+      });
+    }
+    var pb = $("download-png-btn");
+    if (pb) pb.textContent = "🖼 படம் PNG · " + q + " " + dims.w + "×" + dims.h;
+    var vb = $("download-video-btn");
+    if (vb) {
+      var fmt = state.videoFormat === "webm" ? "WebM" : (mp4ok && state.videoFormat !== "webm" ? "MP4" : "WebM");
+      vb.textContent = "🎬 வீடியோ + இசை · " + fmt + " · " + q + " " + dims.w + "×" + dims.h;
+    }
+    var sum = $("download-summary");
+    if (sum) sum.textContent = "தேர்வு: " + q + " · " + dims.w + "×" + dims.h + " · " + (state.track === "none" ? "இசை இல்லை" : "சொந்த இசையுடன்");
+  }
+
+  /* ---------- Mobile live preview: stays visible while editing ---------- */
+  function initMobilePreview() {
+    var panel = $("preview-panel");
+    var mini = $("mini-preview");
+    if (!panel || !mini) return;
+    var mc = $("mini-canvas");
+    var mq = window.matchMedia("(max-width: 860px)");
+    function check() {
+      if (!mq.matches) { mini.hidden = true; return; }
+      var r = panel.getBoundingClientRect();
+      mini.hidden = r.bottom > 90;
+    }
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    mini.addEventListener("click", function () {
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    function copy() {
+      if (!mini.hidden && mc) {
+        var src = $("stage-canvas");
+        if (mc.width !== 90 || mc.height !== Math.round(90 * src.height / src.width)) {
+          mc.width = 90; mc.height = Math.round(90 * src.height / src.width);
+        }
+        mc.getContext("2d").drawImage(src, 0, 0, mc.width, mc.height);
+      }
+      requestAnimationFrame(copy);
+    }
+    requestAnimationFrame(copy);
+    check();
+  }
+
+  function initPhase1() {
+    buildGallery();
+    initCrop();
+    initMobilePreview();
+    var size = $("text-size");
+    if (size) size.addEventListener("input", function (e) {
+      state.text.scale = Number(e.target.value) / 100;
+      if ($("text-size-val")) $("text-size-val").textContent = e.target.value + "%";
+    });
+    if ($("text-reset")) $("text-reset").addEventListener("click", function () {
+      state.text = { font: "default", scale: 1, title: "", names: "", message: "" };
+      update();
+    });
   }
 
   function init() {
@@ -1606,7 +2017,8 @@
       if (!f) return;
       if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = "படக் கோப்பை மட்டும் தேர்ந்தெடுக்கவும்."; return; }
       var reader = new FileReader();
-      reader.onload = function () { if (typeof reader.result === "string") { state.upload = reader.result; ensurePhotoLoaded(); update(); } };
+      reader.onload = function () { if (typeof reader.result === "string") { state.upload = reader.result; state.crop = { zoom: 1, x: 0, y: 0 }; ensurePhotoLoaded().then(function () { update(); openCrop(); }); } };
+      e.target.value = "";
       reader.onerror = function () { $("photo-note").textContent = "புகைப்படத்தைத் திறக்க முடியவில்லை. மாதிரி புகைப்படத்தைத் தேர்வு செய்யலாம்."; };
       reader.readAsDataURL(f);
     });
@@ -1625,6 +2037,7 @@
       });
     });
 
+    initPhase1();
     init3DTilt();
     ensurePhotoLoaded();
     update();
