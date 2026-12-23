@@ -1817,10 +1817,10 @@
       });
     }
 
-    var tr = $("tracks");
-    tr.innerHTML = "";
+    var trBox = $("tracks");
+    trBox.innerHTML = "";
     TRACKS.forEach(function (tk) {
-      tr.appendChild(chipButton(trLbl("tracks", tk.id, tk.label), state.track === tk.id, function () { state.track = tk.id; update(); }));
+      trBox.appendChild(chipButton(trLbl("tracks", tk.id, tk.label), state.track === tk.id, function () { state.track = tk.id; update(); }));
     });
 
     var rz = $("ratios");
