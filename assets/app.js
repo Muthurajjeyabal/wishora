@@ -435,6 +435,266 @@
     ctx.restore();
   }
 
+  /* ---------- Premium card artwork (gold foil filigree, velvet, jewel photo frame) ---------- */
+  var velvetPatternCache = {};
+  function velvetPattern(ctx) {
+    if (velvetPatternCache.p) return velvetPatternCache.p;
+    var c = document.createElement("canvas"); c.width = 96; c.height = 96;
+    var g = c.getContext("2d");
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < 1500; i++) {
+      var v = rnd();
+      g.fillStyle = v > 0.5 ? "rgba(255,240,210," + (0.05 + rnd() * 0.09).toFixed(3) + ")" : "rgba(0,0,0," + (0.06 + rnd() * 0.12).toFixed(3) + ")";
+      g.fillRect(rnd() * 96, rnd() * 96, 1 + rnd() * 1.2, 1 + rnd() * 1.2);
+    }
+    // faint velvet nap streaks
+    g.strokeStyle = "rgba(255,235,200,0.035)"; g.lineWidth = 1;
+    for (var s = -96; s < 192; s += 7) { g.beginPath(); g.moveTo(s, 0); g.lineTo(s + 96, 96); g.stroke(); }
+    velvetPatternCache.p = ctx.createPattern(c, "repeat");
+    return velvetPatternCache.p;
+  }
+
+  function foilGradient(ctx, x0, y0, x1, y1, t) {
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, t.gold2);
+    g.addColorStop(0.18, t.gold1);
+    g.addColorStop(0.32, "#fffbe8");
+    g.addColorStop(0.46, t.gold1);
+    g.addColorStop(0.62, t.gold2);
+    g.addColorStop(0.78, t.gold1);
+    g.addColorStop(0.9, "#fff4c4");
+    g.addColorStop(1, t.gold2);
+    return g;
+  }
+
+  function innerFramePath(ctx, t, x, y, w, h, u, rad) {
+    if (t.arch === "temple" || t.arch === "royal") {
+      var archH = Math.min(w * 0.26, h * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + archH);
+      ctx.quadraticCurveTo(x, y, x + w * 0.5, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + archH);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+    } else {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, rad);
+    }
+  }
+
+  // Embossed stroke: dark shadow below-right, bright highlight above-left, foil in the middle
+  function embossStroke(ctx, buildPath, foil, lw, u, light) {
+    ctx.save();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.translate(u * 0.18, u * 0.22);
+    ctx.strokeStyle = light ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.5)";
+    ctx.lineWidth = lw; buildPath(ctx); ctx.stroke();
+    ctx.translate(-u * 0.34, -u * 0.4);
+    ctx.strokeStyle = light ? "rgba(90,55,10,0.45)" : "rgba(255,246,210,0.42)";
+    ctx.lineWidth = lw * 0.8; buildPath(ctx); ctx.stroke();
+    ctx.translate(u * 0.16, u * 0.18);
+    ctx.strokeStyle = foil;
+    ctx.lineWidth = lw; buildPath(ctx); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Corner filigree drawn in a local frame where +x and +y point into the card
+  function filigreeLeaf(ctx, lx, ly, ang, len, wid, foil, light) {
+    ctx.save();
+    ctx.translate(lx, ly); ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.3, -wid, len * 0.75, -wid * 0.8, len, 0);
+    ctx.bezierCurveTo(len * 0.75, wid * 0.8, len * 0.3, wid, 0, 0);
+    ctx.closePath();
+    ctx.fillStyle = foil;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(60,30,0,0.45)";
+    ctx.lineWidth = Math.max(0.5, len * 0.025);
+    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(len * 0.12, 0); ctx.lineTo(len * 0.82, 0);
+    ctx.strokeStyle = "rgba(255,250,225,0.55)"; ctx.lineWidth = Math.max(0.5, len * 0.03); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCornerFiligree(ctx, px, py, sx, sy, s, foil, u, light) {
+    ctx.save();
+    ctx.translate(px, py); ctx.scale(sx, sy);
+    var lw = Math.max(1.1, s * 0.04);
+    function vines(c) {
+      c.beginPath();
+      c.moveTo(s * 0.2, s * 0.2);
+      c.bezierCurveTo(s * 0.8, s * 0.12, s * 1.35, s * 0.1, s * 1.75, s * 0.2);
+      c.bezierCurveTo(s * 2.05, s * 0.28, s * 2.05, s * 0.62, s * 1.78, s * 0.64);
+      c.bezierCurveTo(s * 1.6, s * 0.65, s * 1.58, s * 0.44, s * 1.74, s * 0.42);
+      c.moveTo(s * 0.2, s * 0.2);
+      c.bezierCurveTo(s * 0.12, s * 0.8, s * 0.1, s * 1.35, s * 0.2, s * 1.75);
+      c.bezierCurveTo(s * 0.28, s * 2.05, s * 0.62, s * 2.05, s * 0.64, s * 1.78);
+      c.bezierCurveTo(s * 0.65, s * 1.6, s * 0.44, s * 1.58, s * 0.42, s * 1.74);
+      c.moveTo(s * 0.3, s * 0.3);
+      c.quadraticCurveTo(s * 0.78, s * 0.5, s * 0.92, s * 0.92);
+      c.moveTo(s * 1.05, s * 0.13);
+      c.bezierCurveTo(s * 1.1, s * 0.42, s * 1.32, s * 0.5, s * 1.4, s * 0.36);
+      c.moveTo(s * 0.13, s * 1.05);
+      c.bezierCurveTo(s * 0.42, s * 1.1, s * 0.5, s * 1.32, s * 0.36, s * 1.4);
+    }
+    embossStroke(ctx, vines, foil, lw, u, light);
+    filigreeLeaf(ctx, s * 0.62, s * 0.15, -0.35, s * 0.36, s * 0.1, foil, light);
+    filigreeLeaf(ctx, s * 0.15, s * 0.62, Math.PI / 2 + 0.35, s * 0.36, s * 0.1, foil, light);
+    filigreeLeaf(ctx, s * 1.42, s * 0.14, 0.25, s * 0.3, s * 0.085, foil, light);
+    filigreeLeaf(ctx, s * 0.14, s * 1.42, Math.PI / 2 - 0.25, s * 0.3, s * 0.085, foil, light);
+    filigreeLeaf(ctx, s * 0.52, s * 0.52, Math.PI / 4 - 0.55, s * 0.34, s * 0.1, foil, light);
+    filigreeLeaf(ctx, s * 0.52, s * 0.52, Math.PI / 4 + 0.55, s * 0.34, s * 0.1, foil, light);
+    filigreeLeaf(ctx, s * 0.78, s * 0.78, Math.PI / 4, s * 0.3, s * 0.1, foil, light);
+    ctx.save(); ctx.translate(s * 0.26, s * 0.26); ctx.rotate(Math.PI / 4);
+    var d = s * 0.34;
+    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = u * 1.0; ctx.shadowOffsetY = u * 0.3;
+    ctx.fillStyle = foil;
+    ctx.fillRect(-d / 2, -d / 2, d, d);
+    ctx.shadowColor = "transparent";
+    ctx.strokeStyle = "rgba(255,252,235,0.85)"; ctx.lineWidth = Math.max(0.6, u * 0.12);
+    ctx.strokeRect(-d / 2, -d / 2, d, d);
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.beginPath(); ctx.moveTo(-d / 2, -d / 2); ctx.lineTo(d / 2, -d / 2); ctx.lineTo(-d / 2, d / 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(80,45,5,0.45)"; ctx.lineWidth = Math.max(0.5, u * 0.08);
+    ctx.strokeRect(-d * 0.24, -d * 0.24, d * 0.48, d * 0.48);
+    ctx.restore();
+    [[s * 1.74, s * 0.42], [s * 0.42, s * 1.74]].forEach(function (p) {
+      var pr = s * 0.06;
+      var pg = ctx.createRadialGradient(p[0] - pr * 0.3, p[1] - pr * 0.3, pr * 0.1, p[0], p[1], pr);
+      pg.addColorStop(0, "#fffdf2"); pg.addColorStop(1, "#b9852c");
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(p[0], p[1], pr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Side-centre ornaments on the outer border (top, bottom, left, right)
+  function drawEdgeOrnament(ctx, cx, cy, angle, s, foil, u, light) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+    function curls(c) {
+      c.beginPath();
+      c.moveTo(-s * 1.3, 0);
+      c.bezierCurveTo(-s * 0.9, -s * 0.42, -s * 0.45, -s * 0.36, -s * 0.3, 0);
+      c.moveTo(s * 1.3, 0);
+      c.bezierCurveTo(s * 0.9, s * 0.42, s * 0.45, s * 0.36, s * 0.3, 0);
+      c.moveTo(-s * 0.62, 0);
+      c.quadraticCurveTo(-s * 0.95, s * 0.34, -s * 1.2, s * 0.12);
+      c.moveTo(s * 0.62, 0);
+      c.quadraticCurveTo(s * 0.95, -s * 0.34, s * 1.2, -s * 0.12);
+    }
+    embossStroke(ctx, curls, foil, Math.max(1, s * 0.07), u, light);
+    ctx.save(); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = foil;
+    ctx.fillRect(-s * 0.2, -s * 0.2, s * 0.4, s * 0.4);
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    ctx.fillRect(-s * 0.2, -s * 0.2, s * 0.2, s * 0.2);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // Elegant divider: thin gold lines fading out, centre flourish
+  function drawDivider(ctx, cx, cy, halfW, foil, u, light) {
+    ctx.save();
+    var lg = ctx.createLinearGradient(cx - halfW, cy, cx + halfW, cy);
+    lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(0.25, foil && typeof foil === "string" ? foil : "#e8c474"); lg.addColorStop(0.75, "#e8c474"); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1, u * 0.2);
+    ctx.beginPath(); ctx.moveTo(cx - halfW, cy); ctx.lineTo(cx - u * 3.2, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + u * 3.2, cy); ctx.lineTo(cx + halfW, cy); ctx.stroke();
+    function fl(c) {
+      c.beginPath();
+      c.moveTo(cx - u * 3.0, cy);
+      c.bezierCurveTo(cx - u * 2.2, cy - u * 1.1, cx - u * 1.2, cy - u * 0.9, cx - u * 0.9, cy);
+      c.moveTo(cx + u * 3.0, cy);
+      c.bezierCurveTo(cx + u * 2.2, cy + u * 1.1, cx + u * 1.2, cy + u * 0.9, cx + u * 0.9, cy);
+    }
+    embossStroke(ctx, fl, foil, Math.max(1, u * 0.2), u, light);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = foil; ctx.fillRect(-u * 0.62, -u * 0.62, u * 1.24, u * 1.24);
+    ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.fillRect(-u * 0.62, -u * 0.62, u * 0.62, u * 0.62);
+    ctx.restore();
+    ctx.fillStyle = foil;
+    ctx.beginPath(); ctx.arc(cx - u * 3.1, cy, u * 0.26, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + u * 3.1, cy, u * 0.26, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Jewel-like photo frame: layered gold bezel, beaded pearls, gemstones at compass points
+  function drawJewelPhoto(ctx, img, cx, cy, r, t, foil, u, tSec, light) {
+    ctx.save();
+    // soft cast shadow under the medallion
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = r * 0.22; ctx.shadowOffsetY = r * 0.08;
+    ctx.fillStyle = t.gold2;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // outer sunburst of fine rays (static, elegant)
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(0.8, u * 0.14);
+    for (var k = 0; k < 72; k++) {
+      var a = (k / 72) * Math.PI * 2;
+      var r1 = r * 1.2, r2 = r * (k % 2 ? 1.27 : 1.33);
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // rotating mandala halo kept from the original animation, behind the bezel
+    draw3DMandala(ctx, cx, cy, r * 1.42, -tSec * 0.85, t.gold1, t.gold2, 0.45);
+
+    // outer bezel ring (gold band)
+    var band = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    band.addColorStop(0, "#fff8dc"); band.addColorStop(0.25, t.gold1); band.addColorStop(0.5, t.gold2);
+    band.addColorStop(0.7, t.gold1); band.addColorStop(0.85, "#fff4c4"); band.addColorStop(1, t.gold2);
+    ctx.fillStyle = band;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2, true); ctx.fill();
+
+    // beaded pearl ring on the band
+    var n = 36, rb = r * 1.11;
+    for (var i = 0; i < n; i++) {
+      var an = (i / n) * Math.PI * 2;
+      var bx = cx + Math.cos(an) * rb, by = cy + Math.sin(an) * rb, pr = r * 0.05;
+      var pg = ctx.createRadialGradient(bx - pr * 0.35, by - pr * 0.35, pr * 0.1, bx, by, pr);
+      pg.addColorStop(0, "#fffdf2"); pg.addColorStop(0.55, t.gold1); pg.addColorStop(1, t.gold2);
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(bx, by, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    // engraved lines on band edges
+    ctx.strokeStyle = "rgba(60,30,0,0.45)"; ctx.lineWidth = Math.max(0.8, u * 0.12);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,250,225,0.6)";
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.185, 0, Math.PI * 2); ctx.stroke();
+
+    // photo with inner shadow
+    drawCoverCircle(ctx, img, cx, cy, r * 1.02);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = r * 0.08;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    // inner gold rim
+    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.5, r * 0.035);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 1.02, 0, Math.PI * 2); ctx.stroke();
+
+    // gemstones at top/bottom/left/right of the bezel
+    for (var g = 0; g < 4; g++) {
+      var ga = -Math.PI / 2 + g * Math.PI / 2;
+      var gx = cx + Math.cos(ga) * rb, gy = cy + Math.sin(ga) * rb, gs = r * 0.1;
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.PI / 4);
+      ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = gs * 0.6;
+      var gem = ctx.createLinearGradient(-gs, -gs, gs, gs);
+      gem.addColorStop(0, "#ffffff"); gem.addColorStop(0.4, "#ffe9a0"); gem.addColorStop(1, "#9a6516");
+      ctx.fillStyle = gem; ctx.fillRect(-gs, -gs, gs * 2, gs * 2);
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = Math.max(0.6, gs * 0.12); ctx.strokeRect(-gs, -gs, gs * 2, gs * 2);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   /* Draw ornate royal card interior into (x, y, w, h) */
   function drawInvitationCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
     var t = currentTpl(), occ = currentOcc();
@@ -452,18 +712,34 @@
     var rad = u * 2.6;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, rad);
-    var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.18, 0, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.85);
-    cg.addColorStop(0, t.card1); cg.addColorStop(1, t.card2);
+    var premLight = t.id === "ivory-gold";
+    var cg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.3, 0, x + w * 0.5, y + h * 0.45, Math.max(w, h) * 0.8);
+    cg.addColorStop(0, t.card1); cg.addColorStop(0.62, t.card1); cg.addColorStop(1, t.card2);
     ctx.fillStyle = cg;
     ctx.fill();
     ctx.shadowColor = "transparent";
     ctx.clip();
 
+    // Velvet / paper grain texture
+    ctx.save();
+    ctx.globalAlpha = premLight ? 0.55 : 0.9;
+    ctx.fillStyle = velvetPattern(ctx);
+    ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    // Soft light falloff from the top and deep vignette at the edges (layered depth)
+    var vg = ctx.createRadialGradient(x + w * 0.5, y + h * 0.22, Math.min(w, h) * 0.1, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
+    vg.addColorStop(0, premLight ? "rgba(255,255,255,0.35)" : "rgba(255,220,170,0.10)");
+    vg.addColorStop(0.55, "rgba(0,0,0,0)");
+    vg.addColorStop(1, premLight ? "rgba(110,70,20,0.22)" : "rgba(0,0,0,0.5)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(x, y, w, h);
+
     // Subtle silk damask pattern
     ctx.save();
     ctx.strokeStyle = t.gold1;
-    ctx.globalAlpha = 0.06;
-    ctx.lineWidth = Math.max(1, u * 0.2);
+    ctx.globalAlpha = premLight ? 0.07 : 0.05;
+    ctx.lineWidth = Math.max(1, u * 0.16);
     var step = u * 11;
     for (var gx = x; gx < x + w + step; gx += step) {
       for (var gy = y; gy < y + h + step; gy += step) {
@@ -477,50 +753,76 @@
     // Background rotating 3D mandala inside card
     draw3DMandala(ctx, x + w * 0.5, y + h * (wide ? 0.5 : 0.28), Math.min(w, h) * 0.34, tSec, t.gold1, t.gold2, 0.22);
 
-    // Metallic gold gradient for borders
-    var gg = ctx.createLinearGradient(x, y, x + w, y + h);
-    gg.addColorStop(0, t.gold2);
-    gg.addColorStop(0.35, t.gold1);
-    gg.addColorStop(0.5, "#fff8dc");
-    gg.addColorStop(0.7, t.gold1);
-    gg.addColorStop(1, t.gold2);
+    // Metallic gold foil gradient for borders
+    var gg = foilGradient(ctx, x, y, x + w, y + h, t);
 
-    // Outer & inner royal borders
-    var pad = u * 3.4;
+    // Outer foil rim hugging the card edge (embossed gold edge)
+    // Wide embossed gold foil band around the card edge, with fine engraved lines
+    var bandW = u * 1.35;
+    ctx.save();
     ctx.strokeStyle = gg;
-    ctx.lineWidth = Math.max(1.5, u * 0.55);
-    ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); ctx.stroke();
+    ctx.lineWidth = bandW;
+    ctx.beginPath(); ctx.roundRect(x + bandW * 0.75, y + bandW * 0.75, w - bandW * 1.5, h - bandW * 1.5, rad * 0.9); ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, u * 0.12);
+    ctx.strokeStyle = "rgba(70,35,0,0.5)";
+    ctx.beginPath(); ctx.roundRect(x + bandW * 0.12, y + bandW * 0.12, w - bandW * 0.24, h - bandW * 0.24, rad); ctx.stroke();
+    ctx.strokeStyle = "rgba(60,30,0,0.55)";
+    var bi = bandW * 1.42;
+    ctx.beginPath(); ctx.roundRect(x + bi, y + bi, w - 2 * bi, h - 2 * bi, rad * 0.8); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,250,225,0.55)";
+    ctx.beginPath(); ctx.roundRect(x + bandW * 0.75, y + bandW * 0.75, w - bandW * 1.5, h - bandW * 1.5, rad * 0.9); ctx.stroke();
+    ctx.restore();
 
-    var pad2 = pad + u * 1.5;
-    ctx.lineWidth = Math.max(1, u * 0.22);
-    if (t.arch === "temple" || t.arch === "royal") {
-      // Ornate arched inner frame
-      var ax = x + pad2, ay = y + pad2, aw = w - 2 * pad2, ah = h - 2 * pad2;
-      var archH = Math.min(aw * 0.26, ah * 0.18);
-      ctx.beginPath();
-      ctx.moveTo(ax, ay + ah);
-      ctx.lineTo(ax, ay + archH);
-      ctx.quadraticCurveTo(ax, ay, ax + aw * 0.5, ay);
-      ctx.quadraticCurveTo(ax + aw, ay, ax + aw, ay + archH);
-      ctx.lineTo(ax + aw, ay + ah);
-      ctx.closePath();
-      ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.roundRect(x + pad2, y + pad2, w - 2 * pad2, h - 2 * pad2, rad * 0.5); ctx.stroke();
-    }
+    // Inset panel: raised inner card with its own shadow (layered depth)
+    var pad = u * 3.4;
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7);
+    var pg2 = ctx.createLinearGradient(x, y, x, y + h);
+    pg2.addColorStop(0, premLight ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.035)");
+    pg2.addColorStop(1, premLight ? "rgba(120,80,20,0.06)" : "rgba(0,0,0,0.22)");
+    ctx.fillStyle = pg2; ctx.fill();
+    ctx.restore();
 
-    // Corner gold lotus flourishes
-    var corners = [
-      [x + pad + u * 1.2, y + pad + u * 1.2],
-      [x + w - pad - u * 1.2, y + pad + u * 1.2],
-      [x + pad + u * 1.2, y + h - pad - u * 1.2],
-      [x + w - pad - u * 1.2, y + h - pad - u * 1.2]
-    ];
-    ctx.fillStyle = t.gold1;
-    for (var ci = 0; ci < corners.length; ci++) {
-      ctx.beginPath();
-      ctx.arc(corners[ci][0], corners[ci][1], u * 0.85, 0, Math.PI * 2);
-      ctx.fill();
+    // Outer royal border (embossed foil)
+    embossStroke(ctx, function (c) { c.beginPath(); c.roundRect(x + pad, y + pad, w - 2 * pad, h - 2 * pad, rad * 0.7); }, gg, Math.max(1.5, u * 0.62), u, premLight);
+
+    // Beaded gold line just inside the outer border
+    ctx.save();
+    ctx.strokeStyle = gg;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = Math.max(1.2, u * 0.34);
+    ctx.lineCap = "round";
+    ctx.setLineDash([0.01, u * 1.25]);
+    var padb = pad + u * 1.0;
+    ctx.beginPath(); ctx.roundRect(x + padb, y + padb, w - 2 * padb, h - 2 * padb, rad * 0.6); ctx.stroke();
+    ctx.restore();
+
+    // Inner frame (arch for temple/royal), with a fine companion line
+    var pad2 = pad + u * 2.1;
+    var ix = x + pad2, iy = y + pad2, iw = w - 2 * pad2, ih = h - 2 * pad2;
+    embossStroke(ctx, function (c) { innerFramePath(c, t, ix, iy, iw, ih, u, rad * 0.5); }, gg, Math.max(1, u * 0.3), u, premLight);
+    ctx.save();
+    ctx.strokeStyle = gg; ctx.globalAlpha = 0.6; ctx.lineWidth = Math.max(0.8, u * 0.12);
+    var pl = u * 0.7;
+    innerFramePath(ctx, t, ix + pl, iy + pl, iw - 2 * pl, ih - 2 * pl, u, rad * 0.45);
+    ctx.stroke();
+    ctx.restore();
+
+    // Ornate gold filigree in the four corners
+    var cs = u * 8.0;
+    var cOff = pad + u * 0.55;
+    drawCornerFiligree(ctx, x + cOff, y + cOff, 1, 1, cs, gg, u, premLight);
+    drawCornerFiligree(ctx, x + w - cOff, y + cOff, -1, 1, cs, gg, u, premLight);
+    drawCornerFiligree(ctx, x + cOff, y + h - cOff, 1, -1, cs, gg, u, premLight);
+    drawCornerFiligree(ctx, x + w - cOff, y + h - cOff, -1, -1, cs, gg, u, premLight);
+
+    // Side-centre ornaments on the outer border
+    var es = u * 2.6;
+    drawEdgeOrnament(ctx, x + w / 2, y + pad, 0, es, gg, u, premLight);
+    drawEdgeOrnament(ctx, x + w / 2, y + h - pad, Math.PI, es, gg, u, premLight);
+    if (!wide) {
+      drawEdgeOrnament(ctx, x + pad, y + h * 0.5, -Math.PI / 2, es, gg, u, premLight);
+      drawEdgeOrnament(ctx, x + w - pad, y + h * 0.5, Math.PI / 2, es, gg, u, premLight);
     }
 
     // Content blocks
@@ -602,6 +904,11 @@
         }
 
         var fillStyle = b.color;
+        if (b.role === "names" && !tx.names) {
+          var ng = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          ng.addColorStop(0, "#fff8dc"); ng.addColorStop(0.45, t.gold1); ng.addColorStop(0.75, t.gold2); ng.addColorStop(1, t.gold1);
+          fillStyle = ng;
+        }
         if (b.goldTitle && t.id !== "ivory-gold") {
           var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
           tg.addColorStop(0, "#fffdf5"); tg.addColorStop(1, t.gold1);
@@ -623,10 +930,7 @@
       var left = x + w * 0.08, right = x + w * 0.92, textLeft = left;
       if (hasPhoto) {
         var pr = h * 0.23, pcx = left + pr, pcy = y + h * 0.5;
-        draw3DMandala(ctx, pcx, pcy, pr * 1.24, -tSec * 0.8, t.gold1, t.gold2, 0.55);
-        drawCoverCircle(ctx, photoImg, pcx, pcy, pr);
-        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(2, u * 0.7);
-        ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.stroke();
+        drawJewelPhoto(ctx, photoImg, pcx, pcy, pr * 0.92, t, gg, u, tSec, premLight);
         textLeft = pcx + pr + w * 0.04;
       }
       var tw = right - textLeft;
@@ -643,9 +947,49 @@
       var cy = Math.max(y + h * 0.095, y + (h - totH) / 2);
 
       // Motif
-      ctx.font = "400 " + motifSz + "px " + FONT_SANS;
-      ctx.fillStyle = t.gold1; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.fillText(occ.motif, x + w / 2, cy);
+      (function () {
+        var mcx = x + w / 2, mcy = cy + motifSz * 0.52, mr = motifSz * 0.62;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = u * 1.2; ctx.shadowOffsetY = u * 0.4;
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.28);
+        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.16; ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // small flourishes either side of the medallion (stop before the ring)
+        (function () {
+          var gapR = mr * 1.25, endX = w * 0.29;
+          ctx.save();
+          ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.2);
+          [-1, 1].forEach(function (sd) {
+            ctx.beginPath(); ctx.moveTo(mcx + sd * gapR, mcy); ctx.lineTo(mcx + sd * endX, mcy); ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(mcx + sd * (gapR + u * 0.4), mcy);
+            ctx.bezierCurveTo(mcx + sd * (gapR + u * 1.6), mcy - u * 1.3, mcx + sd * (gapR + u * 3.0), mcy - u * 1.0, mcx + sd * (gapR + u * 3.2), mcy + u * 0.1);
+            ctx.stroke();
+            ctx.save(); ctx.translate(mcx + sd * (endX + u * 0.7), mcy); ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = gg; ctx.fillRect(-u * 0.45, -u * 0.45, u * 0.9, u * 0.9);
+            ctx.restore();
+          });
+          ctx.restore();
+        })();
+        ctx.save();
+        var mg = ctx.createRadialGradient(mcx, mcy - mr * 0.3, mr * 0.1, mcx, mcy, mr);
+        mg.addColorStop(0, premLight ? "#fffdf6" : t.card1);
+        mg.addColorStop(1, premLight ? "#f1e2c5" : t.card2);
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(mcx, mcy, mr * 0.98, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(1, u * 0.28);
+        ctx.beginPath(); ctx.arc(mcx, mcy, mr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = gg; ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(0.6, u * 0.1);
+        ctx.beginPath(); ctx.arc(mcx, mcy, mr * 0.84, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        ctx.font = "400 " + (motifSz * 0.86) + "px " + FONT_SANS;
+        ctx.fillStyle = gg; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(occ.motif, mcx, mcy + motifSz * 0.03);
+      })();
       cy += motifSz * 1.15 + 1.4 * u;
 
       // Subtitle + Title first
@@ -655,10 +999,7 @@
       // Photo portrait with 3D gold halo
       if (hasPhoto) {
         var py = cy + photoR;
-        draw3DMandala(ctx, x + w / 2, py, photoR * 1.24, -tSec * 0.85, t.gold1, t.gold2, 0.6);
-        drawCoverCircle(ctx, photoImg, x + w / 2, py, photoR);
-        ctx.strokeStyle = gg; ctx.lineWidth = Math.max(2, u * 0.75);
-        ctx.beginPath(); ctx.arc(x + w / 2, py, photoR, 0, Math.PI * 2); ctx.stroke();
+        drawJewelPhoto(ctx, photoImg, x + w / 2, py, photoR * 0.9, t, gg, u, tSec, premLight);
         cy += photoR * 2 + 2.8 * u;
       }
 
@@ -678,8 +1019,8 @@
     if (hasWatermark()) {
       ctx.font = "600 " + (2.4 * u) + "px " + FONT_SANS;
       ctx.fillStyle = t.gold1; ctx.globalAlpha = 0.72;
-      ctx.textAlign = "right"; ctx.textBaseline = "bottom";
-      ctx.fillText("Wishora · JMR Apps", x + w - pad - u * 1.4, y + h - pad - u * 0.8);
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", x + w / 2, y + h - pad - u * 0.9);
       ctx.globalAlpha = 1;
     }
 
