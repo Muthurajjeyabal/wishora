@@ -102,9 +102,9 @@
         <div class="lbl" data-i18n="lblStep4">4. புகைப்படம் &amp; பின்னணி நீக்கம்</div>
         <div class="photo-grid" id="photos"></div>
         <div class="btn-row" style="margin-top:8px">
-          <label class="file-btn" for="photo-upload" data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</label>
-          <input type="file" id="photo-upload" accept="image/*" hidden>
-          <button type="button" class="btn" id="crop-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
+          <label class="file-btn" for="photo-file" data-i18n="btnUploadPhoto">உங்கள் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்</label>
+          <input type="file" id="photo-file" accept="image/*" hidden>
+          <button type="button" class="btn" id="crop-open-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
         </div>
         <div class="hint" id="photo-note"></div>
         <div class="bg-box" id="bg-remove-box" hidden>
@@ -113,8 +113,8 @@
             <span class="ai-tag">100% On-Device</span>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn primary" id="bg-ai-btn" data-i18n="bgBtnAi">✨ AI பின்னணி நீக்கு (நபர்)</button>
-            <button type="button" class="btn" id="bg-color-btn" data-i18n="bgBtnColor">🎯 நிறம்/பொருள் பின்னணி நீக்கு</button>
+            <button type="button" class="btn primary" id="bg-remove-ai-btn" data-i18n="bgBtnAi">✨ AI பின்னணி நீக்கு (நபர்)</button>
+            <button type="button" class="btn" id="bg-remove-color-btn" data-i18n="bgBtnColor">🎯 நிறம்/பொருள் பின்னணி நீக்கு</button>
             <button type="button" class="btn" id="bg-restore-btn" data-i18n="bgBtnRestore" hidden>↩ அசல் புகைப்படம்</button>
           </div>
           <div class="bg-slider-row">
@@ -184,7 +184,7 @@
         <div class="field">
           <label for="message" data-i18n="lblMessage">செய்தி</label>
           <textarea id="message" maxlength="220"></textarea>
-          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-msg" data-i18n="btnResetMsg">இயல்புச் செய்திக்குத் திரும்பு</button></div>
+          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-message" data-i18n="btnResetMsg">இயல்புச் செய்திக்குத் திரும்பு</button></div>
         </div>
 
         <details class="editor-box" id="text-editor">
