@@ -75,7 +75,7 @@
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
 
-      var isFull = (tpl && tpl.crystal) || (state && (state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse"));
+      var isFull = (tpl && tpl.crystal) || (state && (state.cardStyle === "dream-world" || state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse"));
       if (!isFull) {
         // Cinema letterbox bars (smoothly settle to sleek film frame)
         var openP = easeOutCubic(Math.min(1, tSec / 2.2));

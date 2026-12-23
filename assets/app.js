@@ -63,6 +63,7 @@
   ];
 
   var CARD_STYLES = [
+    { id: "dream-world",      name: "🌌 கனவு உலகம்" },
     { id: "crystal-asian",    name: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
     { id: "neon-pulse",       name: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
     { id: "cinematic-scenic", name: "🎬 சினிமா காட்சி கார்டு" },
@@ -157,7 +158,7 @@
     upload: null,
     engine: "luxury-3d",
     template: "crystal-palace",
-    cardStyle: "crystal-asian",
+    cardStyle: "dream-world",
     reveal: "envelope",
     letterFx: "mega",
     cameraFx: "both-zoom",
@@ -324,6 +325,14 @@
     anniversary: "assets/scenes-crystal/anniversary.jpg",
     housewarming: "assets/scenes-crystal/housewarming.jpg"
   };
+  var DREAM_SCENE_ART = {
+    wedding: "assets/scenes-dream/wedding.jpg",
+    diwali: "assets/scenes-dream/diwali.jpg",
+    pongal: "assets/scenes-dream/pongal.jpg",
+    birthday: "assets/scenes-dream/birthday.jpg",
+    anniversary: "assets/scenes-dream/anniversary.jpg",
+    housewarming: "assets/scenes-dream/housewarming.jpg"
+  };
   var sceneCache = {};
   var scenePromises = {};
 
@@ -343,13 +352,22 @@
     return sceneKeyFor(occ ? occ.id : "", state.section);
   }
 
-  function ensureSceneLoaded(keyOpt, isCrystalOpt) {
+  function resolveSceneMode(modeOpt) {
+    if (modeOpt === "dream") return "dream";
+    if (modeOpt === true || modeOpt === "crystal") return "crystal";
+    if (modeOpt === false || modeOpt === "std") return "std";
+    if (state.cardStyle === "dream-world") return "dream";
+    if (state.cardStyle === "crystal-asian" || !!currentTpl().crystal) return "crystal";
+    return "std";
+  }
+
+  function ensureSceneLoaded(keyOpt, modeOpt) {
     var key = keyOpt || currentSceneKey();
-    var isCrystal = typeof isCrystalOpt === "boolean" ? isCrystalOpt : (state.cardStyle === "crystal-asian" || !!currentTpl().crystal);
-    var cacheKey = (isCrystal ? "crystal:" : "") + key;
+    var mode = resolveSceneMode(modeOpt);
+    var cacheKey = (mode === "std" ? "" : mode + ":") + key;
     if (sceneCache[cacheKey]) return Promise.resolve(sceneCache[cacheKey]);
     if (scenePromises[cacheKey]) return scenePromises[cacheKey];
-    var map = isCrystal ? CRYSTAL_SCENE_ART : SCENE_ART;
+    var map = mode === "dream" ? DREAM_SCENE_ART : (mode === "crystal" ? CRYSTAL_SCENE_ART : SCENE_ART);
     var src = map[key] || map.wedding;
     scenePromises[cacheKey] = loadImage(src).then(function (img) {
       sceneCache[cacheKey] = img;
@@ -361,11 +379,11 @@
     return scenePromises[cacheKey];
   }
 
-  function getCachedSceneImg(isCrystalOpt) {
+  function getCachedSceneImg(modeOpt) {
     var key = currentSceneKey();
-    var isCrystal = typeof isCrystalOpt === "boolean" ? isCrystalOpt : (state.cardStyle === "crystal-asian" || !!currentTpl().crystal);
-    var cacheKey = (isCrystal ? "crystal:" : "") + key;
-    if (!sceneCache[cacheKey]) ensureSceneLoaded(key, isCrystal);
+    var mode = resolveSceneMode(modeOpt);
+    var cacheKey = (mode === "std" ? "" : mode + ":") + key;
+    if (!sceneCache[cacheKey]) ensureSceneLoaded(key, mode);
     return sceneCache[cacheKey] || null;
   }
 
@@ -2118,6 +2136,724 @@
     }
   }
 
+
+  /* ========== FULL-SCREEN DREAM WORLD ("🌌 கனவு உலகம்") LIVING UNIVERSE RENDERER ========== */
+  function drawDreamAurora(ctx, x, y, w, h, u, tSec, tealCol, amberCol, alphaScale) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.36 * alphaScale;
+    for (var band = 0; band < 3; band++) {
+      var baseY = y + h * (0.09 + band * 0.065);
+      var grad = ctx.createLinearGradient(x, baseY - h * 0.05, x + w, baseY + h * 0.06);
+      grad.addColorStop(0, "rgba(76, 230, 216, 0)");
+      grad.addColorStop(0.28, band % 2 === 0 ? tealCol : "rgba(182, 224, 255, 0.55)");
+      grad.addColorStop(0.65, band === 1 ? amberCol : tealCol);
+      grad.addColorStop(1, "rgba(76, 230, 216, 0)");
+      ctx.beginPath();
+      for (var i = 0; i <= 24; i++) {
+        var px = x + (i / 24) * w;
+        var py = baseY + Math.sin(i * 0.34 + tSec * (0.42 + band * 0.14) + band * 1.9) * h * 0.026
+                       + Math.cos(i * 0.19 - tSec * 0.25 + band) * h * 0.012;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = u * (5.2 - band * 1.1);
+      ctx.lineCap = "round";
+      ctx.filter = "none";
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawDreamLightCreatures(ctx, x, y, w, h, u, tSec, layer, isStatic, tealCol, amberCol) {
+    // Graceful luminous koi / sky-birds swimming in depth layers
+    var count = layer === "back" ? 7 : 5;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < count; i++) {
+      var seed = (layer === "back" ? 13 : 41) + i * 7.3;
+      var speed = (layer === "back" ? 0.055 : 0.075) + (i % 3) * 0.014;
+      var prog = isStatic ? ((0.18 + i * 0.15) % 0.88) : (((tSec * speed + i * 0.19) % 1.24) - 0.12);
+      var dir = i % 2 === 0 ? 1 : -1;
+      var cx = dir > 0 ? (x + prog * w) : (x + (1 - prog) * w);
+      var baseBandY = layer === "back" ? (0.19 + (i % 4) * 0.11) : (0.56 + (i % 3) * 0.13);
+      var cy = y + h * baseBandY + Math.sin(prog * Math.PI * 3.2 + seed + (isStatic ? 0 : tSec * 1.2)) * h * 0.032;
+      var ang = Math.atan2(
+        Math.cos(prog * Math.PI * 3.2 + seed + (isStatic ? 0 : tSec * 1.2)) * h * 0.032 * Math.PI * 3.2,
+        dir * w
+      );
+      var sc = (layer === "back" ? 0.72 : 1.05) * (0.85 + (i % 3) * 0.18) * u;
+      var col = i % 3 === 0 ? amberCol : (i % 3 === 1 ? tealCol : "#e8f4ff");
+
+      // Shimmering stardust tail trail
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(ang);
+      var tailLen = sc * 6.2;
+      var tGrad = ctx.createLinearGradient(-tailLen, 0, sc * 1.5, 0);
+      tGrad.addColorStop(0, "rgba(255,255,255,0)");
+      tGrad.addColorStop(0.55, col);
+      tGrad.addColorStop(1, "#ffffff");
+      ctx.strokeStyle = tGrad;
+      ctx.lineWidth = Math.max(1, sc * 0.45);
+      ctx.globalAlpha = layer === "back" ? 0.34 : 0.48;
+      ctx.beginPath();
+      ctx.moveTo(-tailLen, Math.sin(tSec * 5 + seed) * sc * 0.9);
+      ctx.quadraticCurveTo(-tailLen * 0.45, -Math.sin(tSec * 5 + seed) * sc * 0.7, 0, 0);
+      ctx.stroke();
+
+      // Luminous wing / koi-fin silhouette
+      var flap = Math.sin((isStatic ? i : tSec * 4.2) + seed) * sc * 0.85;
+      ctx.globalAlpha = layer === "back" ? 0.56 : 0.78;
+      ctx.fillStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = sc * 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sc * 1.35, sc * 0.46, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Translucent wings / fins
+      ctx.beginPath();
+      ctx.moveTo(-sc * 0.2, 0);
+      ctx.quadraticCurveTo(-sc * 1.3, -sc * 1.5 - flap, -sc * 2.4, -sc * 0.4 - flap * 0.5);
+      ctx.quadraticCurveTo(-sc * 1.1, -sc * 0.2, -sc * 0.2, 0);
+      ctx.moveTo(-sc * 0.2, 0);
+      ctx.quadraticCurveTo(-sc * 1.3, sc * 1.5 + flap, -sc * 2.4, sc * 0.4 + flap * 0.5);
+      ctx.quadraticCurveTo(-sc * 1.1, sc * 0.2, -sc * 0.2, 0);
+      ctx.fillStyle = "rgba(235, 248, 255, 0.72)";
+      ctx.fill();
+
+      // Bright core head dot
+      ctx.beginPath();
+      ctx.arc(sc * 0.8, 0, sc * 0.34, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawDreamWovenRibbon(ctx, cx, cy, rx, ry, u, tSec, isStatic, half, tealCol, amberCol) {
+    // Braided twin-strand ribbon of woven light circling the floating world & orb
+    // half === "back" draws the behind-the-orb arc, half === "front" draws the foreground arc
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var steps = 48;
+    var startA = half === "back" ? Math.PI : 0;
+    var endA = half === "back" ? Math.PI * 2 : Math.PI;
+    var phase = isStatic ? 0.6 : tSec * 0.75;
+
+    for (var strand = 0; strand < 2; strand++) {
+      ctx.beginPath();
+      for (var i = 0; i <= steps; i++) {
+        var frac = i / steps;
+        var a = startA + frac * (endA - startA);
+        var braid = Math.sin(a * 6 + phase * 2.2 + strand * Math.PI) * u * 1.25;
+        var px = cx + Math.cos(a) * (rx + braid * 0.4);
+        var py = cy + Math.sin(a) * ry + braid;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      var col = strand === 0 ? tealCol : amberCol;
+      ctx.strokeStyle = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = u * 2.4;
+      ctx.lineWidth = Math.max(1.2, u * (half === "front" ? 0.52 : 0.34));
+      ctx.globalAlpha = half === "front" ? 0.72 : 0.36;
+      ctx.stroke();
+
+      // Delicate woven light beads along the front ribbon
+      if (half === "front") {
+        for (var b = 0; b < 6; b++) {
+          var ba = ((b / 6) * Math.PI + (isStatic ? 0.25 : (tSec * 0.35) % Math.PI)) % Math.PI;
+          var bBraid = Math.sin(ba * 6 + phase * 2.2 + strand * Math.PI) * u * 1.25;
+          var bx = cx + Math.cos(ba) * (rx + bBraid * 0.4);
+          var by = cy + Math.sin(ba) * ry + bBraid;
+          ctx.beginPath();
+          ctx.arc(bx, by, u * 0.52, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = 0.82;
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawDreamMoonPearlOrb(ctx, img, cx, cy, r, u, tSec, isStatic, revealP, tealCol, amberCol) {
+    if (revealP <= 0.01) return;
+    var breathe = isStatic ? 0 : Math.sin(tSec * 1.7) * u * 0.75;
+    var scaleP = 0.65 + 0.35 * easeOutCubic(revealP);
+    var rad = r * scaleP;
+    var oy = cy + breathe;
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, revealP * 1.2);
+
+    // 1. Soft breathing outer lunar corona (aurora teal + moon-silver + warm amber)
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var pulse = isStatic ? 1 : (0.92 + 0.08 * Math.sin(tSec * 2.1));
+    var aura = ctx.createRadialGradient(cx, oy, rad * 0.72, cx, oy, rad * 1.62 * pulse);
+    aura.addColorStop(0, "rgba(230, 245, 255, 0.36)");
+    aura.addColorStop(0.36, "rgba(76, 230, 216, 0.24)");
+    aura.addColorStop(0.68, "rgba(255, 207, 112, 0.14)");
+    aura.addColorStop(1, "rgba(10, 18, 52, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(cx, oy, rad * 1.62 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Expanding gentle surface ripple rings radiating from the moon-pearl
+    for (var rp = 0; rp < 2; rp++) {
+      var rpT = isStatic ? (0.3 + rp * 0.4) : ((tSec * 0.36 + rp * 0.5) % 1);
+      var rpR = rad * (1.03 + rpT * 0.34);
+      ctx.beginPath();
+      ctx.arc(cx, oy, rpR, 0, Math.PI * 2);
+      ctx.strokeStyle = rp === 0 ? tealCol : amberCol;
+      ctx.lineWidth = Math.max(1, u * (0.36 * (1 - rpT)));
+      ctx.globalAlpha = (1 - rpT) * 0.45 * revealP;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Photo living inside the translucent moon-pearl sphere with depth
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, oy, rad, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Deep luminous base behind photo
+    var baseG = ctx.createRadialGradient(cx, oy - rad * 0.25, rad * 0.1, cx, oy, rad);
+    baseG.addColorStop(0, "#1c2d62");
+    baseG.addColorStop(1, "#090f2b");
+    ctx.fillStyle = baseG;
+    ctx.fillRect(cx - rad, oy - rad, rad * 2, rad * 2);
+
+    if (img) {
+      var cZoom = (state.crop ? state.crop.zoom : 1) * (isStatic ? 1.04 : (1.04 + 0.025 * Math.sin(tSec * 0.9)));
+      var cOffX = state.crop ? (state.crop.x / 100) * rad * 0.8 : 0;
+      var cOffY = state.crop ? (state.crop.y / 100) * rad * 0.8 : 0;
+      drawCoverRect(ctx, img, cx - rad, oy - rad, rad * 2, rad * 2, cZoom, cOffX, cOffY);
+    }
+
+    // Spherical inner edge depth shading (makes photo feel submerged inside a pearl orb)
+    var innerShade = ctx.createRadialGradient(cx - rad * 0.18, oy - rad * 0.22, rad * 0.46, cx, oy, rad);
+    innerShade.addColorStop(0, "rgba(255,255,255,0)");
+    innerShade.addColorStop(0.76, "rgba(18, 42, 88, 0.16)");
+    innerShade.addColorStop(0.92, "rgba(140, 235, 240, 0.34)");
+    innerShade.addColorStop(1, "rgba(255, 250, 235, 0.62)");
+    ctx.fillStyle = innerShade;
+    ctx.fillRect(cx - rad, oy - rad, rad * 2, rad * 2);
+
+    // Subtle slow water/pearl surface caustic highlight across upper crescent
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var caustA = isStatic ? 0.35 : Math.sin(tSec * 1.1) * 0.22;
+    ctx.translate(cx, oy);
+    ctx.rotate(-0.45 + caustA);
+    var spec = ctx.createRadialGradient(0, -rad * 0.56, rad * 0.04, 0, -rad * 0.52, rad * 0.58);
+    spec.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+    spec.addColorStop(0.5, "rgba(185, 245, 255, 0.14)");
+    spec.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = spec;
+    ctx.beginPath();
+    ctx.ellipse(0, -rad * 0.52, rad * 0.62, rad * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.restore();
+
+    // 3. Iridescent moon-pearl halo ring (delicate, non-boxed, glowing)
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var rimG = ctx.createLinearGradient(cx - rad, oy - rad, cx + rad, oy + rad);
+    rimG.addColorStop(0, "#ffffff");
+    rimG.addColorStop(0.32, tealCol);
+    rimG.addColorStop(0.68, "#e6f0ff");
+    rimG.addColorStop(1, amberCol);
+    ctx.strokeStyle = rimG;
+    ctx.shadowColor = tealCol;
+    ctx.shadowBlur = u * 2.2;
+    ctx.lineWidth = Math.max(1.8, u * 0.62);
+    ctx.beginPath();
+    ctx.arc(cx, oy, rad + u * 0.18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Orbiting moon-pearl firefly motes
+    for (var m = 0; m < 5; m++) {
+      var ma = (isStatic ? 0.5 : tSec * (0.55 + m * 0.08)) + m * (Math.PI * 2 / 5);
+      var mr = rad + u * (1.8 + (m % 2) * 1.4);
+      var mx = cx + Math.cos(ma) * mr;
+      var my = oy + Math.sin(ma) * mr * 0.94;
+      ctx.beginPath();
+      ctx.arc(mx, my, u * (0.48 + (m % 2) * 0.24), 0, Math.PI * 2);
+      ctx.fillStyle = m % 2 === 0 ? "#fff6d6" : "#b8fff8";
+      ctx.shadowColor = m % 2 === 0 ? amberCol : tealCol;
+      ctx.shadowBlur = u * 1.8;
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawDreamMistStage(ctx, cx, topY, stageW, stageH, u, tSec, isStatic, revealP, tealCol, amberCol) {
+    if (revealP <= 0.01) return;
+    var left = cx - stageW / 2;
+    var r = Math.min(u * 6.2, stageH * 0.28);
+
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, revealP);
+
+    // Organic dream-mist glass cloud stage (deep translucent indigo so Tamil calligraphy pops cleanly)
+    ctx.beginPath();
+    ctx.roundRect(left, topY, stageW, stageH, r);
+    var bg = ctx.createLinearGradient(left, topY, left, topY + stageH);
+    bg.addColorStop(0, "rgba(10, 17, 46, 0.72)");
+    bg.addColorStop(0.5, "rgba(7, 12, 34, 0.80)");
+    bg.addColorStop(1, "rgba(11, 20, 50, 0.76)");
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    // Soft inner aurora moonlight shimmer along top edge
+    var topGlow = ctx.createRadialGradient(cx, topY, 0, cx, topY, stageW * 0.55);
+    topGlow.addColorStop(0, "rgba(130, 238, 235, 0.16)");
+    topGlow.addColorStop(0.6, "rgba(255, 214, 130, 0.06)");
+    topGlow.addColorStop(1, "rgba(10, 17, 46, 0)");
+    ctx.fillStyle = topGlow;
+    ctx.fill();
+
+    // Hairline moon-silver & aurora-teal border
+    var borderG = ctx.createLinearGradient(left, topY, left + stageW, topY + stageH);
+    borderG.addColorStop(0, "rgba(180, 245, 245, 0.58)");
+    borderG.addColorStop(0.5, "rgba(255, 224, 152, 0.48)");
+    borderG.addColorStop(1, "rgba(165, 235, 245, 0.55)");
+    ctx.strokeStyle = borderG;
+    ctx.lineWidth = Math.max(1.1, u * 0.28);
+    ctx.stroke();
+
+    // Delicate glowing firefly lanterns perched softly on the top & bottom centers
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var pulse = isStatic ? 1 : (0.78 + 0.22 * Math.sin(tSec * 2.6));
+    [[cx, topY], [cx, topY + stageH]].forEach(function (pt, idx) {
+      var col = idx === 0 ? amberCol : tealCol;
+      var g = ctx.createRadialGradient(pt[0], pt[1], 0, pt[0], pt[1], u * 2.8 * pulse);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.35, col);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], u * 2.8 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /* ---------- Firefly-Carried Tamil Grapheme Calligraphy ---------- */
+  function drawDreamFireflyLine(ctx, line, cx, cy, fontSize, fillStyle, u, tSec, startSec, isHero, isStatic, seedOffset, tealCol, amberCol) {
+    var clusters = splitTamilGraphemes(line);
+    if (!clusters.length) return;
+
+    var widths = [];
+    var totalW = 0;
+    for (var i = 0; i < clusters.length; i++) {
+      var cw = ctx.measureText(clusters[i]).width;
+      widths.push(cw);
+      totalW += cw;
+    }
+
+    var stagger = isHero ? 0.055 : 0.018;
+    var dur = isHero ? 0.92 : 0.56;
+    var xCursor = cx - totalW / 2;
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (var idx = 0; idx < clusters.length; idx++) {
+      var ch = clusters[idx];
+      var gw = widths[idx];
+      var gx = xCursor + gw / 2;
+      var gy = cy + fontSize * 0.54;
+      xCursor += gw;
+      if (!ch || !ch.trim()) continue;
+
+      var localT = isStatic ? 10 : (tSec - (startSec + idx * stagger));
+      if (localT < -0.22) continue;
+
+      var p = isStatic ? 1 : Math.max(0, Math.min(1, localT / dur));
+      var e = easeOutCubic(p);
+
+      // Alternating from above (-1) and below (+1) along a gentle firefly spiral arc
+      var dir = ((idx + seedOffset) % 2 === 0) ? -1 : 1;
+      var spiralAng = (1 - e) * Math.PI * 1.15 * dir;
+      var dist = (1 - e) * fontSize * (isHero ? 2.5 : 1.5);
+      var curX = gx + Math.sin(spiralAng) * dist * 0.55;
+      var curY = gy + dir * Math.cos(spiralAng * 0.5) * dist;
+
+      // Glowing firefly lantern carrying the grapheme in, then drifting softly upward
+      if (!isStatic && localT < dur + 0.85) {
+        var ffAlpha = localT < dur ? Math.min(1, (localT + 0.22) / 0.25) : Math.max(0, 1 - (localT - dur) / 0.85);
+        var driftT = Math.max(0, localT - dur);
+        var ffX = curX + Math.sin(driftT * 4.5 + idx) * u * 1.4;
+        var ffY = curY - driftT * u * 5.2 - (1 - e) * fontSize * 0.15;
+        var ffCol = (idx + seedOffset) % 3 === 0 ? tealCol : amberCol;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = ffAlpha * 0.92;
+        var fg = ctx.createRadialGradient(ffX, ffY, 0, ffX, ffY, u * (isHero ? 2.4 : 1.5));
+        fg.addColorStop(0, "#ffffff");
+        fg.addColorStop(0.38, ffCol);
+        fg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(ffX, ffY, u * (isHero ? 2.4 : 1.5), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Unfurl Tamil grapheme cleanly into luminous calligraphy as the lantern lands
+      var charAlpha = isStatic ? 1 : Math.max(0, Math.min(1, (p - 0.18) / 0.55));
+      if (charAlpha <= 0.01) continue;
+
+      var charScale = isStatic ? 1 : (0.52 + 0.48 * e);
+      ctx.save();
+      ctx.translate(curX, curY);
+      ctx.scale(charScale, charScale);
+      ctx.globalAlpha = charAlpha;
+
+      // Deep indigo contrast halo so every Tamil letter is razor-sharp at HD and 4K
+      ctx.shadowColor = "rgba(4, 7, 24, 0.95)";
+      ctx.shadowBlur = Math.max(3, u * 1.25);
+      ctx.shadowOffsetY = Math.max(1, u * 0.24);
+      ctx.fillStyle = fillStyle;
+      ctx.fillText(ch, 0, 0);
+
+      // Subtle moonlight glow on hero lines
+      if (isHero) {
+        ctx.shadowColor = "rgba(170, 238, 255, 0.42)";
+        ctx.shadowBlur = u * 1.8;
+        ctx.shadowOffsetY = 0;
+        ctx.fillText(ch, 0, 0);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawDreamAmbientFireflies(ctx, x, y, w, h, u, tSec, isStatic, sceneKey, tealCol, amberCol) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var count = sceneKey === "diwali" || sceneKey === "birthday" ? 30 : 22;
+    for (var i = 0; i < count; i++) {
+      var sx = ((Math.sin(i * 19.37 + 1.1) * 0.5 + 0.5));
+      var sy = ((Math.cos(i * 31.71 + 2.4) * 0.5 + 0.5));
+      var rise = (sceneKey === "diwali" || sceneKey === "birthday") ? 0.045 : 0.018;
+      var fx = x + ((sx + (isStatic ? 0 : Math.sin(tSec * 0.55 + i) * 0.03)) % 1) * w;
+      var fy = y + ((sy - (isStatic ? 0 : (tSec * rise) % 1) + 1) % 1) * h;
+      var tw = isStatic ? (0.55 + (i % 4) * 0.12) : (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(tSec * (1.8 + (i % 4) * 0.5) + i * 2.1), 2));
+      var rad = u * (0.38 + (i % 3) * 0.28);
+      var inTextBand = (fy > y + h * 0.56 && fy < y + h * 0.88 && fx > x + w * 0.08 && fx < x + w * 0.92);
+      var col = i % 3 === 0 ? tealCol : (i % 3 === 1 ? amberCol : "#e8f4ff");
+      var g = ctx.createRadialGradient(fx, fy, 0, fx, fy, rad * 2.6);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.34, col);
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.globalAlpha = tw * (inTextBand ? 0.34 : 0.78);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(fx, fy, rad * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawDreamWorldCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
+    var occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = photoImg !== null;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+    var sceneKey = currentSceneKey();
+    var sceneImg = getCachedSceneImg("dream");
+
+    // Signature Dream World palette: Deep Indigo, Moon-Silver, Soft Aurora Teal & Warm Amber
+    var paletteMap = {
+      wedding:      { teal: "#56e8dc", amber: "#ffd078", moon: "#eef6ff", skyTop: "#060920", skyBot: "#0d163c" },
+      pongal:       { teal: "#4ee0cf", amber: "#ffcf66", moon: "#fff6df", skyTop: "#080e28", skyBot: "#151e42" },
+      diwali:       { teal: "#4ce6d8", amber: "#ffbe5c", moon: "#fff3d6", skyTop: "#060a22", skyBot: "#0e1538" },
+      birthday:     { teal: "#62ecdf", amber: "#ffd682", moon: "#f2f8ff", skyTop: "#070c26", skyBot: "#121c48" },
+      anniversary:  { teal: "#5ee6df", amber: "#ffd99a", moon: "#eaf3ff", skyTop: "#05091e", skyBot: "#0f1940" },
+      housewarming: { teal: "#4de0d2", amber: "#ffca68", moon: "#fff5de", skyTop: "#060b22", skyBot: "#111b40" }
+    };
+    var pal = paletteMap[sceneKey] || paletteMap.wedding;
+
+    // Animation timeline:
+    // 0.0 - 0.65s: Single seed of warm light falls in deep indigo night & creates expanding ripple
+    // 0.50 - 2.15s: Floating island world rises out of clouds + camera dives in & gently orbits
+    // 1.15 - 2.40s: Moon-pearl orb illuminates + woven light ribbon + fireflies carry Tamil calligraphy
+    // 2.40s+: Gentle living breathing hover
+    var worldP = isStatic ? 1 : easeOutCubic(Math.max(0, Math.min(1, (tSec - 0.48) / 1.55)));
+    var orbP   = isStatic ? 1 : easeOutCubic(Math.max(0, Math.min(1, (tSec - 1.05) / 0.95)));
+    var stageP = isStatic ? 1 : easeOutCubic(Math.max(0, Math.min(1, (tSec - 1.35) / 0.85)));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+
+    // 1. Deep Starry Indigo Night Base
+    var skyG = ctx.createLinearGradient(x, y, x, y + h);
+    skyG.addColorStop(0, pal.skyTop);
+    skyG.addColorStop(0.55, pal.skyBot);
+    skyG.addColorStop(1, "#050818");
+    ctx.fillStyle = skyG;
+    ctx.fillRect(x, y, w, h);
+
+    // Subtle twinkling starfield in upper indigo sky
+    ctx.save();
+    for (var st = 0; st < 34; st++) {
+      var stx = x + ((Math.sin(st * 47.3) * 0.5 + 0.5)) * w;
+      var sty = y + ((Math.cos(st * 23.7) * 0.5 + 0.5)) * h * 0.42;
+      var stTw = isStatic ? 0.65 : (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(tSec * 2.2 + st * 1.7)));
+      ctx.fillStyle = st % 4 === 0 ? pal.teal : pal.moon;
+      ctx.globalAlpha = stTw * 0.62;
+      ctx.beginPath();
+      ctx.arc(stx, sty, u * (0.16 + (st % 3) * 0.10), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Living Floating Island World Artwork (rises from clouds & camera dives/orbits smoothly)
+    if (sceneImg && worldP > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = worldP;
+      var diveZoom = isStatic ? 1.04 : (1.18 - 0.13 * worldP + 0.025 * Math.sin(tSec * 0.45));
+      var orbitX = isStatic ? 0 : (Math.sin(tSec * 0.42) * w * 0.018 * worldP);
+      var riseY = isStatic ? 0 : ((1 - worldP) * h * 0.075 + Math.cos(tSec * 0.38) * h * 0.010);
+      drawCoverRect(ctx, sceneImg, x, y, w, h, diveZoom, orbitX, riseY);
+      ctx.restore();
+    }
+
+    // 3. Soft Aurora Teal Sky Ribbons & Readability Scrims (keeps top title & lower stage luminous and crisp)
+    drawDreamAurora(ctx, x, y, w, h, u, tSec, pal.teal, pal.amber, 0.45 + 0.55 * worldP);
+
+    ctx.save();
+    var topScrim = ctx.createLinearGradient(x, y, x, y + h * 0.25);
+    topScrim.addColorStop(0, "rgba(5, 8, 28, 0.76)");
+    topScrim.addColorStop(0.62, "rgba(6, 10, 32, 0.34)");
+    topScrim.addColorStop(1, "rgba(6, 10, 32, 0)");
+    ctx.fillStyle = topScrim;
+    ctx.fillRect(x, y, w, h * 0.25);
+
+    var botMist = ctx.createLinearGradient(x, y + h * 0.62, x, y + h);
+    botMist.addColorStop(0, "rgba(6, 10, 30, 0)");
+    botMist.addColorStop(0.65, "rgba(6, 10, 30, 0.40)");
+    botMist.addColorStop(1, "rgba(5, 8, 24, 0.74)");
+    ctx.fillStyle = botMist;
+    ctx.fillRect(x, y + h * 0.62, w, h * 0.38);
+    ctx.restore();
+
+    // 4. Opening Falling Seed of Warm Light & Expanding Whole-Frame Ripple (t = 0.0s .. 1.55s)
+    if (!isStatic && tSec < 1.65) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var landT = 0.55;
+      var landX = x + w * 0.5, landY = y + h * 0.48;
+      if (tSec <= landT) {
+        var fp = easeOutCubic(tSec / landT);
+        var syPos = y - h * 0.04 + (landY - (y - h * 0.04)) * fp;
+        var sxPos = landX + Math.sin(fp * Math.PI * 2) * w * 0.025;
+        var tailG = ctx.createLinearGradient(sxPos, syPos - h * 0.14, sxPos, syPos);
+        tailG.addColorStop(0, "rgba(255, 210, 125, 0)");
+        tailG.addColorStop(1, "rgba(255, 230, 165, 0.85)");
+        ctx.strokeStyle = tailG;
+        ctx.lineWidth = u * 0.9;
+        ctx.beginPath(); ctx.moveTo(sxPos, syPos - h * 0.14); ctx.lineTo(sxPos, syPos); ctx.stroke();
+
+        var sg = ctx.createRadialGradient(sxPos, syPos, 0, sxPos, syPos, u * 4.5);
+        sg.addColorStop(0, "#ffffff");
+        sg.addColorStop(0.35, pal.amber);
+        sg.addColorStop(1, "rgba(255,200,110,0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(sxPos, syPos, u * 4.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        var rp = (tSec - landT) / 1.1;
+        for (var ring = 0; ring < 3; ring++) {
+          var rProg = Math.max(0, rp - ring * 0.14);
+          if (rProg <= 0 || rProg >= 1) continue;
+          var rRad = easeOutCubic(rProg) * Math.max(w, h) * 0.78;
+          ctx.beginPath();
+          ctx.arc(landX, landY, rRad, 0, Math.PI * 2);
+          ctx.strokeStyle = ring === 0 ? pal.amber : (ring === 1 ? pal.teal : pal.moon);
+          ctx.lineWidth = Math.max(1.5, u * (1.2 - ring * 0.25) * (1 - rProg));
+          ctx.globalAlpha = (1 - rProg) * 0.85;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 5. Background Luminous Koi / Sky-Birds (behind the moon-pearl orb)
+    if (worldP > 0.2) {
+      drawDreamLightCreatures(ctx, x, y, w, h, u, tSec, "back", isStatic, pal.teal, pal.amber);
+    }
+
+    // 6. Typography Blocks (respects custom fonts, scale & colors from state.text)
+    var tx = state.text || {};
+    var fScale = Math.max(0.78, Math.min(1.3, tx.scale || 1));
+    var fSerif = tx.font === "sans" ? FONT_SANS : FONT_SERIF;
+    var fSans  = tx.font === "serif" ? FONT_SERIF : FONT_SANS;
+
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: (wide ? 2.55 : 2.95) * u * fScale, weight: "600", color: pal.teal, font: fSans, gap: 0.85 * u });
+    }
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.1 : 5.85) * u * fScale, weight: "700", color: tx.title || pal.moon, font: fSerif, heroTitle: true, gap: 1.3 * u });
+    if (state.to.trim()) {
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.65 : 5.05) * u * fScale, weight: "700", color: tx.names || pal.amber, font: fSerif, gap: 1.2 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 3.15 * u * fScale, weight: "600", color: pal.moon, font: fSans, pill: true, gap: 1.3 * u });
+    }
+    var msg = currentMessage().trim();
+    if (msg) {
+      blocks.push({ role: "message", text: msg, size: (wide ? 3.15 : 3.5) * u * fScale, weight: "500", color: tx.message || "#e8f1ff", font: fSans, gap: 1.25 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ role: "from", text: state.from, size: (wide ? 3.05 : 3.35) * u * fScale, weight: "600", color: "#ffe4a8", font: fSerif, gap: 0 });
+    }
+
+    function measureDreamList(list, maxW) {
+      var total = 0;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = b.weight + " " + b.size + "px " + b.font;
+        var lines = wrapText(ctx, b.text, maxW);
+        total += lines.length * b.size * 1.34 + b.gap + (b.pill ? u * 1.6 : 0);
+      }
+      return total;
+    }
+
+    function shrinkDreamList(list, maxH, maxW) {
+      var tries = 0;
+      while (measureDreamList(list, maxW) > maxH && tries < 10) {
+        for (var i = 0; i < list.length; i++) { list[i].size *= 0.91; list[i].gap *= 0.91; }
+        tries++;
+      }
+    }
+
+    function drawDreamBlockList(list, cx, startY, maxW, baseStartSec) {
+      var cy = startY;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = b.weight + " " + b.size + "px " + b.font;
+        var lines = wrapText(ctx, b.text, maxW);
+        var bStart = baseStartSec + i * 0.28;
+
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 6.4);
+          var ph = lines.length * b.size * 1.34 + u * 1.4;
+          var px0 = cx - pw / 2, py0 = cy - u * 0.35;
+          var pillA = isStatic ? 1 : easeOutCubic(Math.max(0, Math.min(1, (tSec - bStart) / 0.45)));
+          ctx.save();
+          ctx.globalAlpha = pillA;
+          ctx.beginPath();
+          ctx.roundRect(px0, py0, pw, ph, ph * 0.5);
+          ctx.fillStyle = "rgba(18, 36, 72, 0.72)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(92, 232, 222, 0.62)";
+          ctx.lineWidth = Math.max(1, u * 0.24);
+          ctx.stroke();
+          ctx.restore();
+          cy += u * 0.35;
+        }
+
+        var fillStyle = b.color;
+        if (b.heroTitle && !tx.title) {
+          var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          tg.addColorStop(0, "#ffffff");
+          tg.addColorStop(0.55, "#e6f8ff");
+          tg.addColorStop(1, "#ffe39f");
+          fillStyle = tg;
+        } else if (b.role === "names" && !tx.names) {
+          var ng = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
+          ng.addColorStop(0, "#fff8e0");
+          ng.addColorStop(0.55, pal.amber);
+          ng.addColorStop(1, "#fff1c6");
+          fillStyle = ng;
+        }
+
+        var isHero = !!b.heroTitle || b.role === "names";
+        for (var j = 0; j < lines.length; j++) {
+          drawDreamFireflyLine(ctx, lines[j], cx, cy, b.size, fillStyle, u, tSec, bStart + j * 0.16, isHero, isStatic, i * 19 + j * 7, pal.teal, pal.amber);
+          cy += b.size * 1.34;
+        }
+        cy += b.gap + (b.pill ? u * 0.75 : 0);
+      }
+      return cy;
+    }
+
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+
+    // 7. Layout: Wide (16:9 / 1:1 landscape) vs Portrait (9:16 phone full-screen)
+    if (wide) {
+      var left = x + w * 0.055, right = x + w * 0.945, textLeft = left;
+      if (hasPhoto) {
+        var orbR = Math.min(w * 0.18, h * 0.34);
+        var orbCx = left + orbR + w * 0.03, orbCy = y + h * 0.50;
+        drawDreamWovenRibbon(ctx, orbCx, orbCy, orbR * 1.48, orbR * 0.52, u, tSec, isStatic, "back", pal.teal, pal.amber);
+        drawDreamMoonPearlOrb(ctx, photoImg, orbCx, orbCy, orbR, u, tSec, isStatic, orbP, pal.teal, pal.amber);
+        drawDreamWovenRibbon(ctx, orbCx, orbCy, orbR * 1.48, orbR * 0.52, u, tSec, isStatic, "front", pal.teal, pal.amber);
+        textLeft = orbCx + orbR + w * 0.055;
+      }
+      var tw = right - textLeft;
+      shrinkDreamList(blocks, h * 0.74, tw * 0.88);
+      var th = measureDreamList(blocks, tw * 0.88);
+      var sTop = y + (h - th) / 2 - u * 3.0;
+      drawDreamMistStage(ctx, textLeft + tw / 2, sTop, tw * 0.96, th + u * 6.0, u, tSec, isStatic, stageP, pal.teal, pal.amber);
+      drawDreamBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.88, 1.15);
+    } else {
+      var maxW = w * 0.86;
+      var headY = hasPhoto ? (y + h * 0.048) : (y + h * 0.20);
+      shrinkDreamList(headBlocks, h * 0.16, maxW);
+      var afterHeadY = drawDreamBlockList(headBlocks, x + w / 2, headY, maxW, 1.10);
+
+      var bodyStartY = afterHeadY + (hasPhoto ? u * 2.4 : u * 5.0);
+      if (hasPhoto) {
+        var orbRP = Math.min(w * 0.235, h * 0.165);
+        var orbCyP = Math.max(afterHeadY + orbRP + u * 2.8, y + h * 0.345);
+        var orbCxP = x + w / 2;
+        // Woven light ribbon circles gracefully behind and in front of the floating orb
+        drawDreamWovenRibbon(ctx, orbCxP, orbCyP + orbRP * 0.12, orbRP * 1.62, orbRP * 0.44, u, tSec, isStatic, "back", pal.teal, pal.amber);
+        drawDreamMoonPearlOrb(ctx, photoImg, orbCxP, orbCyP, orbRP, u, tSec, isStatic, orbP, pal.teal, pal.amber);
+        drawDreamWovenRibbon(ctx, orbCxP, orbCyP + orbRP * 0.12, orbRP * 1.62, orbRP * 0.44, u, tSec, isStatic, "front", pal.teal, pal.amber);
+        bodyStartY = orbCyP + orbRP + u * 6.4;
+      }
+
+      var availH = (y + h - u * 8.5) - bodyStartY;
+      shrinkDreamList(bodyBlocks, Math.max(h * 0.22, availH), maxW * 0.92);
+      var bodyH = measureDreamList(bodyBlocks, maxW * 0.92);
+      var padT = u * 3.1, padB = u * 3.1;
+      drawDreamMistStage(ctx, x + w / 2, bodyStartY - padT, w * 0.90, bodyH + padT + padB, u, tSec, isStatic, stageP, pal.teal, pal.amber);
+      drawDreamBlockList(bodyBlocks, x + w / 2, bodyStartY, maxW * 0.92, 1.45);
+    }
+
+    // 8. Foreground Luminous Koi/Birds & Drifting Dream Fireflies (depth in front of island & stage)
+    if (worldP > 0.35) {
+      drawDreamLightCreatures(ctx, x, y, w, h, u, tSec, "front", isStatic, pal.teal, pal.amber);
+      drawDreamAmbientFireflies(ctx, x, y, w, h, u, tSec, isStatic, sceneKey, pal.teal, pal.amber);
+    }
+
+    ctx.restore();
+  }
+
   /* ========== FULL-SCREEN NEON EFFECT ANIMATION RENDERER ========== */
   function drawNeonCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
     var t = currentTpl(), occ = currentOcc();
@@ -2906,6 +3642,12 @@
     var isNeon = (fx === "mega" || fx === "neon-zoom");
 
     var csId = state.cardStyle || (t.crystal ? "crystal-asian" : "cinematic-scenic");
+
+    // 0) Full-Screen Living Dream World ("🌌 கனவு உலகம்")
+    if (csId === "dream-world") {
+      drawDreamWorldCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed);
+      return;
+    }
 
     // 1) Full-Screen Neon Effect Animation Mode
     if (csId === "neon-pulse") {
@@ -4290,6 +5032,7 @@
     if (gb) { var gd = gifDims(); gb.textContent = tr("gifBtn") + " · " + exportDuration() + " " + tr("sec") + " · " + gd.w + "×" + gd.h; }
     var sum = $("download-summary");
     if (sum) sum.textContent = "தேர்வு: " + q + " · " + dims.w + "×" + dims.h + " · " + (state.track === "none" ? "இசை இல்லை" : "சொந்த இசையுடன்");
+    var ppMain = $("preview-panel"); if (ppMain) ppMain.classList.toggle("crystal-mode", state.cardStyle === "dream-world" || state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse");
   }
 
   /* ---------- Mobile live preview: stays visible while editing ---------- */
@@ -4360,7 +5103,7 @@
     var badge = $("cinema-badge");
     if (badge) badge.textContent = "WISHORA 2.0 · " + engName.toUpperCase();
     ensureEngineLoaded(state.engine);
-    var pp = $("preview-panel"); if (pp) pp.classList.toggle("crystal-mode", state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse");
+    var pp = $("preview-panel"); if (pp) pp.classList.toggle("crystal-mode", state.cardStyle === "dream-world" || state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse");
     ensurePhotoLoaded();
     if (cinemaRaf) cancelAnimationFrame(cinemaRaf);
     cinemaTick();

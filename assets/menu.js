@@ -60,6 +60,7 @@
     var nav = menu.querySelector(".menu-nav");
     if (!nav || nav.querySelector("[data-card-styles-group]")) return;
     var styles = [
+      { id: "dream-world",      label: "🌌 கனவு உலகம்" },
       { id: "crystal-asian",    label: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
       { id: "neon-pulse",       label: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
       { id: "cinematic-scenic", label: "🎬 சினிமா காட்சி கார்டு" },
