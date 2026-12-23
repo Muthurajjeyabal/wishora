@@ -55,6 +55,22 @@
     { id: "float", label: "3D நேரடி அட்டை" }
   ];
 
+  var LETTER_FX = [
+    { id: "mega", label: "✨ அனைத்து 3D எபெக்ட் (மேகா)" },
+    { id: "updown-spin", label: "↕ மேலே-கீழே 3D சுழற்சி" },
+    { id: "neon-zoom", label: "⚡ நியான் + ஜூம் இன்/அவுட்" },
+    { id: "fireworks", label: "🎆 வெடி வெடிப்பு + ஒளி சுழல்" },
+    { id: "flowers", label: "🌸 பூ பறக்கும் + 3D சுழல்" }
+  ];
+
+  var CAMERA_FX = [
+    { id: "both-zoom", label: "↕ கீழிருந்து மேல் + மேலிருந்து கீழ் + ஜூம்" },
+    { id: "bottom-up", label: "↑ கீழிருந்து மேல் காட்சி" },
+    { id: "top-down", label: "↓ மேலிருந்து கீழ் காட்சி" },
+    { id: "zoom-in-out", label: "🔍 ஜூம் இன் & ஜூம் அவுட்" },
+    { id: "steady", label: "◻ நிலையான வியூ" }
+  ];
+
   var TRACKS = [
     { id: "wedding", label: "திருமண மங்கள இசை" },
     { id: "festive", label: "பண்டிகை நாதம்" },
@@ -111,6 +127,8 @@
     upload: null,
     template: "royal-crimson",
     reveal: "envelope",
+    letterFx: "mega",
+    cameraFx: "both-zoom",
     track: "wedding",
     aiTone: AI_TONES[0].id,
     premium: false,
@@ -295,7 +313,7 @@
   }
 
   /* Draw ornate royal card interior into (x, y, w, h) */
-  function drawInvitationCard(ctx, x, y, w, h, tSec, photoImg, wide) {
+  function drawInvitationCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic) {
     var t = currentTpl(), occ = currentOcc();
     var isInvite = state.section === "invite";
     var hasPhoto = photoImg !== null;
@@ -418,33 +436,47 @@
       var k = availH / totalH;
       for (var i = 0; i < blocks.length; i++) { blocks[i].size *= k; blocks[i].gap *= k; }
     }
-    function drawBlockList(list, cx, startY, maxW) {
+    var blockCursor = 0;
+    function drawBlockList(list, cx, startY, maxW, isStatic) {
       var cy = startY;
       ctx.textAlign = "center"; ctx.textBaseline = "top";
+      var fx = state.letterFx || "mega";
+      var isNeonMode = fx === "mega" || fx === "neon-zoom";
+      var revealBase = (state.reveal === "float" || isStatic) ? 0.15 : 1.35;
+
       for (var i = 0; i < list.length; i++) {
         var b = list[i];
+        var bIdx = blockCursor++;
         ctx.font = fontStr(b);
         var lines = wrapText(ctx, b.text, maxW);
+        var blockStart = revealBase + bIdx * 0.55;
+        var pillAlpha = isStatic ? 1 : easeOutCubic((tSec - blockStart) / 0.55);
+
         if (b.pill) {
           var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 5);
           var ph = lines.length * b.size * 1.38 + u * 1.2;
           ctx.save();
-          ctx.fillStyle = "rgba(232, 196, 116, 0.14)";
-          ctx.strokeStyle = t.gold1;
-          ctx.lineWidth = Math.max(1, u * 0.2);
+          ctx.globalAlpha = Math.max(0, Math.min(1, pillAlpha));
+          ctx.fillStyle = isNeonMode ? "rgba(255, 62, 181, 0.14)" : "rgba(232, 196, 116, 0.14)";
+          ctx.strokeStyle = isNeonMode ? "#ff77e9" : t.gold1;
+          ctx.lineWidth = Math.max(1, u * 0.24);
+          if (isNeonMode) { ctx.shadowColor = "#ff4fd8"; ctx.shadowBlur = u * 2.2; }
           ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - u * 0.3, pw, ph, ph / 2); ctx.fill(); ctx.stroke();
           ctx.restore();
           cy += u * 0.35;
         }
+
+        var fillStyle = b.color;
         if (b.goldTitle && t.id !== "ivory-gold") {
           var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
           tg.addColorStop(0, "#fffdf5"); tg.addColorStop(1, t.gold1);
-          ctx.fillStyle = tg;
-        } else {
-          ctx.fillStyle = b.color;
+          fillStyle = tg;
         }
+
+        var isHero = b.goldTitle || b.weight === 700;
         for (var j = 0; j < lines.length; j++) {
-          ctx.fillText(lines[j], cx, cy);
+          var lineStart = blockStart + j * 0.22;
+          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStatic, fx, bIdx * 17 + j * 7);
           cy += b.size * 1.38;
         }
         cy += b.gap + (b.pill ? u * 0.8 : 0);
@@ -465,7 +497,7 @@
       var tw = right - textLeft;
       shrink(measure(tw * 0.94), h * 0.78);
       var th = measure(tw * 0.94);
-      drawBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.94);
+      drawBlockList(blocks, textLeft + tw / 2, y + (h - th) / 2, tw * 0.94, !!isStatic);
     } else {
       var maxW = w * 0.78;
       var motifSz = 7.4 * u;
@@ -483,7 +515,7 @@
 
       // Subtitle + Title first
       var headCount = occ.subtitle ? 2 : 1;
-      cy = drawBlockList(blocks.slice(0, headCount), x + w / 2, cy, maxW);
+      cy = drawBlockList(blocks.slice(0, headCount), x + w / 2, cy, maxW, !!isStatic);
 
       // Photo portrait with 3D gold halo
       if (hasPhoto) {
@@ -495,7 +527,7 @@
         cy += photoR * 2 + 2.8 * u;
       }
 
-      drawBlockList(blocks.slice(headCount), x + w / 2, cy, maxW);
+      drawBlockList(blocks.slice(headCount), x + w / 2, cy, maxW, !!isStatic);
     }
 
     // Cinematic diagonal gold light sweep across the card
@@ -703,9 +735,345 @@
     }
   }
 
+  /* ---------- Whole Tamil Grapheme Cluster Segmenter ---------- */
+  var tamilSegmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
+    ? new Intl.Segmenter("ta", { granularity: "grapheme" })
+    : null;
+
+  function splitTamilGraphemes(text) {
+    var str = String(text || "");
+    if (!str) return [];
+    if (tamilSegmenter) {
+      var segs = [];
+      for (var item of tamilSegmenter.segment(str)) segs.push(item.segment);
+      return segs;
+    }
+    // Fallback: keep Tamil base letters attached to vowel signs, pulli (0BCD), and ZWJ/ZWNJ
+    var re = /.[\u0B82\u0B83\u0BBE-\u0BCD\u0BD7\u200C\u200D\uFE0F]*/gu;
+    return str.match(re) || [str];
+  }
+
+  /* ---------- Kinetic 3D Tamil Letter-by-Letter Renderer ---------- */
+  function drawKineticTamilLine(ctx, line, cx, cy, fontSize, fillStyle, tpl, u, tSec, startSec, isHero, isStatic, fx, seedOffset) {
+    var clusters = splitTamilGraphemes(line);
+    if (!clusters.length) return;
+
+    // Measure each whole Tamil grapheme cluster so spacing & shaping remain intact
+    var widths = [];
+    var totalW = 0;
+    for (var i = 0; i < clusters.length; i++) {
+      var cw = ctx.measureText(clusters[i]).width;
+      widths.push(cw);
+      totalW += cw;
+    }
+
+    var isNeon = (fx === "mega" || fx === "neon-zoom");
+    var neonPalette = ["#ff4fd8", "#38f6ff", "#ffe066", "#7cff8a"];
+    var stagger = isHero ? 0.085 : 0.028;
+    var animDur = isHero ? 0.95 : 0.62;
+    var xCursor = cx - totalW / 2;
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for (var idx = 0; idx < clusters.length; idx++) {
+      var ch = clusters[idx];
+      var gw = widths[idx];
+      var gx = xCursor + gw / 2;
+      var gy = cy + fontSize * 0.56;
+      xCursor += gw;
+
+      if (!ch || !ch.trim()) continue;
+
+      var localT = isStatic ? 10 : (tSec - (startSec + idx * stagger));
+      if (localT < -0.05) continue;
+
+      var rawP = Math.max(0, Math.min(1, localT / animDur));
+      var p = easeOutCubic(rawP);
+      var inv = 1 - p;
+
+      // Alternate every grapheme: even from ABOVE (-1), odd from BELOW (+1)
+      var dir = ((idx + seedOffset) % 2 === 0) ? -1 : 1;
+
+      var dy = 0, dx = 0, rotZ = 0, spinY = 0, scale = 1, alpha = Math.min(1, rawP * 2.2);
+
+      if (fx === "mega" || fx === "updown-spin") {
+        // Dramatic alternating top/bottom arrival + full 3D spin + zoom punch
+        dy = dir * inv * fontSize * (isHero ? 4.8 : 2.8);
+        dx = Math.sin(inv * Math.PI * 2 + idx) * inv * fontSize * 0.7;
+        spinY = inv * Math.PI * (isHero ? 3.0 : 2.0) * dir;
+        rotZ = inv * Math.PI * (isHero ? 1.4 : 0.75) * -dir;
+        var zoomWave = rawP < 0.7 ? (0.35 + rawP * 1.35) : (1.3 - (rawP - 0.7) * 1.0);
+        scale = isStatic ? 1 : (p < 1 ? zoomWave : 1 + Math.sin(tSec * 3.2 + idx * 0.45) * (isHero ? 0.03 : 0));
+      } else if (fx === "neon-zoom") {
+        // Electric neon zoom-out from giant -> snap in -> alternating wave
+        dy = dir * inv * fontSize * 3.2;
+        spinY = inv * Math.PI * 2.0 * dir;
+        rotZ = inv * 0.9 * dir;
+        scale = isStatic ? 1 : (p < 1 ? (2.6 - 1.6 * p) : 1 + Math.sin(tSec * 4.5 + idx * 0.5) * (isHero ? 0.05 : 0.015));
+      } else if (fx === "fireworks") {
+        // Bursting radial spiral arrival + 3D spin
+        var ang = (idx * 1.15 + seedOffset) % (Math.PI * 2);
+        dx = Math.cos(ang) * inv * fontSize * 3.8;
+        dy = (Math.sin(ang) * 0.6 + dir * 0.9) * inv * fontSize * 3.8;
+        spinY = inv * Math.PI * 3.5 * dir;
+        rotZ = inv * Math.PI * 1.8 * dir;
+        scale = isStatic ? 1 : (0.2 + 0.8 * p + Math.sin(p * Math.PI) * 0.35);
+      } else {
+        // "flowers": graceful swirling breeze from above & below + 3D flutter
+        dy = dir * inv * fontSize * 4.2;
+        dx = Math.cos(inv * Math.PI * 1.5 + idx * 0.8) * inv * fontSize * 2.0;
+        spinY = inv * Math.PI * 2.2 * dir;
+        rotZ = Math.sin(inv * Math.PI * 2) * 0.7 * dir;
+        scale = isStatic ? 1 : (0.45 + 0.55 * p + Math.sin(p * Math.PI) * 0.22);
+      }
+
+      // True 3D horizontal foreshortening from Y-axis spin
+      var cosY = Math.cos(spinY);
+      var sinY = Math.sin(spinY);
+      var scaleX3d = (Math.abs(cosY) < 0.18 ? (cosY < 0 ? -0.18 : 0.18) : cosY) * scale;
+      var skewY3d = sinY * 0.22 * inv;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.translate(gx + dx, gy + dy);
+      ctx.rotate(rotZ);
+      ctx.transform(scaleX3d, skewY3d, 0, scale, 0, 0);
+
+      // Glowing light burst right as the letter lands!
+      if (!isStatic && rawP > 0.15 && rawP < 0.98 && isHero) {
+        var burstA = Math.sin(rawP * Math.PI) * 0.65;
+        var rg = ctx.createRadialGradient(0, 0, 0, 0, 0, fontSize * 1.05);
+        var glowCol = isNeon ? neonPalette[(idx + seedOffset) % neonPalette.length] : tpl.gold1;
+        rg.addColorStop(0, "rgba(255,255,255," + (burstA * 0.9) + ")");
+        rg.addColorStop(0.35, glowCol);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = burstA * 0.55;
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 0, fontSize * 1.05, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Neon Effect + Warm Glowing Lights on letters
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      if (isNeon && isHero) {
+        var nCol = neonPalette[(idx + Math.floor(tSec * 1.4)) % neonPalette.length];
+        var pulse = 0.78 + 0.22 * Math.sin(tSec * 5.2 + idx * 0.7);
+        ctx.shadowColor = nCol;
+        ctx.shadowBlur = u * (2.6 + pulse * 1.8);
+        ctx.lineWidth = Math.max(1.2, fontSize * 0.055);
+        ctx.strokeStyle = nCol;
+        ctx.strokeText(ch, 0, 0);
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = u * 1.0;
+        ctx.fillStyle = "#fffdf8";
+        ctx.fillText(ch, 0, 0);
+      } else if (isHero) {
+        ctx.shadowColor = tpl.gold1;
+        ctx.shadowBlur = u * (1.8 + 0.8 * Math.sin(tSec * 4.0 + idx * 0.6));
+        ctx.fillStyle = fillStyle;
+        ctx.fillText(ch, 0, 0);
+      } else {
+        if (isNeon) {
+          ctx.shadowColor = tpl.gold1;
+          ctx.shadowBlur = u * 0.9;
+        }
+        ctx.fillStyle = fillStyle;
+        ctx.fillText(ch, 0, 0);
+      }
+
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Bursting Fireworks Renderer ---------- */
+  function drawFireworks(ctx, W, H, tSec, count) {
+    var colors = ["#ffe066", "#ff4fd8", "#38f6ff", "#7cff8a", "#ff8c42", "#ffffff"];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < count; i++) {
+      var period = 2.3 + (i % 4) * 0.45;
+      var phase = ((tSec + i * 0.71) % period) / period; // 0..1
+      var cx = W * (0.12 + ((i * 0.317 + 0.09) % 0.76));
+      var cy = H * (0.10 + ((i * 0.233 + 0.05) % 0.42));
+      var col1 = colors[i % colors.length];
+      var col2 = colors[(i + 2) % colors.length];
+
+      if (phase < 0.22) {
+        // Rising glowing rocket trail
+        var rp = phase / 0.22;
+        var ry = cy + H * 0.32 * (1 - rp);
+        ctx.strokeStyle = col1;
+        ctx.lineWidth = Math.max(1.5, Math.min(W, H) * 0.003);
+        ctx.globalAlpha = 0.75 * rp;
+        ctx.beginPath();
+        ctx.moveTo(cx, ry + H * 0.05);
+        ctx.lineTo(cx, ry);
+        ctx.stroke();
+      } else {
+        // Explosive multi-ring firework burst
+        var bp = (phase - 0.22) / 0.78; // 0..1
+        var easeB = 1 - Math.pow(1 - bp, 3);
+        var fade = Math.max(0, 1 - bp * 1.08);
+        var maxR = Math.min(W, H) * (0.13 + (i % 3) * 0.045);
+
+        // Central bright flash
+        if (bp < 0.28) {
+          var fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.55);
+          fg.addColorStop(0, "rgba(255,255,255," + ((1 - bp / 0.28) * 0.9) + ")");
+          fg.addColorStop(0.4, col1);
+          fg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = 0.75 * (1 - bp / 0.28);
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(cx, cy, maxR * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 22 glowing sparks with trails & gravity
+        var sparks = 22;
+        for (var s = 0; s < sparks; s++) {
+          var ang = (s / sparks) * Math.PI * 2 + i * 0.4;
+          var spd = (s % 2 === 0 ? 1.0 : 0.62);
+          var dist = maxR * easeB * spd;
+          var sx = cx + Math.cos(ang) * dist;
+          var sy = cy + Math.sin(ang) * dist + bp * bp * maxR * 0.36;
+          var tx = cx + Math.cos(ang) * dist * 0.78;
+          var ty = cy + Math.sin(ang) * dist * 0.78 + bp * bp * maxR * 0.24;
+
+          ctx.globalAlpha = fade * (0.65 + 0.35 * Math.sin(tSec * 22 + s));
+          ctx.strokeStyle = s % 2 === 0 ? col1 : col2;
+          ctx.lineWidth = Math.max(1.2, Math.min(W, H) * 0.0028 * (1 - bp * 0.5));
+          ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(sx, sy); ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.2, Math.min(W, H) * 0.0032 * fade), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 3D Flying Flowers Renderer ---------- */
+  function drawFlyingFlowers(ctx, W, H, tSec, count) {
+    var palettes = [
+      { p: "#ff85b3", c: "#ffe066" }, // Pink lotus
+      { p: "#ffb703", c: "#ff595e" }, // Marigold
+      { p: "#fff5e1", c: "#f4c430" }, // Jasmine
+      { p: "#ff5d8f", c: "#ffd166" }, // Rose blossom
+      { p: "#c77dff", c: "#ffe066" }  // Royal orchid
+    ];
+    ctx.save();
+    for (var i = 0; i < count; i++) {
+      var seed = (i + 1) * 19.37;
+      var z = 0.45 + (i % 5) * 0.16;
+      var fx = ((seed * 0.137 + tSec * (0.045 + (i % 3) * 0.018) * (i % 2 === 0 ? 1 : -1)) % 1.2 + 1.2) % 1.2 - 0.1;
+      var fy = ((seed * 0.291 + tSec * (0.075 + z * 0.06)) % 1.24) - 0.12;
+      var px = fx * W + Math.sin(tSec * 1.9 + seed) * W * 0.03;
+      var py = fy * H;
+      var r = Math.min(W, H) * (0.016 + z * 0.013);
+      var rotZ = tSec * (1.2 + (i % 4) * 0.45) * (i % 2 === 0 ? 1 : -1) + seed;
+      var tilt3d = Math.cos(tSec * 2.1 + seed);
+      var pal = palettes[i % palettes.length];
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(rotZ);
+      ctx.scale(1, Math.max(0.28, Math.abs(tilt3d)));
+      ctx.globalAlpha = 0.45 + z * 0.45;
+
+      // 5 petals
+      ctx.fillStyle = pal.p;
+      for (var p = 0; p < 5; p++) {
+        ctx.save();
+        ctx.rotate((p / 5) * Math.PI * 2);
+        ctx.beginPath();
+        ctx.ellipse(r * 0.55, 0, r * 0.55, r * 0.30, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      // Golden flower center
+      ctx.fillStyle = pal.c;
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Glowing Festival & Neon Lights ---------- */
+  function drawGlowingLights(ctx, W, H, tSec, isNeon) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var cols = isNeon ? ["#ff4fd8", "#38f6ff", "#ffe066", "#7cff8a"] : ["#ffe494", "#ffbe55", "#fff4d2", "#ff8fa3"];
+    // Top festoon glowing string lights
+    var bulbs = 11;
+    for (var i = 0; i < bulbs; i++) {
+      var frac = (i + 0.5) / bulbs;
+      var bx = W * (0.06 + frac * 0.88);
+      var by = H * 0.03 + Math.sin(frac * Math.PI) * H * 0.045;
+      var twinkle = 0.55 + 0.45 * Math.sin(tSec * 4.8 + i * 1.1);
+      var rad = Math.min(W, H) * (0.032 + twinkle * 0.022);
+      var c = cols[i % cols.length];
+      var g = ctx.createRadialGradient(bx, by, 0, bx, by, rad);
+      g.addColorStop(0, "rgba(255,255,255," + (0.85 * twinkle) + ")");
+      g.addColorStop(0.32, c);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = 0.72 * twinkle;
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- Camera View Sweep (Bottom->Top, Top->Bottom, Zoom In & Out) ---------- */
+  function applyCameraSweep(ctx, W, H, tSec, forceRevealed) {
+    if (forceRevealed) return;
+    var cam = state.cameraFx || "both-zoom";
+    if (cam === "steady") return;
+
+    var scale = 1.0, panY = 0;
+    if (cam === "both-zoom") {
+      // 0..2.8s: reveal from bottom to top + zoom in; 2.8..5.6s: sweep top to bottom + zoom out; 5.6..8.5s: gentle settle
+      if (tSec < 2.8) {
+        var p1 = easeInOutCubic(tSec / 2.8);
+        scale = 1.0 + 0.16 * Math.sin(p1 * Math.PI * 0.85);
+        panY = H * (0.11 * (1 - p1 * 2)); // bottom -> top
+      } else if (tSec < 5.8) {
+        var p2 = easeInOutCubic((tSec - 2.8) / 3.0);
+        scale = 1.14 - 0.18 * Math.sin(p2 * Math.PI * 0.9);
+        panY = H * (-0.11 + p2 * 0.20); // top -> bottom
+      } else {
+        var p3 = easeOutCubic((tSec - 5.8) / 1.8);
+        scale = 1.0 + Math.sin(tSec * 1.4) * 0.03 * p3;
+        panY = H * 0.09 * (1 - p3);
+      }
+    } else if (cam === "bottom-up") {
+      var pb = easeOutCubic(tSec / 3.2);
+      scale = 1.16 - 0.16 * pb;
+      panY = H * 0.16 * (1 - pb);
+    } else if (cam === "top-down") {
+      var pt = easeOutCubic(tSec / 3.2);
+      scale = 1.16 - 0.16 * pt;
+      panY = -H * 0.16 * (1 - pt);
+    } else if (cam === "zoom-in-out") {
+      scale = 1.0 + 0.16 * Math.sin(tSec * 1.25);
+      panY = Math.sin(tSec * 0.8) * H * 0.03;
+    }
+
+    ctx.translate(W / 2, H / 2 + panY);
+    ctx.scale(scale, scale);
+    ctx.translate(-W / 2, -H / 2);
+  }
+
   /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, and HD/4K Video!) */
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    var fx = state.letterFx || "mega";
+    var isNeon = (fx === "mega" || fx === "neon-zoom");
+
     // 1. Luxury Velvet Backdrop + Moving Spotlight
     var bg = ctx.createRadialGradient(
       W * (0.5 + Math.sin(tSec * 0.4) * 0.12),
@@ -718,10 +1086,18 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Subtle outer 3D rotating halo behind the card
-    draw3DMandala(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.46, tSec * 0.5, t.gold1, t.gold2, 0.18);
+    // 2. Camera Sweep (bottom->top, top->bottom, zoom in & out)
+    ctx.save();
+    applyCameraSweep(ctx, W, H, tSec, forceRevealed);
 
-    // 3. Reveal or Revealed 3D Card
+    // 3. Outer 3D rotating halo + glowing lights + background fireworks
+    draw3DMandala(ctx, W * 0.5, H * 0.5, Math.min(W, H) * 0.46, tSec * 0.5, t.gold1, t.gold2, 0.22);
+    drawGlowingLights(ctx, W, H, tSec, isNeon);
+    if (fx === "mega" || fx === "fireworks" || fx === "neon-zoom") {
+      drawFireworks(ctx, W, H, tSec, fx === "fireworks" ? 9 : 5);
+    }
+
+    // 4. Reveal or Revealed 3D Card
     if (forceRevealed || state.reveal === "float") {
       var cw = W * 0.9, ch = H * 0.9;
       ctx.save();
@@ -731,7 +1107,7 @@
         ctx.transform(1 - Math.abs(sway), sway * 0.35, -sway * 0.2, 1, 0, Math.sin(tSec * 1.3) * H * 0.005);
         ctx.translate(-W / 2, -H / 2);
       }
-      drawInvitationCard(ctx, (W - cw) / 2, (H - ch) / 2, cw, ch, tSec, photoImg, wide);
+      drawInvitationCard(ctx, (W - cw) / 2, (H - ch) / 2, cw, ch, tSec, photoImg, wide, !!forceRevealed);
       ctx.restore();
     } else if (state.reveal === "envelope") {
       draw3DEnvelopeReveal(ctx, W, H, tSec, photoImg, wide);
@@ -739,8 +1115,16 @@
       draw3DCurtainReveal(ctx, W, H, tSec, photoImg, wide);
     }
 
-    // 4. Foreground 3D tumbling petals & gold glints
+    // 5. Foreground 3D flying flowers, celebratory fireworks overlay, and gold petals
     draw3DPetals(ctx, W, H, tSec, t);
+    if (fx === "mega" || fx === "flowers" || fx === "updown-spin") {
+      drawFlyingFlowers(ctx, W, H, tSec, fx === "flowers" ? 22 : 13);
+    }
+    if (fx === "mega" || fx === "fireworks") {
+      drawFireworks(ctx, W, H, tSec + 0.9, fx === "fireworks" ? 5 : 3);
+    }
+
+    ctx.restore();
   }
 
   /* ---------- Original Generated Music (Web Audio API) ---------- */
@@ -826,8 +1210,8 @@
       if (!AC) return;
       liveAudioCtx = new AC();
       if (liveAudioCtx.state === "suspended") liveAudioCtx.resume();
-      scheduleMusic(liveAudioCtx, liveAudioCtx.destination, state.track, 8.0);
-      liveAudioTimer = setTimeout(stopLiveAudio, 8200);
+      scheduleMusic(liveAudioCtx, liveAudioCtx.destination, state.track, 9.0);
+      liveAudioTimer = setTimeout(stopLiveAudio, 9200);
     } catch (_) {}
   }
 
@@ -844,7 +1228,7 @@
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      var tSec = (now - stageStart) / 1000;
+      var tSec = ((now - stageStart) / 1000) % 9.5;
       renderFrame(ctx, targetW, targetH, tSec, cachedPhotoImg, r.wide, false);
       requestAnimationFrame(tick);
     }
@@ -900,7 +1284,7 @@
     var btn = $("download-video-btn");
     btn.disabled = true;
     var dims = currentDims();
-    var durSec = 6.5;
+    var durSec = 8.0;
     var note = $("download-note");
     note.textContent = "3D வீடியோ & இசை (" + dims.w + "×" + dims.h + ") பதிவாகிறது... 0%";
 
@@ -1114,6 +1498,22 @@
     REVEALS.forEach(function (r) {
       rv.appendChild(chipButton(r.label, state.reveal === r.id, function () { state.reveal = r.id; stageStart = performance.now(); update(); }));
     });
+
+    var lfx = $("letter-fx");
+    if (lfx) {
+      lfx.innerHTML = "";
+      LETTER_FX.forEach(function (f) {
+        lfx.appendChild(chipButton(f.label, state.letterFx === f.id, function () { state.letterFx = f.id; stageStart = performance.now(); update(); }));
+      });
+    }
+
+    var cfx = $("camera-fx");
+    if (cfx) {
+      cfx.innerHTML = "";
+      CAMERA_FX.forEach(function (c) {
+        cfx.appendChild(chipButton(c.label, state.cameraFx === c.id, function () { state.cameraFx = c.id; stageStart = performance.now(); update(); }));
+      });
+    }
 
     var tr = $("tracks");
     tr.innerHTML = "";
