@@ -9971,6 +9971,7 @@
         + '<div class="tilt-actions">'
         +   '<div class="tilt-actions-primary">'
         +     '<button type="button" class="btn primary tilt-dl-video-btn" id="tilt-dl-video-btn" data-i18n="tiltDownloadVideoBtn">' + tr("tiltDownloadVideoBtn") + '</button>'
+        +     '<button type="button" class="btn tilt-dl-gif-btn" id="tilt-dl-gif-btn" data-i18n="tiltDownloadGifBtn">' + tr("tiltDownloadGifBtn") + '</button>'
         +     '<button type="button" class="btn tilt-wa-btn" id="tilt-wa-btn" data-i18n="tiltShareWaBtn">' + tr("tiltShareWaBtn") + '</button>'
         +   '</div>'
         +   '<button type="button" class="btn primary" id="tilt-flip-btn" data-i18n="tiltFlipBtn" hidden>' + tr("tiltFlipBtn") + '</button>'
@@ -10123,6 +10124,7 @@
     if ($("tilt-flip-btn")) $("tilt-flip-btn").textContent = tr("tiltFlipBtn");
     if ($("tilt-front-cue")) $("tilt-front-cue").textContent = tr("tiltFrontCue");
     if ($("tilt-dl-video-btn") && !$("tilt-dl-video-btn").disabled) $("tilt-dl-video-btn").textContent = tr("tiltDownloadVideoBtn");
+    if ($("tilt-dl-gif-btn") && !$("tilt-dl-gif-btn").disabled) $("tilt-dl-gif-btn").textContent = tr("tiltDownloadGifBtn");
     if ($("tilt-wa-btn") && !$("tilt-wa-btn").disabled) $("tilt-wa-btn").textContent = tr("tiltShareWaBtn");
     if ($("tilt-share-btn")) $("tilt-share-btn").textContent = tr("tiltShareBtn");
     if ($("tilt-close-btn")) $("tilt-close-btn").textContent = tr("envCloseBtn");
@@ -10236,6 +10238,182 @@
     return c;
   }
 
+  var SHARE_API_BASE = "https://wishora-share.muthurajjeyabal.workers.dev";
+  var shareLinkCache = {};
+
+  function compressPhotoForShare(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
+      return Promise.resolve(null);
+    }
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var iw = img.naturalWidth || img.width || 1;
+          var ih = img.naturalHeight || img.height || 1;
+          var maxSide = 512;
+          var sc = Math.min(1, maxSide / Math.max(iw, ih));
+          var w = Math.max(1, Math.round(iw * sc));
+          var h = Math.max(1, Math.round(ih * sc));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          var ctx = c.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          var out = "";
+          try { out = c.toDataURL("image/webp", 0.82); } catch (_) { out = ""; }
+          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
+            return resolve(out);
+          }
+          if (out && out.indexOf("data:image/webp") === 0) {
+            try { out = c.toDataURL("image/webp", 0.66); } catch (_) {}
+            if (out.length <= 320000) return resolve(out);
+          }
+          var sc2 = Math.min(1, 384 / Math.max(iw, ih));
+          c.width = Math.max(1, Math.round(iw * sc2));
+          c.height = Math.max(1, Math.round(ih * sc2));
+          ctx = c.getContext("2d");
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          try { out = c.toDataURL("image/webp", 0.72); } catch (_) { out = ""; }
+          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
+            return resolve(out);
+          }
+          try { out = c.toDataURL("image/jpeg", 0.78); } catch (_) { out = ""; }
+          resolve(out && out.length <= 320000 ? out : null);
+        } catch (_) {
+          resolve(null);
+        }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = dataUrl;
+    });
+  }
+
+  function createShortShareLink(opts) {
+    opts = opts || {};
+    var reveal = opts.reveal || "";
+    var occStr = state.section + ":" + (state.occ[state.section] || "");
+    var up = state.upload || "";
+    var cacheKey = [
+      state.template, occStr, state.to || "", currentMessage() || "",
+      state.when || "", state.place || "", state.from || "", state.lang || "",
+      state.style || "", state.font3d || "", tiltState.mode || "", reveal,
+      up.length, up.slice(0, 48), up.slice(-32)
+    ].join("|");
+
+    if (shareLinkCache[cacheKey]) {
+      return Promise.resolve(shareLinkCache[cacheKey]);
+    }
+
+    var fallbackUrl = (function () {
+      var u = new URL("https://wishora.jmrapps.com/");
+      u.searchParams.set("tpl", state.template);
+      if (reveal === "tilt") {
+        u.searchParams.set("reveal", "tilt");
+        u.searchParams.set("mode", tiltState.mode || "text-front");
+      } else if (reveal) {
+        u.searchParams.set("reveal", reveal);
+      }
+      return u.toString();
+    })();
+
+    return compressPhotoForShare(state.upload).then(function (photoDataUrl) {
+      var curT = currentTpl();
+      var payload = {
+        template: state.template || "",
+        occasion: occStr,
+        name: state.to || "",
+        message: currentMessage() || "",
+        date: state.when || "",
+        venue: state.place || "",
+        from: state.from || "",
+        lang: state.lang || "en",
+        style: state.style || "",
+        font3d: state.font3d || "",
+        tiltMode: tiltState.mode || "text-front",
+        reveal: reveal,
+        fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
+        photoDataUrl: photoDataUrl
+      };
+      return fetch(SHARE_API_BASE + "/api/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (resp) {
+        if (!resp.ok) throw new Error("share_http_" + resp.status);
+        return resp.json();
+      }).then(function (data) {
+        if (!data || !data.id) throw new Error("share_bad_response");
+        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "");
+        shareLinkCache[cacheKey] = finalUrl;
+        return finalUrl;
+      });
+    }).catch(function () {
+      return fallbackUrl;
+    });
+  }
+
+  function loadSharedGreetingFromUrl(shareId, qp) {
+    if (!shareId || !/^[a-z0-9]{6,16}$/i.test(shareId)) return Promise.resolve(false);
+    return fetch(SHARE_API_BASE + "/api/share/" + encodeURIComponent(shareId))
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("share_load_" + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== "object") return false;
+        if (data.lang && window.WISHORA_I18N && window.WISHORA_I18N[data.lang]) {
+          state.lang = data.lang;
+          document.documentElement.lang = data.lang;
+        }
+        if (data.occasion && data.occasion.indexOf(":") > 0) {
+          var parts = data.occasion.split(":");
+          if (OCCASIONS[parts[0]] && OCCASIONS[parts[0]].some(function (o) { return o.id === parts[1]; })) {
+            state.section = parts[0];
+            state.occ[parts[0]] = parts[1];
+          }
+        }
+        if (data.template && TEMPLATES.some(function (x) { return x.id === data.template; })) {
+          state.template = data.template;
+        }
+        if (typeof data.name === "string") state.to = data.name;
+        if (typeof data.from === "string") state.from = data.from;
+        if (typeof data.date === "string") state.when = data.date;
+        if (typeof data.venue === "string") state.place = data.venue;
+        if (typeof data.message === "string") state.messages[msgKey()] = data.message;
+        if (data.style) state.style = data.style;
+        if (data.font3d) state.font3d = data.font3d;
+        if (data.photoDataUrl && typeof data.photoDataUrl === "string" && data.photoDataUrl.indexOf("data:image/") === 0) {
+          state.upload = data.photoDataUrl;
+          cachedPhotoKey = "";
+          cachedPhotoImg = null;
+        }
+        if ($("to")) $("to").value = state.to || "";
+        if ($("from")) $("from").value = state.from || "";
+        if ($("when")) $("when").value = state.when || "";
+        if ($("place")) $("place").value = state.place || "";
+        if ($("message")) $("message").value = currentMessage() || "";
+        if ($("simple-name-input")) $("simple-name-input").value = state.to || "";
+        if ($("simple-msg-input")) $("simple-msg-input").value = currentMessage() || "";
+
+        return Promise.all([ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function () {
+          update();
+          if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+          var rev = (qp && qp.get("reveal")) || data.reveal || "";
+          if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
+            var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
+            setTimeout(function () { open3DTiltModal(m); }, 120);
+          } else if (rev === "envelope") {
+            setTimeout(function () { openEnvelopeReveal(false); }, 180);
+          }
+          return true;
+        });
+      })
+      .catch(function () { return false; });
+  }
+
   function getTiltShareUrl() {
     var u = new URL(location.href);
     u.searchParams.set("view", "3dtilt");
@@ -10244,12 +10422,8 @@
     return u.toString();
   }
 
-  function render3DTiltVideoBlob(onProgress) {
-    return new Promise(function (resolve, reject) {
-      if (typeof MediaRecorder === "undefined") {
-        return reject(new Error("Video recording not supported in this browser"));
-      }
-      var tpl = currentTpl();
+  function createTiltCanvasRenderer() {
+    var tpl = currentTpl();
       var occ = currentOcc();
       var mode = tiltState.mode || "text-front";
       var isHolo = !!(tpl && tpl.magicStyle === "holographic");
@@ -10263,15 +10437,14 @@
         ? (/^(with love|அன்புடன்|सप्रेम|ప్రేమతో|സ്നേഹത്തോടെ|ಪ್ರೀತಿಯಿಂದ)/i.test(fromTxt) ? fromTxt : (tr("tiltBackLabel") + " · " + fromTxt))
         : tr("tiltBackLabel");
 
+    return new Promise(function (resolve, reject) {
       Promise.all([loadTiltImg(bgSrc), loadTiltImg(photoSrc)]).then(function (imgs) {
         var bgImg = imgs[0];
         var photoImg = imgs[1];
         var W = 720, H = 1280;
         var canvas = document.createElement("canvas");
         canvas.width = W; canvas.height = H;
-        if (typeof canvas.captureStream !== "function") {
-          return reject(new Error("Canvas video capture not supported"));
-        }
+        // Canvas ready for both Video and GIF export
         var ctx = canvas.getContext("2d");
         var featheredPhoto = photoImg ? buildFeatheredPortraitCanvas(photoImg, 470, 540, tpl) : null;
 
@@ -10578,6 +10751,35 @@
           if (MediaRecorder.isTypeSupported(mimes[mi])) { mime = mimes[mi]; break; }
         }
 
+        resolve({ canvas: canvas, ctx: ctx, drawFrame: drawFrame, W: W, H: H });
+      }).catch(reject);
+    });
+  }
+
+  function render3DTiltVideoBlob(onProgress) {
+    return new Promise(function (resolve, reject) {
+      if (typeof MediaRecorder === "undefined") {
+        return reject(new Error("Video recording not supported in this browser"));
+      }
+      createTiltCanvasRenderer().then(function (r) {
+        var canvas = r.canvas;
+        var drawFrame = r.drawFrame;
+        if (typeof canvas.captureStream !== "function") {
+          return reject(new Error("Canvas video capture not supported"));
+        }
+        var mimeCandidates = [
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        var mime = "";
+        for (var mi = 0; mi < mimeCandidates.length; mi++) {
+          try {
+            if (MediaRecorder.isTypeSupported(mimeCandidates[mi])) { mime = mimeCandidates[mi]; break; }
+          } catch (_) {}
+        }
         drawFrame(0);
         var stream = canvas.captureStream(30);
         var rec;
@@ -10586,7 +10788,6 @@
         } catch (err) {
           return reject(err);
         }
-
         var chunks = [];
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         rec.onerror = function (ev) { reject(ev.error || new Error("Recorder error")); };
@@ -10595,12 +10796,10 @@
           var blob = new Blob(chunks, { type: mime || "video/webm" });
           resolve({ blob: blob, ext: ext, mime: mime || "video/webm" });
         };
-
         var durationMs = 5000;
         var startTs = performance.now();
         var lastSec = -1;
         rec.start(200);
-
         function step(now) {
           var elapsed = (now || performance.now()) - startTs;
           var p = Math.min(1, elapsed / durationMs);
@@ -10618,6 +10817,54 @@
         }
         requestAnimationFrame(step);
       }).catch(reject);
+    });
+  }
+
+  function render3DTiltGifBlob(onProgress) {
+    return Promise.all([loadGifEnc(), createTiltCanvasRenderer()]).then(function (res) {
+      var G = res[0];
+      var r = res[1];
+      var gw = 360, gh = 640;
+      var gc = document.createElement("canvas");
+      gc.width = gw; gc.height = gh;
+      var gctx = gc.getContext("2d", { willReadFrequently: true });
+      var frames = 24;
+      var delayMs = 110; // ~2.64s smooth infinite loop
+
+      var sampleIndices = [0, 4, 8, 12, 16, 20];
+      var merged = new Uint8Array(sampleIndices.length * gw * gh * 4);
+      for (var si = 0; si < sampleIndices.length; si++) {
+        r.drawFrame(sampleIndices[si] / frames);
+        gctx.drawImage(r.canvas, 0, 0, gw, gh);
+        merged.set(gctx.getImageData(0, 0, gw, gh).data, si * gw * gh * 4);
+      }
+      var palette = G.quantize(merged, 160, { format: "rgb565" });
+      merged = null;
+
+      var gif = G.GIFEncoder();
+      var i = 0;
+      return new Promise(function (resolve, reject) {
+        function step() {
+          try {
+            var budget = performance.now() + 45;
+            while (i < frames && performance.now() < budget) {
+              r.drawFrame(i / frames);
+              gctx.drawImage(r.canvas, 0, 0, gw, gh);
+              var data = gctx.getImageData(0, 0, gw, gh).data;
+              var index = G.applyPalette(data, palette, "rgb565");
+              gif.writeFrame(index, gw, gh, i === 0 ? { palette: palette, delay: delayMs, repeat: 0 } : { delay: delayMs });
+              i++;
+            }
+            if (typeof onProgress === "function") onProgress(Math.round((i / frames) * 100));
+            if (i < frames) { setTimeout(step, 0); return; }
+            gif.finish();
+            resolve(new Blob([gif.bytes()], { type: "image/gif" }));
+          } catch (err) {
+            reject(err);
+          }
+        }
+        step();
+      });
     });
   }
 
@@ -10648,33 +10895,65 @@
       });
     });
 
+    if ($("tilt-dl-gif-btn")) $("tilt-dl-gif-btn").addEventListener("click", function () {
+      var btn = $("tilt-dl-gif-btn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = tr("tiltGifBusy") + " 0%";
+      render3DTiltGifBlob(function (pct) {
+        btn.textContent = tr("tiltGifBusy") + " " + pct + "%";
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "wishora-3d-tilt.gif";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { document.body.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 1200);
+        if ($("tilt-hint")) $("tilt-hint").textContent = tr("tiltGifReady");
+      }).catch(function () {
+        if ($("tilt-hint")) $("tilt-hint").textContent = "GIF export failed on this browser — try 3D Tilt Video!";
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = tr("tiltDownloadGifBtn");
+      });
+    });
+
     if ($("tilt-wa-btn")) $("tilt-wa-btn").addEventListener("click", function () {
       var btn = $("tilt-wa-btn");
       if (btn.disabled) return;
-      var shareUrl = getTiltShareUrl();
       var occ = currentOcc();
       var titleTxt = (occ && occ.title) || "Wishora 3D Greeting";
-      var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
       var canFileShare = !!(navigator.share && navigator.canShare && typeof File !== "undefined");
 
-      if (!canFileShare) {
-        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
-        return;
-      }
-
       btn.disabled = true;
-      btn.textContent = tr("tiltRecording") + " 5s";
-      render3DTiltVideoBlob(function (remSec) {
-        btn.textContent = tr("tiltRecording") + " " + remSec + "s";
-      }).then(function (res) {
-        var file = new File([res.blob], "wishora-3d-tilt." + res.ext, { type: res.mime });
-        if (navigator.canShare({ files: [file] })) {
-          return navigator.share({ files: [file], title: titleTxt, text: shareText });
+      btn.textContent = tr("tiltCreatingLink");
+      createShortShareLink({ reveal: "tilt" }).then(function (shareUrl) {
+        window.__wishoraLastTiltShareUrl = shareUrl;
+        var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
+        if (!canFileShare) {
+          window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+          return;
         }
-        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
-      }).catch(function (err) {
-        if (err && err.name === "AbortError") return;
-        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+        btn.textContent = tr("tiltRecording") + " 5s";
+        return render3DTiltVideoBlob(function (remSec) {
+          btn.textContent = tr("tiltRecording") + " " + remSec + "s";
+        }).then(function (res) {
+          var file = new File([res.blob], "wishora-3d-tilt." + res.ext, { type: res.mime });
+          if (navigator.canShare({ files: [file] })) {
+            return navigator.share({ files: [file], title: titleTxt, text: shareText });
+          }
+          window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+        }).catch(function (err) {
+          if (err && err.name === "AbortError") return;
+          window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+        });
+      }).catch(function () {
+        var fallback = titleTxt + " ✨ Interactive 3D Card: " + getTiltShareUrl();
+        window.open("https://wa.me/?text=" + encodeURIComponent(fallback), "_blank", "noopener,noreferrer");
       }).finally(function () {
         btn.disabled = false;
         btn.textContent = tr("tiltShareWaBtn");
@@ -10683,16 +10962,25 @@
 
     if ($("tilt-gyro-btn")) $("tilt-gyro-btn").addEventListener("click", enablePhoneTiltGyro);
     if ($("tilt-share-btn")) $("tilt-share-btn").addEventListener("click", function () {
-      var u = new URL(location.href);
-      u.searchParams.set("view", "3dtilt");
-      u.searchParams.set("tpl", state.template);
-      u.searchParams.set("mode", tiltState.mode);
-      var str = u.toString();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(str).then(function () {
-          if ($("tilt-hint")) $("tilt-hint").textContent = tr("tiltCopied");
-        }).catch(function () {});
-      }
+      var btn = $("tilt-share-btn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = tr("tiltCreatingLink");
+      createShortShareLink({ reveal: "tilt" }).then(function (str) {
+        window.__wishoraLastTiltShareUrl = str;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(str).then(function () {
+            if ($("tilt-hint")) $("tilt-hint").textContent = tr("tiltCopied");
+          }).catch(function () {
+            if ($("tilt-hint")) $("tilt-hint").textContent = str;
+          });
+        } else {
+          if ($("tilt-hint")) $("tilt-hint").textContent = str;
+        }
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = tr("tiltShareBtn");
+      });
     });
 
     var stage = $("tilt-stage");
@@ -10968,22 +11256,28 @@
     startLoop();
     try {
       var qp = new URLSearchParams(location.search);
-      var tplParam = qp.get("tpl");
-      if (tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; })) {
-        var tpObj = TEMPLATES.filter(function (x) { return x.id === tplParam; })[0];
-        if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
-        state.template = tplParam;
-        ensureMagicBgLoaded(tpObj).then(function () { update(); });
-      }
-      if (qp.get("view") === "3dtilt" || location.hash === "#3dtilt") {
-        var modeParam = qp.get("mode") || "text-front";
-        setTimeout(function () { open3DTiltModal(modeParam); }, 350);
+      var shareIdParam = qp.get("s");
+      if (shareIdParam) {
+        loadSharedGreetingFromUrl(shareIdParam, qp);
+      } else {
+        var tplParam = qp.get("tpl");
+        if (tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; })) {
+          var tpObj = TEMPLATES.filter(function (x) { return x.id === tplParam; })[0];
+          if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
+          state.template = tplParam;
+          ensureMagicBgLoaded(tpObj).then(function () { update(); });
+        }
+        if (qp.get("view") === "3dtilt" || qp.get("reveal") === "tilt" || location.hash === "#3dtilt") {
+          var modeParam = qp.get("mode") || "text-front";
+          setTimeout(function () { open3DTiltModal(modeParam); }, 350);
+        }
       }
     } catch (_) {}
   }
 
   /* Exposed for WhatsApp share (assets/share.js): the rendered greeting file. */
   window.WishoraExport = {
+    createShareLink: createShortShareLink,
     latest: function () {
       if (lastKind === "video" && lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
       if (lastKind === "gif" && lastGifBlob) return { blob: lastGifBlob, name: lastGifName, kind: "gif" };

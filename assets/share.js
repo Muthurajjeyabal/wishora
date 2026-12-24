@@ -38,14 +38,27 @@
   }
   function remember(info) { window.__wishoraLastShare = info; }
 
-  function openWhatsApp(how) {
-    var url = waUrl();
-    remember({ mode: "wa-link", via: how, url: url });
+  function openWhatsAppWithUrl(targetUrl, how) {
+    var url = "https://wa.me/?text=" + encodeURIComponent(MSG[lang()] + " " + targetUrl);
+    remember({ mode: "wa-link", via: how, url: url, shareUrl: targetUrl });
     note("link");
-    // Use a temporary link so the Wishora page itself stays open (window.open with noopener returns null).
     var a = document.createElement("a");
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function openWhatsApp(how) {
+    var api = window.WishoraExport;
+    if (api && typeof api.createShareLink === "function") {
+      note("busy");
+      api.createShareLink({ reveal: "" }).then(function (shortUrl) {
+        openWhatsAppWithUrl(shortUrl || pageUrl(), how);
+      }, function () {
+        openWhatsAppWithUrl(pageUrl(), how);
+      });
+      return;
+    }
+    openWhatsAppWithUrl(pageUrl(), how);
   }
 
   function fileFrom(item) {

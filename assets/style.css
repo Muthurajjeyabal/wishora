@@ -2269,7 +2269,21 @@ footer.site .footer-sub-line {
   font-weight: 800 !important;
   box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
 }
+.tilt-wa-btn {
+  grid-column: 1 / -1;
+}
 .tilt-wa-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+.tilt-dl-gif-btn {
+  background: linear-gradient(135deg, #c084fc 0%, #8b5cf6 52%, #06b6d4 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(224, 195, 255, 0.72) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.36);
+}
+.tilt-dl-gif-btn:disabled {
   opacity: 0.78;
   cursor: wait;
 }

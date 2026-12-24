@@ -2529,7 +2529,11 @@
         tiltDownloadVideoBtn: "🎬 Download 3D Tilt Video",
         tiltShareWaBtn: "💬 Share on WhatsApp",
         tiltRecording: "Recording 3D Tilt...",
-        tiltVideoReady: "✓ 3D Tilt video downloaded!"
+        tiltVideoReady: "✓ 3D Tilt video downloaded!",
+        tiltDownloadGifBtn: "🎞️ Download 3D Tilt GIF",
+        tiltGifBusy: "Creating 3D Tilt GIF...",
+        tiltGifReady: "✓ Looping 3D Tilt GIF downloaded! Send on WhatsApp — it tilts automatically!",
+        tiltCreatingLink: "Creating 3D share link..."
       },
       ta: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2555,7 +2559,11 @@
         tiltDownloadVideoBtn: "🎬 3D சாய்வு வீடியோ பதிவிறக்கு",
         tiltShareWaBtn: "💬 வாட்ஸ்அப்பில் பகிர்",
         tiltRecording: "3D சாய்வு பதிவு செய்கிறது...",
-        tiltVideoReady: "✓ 3D சாய்வு வீடியோ பதிவிறக்கப்பட்டது!"
+        tiltVideoReady: "✓ 3D சாய்வு வீடியோ பதிவிறக்கப்பட்டது!",
+        tiltDownloadGifBtn: "🎞️ 3D சாய்வு GIF பதிவிறக்கு",
+        tiltGifBusy: "3D சாய்வு GIF உருவாக்குகிறது...",
+        tiltGifReady: "✓ 3D சாய்வு GIF பதிவிறக்கப்பட்டது! வாட்ஸ்அப்பில் அனுப்பினால் தானாகவே சாயும்!",
+        tiltCreatingLink: "3D இணைப்பு உருவாக்குகிறது..."
       },
       hi: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2581,7 +2589,11 @@
         tiltDownloadVideoBtn: "🎬 3D टिल्ट वीडियो डाउनलोड",
         tiltShareWaBtn: "💬 व्हाट्सऐप पर शेयर करें",
         tiltRecording: "3D टिल्ट रिकॉर्ड हो रहा है...",
-        tiltVideoReady: "✓ 3D टिल्ट वीडियो डाउनलोड हो गया!"
+        tiltVideoReady: "✓ 3D टिल्ट वीडियो डाउनलोड हो गया!",
+        tiltDownloadGifBtn: "🎞️ 3D टिल्ट GIF डाउनलोड",
+        tiltGifBusy: "3D टिल्ट GIF बन रहा है...",
+        tiltGifReady: "✓ लूपिंग 3D टिल्ट GIF डाउनलोड हो गया! WhatsApp पर भेजें!",
+        tiltCreatingLink: "3D लिंक बन रहा है..."
       },
       te: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2607,7 +2619,11 @@
         tiltDownloadVideoBtn: "🎬 3D టిల్ట్ వీడియో డౌన్‌లోడ్",
         tiltShareWaBtn: "💬 వాట్సాప్‌లో షేర్ చేయండి",
         tiltRecording: "3D టిల్ట్ రికార్డ్ అవుతోంది...",
-        tiltVideoReady: "✓ 3D టిల్ట్ వీడియో డౌన్‌లోడ్ అయింది!"
+        tiltVideoReady: "✓ 3D టిల్ట్ వీడియో డౌన్‌లోడ్ అయింది!",
+        tiltDownloadGifBtn: "🎞️ 3D టిల్ట్ GIF డౌన్‌లోడ్",
+        tiltGifBusy: "3D టిల్ట్ GIF తయారవుతోంది...",
+        tiltGifReady: "✓ 3D టిల్ట్ GIF డౌన్‌లోడ్ అయింది! వాట్సాప్‌లో పంపండి!",
+        tiltCreatingLink: "3D లింక్ తయారవుతోంది..."
       },
       ml: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2633,7 +2649,11 @@
         tiltDownloadVideoBtn: "🎬 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ്",
         tiltShareWaBtn: "💬 വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ",
         tiltRecording: "3D ടിൽറ്റ് റെക്കോർഡ് ചെയ്യുന്നു...",
-        tiltVideoReady: "✓ 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ് ആയി!"
+        tiltVideoReady: "✓ 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ് ആയി!",
+        tiltDownloadGifBtn: "🎞️ 3D ടിൽറ്റ് GIF ഡൗൺലോഡ്",
+        tiltGifBusy: "3D ടിൽറ്റ് GIF തയ്യാറാക്കുന്നു...",
+        tiltGifReady: "✓ 3D ടിൽറ്റ് GIF ഡൗൺലോഡ് ആയി! വാട്സ്ആപ്പിൽ അയക്കൂ!",
+        tiltCreatingLink: "3D ലിങ്ക് തയ്യാറാക്കുന്നു..."
       },
       kn: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2659,7 +2679,11 @@
         tiltDownloadVideoBtn: "🎬 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್",
         tiltShareWaBtn: "💬 ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
         tiltRecording: "3D ಟಿಲ್ಟ್ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ...",
-        tiltVideoReady: "✓ 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!"
+        tiltVideoReady: "✓ 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!",
+        tiltDownloadGifBtn: "🎞️ 3D ಟಿಲ್ಟ್ GIF ಡೌನ್‌ಲೋಡ್",
+        tiltGifBusy: "3D ಟಿಲ್ಟ್ GIF ತಯಾರಾಗುತ್ತಿದೆ...",
+        tiltGifReady: "✓ 3D ಟಿಲ್ಟ್ GIF ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ! ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ!",
+        tiltCreatingLink: "3D ಲಿಂಕ್ ತಯಾರಾಗುತ್ತಿದೆ..."
       }
     };
     Object.keys(MAGIC_UI).forEach(function (lg) {
