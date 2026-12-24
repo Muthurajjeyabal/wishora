@@ -473,11 +473,13 @@
       name: "Aarav",
       wish: "",
       photoImg: null,
-      photoSrc: ""
+      photoSrc: "",
+      hasUploadedPhoto: false
     };
 
     // Shared references updated live when photo/name change
     var portraitMesh = null;
+    var neonPortraitGroup = null;
     var portraitRingHex = "#ffd875";
     var nameplateMesh = null;
     var nameplateAccent = "#ffe28a";
@@ -1747,6 +1749,7 @@
         worldGroup = null;
       }
       portraitMesh = null;
+      neonPortraitGroup = null;
       nameplateMesh = null;
       currentSceneId = sceneId;
 
