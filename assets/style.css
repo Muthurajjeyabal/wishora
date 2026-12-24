@@ -49,12 +49,15 @@ header.site .wrap {
   display: inline-flex; align-items: center; gap: 10px;
   text-decoration: none; color: var(--text);
 }
-.brand-mark {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: linear-gradient(135deg, #9b2236, #4d0d18);
+img.brand-mark {
+  width: 40px; height: 40px; border-radius: 11px;
+  object-fit: cover; flex: 0 0 auto; display: block;
   border: 1px solid var(--gold);
-  display: grid; place-items: center; color: var(--gold-bright); font-size: 18px;
+  background: #190a36;
   box-shadow: 0 4px 16px rgba(232, 196, 116, 0.25);
+}
+@media (max-width: 380px) {
+  img.brand-mark { width: 36px; height: 36px; }
 }
 .brand-text strong {
   display: block; font-size: 22px; letter-spacing: 0.6px; line-height: 1.1;
