@@ -6208,10 +6208,463 @@
     return magicBgPromises[src];
   }
 
-  function drawFeatheredPortrait(ctx, img, cx, cy, pw, ph, glowColor, isWide) {
-    if (!img) return;
+  /* ===== Per-Template Studio Lighting & Color Harmonization Engine ===== */
+  var SCENE_LIGHT_PROFILES = {
+    // --- 6 True 3D Sculpted Studio Models ---
+    "true3d-bday-diorama": {
+      filter: "brightness(0.94) contrast(1.07) saturate(0.91) sepia(0.06)",
+      ambientTint: { color: "#ffd088", alpha: 0.16, mode: "soft-light" },
+      rimLight: [{ dir: "bottom-left", color: "rgba(255, 198, 102, 0.52)" }],
+      groundShadow: { color: "rgba(10, 9, 12, 0.62)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 206, 125, 0.10)", bloomX: 0.48, bloomY: 0.54, vignetteColor: "rgba(6, 6, 9, 0.34)", gradeTint: "rgba(255, 218, 155, 0.04)", grainOpacity: 0.028 }
+    },
+    "true3d-bday-chrome-tilt": {
+      filter: "brightness(0.96) contrast(1.09) saturate(1.03) hue-rotate(-5deg)",
+      ambientTint: { color: "#7cc8ff", alpha: 0.22, mode: "soft-light" },
+      ambientTint2: { color: "#9c72ff", alpha: 0.10, mode: "color" },
+      rimLight: [
+        { dir: "left", color: "rgba(92, 238, 255, 0.64)" },
+        { dir: "right", color: "rgba(255, 110, 224, 0.58)" }
+      ],
+      surfaceIntegration: "tilted-glass",
+      cinemaGrade: { bloomColor: "rgba(120, 210, 255, 0.11)", bloomX: 0.50, bloomY: 0.42, vignetteColor: "rgba(4, 5, 24, 0.36)", gradeTint: "rgba(125, 165, 255, 0.045)", grainOpacity: 0.026 }
+    },
+    "true3d-wedding-gold-frame": {
+      filter: "brightness(0.94) contrast(1.07) saturate(0.95) sepia(0.10)",
+      ambientTint: { color: "#e8ba62", alpha: 0.17, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 228, 158, 0.42)" }],
+      surfaceIntegration: "gold-frame",
+      cinemaGrade: { bloomColor: "rgba(246, 206, 128, 0.10)", bloomX: 0.46, bloomY: 0.32, vignetteColor: "rgba(3, 12, 8, 0.36)", gradeTint: "rgba(230, 196, 128, 0.04)", grainOpacity: 0.028 }
+    },
+    "true3d-anniv-popup-book": {
+      filter: "brightness(0.96) contrast(1.04) saturate(0.88) sepia(0.15)",
+      ambientTint: { color: "#f6d49a", alpha: 0.20, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 214, 140, 0.38)" }],
+      surfaceIntegration: "popup-book",
+      cinemaGrade: { bloomColor: "rgba(255, 204, 124, 0.11)", bloomX: 0.72, bloomY: 0.36, vignetteColor: "rgba(18, 5, 8, 0.36)", gradeTint: "rgba(250, 212, 155, 0.045)", grainOpacity: 0.030 }
+    },
+    "true3d-diwali-archway": {
+      filter: "brightness(0.95) contrast(1.07) saturate(0.98) sepia(0.08)",
+      ambientTint: { color: "#ffb858", alpha: 0.18, mode: "soft-light" },
+      rimLight: [
+        { dir: "bottom", color: "rgba(255, 178, 66, 0.64)" },
+        { dir: "top", color: "rgba(255, 220, 130, 0.40)" }
+      ],
+      groundShadow: { color: "rgba(6, 10, 34, 0.64)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 182, 74, 0.12)", bloomX: 0.50, bloomY: 0.78, vignetteColor: "rgba(4, 6, 22, 0.38)", gradeTint: "rgba(255, 198, 108, 0.045)", grainOpacity: 0.028 }
+    },
+    "true3d-pongal-stage": {
+      filter: "brightness(0.97) contrast(1.06) saturate(1.00) sepia(0.10)",
+      ambientTint: { color: "#ffc65c", alpha: 0.18, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 224, 136, 0.58)" }],
+      surfaceIntegration: "medallion",
+      cinemaGrade: { bloomColor: "rgba(255, 206, 104, 0.12)", bloomX: 0.64, bloomY: 0.28, vignetteColor: "rgba(26, 8, 2, 0.34)", gradeTint: "rgba(255, 204, 112, 0.045)", grainOpacity: 0.028 }
+    },
+    // --- 12 Real 3D Artwork Templates ---
+    "magic-bday-sculptural": {
+      filter: "brightness(0.95) contrast(1.06) saturate(0.94) sepia(0.06)",
+      ambientTint: { color: "#ffd28a", alpha: 0.16, mode: "soft-light" },
+      rimLight: [{ dir: "bottom-left", color: "rgba(255, 202, 110, 0.48)" }],
+      groundShadow: { color: "rgba(12, 10, 14, 0.58)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 208, 128, 0.10)", bloomX: 0.50, bloomY: 0.48, vignetteColor: "rgba(8, 7, 11, 0.34)", gradeTint: "rgba(255, 216, 150, 0.04)", grainOpacity: 0.028 }
+    },
+    "magic-bday-holographic": {
+      filter: "brightness(0.96) contrast(1.08) saturate(1.04) hue-rotate(-5deg)",
+      ambientTint: { color: "#7cc8ff", alpha: 0.20, mode: "soft-light" },
+      ambientTint2: { color: "#b672ff", alpha: 0.09, mode: "color" },
+      rimLight: [
+        { dir: "left", color: "rgba(92, 238, 255, 0.60)" },
+        { dir: "right", color: "rgba(255, 112, 224, 0.56)" }
+      ],
+      groundShadow: { color: "rgba(8, 6, 30, 0.58)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(125, 205, 255, 0.11)", bloomX: 0.50, bloomY: 0.44, vignetteColor: "rgba(5, 4, 24, 0.36)", gradeTint: "rgba(130, 165, 255, 0.045)", grainOpacity: 0.026 }
+    },
+    "art-bday-goldcake": {
+      filter: "brightness(0.95) contrast(1.06) saturate(0.96) sepia(0.08)",
+      ambientTint: { color: "#ffca6e", alpha: 0.18, mode: "soft-light" },
+      rimLight: [{ dir: "bottom", color: "rgba(255, 198, 92, 0.55)" }],
+      groundShadow: { color: "rgba(16, 10, 6, 0.56)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 204, 105, 0.11)", bloomX: 0.50, bloomY: 0.72, vignetteColor: "rgba(10, 6, 3, 0.34)", gradeTint: "rgba(255, 210, 130, 0.04)", grainOpacity: 0.028 }
+    },
+    "art-wedding-blackgold": {
+      filter: "brightness(0.94) contrast(1.07) saturate(0.93) sepia(0.09)",
+      ambientTint: { color: "#e8ba62", alpha: 0.17, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 224, 146, 0.48)" }],
+      groundShadow: { color: "rgba(6, 5, 4, 0.62)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(246, 205, 122, 0.10)", bloomX: 0.50, bloomY: 0.40, vignetteColor: "rgba(5, 4, 4, 0.36)", gradeTint: "rgba(240, 202, 130, 0.04)", grainOpacity: 0.028 }
+    },
+    "art-wedding-palace": {
+      filter: "brightness(1.01) contrast(1.03) saturate(0.94) sepia(0.08)",
+      ambientTint: { color: "#ffe9c6", alpha: 0.15, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 238, 198, 0.42)" }],
+      groundShadow: { color: "rgba(130, 92, 56, 0.24)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 240, 206, 0.10)", bloomX: 0.50, bloomY: 0.30, vignetteColor: "rgba(92, 56, 24, 0.18)", gradeTint: "rgba(255, 236, 200, 0.035)", grainOpacity: 0.024 }
+    },
+    "art-anniv-diamond": {
+      filter: "brightness(0.96) contrast(1.08) saturate(0.92)",
+      ambientTint: { color: "#c4e4ff", alpha: 0.17, mode: "soft-light" },
+      rimLight: [{ dir: "top", color: "rgba(210, 238, 255, 0.56)" }],
+      groundShadow: { color: "rgba(8, 12, 24, 0.58)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(205, 234, 255, 0.11)", bloomX: 0.50, bloomY: 0.38, vignetteColor: "rgba(5, 8, 20, 0.35)", gradeTint: "rgba(195, 224, 255, 0.04)", grainOpacity: 0.026 }
+    },
+    "art-anniv-roses": {
+      filter: "brightness(0.94) contrast(1.06) saturate(0.96) sepia(0.08)",
+      ambientTint: { color: "#ff9eb0", alpha: 0.17, mode: "soft-light" },
+      rimLight: [{ dir: "bottom-left", color: "rgba(255, 168, 184, 0.48)" }],
+      groundShadow: { color: "rgba(28, 4, 12, 0.60)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 160, 178, 0.10)", bloomX: 0.50, bloomY: 0.55, vignetteColor: "rgba(24, 4, 10, 0.36)", gradeTint: "rgba(255, 175, 185, 0.04)", grainOpacity: 0.028 }
+    },
+    "art-diwali-mandala": {
+      filter: "brightness(0.95) contrast(1.07) saturate(0.98) sepia(0.09)",
+      ambientTint: { color: "#ffb44c", alpha: 0.19, mode: "soft-light" },
+      rimLight: [{ dir: "bottom", color: "rgba(255, 180, 66, 0.62)" }],
+      groundShadow: { color: "rgba(14, 8, 4, 0.62)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 185, 76, 0.12)", bloomX: 0.50, bloomY: 0.72, vignetteColor: "rgba(12, 6, 3, 0.36)", gradeTint: "rgba(255, 198, 108, 0.045)", grainOpacity: 0.028 }
+    },
+    "art-pongal-harvest": {
+      filter: "brightness(1.00) contrast(1.04) saturate(0.98) sepia(0.09)",
+      ambientTint: { color: "#ffd884", alpha: 0.16, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 224, 132, 0.52)" }],
+      groundShadow: { color: "rgba(110, 62, 18, 0.24)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 222, 134, 0.11)", bloomX: 0.62, bloomY: 0.28, vignetteColor: "rgba(86, 44, 12, 0.20)", gradeTint: "rgba(255, 218, 138, 0.04)", grainOpacity: 0.025 }
+    },
+    "art-naming-dreamy": {
+      filter: "brightness(1.01) contrast(1.02) saturate(0.95)",
+      ambientTint: { color: "#e6d2ff", alpha: 0.15, mode: "soft-light" },
+      rimLight: [{ dir: "top", color: "rgba(255, 232, 248, 0.44)" }],
+      groundShadow: { color: "rgba(118, 92, 146, 0.20)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 234, 248, 0.10)", bloomX: 0.50, bloomY: 0.32, vignetteColor: "rgba(90, 66, 124, 0.16)", gradeTint: "rgba(240, 220, 255, 0.035)", grainOpacity: 0.024 }
+    },
+    "art-housewarming-lamp": {
+      filter: "brightness(0.95) contrast(1.06) saturate(0.97) sepia(0.09)",
+      ambientTint: { color: "#ffc268", alpha: 0.18, mode: "soft-light" },
+      rimLight: [{ dir: "bottom-left", color: "rgba(255, 192, 84, 0.58)" }],
+      groundShadow: { color: "rgba(18, 10, 4, 0.58)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 198, 92, 0.12)", bloomX: 0.46, bloomY: 0.72, vignetteColor: "rgba(14, 7, 3, 0.35)", gradeTint: "rgba(255, 206, 118, 0.045)", grainOpacity: 0.028 }
+    },
+    "art-newyear-2027": {
+      filter: "brightness(0.95) contrast(1.08) saturate(0.97) sepia(0.05)",
+      ambientTint: { color: "#ffd278", alpha: 0.17, mode: "soft-light" },
+      rimLight: [{ dir: "top-right", color: "rgba(255, 222, 138, 0.56)" }],
+      groundShadow: { color: "rgba(6, 8, 22, 0.62)" },
+      surfaceIntegration: "feathered",
+      cinemaGrade: { bloomColor: "rgba(255, 218, 130, 0.11)", bloomX: 0.56, bloomY: 0.34, vignetteColor: "rgba(4, 6, 18, 0.36)", gradeTint: "rgba(255, 218, 145, 0.04)", grainOpacity: 0.028 }
+    }
+  };
+
+  function getSceneLightProfile(tpl) {
+    if (tpl && tpl.id && SCENE_LIGHT_PROFILES[tpl.id]) return SCENE_LIGHT_PROFILES[tpl.id];
+    if (tpl && tpl.magicStyle === "holographic") return SCENE_LIGHT_PROFILES["magic-bday-holographic"];
+    if (tpl && tpl.artLight) return SCENE_LIGHT_PROFILES["art-wedding-palace"];
+    return SCENE_LIGHT_PROFILES["magic-bday-sculptural"];
+  }
+
+  var _cachedMicroGrainCanvas = null;
+  function getCachedMicroGrainCanvas() {
+    if (_cachedMicroGrainCanvas) return _cachedMicroGrainCanvas;
+    var c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    var gctx = c.getContext("2d");
+    var imgData = gctx.createImageData(256, 256);
+    var d = imgData.data;
+    // Deterministic fast LCG photographic film grain (mid-gray centered)
+    var s = 133791;
+    for (var i = 0; i < d.length; i += 4) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      var v = 96 + ((s >>> 24) & 63); // 96..159 centered around 128
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    gctx.putImageData(imgData, 0, 0);
+    _cachedMicroGrainCanvas = c;
+    return c;
+  }
+
+  function applySceneHarmonizedPortrait(octx, ow, oh, img, profile, opts) {
+    opts = opts || {};
+    profile = profile || getSceneLightProfile(opts.tpl);
     var iw = img.naturalWidth || img.width || 1;
     var ih = img.naturalHeight || img.height || 1;
+    var zoom = (opts.ignoreCrop ? 1 : ((state.crop && state.crop.zoom) ? state.crop.zoom : 1));
+    var panX = (opts.ignoreCrop ? 0 : ((state.crop && state.crop.x) ? state.crop.x : 0));
+    var panY = (opts.ignoreCrop ? 0 : ((state.crop && state.crop.y) ? state.crop.y : 0));
+    var headBias = typeof opts.headBias === "number" ? opts.headBias : 0.22;
+    var scale = Math.max(ow / iw, oh / ih) * zoom;
+    var dw = iw * scale, dh = ih * scale;
+    var dx = (ow - dw) / 2 + panX * ow;
+    var dy = (oh - dh) * headBias + panY * oh;
+
+    // 1. Draw portrait with scene-matched exposure, contrast & warmth filter
+    octx.save();
+    if (profile.filter) {
+      try { octx.filter = profile.filter; } catch (_) {}
+    }
+    octx.drawImage(img, dx, dy, dw, dh);
+    octx.filter = "none";
+    octx.restore();
+
+    // 2. Ambient color wash via source-atop so skin & clothes pick up exact scene lighting hue
+    if (profile.ambientTint) {
+      octx.save();
+      octx.globalCompositeOperation = "source-atop";
+      octx.globalAlpha = profile.ambientTint.alpha || 0.16;
+      octx.fillStyle = profile.ambientTint.color;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+      if (profile.ambientTint.mode && profile.ambientTint.mode !== "source-over") {
+        octx.save();
+        octx.globalCompositeOperation = profile.ambientTint.mode;
+        octx.globalAlpha = (profile.ambientTint.alpha || 0.16) * 0.75;
+        octx.fillStyle = profile.ambientTint.color;
+        octx.fillRect(0, 0, ow, oh);
+        octx.restore();
+      }
+    }
+    if (profile.ambientTint2) {
+      octx.save();
+      octx.globalCompositeOperation = profile.ambientTint2.mode || "color";
+      octx.globalAlpha = profile.ambientTint2.alpha || 0.10;
+      octx.fillStyle = profile.ambientTint2.color;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+    }
+
+    // 3. Directional edge rim-light wrapping portrait silhouette from scene's actual light source
+    if (profile.rimLight && profile.rimLight.length) {
+      for (var ri = 0; ri < profile.rimLight.length; ri++) {
+        var rm = profile.rimLight[ri];
+        var rg = null;
+        if (rm.dir === "left") {
+          rg = octx.createLinearGradient(0, oh * 0.5, ow * 0.42, oh * 0.5);
+        } else if (rm.dir === "right") {
+          rg = octx.createLinearGradient(ow, oh * 0.5, ow * 0.58, oh * 0.5);
+        } else if (rm.dir === "bottom") {
+          rg = octx.createLinearGradient(ow * 0.5, oh, ow * 0.5, oh * 0.52);
+        } else if (rm.dir === "top") {
+          rg = octx.createLinearGradient(ow * 0.5, 0, ow * 0.5, oh * 0.42);
+        } else if (rm.dir === "bottom-left") {
+          rg = octx.createLinearGradient(0, oh, ow * 0.54, oh * 0.44);
+        } else if (rm.dir === "top-right") {
+          rg = octx.createLinearGradient(ow, 0, ow * 0.44, oh * 0.56);
+        } else {
+          rg = octx.createLinearGradient(0, 0, ow * 0.5, oh * 0.5);
+        }
+        rg.addColorStop(0, rm.color);
+        rg.addColorStop(0.55, rm.color.replace(/[\d.]+\)$/, "0.14)"));
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        octx.save();
+        octx.globalCompositeOperation = "screen";
+        octx.fillStyle = rg;
+        octx.fillRect(0, 0, ow, oh);
+        octx.restore();
+      }
+    }
+
+    // 4. Physical Surface Integration (Frame drop shadow + glass sheen / Book spine crease / Glass polaroid / Medallion dome)
+    var surf = opts.surfaceIntegration || profile.surfaceIntegration;
+    if (surf === "gold-frame") {
+      // Recessed dark inner-frame drop shadow along top & left molding edges
+      octx.save();
+      var topSh = octx.createLinearGradient(0, 0, 0, oh * 0.22);
+      topSh.addColorStop(0, "rgba(4, 10, 6, 0.64)");
+      topSh.addColorStop(0.5, "rgba(4, 10, 6, 0.18)");
+      topSh.addColorStop(1, "rgba(0, 0, 0, 0)");
+      octx.fillStyle = topSh;
+      octx.fillRect(0, 0, ow, oh * 0.22);
+
+      var leftSh = octx.createLinearGradient(0, 0, ow * 0.22, 0);
+      leftSh.addColorStop(0, "rgba(4, 10, 6, 0.58)");
+      leftSh.addColorStop(0.5, "rgba(4, 10, 6, 0.16)");
+      leftSh.addColorStop(1, "rgba(0, 0, 0, 0)");
+      octx.fillStyle = leftSh;
+      octx.fillRect(0, 0, ow * 0.22, oh);
+
+      // Subtle diagonal glossy glass reflection streak seated behind the frame glass
+      var glG = octx.createLinearGradient(0, 0, ow, oh);
+      glG.addColorStop(0, "rgba(255, 250, 232, 0)");
+      glG.addColorStop(0.26, "rgba(255, 250, 232, 0.02)");
+      glG.addColorStop(0.36, "rgba(255, 252, 238, 0.19)");
+      glG.addColorStop(0.43, "rgba(255, 250, 232, 0.03)");
+      glG.addColorStop(0.68, "rgba(255, 252, 238, 0.09)");
+      glG.addColorStop(0.75, "rgba(255, 250, 232, 0)");
+      glG.addColorStop(1, "rgba(255, 250, 232, 0)");
+      octx.globalCompositeOperation = "screen";
+      octx.fillStyle = glG;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+    } else if (surf === "popup-book") {
+      // Warm ivory card-stock paper warmth + realistic book-spine crease shadow along right gutter edge!
+      octx.save();
+      octx.globalCompositeOperation = "multiply";
+      octx.fillStyle = "rgba(246, 236, 218, 0.18)";
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+
+      octx.save();
+      var gutter = octx.createLinearGradient(ow * 0.72, 0, ow, 0);
+      gutter.addColorStop(0, "rgba(38, 16, 12, 0)");
+      gutter.addColorStop(0.55, "rgba(38, 16, 12, 0.14)");
+      gutter.addColorStop(0.84, "rgba(30, 10, 8, 0.36)");
+      gutter.addColorStop(1, "rgba(22, 6, 6, 0.62)");
+      octx.fillStyle = gutter;
+      octx.fillRect(ow * 0.70, 0, ow * 0.30, oh);
+      octx.restore();
+    } else if (surf === "tilted-glass") {
+      // Diagonal iridescent crystal glass reflection sheen across frosted polaroid window
+      octx.save();
+      octx.globalCompositeOperation = "screen";
+      var tg = octx.createLinearGradient(0, 0, ow, oh);
+      tg.addColorStop(0, "rgba(185, 244, 255, 0.20)");
+      tg.addColorStop(0.24, "rgba(255, 255, 255, 0.04)");
+      tg.addColorStop(0.46, "rgba(255, 255, 255, 0.20)");
+      tg.addColorStop(0.54, "rgba(255, 165, 238, 0.09)");
+      tg.addColorStop(0.70, "rgba(255, 255, 255, 0)");
+      tg.addColorStop(1, "rgba(255, 150, 235, 0.10)");
+      octx.fillStyle = tg;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+    } else if (surf === "medallion") {
+      // Curved dome specular highlight + warm recessed inner bezel
+      octx.save();
+      octx.globalCompositeOperation = "screen";
+      var dome = octx.createLinearGradient(ow * 0.1, 0, ow * 0.85, oh * 0.75);
+      dome.addColorStop(0, "rgba(255, 246, 210, 0.20)");
+      dome.addColorStop(0.32, "rgba(255, 246, 210, 0.04)");
+      dome.addColorStop(0.55, "rgba(255, 246, 210, 0)");
+      dome.addColorStop(1, "rgba(255, 220, 140, 0)");
+      octx.fillStyle = dome;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+    }
+
+    // 5. Optional generous multi-pass feathered edges + ambient shoulder shadow grounding
+    if (opts.feathered) {
+      if (profile.groundShadow && profile.groundShadow.color) {
+        octx.save();
+        octx.globalCompositeOperation = "source-atop";
+        var shG = octx.createLinearGradient(0, oh * 0.56, 0, oh);
+        shG.addColorStop(0, "rgba(0,0,0,0)");
+        shG.addColorStop(0.58, profile.groundShadow.color.replace(/[\d.]+\)$/, "0.26)"));
+        shG.addColorStop(1, profile.groundShadow.color);
+        octx.fillStyle = shG;
+        octx.fillRect(0, oh * 0.56, ow, oh * 0.44);
+        octx.restore();
+      }
+      // Pass 1: True elliptical radial feathered alpha mask
+      octx.save();
+      octx.globalCompositeOperation = "destination-in";
+      octx.translate(ow * 0.5, oh * 0.44);
+      octx.scale(ow * 0.50, oh * 0.50);
+      var radG = octx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      radG.addColorStop(0, "rgba(0,0,0,1)");
+      radG.addColorStop(0.48, "rgba(0,0,0,1)");
+      radG.addColorStop(0.72, "rgba(0,0,0,0.68)");
+      radG.addColorStop(0.88, "rgba(0,0,0,0.16)");
+      radG.addColorStop(0.96, "rgba(0,0,0,0)");
+      radG.addColorStop(1, "rgba(0,0,0,0)");
+      octx.fillStyle = radG;
+      octx.fillRect(-1.2, -1.2, 2.4, 2.4);
+      octx.restore();
+
+      // Pass 2: Extra smooth bottom linear fade so shoulders ALWAYS melt invisibly into scene
+      octx.save();
+      octx.globalCompositeOperation = "destination-in";
+      var bgFade = octx.createLinearGradient(0, 0, 0, oh);
+      bgFade.addColorStop(0, "rgba(0,0,0,1)");
+      bgFade.addColorStop(0.54, "rgba(0,0,0,1)");
+      bgFade.addColorStop(0.74, "rgba(0,0,0,0.50)");
+      bgFade.addColorStop(0.89, "rgba(0,0,0,0.11)");
+      bgFade.addColorStop(0.97, "rgba(0,0,0,0)");
+      bgFade.addColorStop(1, "rgba(0,0,0,0)");
+      octx.fillStyle = bgFade;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
+    }
+  }
+
+  function applyUnifiedCinemaGrade(ctx, x, y, w, h, tpl) {
+    var profile = getSceneLightProfile(tpl);
+    var cg = profile && profile.cinemaGrade;
+    if (!cg) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // 1. Subtle scene-matched atmospheric light bloom across background + photo + text together
+    if (cg.bloomColor) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      var bx = x + w * (typeof cg.bloomX === "number" ? cg.bloomX : 0.5);
+      var by = y + h * (typeof cg.bloomY === "number" ? cg.bloomY : 0.45);
+      var br = Math.max(w, h) * 0.62;
+      var bg = ctx.createRadialGradient(bx, by, br * 0.04, bx, by, br);
+      bg.addColorStop(0, cg.bloomColor);
+      bg.addColorStop(0.55, cg.bloomColor.replace(/[\d.]+\)$/, "0.035)"));
+      bg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    // 2. Unified edge vignette so entire card shares ONE black level & highlight mood
+    if (cg.vignetteColor) {
+      ctx.save();
+      var vig = ctx.createRadialGradient(x + w * 0.5, y + h * 0.46, Math.min(w, h) * 0.28, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(0.68, "rgba(0,0,0,0)");
+      vig.addColorStop(1, cg.vignetteColor);
+      ctx.fillStyle = vig;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    // 3. Subtle cohesive color-grade tint welding all layers into one unified photograph
+    if (cg.gradeTint) {
+      ctx.save();
+      ctx.globalCompositeOperation = "soft-light";
+      ctx.fillStyle = cg.gradeTint;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    }
+
+    // 4. Cached offscreen photographic micro-grain (60fps instant) across full canvas
+    var grainOp = typeof cg.grainOpacity === "number" ? cg.grainOpacity : 0.028;
+    if (grainOp > 0) {
+      var grainCanvas = getCachedMicroGrainCanvas();
+      var pat = ctx.createPattern(grainCanvas, "repeat");
+      if (pat) {
+        ctx.save();
+        ctx.globalCompositeOperation = "overlay";
+        ctx.globalAlpha = grainOp;
+        ctx.fillStyle = pat;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawFeatheredPortrait(ctx, img, cx, cy, pw, ph, glowColor, isWide, tpl) {
+    if (!img) return;
     var ow = Math.max(64, Math.round(pw));
     var oh = Math.max(64, Math.round(ph));
     var off = document.createElement("canvas");
@@ -6230,45 +6683,13 @@
       ctx.restore();
     }
 
-    // Draw portrait cropped cleanly to head/shoulders with user zoom/pan
-    var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
-    var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
-    var panY = (state.crop && state.crop.y) ? state.crop.y : 0;
-    var scale = Math.max(ow / iw, oh / ih) * zoom;
-    var dw = iw * scale, dh = ih * scale;
-    var dx = (ow - dw) / 2 + panX * ow;
-    var dy = (oh - dh) * 0.24 + panY * oh;
-    octx.drawImage(img, dx, dy, dw, dh);
-
-    // Pass 1: True elliptical radial feathered alpha mask (0-50% solid -> 94% fully transparent)
-    octx.save();
-    octx.globalCompositeOperation = "destination-in";
-    octx.translate(ow * 0.5, oh * 0.45);
-    octx.scale(ow * 0.50, oh * 0.50);
-    var rg = octx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    rg.addColorStop(0, "rgba(0,0,0,1)");
-    rg.addColorStop(0.50, "rgba(0,0,0,1)");
-    rg.addColorStop(0.74, "rgba(0,0,0,0.68)");
-    rg.addColorStop(0.90, "rgba(0,0,0,0.16)");
-    rg.addColorStop(0.97, "rgba(0,0,0,0)");
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    octx.fillStyle = rg;
-    octx.fillRect(-1.2, -1.2, 2.4, 2.4);
-    octx.restore();
-
-    // Pass 2: Extra smooth bottom linear fade (58% solid -> 96% fully transparent) so shoulders ALWAYS melt invisibly
-    octx.save();
-    octx.globalCompositeOperation = "destination-in";
-    var bgFade = octx.createLinearGradient(0, 0, 0, oh);
-    bgFade.addColorStop(0, "rgba(0,0,0,1)");
-    bgFade.addColorStop(0.56, "rgba(0,0,0,1)");
-    bgFade.addColorStop(0.76, "rgba(0,0,0,0.52)");
-    bgFade.addColorStop(0.90, "rgba(0,0,0,0.12)");
-    bgFade.addColorStop(0.97, "rgba(0,0,0,0)");
-    bgFade.addColorStop(1, "rgba(0,0,0,0)");
-    octx.fillStyle = bgFade;
-    octx.fillRect(0, 0, ow, oh);
-    octx.restore();
+    var profile = getSceneLightProfile(tpl || currentTpl());
+    applySceneHarmonizedPortrait(octx, ow, oh, img, profile, {
+      headBias: 0.24,
+      feathered: true,
+      surfaceIntegration: "feathered",
+      tpl: tpl || currentTpl()
+    });
 
     ctx.save();
     ctx.drawImage(off, cx - pw / 2, cy - ph / 2, pw, ph);
@@ -6442,19 +6863,19 @@
         var pCy = wide ? y + h * 0.48 : y + h * pz.cy;
         var pW = wide ? w * 0.42 : w * pz.w;
         var pH = wide ? h * 0.74 : h * pz.h;
-        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, pz.glow || "rgba(255, 206, 112, 0.34)", wide);
+        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, pz.glow || "rgba(255, 206, 112, 0.34)", wide, tpl);
       } else if (isHolo) {
         var hpCx = wide ? x + w * 0.76 : x + w * 0.50;
         var hpCy = wide ? y + h * 0.48 : y + h * 0.245;
         var hpW = wide ? w * 0.42 : w * 0.58;
         var hpH = wide ? h * 0.74 : h * 0.37;
-        drawFeatheredPortrait(ctx, photoImg, hpCx, hpCy, hpW, hpH, "rgba(125, 232, 255, 0.38)", wide);
+        drawFeatheredPortrait(ctx, photoImg, hpCx, hpCy, hpW, hpH, "rgba(125, 232, 255, 0.38)", wide, tpl);
       } else {
         var spCx = wide ? x + w * 0.77 : x + w * 0.67;
         var spCy = wide ? y + h * 0.46 : y + h * 0.255;
         var spW = wide ? w * 0.44 : w * 0.60;
         var spH = wide ? h * 0.78 : h * 0.42;
-        drawFeatheredPortrait(ctx, photoImg, spCx, spCy, spW, spH, "rgba(255, 206, 112, 0.34)", wide);
+        drawFeatheredPortrait(ctx, photoImg, spCx, spCy, spW, spH, "rgba(255, 206, 112, 0.34)", wide, tpl);
       }
     }
 
@@ -6683,11 +7104,30 @@
       ctx.fill();
     }
     ctx.restore();
+    // 6. Unified Full-Card Cinematic Finishing Pass (welds background + photo + text into one photograph)
+    applyUnifiedCinemaGrade(ctx, x, y, w, h, tpl);
     ctx.restore();
   }
 
   /* ===== Dedicated True 3D Sculpted Studio Models Renderer (6 Distinct Architectures, ZERO Hard Cuts, ZERO Face Dots, ZERO Clutter) ===== */
-  function drawTrue3DCoverImage(ctx, img, rx, ry, rw, rh, headBias) {
+  function drawTrue3DCoverImage(ctx, img, rx, ry, rw, rh, headBias, tpl, surfaceIntegration) {
+    if (!img) return;
+    if (tpl) {
+      var ow = Math.max(64, Math.round(rw));
+      var oh = Math.max(64, Math.round(rh));
+      var off = document.createElement("canvas");
+      off.width = ow; off.height = oh;
+      var octx = off.getContext("2d");
+      var profile = getSceneLightProfile(tpl);
+      applySceneHarmonizedPortrait(octx, ow, oh, img, profile, {
+        headBias: typeof headBias === "number" ? headBias : 0.22,
+        feathered: false,
+        surfaceIntegration: surfaceIntegration || profile.surfaceIntegration,
+        tpl: tpl
+      });
+      ctx.drawImage(off, rx, ry, rw, rh);
+      return;
+    }
     var iw = img.naturalWidth || img.width || 1;
     var ih = img.naturalHeight || img.height || 1;
     var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
@@ -6722,25 +7162,67 @@
       ctx.rotate(opts.angle);
       cx = 0; cy = 0;
     }
-    if (opts.lightPaper) {
-      // Embossed antique bronze-gold foil on ivory paper
-      ctx.shadowColor = "rgba(80, 44, 8, 0.28)";
-      ctx.shadowBlur = Math.max(2, fSize * 0.14);
-      ctx.shadowOffsetX = 1;
-      ctx.shadowOffsetY = Math.max(1.5, fSize * 0.06);
-      var lg = ctx.createLinearGradient(cx, cy - fSize * 0.5, cx, cy + fSize * 0.5);
-      lg.addColorStop(0, "#b87c22");
-      lg.addColorStop(0.45, "#7d4b0e");
-      lg.addColorStop(0.85, "#a66c1a");
-      lg.addColorStop(1, "#5c3306");
+    var tw = ctx.measureText(text).width;
+    var surface = opts.surface || (opts.lightPaper ? "ivory-letterpress" : "metallic");
+
+    // Ambient glow behind metallic Name for Diwali diya & Pongal golden-hour surfaces
+    if (surface === "diya-glow" || surface === "gold-hour") {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      var haloW = Math.max(tw * 0.72, fSize * 2.8);
+      var haloG = ctx.createRadialGradient(cx, cy, fSize * 0.1, cx, cy, haloW);
+      haloG.addColorStop(0, surface === "diya-glow" ? "rgba(255, 178, 62, 0.34)" : "rgba(255, 204, 96, 0.30)");
+      haloG.addColorStop(0.55, "rgba(255, 172, 54, 0.10)");
+      haloG.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = haloG;
+      ctx.fillRect(cx - haloW, cy - fSize * 1.4, haloW * 2, fSize * 2.8);
+      ctx.restore();
+    }
+
+    if (opts.lightPaper || surface === "ivory-letterpress") {
+      // Warm gold-foil deboss / letterpress micro-shadow matching luxury ivory paper stock & page angle
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 250, 236, 0.78)";
+      ctx.fillText(text, cx + Math.max(1, fSize * 0.028), cy + Math.max(1.2, fSize * 0.036));
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = "rgba(62, 32, 6, 0.42)";
+      ctx.fillText(text, cx - Math.max(0.6, fSize * 0.016), cy - Math.max(0.8, fSize * 0.02));
+      ctx.restore();
+
+      ctx.shadowColor = "rgba(74, 40, 8, 0.30)";
+      ctx.shadowBlur = Math.max(2, fSize * 0.12);
+      ctx.shadowOffsetX = 0.8;
+      ctx.shadowOffsetY = Math.max(1.5, fSize * 0.05);
+      var lg = ctx.createLinearGradient(cx - tw * 0.35, cy - fSize * 0.5, cx + tw * 0.35, cy + fSize * 0.5);
+      lg.addColorStop(0, "#c88d2c");
+      lg.addColorStop(0.32, "#8b5412");
+      lg.addColorStop(0.62, "#b87c22");
+      lg.addColorStop(0.85, "#6e3e08");
+      lg.addColorStop(1, "#9c6418");
       ctx.fillStyle = lg;
       ctx.fillText(text, cx, cy);
     } else {
+      // Subtle soft reflected gold mirror-sheen directly beneath Name on matte obsidian plinth (Diorama)
+      if (surface === "obsidian-plinth") {
+        ctx.save();
+        ctx.translate(cx, cy + fSize * 0.88);
+        ctx.scale(1, -0.52);
+        var refG = ctx.createLinearGradient(0, -fSize * 0.5, 0, fSize * 0.5);
+        refG.addColorStop(0, "rgba(255, 224, 138, 0.28)");
+        refG.addColorStop(0.45, "rgba(232, 180, 74, 0.10)");
+        refG.addColorStop(1, "rgba(232, 180, 74, 0)");
+        ctx.fillStyle = refG;
+        ctx.fillText(text, 0, 0);
+        ctx.restore();
+      }
+
       // Deep 3D extruded metallic gold on dark studio surface
       ctx.save();
-      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-      ctx.shadowBlur = fSize * 0.35;
-      ctx.shadowOffsetY = fSize * 0.14;
+      ctx.shadowColor = surface === "emerald-velvet" ? "rgba(1, 10, 6, 0.92)" : "rgba(0, 0, 0, 0.88)";
+      ctx.shadowBlur = fSize * (surface === "emerald-velvet" ? 0.42 : 0.35);
+      ctx.shadowOffsetY = fSize * (surface === "emerald-velvet" ? 0.17 : 0.14);
       ctx.fillStyle = "#3a2104";
       ctx.fillText(text, cx, cy + fSize * 0.06);
       ctx.restore();
@@ -6756,6 +7238,21 @@
       gg.addColorStop(1, "#b87a1c");
       ctx.fillStyle = gg;
       ctx.fillText(text, cx, cy);
+
+      // Subtle diagonal embossed foil specular sheen on emerald velvet & gold-hour
+      if (surface === "emerald-velvet" || surface === "gold-hour" || surface === "diya-glow") {
+        ctx.save();
+        var spG = ctx.createLinearGradient(cx - tw * 0.5, cy - fSize * 0.5, cx + tw * 0.5, cy + fSize * 0.5);
+        spG.addColorStop(0, "rgba(255,255,255,0)");
+        spG.addColorStop(0.38, "rgba(255,255,255,0)");
+        spG.addColorStop(0.50, "rgba(255,252,230,0.42)");
+        spG.addColorStop(0.62, "rgba(255,255,255,0)");
+        spG.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = spG;
+        ctx.fillText(text, cx, cy);
+        ctx.restore();
+      }
+
       ctx.strokeStyle = "rgba(255, 248, 214, 0.45)";
       ctx.lineWidth = Math.max(0.7, fSize * 0.02);
       ctx.strokeText(text, cx, cy);
@@ -6792,19 +7289,19 @@
     var customWish = Object.prototype.hasOwnProperty.call(state.messages, kMsg) ? String(state.messages[kMsg] || "").trim() : "";
     var sc = (state.text && state.text.scale) ? state.text.scale : 1;
 
-    // 2. Model-Specific Photo Architecture + Clean Refined Name Placement
+    // 2. Model-Specific Photo Architecture + Scene Lighting Harmony + Surface-Matched Name Placement
     if (layout === "diorama-corner") {
-      // MODEL 1: Upper-Right Seamless Blended Portrait on clean charcoal backdrop (NO hard lines, NO particles on face!)
+      // MODEL 1: Upper-Right Seamless Harmonized Portrait on charcoal backdrop + warm amber bottom-left rim
       if (photoImg) {
         var pCx = wide ? x + w * 0.78 : x + w * 0.73;
         var pCy = wide ? y + h * 0.42 : y + h * 0.225;
         var pW = wide ? w * 0.36 : w * 0.50;
         var pH = wide ? h * 0.68 : h * 0.39;
-        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, "rgba(255, 214, 130, 0.18)", wide);
+        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, "rgba(255, 214, 130, 0.16)", wide, tpl);
       }
-      // Refined metallic 3D gold Name on clean bottom obsidian foreground plinth (ZERO overlap with gift box/flower/hearts!)
+      // Refined metallic 3D gold Name with soft obsidian-plinth mirror reflection beneath it
       if (toName) {
-        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.915 : 0.935), u * 6.8 * sc, { maxW: w * 0.82 });
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.912 : 0.930), u * 6.8 * sc, { maxW: w * 0.82, surface: "obsidian-plinth" });
       }
       if (customWish) {
         ctx.save();
@@ -6816,7 +7313,7 @@
         ctx.restore();
       }
     } else if (layout === "chrome-tilted-glass") {
-      // MODEL 2: Sleek Tilted Frosted-Glass Polaroid/Crystal Frame (-7 deg) in upper dark bokeh + Tilted Holographic Chrome 3D Name!
+      // MODEL 2: Sleek Tilted Frosted-Glass Polaroid (-7 deg) with cool neon cyan-violet portrait lighting + Tilted Holographic Chrome 3D Name!
       var angle = -7 * Math.PI / 180;
       var cardCx = wide ? x + w * 0.26 : x + w * 0.42;
       var cardCy = wide ? y + h * 0.46 : y + h * 0.215;
@@ -6851,7 +7348,7 @@
       ctx.roundRect(-frameW / 2, -frameH / 2, frameW, frameH, rad);
       ctx.fill();
 
-      // Inner photo window
+      // Inner photo window with cool cyan-violet studio harmony, dual neon rim-light & glass sheen
       var ix = -frameW / 2 + pad;
       var iy = -frameH / 2 + pad;
       var iwBox = frameW - pad * 2;
@@ -6861,14 +7358,7 @@
         ctx.beginPath();
         ctx.roundRect(ix, iy, iwBox, ihBox, Math.max(4, rad * 0.55));
         ctx.clip();
-        drawTrue3DCoverImage(ctx, photoImg, ix, iy, iwBox, ihBox, 0.20);
-        // Subtle diagonal crystal glass sheen across top-left corner of photo
-        var shG = ctx.createLinearGradient(ix, iy, ix + iwBox * 0.65, iy + ihBox * 0.55);
-        shG.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-        shG.addColorStop(0.45, "rgba(255, 255, 255, 0.04)");
-        shG.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = shG;
-        ctx.fillRect(ix, iy, iwBox, ihBox);
+        drawTrue3DCoverImage(ctx, photoImg, ix, iy, iwBox, ihBox, 0.20, tpl, "tilted-glass");
         ctx.restore();
       }
 
@@ -6884,7 +7374,7 @@
       ctx.roundRect(-frameW / 2, -frameH / 2, frameW, frameH, rad);
       ctx.stroke();
 
-      // Dynamic Name in matching TILTED HOLOGRAPHIC CHROME 3D LETTERING on the glass caption!
+      // Dynamic Name in matching TILTED HOLOGRAPHIC CHROME 3D LETTERING + cyan/pink specular edge highlight
       if (toName) {
         var nf = Math.round(u * (isLatinText(toName) ? 5.6 : 4.8) * sc);
         var nFam = isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif';
@@ -6893,7 +7383,20 @@
           nf = Math.round(nf * 0.92);
           ctx.font = (isLatinText(toName) ? "italic 800 " : "800 ") + nf + "px " + nFam;
         }
-        drawHolographicChrome3DText(ctx, toName, 0, frameH / 2 - capH * 0.52 - nf * 0.52, nf, { font: ctx.font });
+        var nameTopY = frameH / 2 - capH * 0.52 - nf * 0.52;
+        // Subtle neon cyan/pink chromatic rim halo behind chrome text on glass caption
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.shadowColor = "rgba(96, 238, 255, 0.65)";
+        ctx.shadowBlur = nf * 0.28;
+        ctx.fillStyle = "rgba(120, 236, 255, 0.35)";
+        ctx.fillText(toName, -1.5, nameTopY);
+        ctx.shadowColor = "rgba(255, 118, 228, 0.60)";
+        ctx.fillStyle = "rgba(255, 130, 232, 0.32)";
+        ctx.fillText(toName, 1.8, nameTopY + 1);
+        ctx.restore();
+        drawHolographicChrome3DText(ctx, toName, 0, nameTopY, nf, { font: ctx.font });
       }
       ctx.restore();
 
@@ -6907,9 +7410,8 @@
         ctx.restore();
       }
     } else if (layout === "wedding-gold-frame") {
-      // MODEL 3: Couple Photo Clipped STRICTLY Inside the Tilted 3D Baroque Gold Frame!
+      // MODEL 3: Couple Photo Harmonized & Physically Seated Behind Glass Inside Tilted 3D Baroque Gold Frame!
       if (photoImg) {
-        // Exact measured inner velvet corners of model-wedding-3d-frame.jpg (normalized)
         var qTL = [x + w * 0.242, y + h * 0.134];
         var qTR = [x + w * 0.543, y + h * 0.106];
         var qBR = [x + w * 0.621, y + h * 0.338];
@@ -6932,21 +7434,21 @@
         ctx.save();
         ctx.translate(fCx, fCy);
         ctx.rotate(fAng);
-        drawTrue3DCoverImage(ctx, photoImg, -fW * 0.54, -fH * 0.54, fW * 1.08, fH * 1.08, 0.22);
+        drawTrue3DCoverImage(ctx, photoImg, -fW * 0.54, -fH * 0.54, fW * 1.08, fH * 1.08, 0.22, tpl, "gold-frame");
         ctx.restore();
 
-        // Subtle warm antique inner vignette/recessed shadow inside the baroque gold frame
+        // Warm antique inner vignette/recessed shadow inside the baroque gold frame
         var inSh = ctx.createRadialGradient(fCx, fCy, Math.min(fW, fH) * 0.30, fCx, fCy, Math.max(fW, fH) * 0.62);
         inSh.addColorStop(0, "rgba(0,0,0,0)");
         inSh.addColorStop(0.75, "rgba(8, 12, 8, 0.14)");
-        inSh.addColorStop(1, "rgba(4, 10, 6, 0.56)");
+        inSh.addColorStop(1, "rgba(4, 10, 6, 0.54)");
         ctx.fillStyle = inSh;
         ctx.fillRect(x + w * 0.20, y + h * 0.08, w * 0.46, h * 0.32);
         ctx.restore();
       }
-      // Couple Name & Event Date cleanly on open dark emerald velvet below "Wedding Invitation"
+      // Couple Name with embossed gold foil sheen + velvet ambient drop shadow
       if (toName) {
-        drawTrue3DGoldName(ctx, toName, x + w * 0.52, y + h * 0.775, u * 7.0 * sc, { maxW: w * 0.84, italic: isLatinText(toName) });
+        drawTrue3DGoldName(ctx, toName, x + w * 0.52, y + h * 0.775, u * 7.0 * sc, { maxW: w * 0.84, italic: isLatinText(toName), surface: "emerald-velvet" });
       }
       var dateLine = [state.when, state.place].filter(Boolean).join("  ·  ").trim() || customWish;
       if (dateLine) {
@@ -6959,9 +7461,8 @@
         ctx.restore();
       }
     } else if (layout === "anniv-book-left") {
-      // MODEL 4: Couple Photo Physically Mounted Inside Left Open Luxury Card Page!
+      // MODEL 4: Couple Photo Printed on Luxury Ivory Card Stock Inside Left Open Page + Book-Spine Crease Shadow!
       if (photoImg) {
-        // Exact measured left page velvet window corners of model-anniv-popup-book.jpg
         var aTL = [x + w * 0.174, y + h * 0.372];
         var aTR = [x + w * 0.414, y + h * 0.398];
         var aBR = [x + w * 0.455, y + h * 0.656];
@@ -6985,24 +7486,25 @@
         var ux = (aTR[0] - aTL[0]) / bW, uy = (aTR[1] - aTL[1]) / bW;
         var vx = (aBL[0] - aTL[0]) / bH, vy = (aBL[1] - aTL[1]) / bH;
         ctx.transform(ux, uy, vx, vy, aTL[0], aTL[1]);
-        drawTrue3DCoverImage(ctx, photoImg, -bW * 0.04, -bH * 0.04, bW * 1.08, bH * 1.08, 0.20);
+        drawTrue3DCoverImage(ctx, photoImg, -bW * 0.04, -bH * 0.04, bW * 1.08, bH * 1.08, 0.20, tpl, "popup-book");
         ctx.restore();
 
         // Warm recessed paper shadow around inner window edges
         var bSh = ctx.createRadialGradient(bCx, bCy, Math.min(bW, bH) * 0.28, bCx, bCy, Math.max(bW, bH) * 0.65);
         bSh.addColorStop(0, "rgba(0,0,0,0)");
-        bSh.addColorStop(0.75, "rgba(35, 10, 14, 0.16)");
-        bSh.addColorStop(1, "rgba(30, 8, 12, 0.52)");
+        bSh.addColorStop(0.75, "rgba(35, 10, 14, 0.14)");
+        bSh.addColorStop(1, "rgba(30, 8, 12, 0.46)");
         ctx.fillStyle = bSh;
         ctx.fillRect(x + w * 0.14, y + h * 0.34, w * 0.36, h * 0.36);
         ctx.restore();
       }
-      // Embossed bronze-gold couple Name on the clean right ivory page beneath the gold filigree!
+      // Warm gold-foil deboss / letterpress couple Name on right ivory page matching page angle
       if (toName) {
         drawTrue3DGoldName(ctx, toName, x + w * 0.715, y + h * 0.675, u * 5.2 * sc, {
           maxW: w * 0.38,
           angle: -3.5 * Math.PI / 180,
           lightPaper: true,
+          surface: "ivory-letterpress",
           italic: isLatinText(toName)
         });
       }
@@ -7016,17 +7518,17 @@
         ctx.restore();
       }
     } else if (layout === "diwali-magazine-cutout") {
-      // MODEL 5: Bold Centered Magazine Cutout Portrait in Royal Indigo Archway + Warm Golden Rim Glow!
+      // MODEL 5: Centered Magazine Cutout Portrait in Royal Indigo Archway + Warm Diya Uplight Rim!
       if (photoImg) {
         var dCx = wide ? x + w * 0.74 : x + w * 0.50;
         var dCy = wide ? y + h * 0.45 : y + h * 0.38;
         var dW = wide ? w * 0.40 : w * 0.60;
         var dH = wide ? h * 0.74 : h * 0.45;
-        drawFeatheredPortrait(ctx, photoImg, dCx, dCy, dW, dH, "rgba(255, 198, 92, 0.32)", wide);
+        drawFeatheredPortrait(ctx, photoImg, dCx, dCy, dW, dH, "rgba(255, 198, 92, 0.30)", wide, tpl);
       }
-      // Crisp metallic 3D gold Name in the clean dark bottom strip below the diyas/marigolds
+      // Crisp metallic 3D gold Name with warm diya ambient glow
       if (toName) {
-        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * 0.955, u * 5.6 * sc, { maxW: w * 0.84 });
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * 0.955, u * 5.6 * sc, { maxW: w * 0.84, surface: "diya-glow" });
       }
       if (customWish) {
         ctx.save();
@@ -7038,7 +7540,7 @@
         ctx.restore();
       }
     } else if (layout === "pongal-medallion-left") {
-      // MODEL 6: Crisp Upper-Left Circular 3D Gold-Beveled Medallion Cameo!
+      // MODEL 6: Upper-Left Circular 3D Gold-Beveled Medallion Cameo + Golden Sunrise Rim!
       var mCx = wide ? x + w * 0.25 : x + w * 0.34;
       var mCy = wide ? y + h * 0.44 : y + h * 0.345;
       var mR = wide ? Math.min(w, h) * 0.26 : w * 0.195;
@@ -7065,13 +7567,13 @@
       ctx.fill();
       ctx.restore();
 
-      // Circular clipped portrait
+      // Circular clipped harmonized portrait
       if (photoImg) {
         ctx.save();
         ctx.beginPath();
         ctx.arc(mCx, mCy, mR, 0, Math.PI * 2);
         ctx.clip();
-        drawTrue3DCoverImage(ctx, photoImg, mCx - mR, mCy - mR, mR * 2, mR * 2, 0.20);
+        drawTrue3DCoverImage(ctx, photoImg, mCx - mR, mCy - mR, mR * 2, mR * 2, 0.20, tpl, "medallion");
         // Subtle inner bezel shadow
         var mi = ctx.createRadialGradient(mCx, mCy, mR * 0.72, mCx, mCy, mR);
         mi.addColorStop(0, "rgba(0,0,0,0)");
@@ -7102,9 +7604,9 @@
       ctx.stroke();
       ctx.restore();
 
-      // Rich metallic 3D gold family Name on carved teakwood apron at bottom
+      // Rich metallic 3D gold family Name with golden-hour ambient glow
       if (toName) {
-        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.87 : 0.905), u * 6.4 * sc, { maxW: w * 0.84 });
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.87 : 0.905), u * 6.4 * sc, { maxW: w * 0.84, surface: "gold-hour" });
       }
       if (customWish) {
         ctx.save();
@@ -7117,6 +7619,8 @@
       }
     }
 
+    // 3. Unified Full-Card Cinematic Finishing Pass (welds background + harmonized portrait + surface-matched Name into ONE photograph!)
+    applyUnifiedCinemaGrade(ctx, x, y, w, h, tpl);
     ctx.restore();
   }
 
@@ -9577,14 +10081,25 @@
     if ($("tilt-flip-front-bg")) $("tilt-flip-front-bg").src = bgUrl;
 
     var photoUrl = state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+    var tiltProfile = getSceneLightProfile(tpl);
+    var tiltFilter = (tiltProfile && tiltProfile.filter) || "";
+    var tiltRimGlow = (tiltProfile && tiltProfile.rimLight && tiltProfile.rimLight[0]) ? tiltProfile.rimLight[0].color : "rgba(255, 206, 112, 0.35)";
     var pImg = $("tilt-photo-img");
     if (pImg) {
-      if (photoUrl) { pImg.src = photoUrl; pImg.hidden = false; }
-      else { pImg.removeAttribute("src"); pImg.hidden = true; }
+      if (photoUrl) {
+        pImg.src = photoUrl;
+        pImg.hidden = false;
+        pImg.style.filter = (tiltFilter ? tiltFilter + " " : "") + "drop-shadow(0 0 18px " + tiltRimGlow + ")";
+      } else {
+        pImg.removeAttribute("src");
+        pImg.hidden = true;
+        pImg.style.filter = "";
+      }
     }
     var bpImg = $("tilt-back-photo");
     if (bpImg) {
       bpImg.src = photoUrl || bgUrl;
+      bpImg.style.filter = tiltFilter;
     }
 
     var titleTxt = (occ && occ.title) || "Happy Birthday";
@@ -9708,27 +10223,18 @@
     });
   }
 
-  function buildFeatheredPortraitCanvas(img, boxW, boxH) {
+  function buildFeatheredPortraitCanvas(img, boxW, boxH, tpl) {
     var c = document.createElement("canvas");
     c.width = boxW; c.height = boxH;
     var ctx = c.getContext("2d");
-    var iw = img.naturalWidth || img.width || 1;
-    var ih = img.naturalHeight || img.height || 1;
-    var scale = Math.max(boxW / iw, boxH / ih);
-    var dw = iw * scale, dh = ih * scale;
-    var dx = (boxW - dw) / 2;
-    var dy = (boxH - dh) * 0.18;
-    ctx.drawImage(img, dx, dy, dw, dh);
-    // Soft radial + bottom feather so portrait blends cleanly with zero hard cut line
-    ctx.globalCompositeOperation = "destination-in";
-    var rg = ctx.createRadialGradient(boxW * 0.5, boxH * 0.40, boxW * 0.18, boxW * 0.5, boxH * 0.46, boxW * 0.54);
-    rg.addColorStop(0, "rgba(0,0,0,1)");
-    rg.addColorStop(0.68, "rgba(0,0,0,0.96)");
-    rg.addColorStop(0.88, "rgba(0,0,0,0.45)");
-    rg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = rg;
-    ctx.fillRect(0, 0, boxW, boxH);
-    ctx.globalCompositeOperation = "source-over";
+    var profile = getSceneLightProfile(tpl || currentTpl());
+    applySceneHarmonizedPortrait(ctx, boxW, boxH, img, profile, {
+      headBias: 0.18,
+      ignoreCrop: true,
+      feathered: true,
+      surfaceIntegration: "feathered",
+      tpl: tpl || currentTpl()
+    });
     return c;
   }
 
@@ -9769,7 +10275,7 @@
           return reject(new Error("Canvas video capture not supported"));
         }
         var ctx = canvas.getContext("2d");
-        var featheredPhoto = photoImg ? buildFeatheredPortraitCanvas(photoImg, 470, 540) : null;
+        var featheredPhoto = photoImg ? buildFeatheredPortraitCanvas(photoImg, 470, 540, tpl) : null;
 
         function roundRectPath(c2, x, y, w, h, r) {
           c2.beginPath();
@@ -10047,6 +10553,9 @@
             ctx.arc(sx, sy, sr, 0, Math.PI * 2);
             ctx.fill();
           }
+
+          // Unified scene cinema grade + subtle micro-grain for Tilt Video cohesion
+          applyUnifiedCinemaGrade(ctx, padX, padY, cardW, cardH, tpl);
 
           ctx.restore();
 
