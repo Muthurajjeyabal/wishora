@@ -1439,9 +1439,9 @@
       var spiralGroup = new THREE.Group();
       g.add(spiralGroup);
 
-      var yBottom = -2.26;
+      var yBottom = -2.00;
       var yTop = 1.54;
-      var rBase = isNY ? 1.72 : 1.98;
+      var rBase = isNY ? 1.64 : 1.84;
       var rTop = 0.05;
       var turns = isNY ? 5.6 : 6.75;
       var curveSamples = 210;
@@ -1591,7 +1591,7 @@
       dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
       dustGeo.setAttribute("color", new THREE.BufferAttribute(dustCols, 3));
       var dustMat = new THREE.PointsMaterial({
-        size: 0.14,
+        size: 0.26,
         map: makeGlowTexture("rgba(255,255,255,1)", "rgba(255,245,215,0.85)", "rgba(255,200,120,0)"),
         vertexColors: true,
         transparent: true,
@@ -1698,7 +1698,7 @@
         side: THREE.DoubleSide
       });
       var nameMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.12), nameMat);
-      nameMesh.position.set(0, -2.74, 0.22);
+      nameMesh.position.set(0, -2.78, 0.22);
       nameMesh.scale.setScalar(0.001);
       nameMesh.renderOrder = 12;
       g.add(nameMesh);
@@ -1822,7 +1822,7 @@
         if (nameP > 0) {
           nameMesh.scale.setScalar(elasticPop(nameP));
           nameMat.opacity = Math.min(1, nameP * 2.2);
-          nameMesh.position.y = -2.74 + Math.sin(t * 1.8) * 0.02;
+          nameMesh.position.y = -2.78 + Math.sin(t * 1.8) * 0.02;
         } else {
           nameMesh.scale.setScalar(0.001);
           nameMat.opacity = 0;
