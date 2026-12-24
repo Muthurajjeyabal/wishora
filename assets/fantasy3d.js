@@ -297,6 +297,207 @@
   }
 
   /* ---------- Unique Web Audio API Synth per Fantasy 3D Scene ---------- */
+
+  function makeLensFlareTexture(coreColor, streakColor, outerColor) {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 128;
+    var ctx = c.getContext("2d");
+    var cx = 256, cy = 64;
+
+    // Wide horizontal anamorphic lens flare streak
+    var hGrad = ctx.createLinearGradient(0, cy, 512, cy);
+    hGrad.addColorStop(0, "rgba(0,0,0,0)");
+    hGrad.addColorStop(0.18, outerColor || "rgba(255,165,40,0.16)");
+    hGrad.addColorStop(0.42, streakColor || "rgba(255,220,110,0.72)");
+    hGrad.addColorStop(0.5, coreColor || "rgba(255,255,245,1)");
+    hGrad.addColorStop(0.58, streakColor || "rgba(255,220,110,0.72)");
+    hGrad.addColorStop(0.82, outerColor || "rgba(255,165,40,0.16)");
+    hGrad.addColorStop(1, "rgba(0,0,0,0)");
+
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(0, cy - 3, 512, 6);
+
+    // Softer secondary horizontal bloom
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = hGrad;
+    ctx.fillRect(24, cy - 11, 464, 22);
+    ctx.globalAlpha = 1;
+
+    // Intense central radiant core
+    var rGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 62);
+    rGrad.addColorStop(0, "rgba(255,255,255,1)");
+    rGrad.addColorStop(0.22, coreColor || "rgba(255,242,175,0.95)");
+    rGrad.addColorStop(0.52, streakColor || "rgba(255,180,60,0.38)");
+    rGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle vertical cross-glint
+    var vGrad = ctx.createLinearGradient(cx, 6, cx, 122);
+    vGrad.addColorStop(0, "rgba(0,0,0,0)");
+    vGrad.addColorStop(0.5, "rgba(255,250,220,0.8)");
+    vGrad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(cx - 2, 6, 4, 116);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function drawArchedText(ctx, text, cx, cy, radius, fontSpec, fillGrad, strokeCol, strokeW, glowCol, glowBlur, charSpread) {
+    ctx.save();
+    ctx.font = fontSpec;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var chars = text.split("");
+    var widths = chars.map(function (ch) { return ctx.measureText(ch).width + (charSpread || 4); });
+    var totalW = widths.reduce(function (a, b) { return a + b; }, 0);
+    var totalAngle = totalW / radius;
+    var curAngle = -totalAngle / 2;
+
+    for (var i = 0; i < chars.length; i++) {
+      var cw = widths[i];
+      var midAngle = curAngle + (cw / 2) / radius;
+      ctx.save();
+      ctx.translate(cx + Math.sin(midAngle) * radius, cy - Math.cos(midAngle) * radius);
+      ctx.rotate(midAngle);
+
+      // Outer neon drop-shadow / glow passes
+      ctx.shadowColor = glowCol;
+      ctx.shadowBlur = glowBlur;
+      ctx.shadowOffsetY = 4;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = glowCol;
+      ctx.lineWidth = strokeW + 6;
+      ctx.strokeText(chars[i], 0, 0);
+
+      // Thick crisp white inner stroke
+      ctx.shadowBlur = Math.round(glowBlur * 0.45);
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = strokeW;
+      ctx.strokeText(chars[i], 0, 0);
+
+      // Rich metallic gradient fill
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = fillGrad;
+      ctx.fillText(chars[i], 0, 0);
+      ctx.restore();
+
+      curAngle += cw / radius;
+    }
+    ctx.restore();
+  }
+
+  function makeArchedTitleTexture(mode) {
+    var c = document.createElement("canvas");
+    c.width = 1024; c.height = 460;
+    var ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 1024, 460);
+
+    var goldGrad = ctx.createLinearGradient(0, -55, 0, 55);
+    goldGrad.addColorStop(0, "#fffbe0");
+    goldGrad.addColorStop(0.24, "#ffe26a");
+    goldGrad.addColorStop(0.5, "#f59e0b");
+    goldGrad.addColorStop(0.76, "#ffea8a");
+    goldGrad.addColorStop(1, "#b86206");
+
+    if (mode === "newyear") {
+      var cyanGrad = ctx.createLinearGradient(0, -45, 0, 45);
+      cyanGrad.addColorStop(0, "#eaffff");
+      cyanGrad.addColorStop(0.35, "#5ceeff");
+      cyanGrad.addColorStop(0.7, "#0ea5e9");
+      cyanGrad.addColorStop(1, "#e0f8ff");
+
+      drawArchedText(
+        ctx, "HAPPY NEW YEAR", 512, 1080, 960,
+        "900 78px 'Outfit', 'Montserrat', 'Arial Rounded MT Bold', system-ui, sans-serif",
+        cyanGrad, "#ffffff", 9, "rgba(0, 210, 255, 0.92)", 28, 3
+      );
+      drawArchedText(
+        ctx, "2027", 512, 1265, 1005,
+        "900 132px 'Outfit', 'Montserrat', 'Arial Rounded MT Bold', system-ui, sans-serif",
+        goldGrad, "#ffffff", 11, "rgba(255, 165, 20, 0.95)", 32, 8
+      );
+    } else {
+      drawArchedText(
+        ctx, "MERRY", 512, 1045, 920,
+        "900 104px 'Outfit', 'Montserrat', 'Arial Rounded MT Bold', system-ui, sans-serif",
+        goldGrad, "#ffffff", 10, "rgba(255, 42, 20, 0.95)", 30, 6
+      );
+      drawArchedText(
+        ctx, "CHRISTMAS", 512, 1235, 980,
+        "900 106px 'Outfit', 'Montserrat', 'Arial Rounded MT Bold', system-ui, sans-serif",
+        goldGrad, "#ffffff", 10, "rgba(255, 42, 20, 0.95)", 30, 5
+      );
+    }
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeNeonNameTexture(name, wish, mode) {
+    var c = document.createElement("canvas");
+    c.width = 1024; c.height = 280;
+    var ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 1024, 280);
+
+    var nText = (name || "Dear Friend").trim().slice(0, 32);
+    var wText = (wish || "").trim().slice(0, 54);
+    var isNY = mode === "newyear";
+    var glowCol = isNY ? "rgba(0, 215, 255, 0.85)" : "rgba(255, 45, 35, 0.85)";
+    var subCol = isNY ? "#d9f9ff" : "#ffe7c2";
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Subtle decorative golden side-flares
+    var lineGrad = ctx.createLinearGradient(160, 0, 864, 0);
+    lineGrad.addColorStop(0, "rgba(255,215,100,0)");
+    lineGrad.addColorStop(0.25, "rgba(255,220,120,0.65)");
+    lineGrad.addColorStop(0.5, "rgba(255,250,210,0.95)");
+    lineGrad.addColorStop(0.75, "rgba(255,220,120,0.65)");
+    lineGrad.addColorStop(1, "rgba(255,215,100,0)");
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(160, 44, 704, 3);
+
+    var nameY = wText ? 128 : 146;
+    var fontSize = nText.length > 18 ? 64 : 80;
+    ctx.font = "900 " + fontSize + "px 'Cinzel', 'Playfair Display', Georgia, serif";
+
+    var ng = ctx.createLinearGradient(0, nameY - 44, 0, nameY + 44);
+    ng.addColorStop(0, "#fffce0");
+    ng.addColorStop(0.32, "#ffe170");
+    ng.addColorStop(0.65, "#f5a524");
+    ng.addColorStop(1, "#fff2b3");
+
+    ctx.shadowColor = glowCol;
+    ctx.shadowBlur = 24;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(255,255,255,0.88)";
+    ctx.lineWidth = 5;
+    ctx.strokeText(nText, 512, nameY);
+    ctx.fillStyle = ng;
+    ctx.fillText(nText, 512, nameY);
+
+    if (wText) {
+      ctx.shadowColor = "rgba(0,0,0,0.85)";
+      ctx.shadowBlur = 10;
+      ctx.font = "600 32px 'Outfit', 'Noto Sans Tamil', system-ui, sans-serif";
+      ctx.fillStyle = subCol;
+      ctx.fillText(wText, 512, 218);
+    }
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   function createAudioEngine() {
     var ctx = null, master = null, recDest = null, timer = null;
     var muted = false, activeScene = null, step = 0;
