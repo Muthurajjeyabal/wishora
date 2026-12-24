@@ -270,6 +270,46 @@
   /* ===== 4 REAL INTERACTIVE FANTASY 3D WEBGL WORLDS (Three.js + Web Audio + Cinematic Video Export) ===== */
   var FANTASY_3D_MODELS = [
     {
+      id: "fantasy-neon-christmas",
+      name: "🎄 3D Neon Spiral Christmas",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      videoDuration: 7,
+      cat: "fantasy3d", defSec: "festival", defOcc: "newyear", defPhoto: "family",
+      bgImg: "assets/templates/fantasy/fantasy-neon-christmas.jpg",
+      forOcc: ["newyear", "bday", "bdayparty", "anniv", "diwali", "pongal", "wedding"],
+      bg1: "#000000", bg2: "#050004", card1: "#0a0006", card2: "#000000",
+      gold1: "#fff8c9", gold2: "#ffd84d", gold3: "#b86206",
+      text: "#fff9eb", sub: "#ffd4dc", accent: "#ff1e4d",
+      words: {
+        en: { title: "MERRY CHRISTMAS", subtitle: "", message: "" },
+        ta: { title: "MERRY CHRISTMAS", subtitle: "", message: "" },
+        hi: { title: "MERRY CHRISTMAS", subtitle: "", message: "" },
+        te: { title: "MERRY CHRISTMAS", subtitle: "", message: "" },
+        ml: { title: "MERRY CHRISTMAS", subtitle: "", message: "" },
+        kn: { title: "MERRY CHRISTMAS", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "fantasy-neon-newyear",
+      name: "🎆 3D Neon Spiral 2027",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      videoDuration: 7,
+      cat: "fantasy3d", extraCats: ["newyear"], defSec: "festival", defOcc: "newyear", defPhoto: "family",
+      bgImg: "assets/templates/fantasy/fantasy-neon-newyear.jpg",
+      forOcc: ["newyear", "bday", "bdayparty", "anniv", "diwali", "pongal", "wedding"],
+      bg1: "#000000", bg2: "#020512", card1: "#04081c", card2: "#000000",
+      gold1: "#eaffff", gold2: "#ffd84d", gold3: "#0284c7",
+      text: "#f0fdff", sub: "#bae6fd", accent: "#00e5ff",
+      words: {
+        en: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" },
+        ta: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" },
+        hi: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" },
+        te: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" },
+        ml: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" },
+        kn: { title: "HAPPY NEW YEAR 2027", subtitle: "", message: "" }
+      }
+    },
+    {
       id: "fantasy-magical-portal",
       name: "01. Magical Portal",
       paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
@@ -8214,7 +8254,8 @@
       name: name,
       wish: wish,
       photoImg: cachedPhotoImg || null,
-      photoSrc: photoSrc
+      photoSrc: photoSrc,
+      hasUploadedPhoto: state.upload !== null
     };
   }
   function syncFantasy3DStage(forceReload) {
@@ -8537,7 +8578,7 @@
     });
     var filteredArt = activeSimpleCat === "all"
       ? artList
-      : artList.filter(function (t) { return t.cat === activeSimpleCat; });
+      : artList.filter(function (t) { return t.cat === activeSimpleCat || (t.extraCats && t.extraCats.indexOf(activeSimpleCat) !== -1); });
 
     var grid = document.createElement("div");
     grid.className = "gallery-row gallery-grid-2col";
@@ -9896,10 +9937,11 @@
         var note = $("download-note");
         var curT = currentTpl();
         if (!window.WishoraFantasy3D || !curT || !curT.isFantasy3D) return;
+        var vidSec = (curT && curT.videoDuration) ? curT.videoDuration : 6;
         btn.disabled = true;
-        btn.textContent = tr("f3dRecording") + " 0s / 6s";
+        btn.textContent = tr("f3dRecording") + " 0s / " + vidSec + "s";
         if (note) note.textContent = tr("f3dRecording");
-        window.WishoraFantasy3D.exportVideo(6, function (el, tot) {
+        window.WishoraFantasy3D.exportVideo(vidSec, function (el, tot) {
           btn.textContent = tr("f3dRecording") + " " + Math.ceil(el) + "s / " + tot + "s";
         }).then(function (res) {
           var name = "wishora-" + curT.id + "-3d." + res.ext;

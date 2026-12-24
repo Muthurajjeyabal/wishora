@@ -2981,36 +2981,48 @@
     };
     var F3D_TPLS = {
       en: {
+        "fantasy-neon-christmas": "🎄 3D Neon Spiral Christmas",
+        "fantasy-neon-newyear": "🎆 3D Neon Spiral 2027",
         "fantasy-magical-portal": "01. Magical Portal",
         "fantasy-floating-universe": "02. Floating Universe",
         "fantasy-crystal-lotus": "03. Crystal Lotus",
         "fantasy-crystal-universe": "04. Crystal Universe"
       },
       ta: {
+        "fantasy-neon-christmas": "🎄 3D நியான் கிறிஸ்துமஸ் (Neon Spiral)",
+        "fantasy-neon-newyear": "🎆 3D நியான் புத்தாண்டு 2027",
         "fantasy-magical-portal": "01. மாய வாசல் (Magical Portal)",
         "fantasy-floating-universe": "02. மிதக்கும் உலகம் (Floating Universe)",
         "fantasy-crystal-lotus": "03. படிகத் தாமரை (Crystal Lotus)",
         "fantasy-crystal-universe": "04. கண்ணாடி உலகம் (Crystal Universe)"
       },
       hi: {
+        "fantasy-neon-christmas": "🎄 3D नियॉन स्पाइरल क्रिसमस",
+        "fantasy-neon-newyear": "🎆 3D नियॉन स्पाइरल 2027",
         "fantasy-magical-portal": "01. मैजिकल पोर्टल",
         "fantasy-floating-universe": "02. फ्लोटिंग यूनिवर्स",
         "fantasy-crystal-lotus": "03. क्रिस्टल लोटस",
         "fantasy-crystal-universe": "04. क्रिस्टल यूनिवर्स"
       },
       te: {
+        "fantasy-neon-christmas": "🎄 3D నియాన్ స్పైరల్ క్రిస్మస్",
+        "fantasy-neon-newyear": "🎆 3D నియాన్ స్పైరల్ 2027",
         "fantasy-magical-portal": "01. మ్యాజికల్ పోర్టల్",
         "fantasy-floating-universe": "02. ఫ్లోటింగ్ యూనివర్స్",
         "fantasy-crystal-lotus": "03. క్రిస్టల్ లోటస్",
         "fantasy-crystal-universe": "04. క్రిస్టల్ యూనివర్స్"
       },
       ml: {
+        "fantasy-neon-christmas": "🎄 3D നിയോൺ സ്പൈറൽ ക്രിസ്മസ്",
+        "fantasy-neon-newyear": "🎆 3D നിയോൺ സ്പൈറൽ 2027",
         "fantasy-magical-portal": "01. മാജിക്കൽ പോർട്ടൽ",
         "fantasy-floating-universe": "02. ഫ്ലോട്ടിംഗ് യൂണിവേഴ്സ്",
         "fantasy-crystal-lotus": "03. ക്രിസ്റ്റൽ ലോട്ടസ്",
         "fantasy-crystal-universe": "04. ക്രിസ്റ്റൽ യൂണിവേഴ്സ്"
       },
       kn: {
+        "fantasy-neon-christmas": "🎄 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ ಕ್ರಿಸ್ಮಸ್",
+        "fantasy-neon-newyear": "🎆 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ 2027",
         "fantasy-magical-portal": "01. ಮ್ಯಾಜಿಕಲ್ ಪೋರ್ಟಲ್",
         "fantasy-floating-universe": "02. ಫ್ಲೋಟಿಂಗ್ ಯೂನಿವರ್ಸ್",
         "fantasy-crystal-lotus": "03. ಕ್ರಿಸ್ಟಲ್ ಲೋಟಸ್",

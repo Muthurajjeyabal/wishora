@@ -9,11 +9,17 @@
   "use strict";
 
   var SCENES = [
+    "fantasy-neon-christmas",
+    "fantasy-neon-newyear",
     "fantasy-magical-portal",
     "fantasy-floating-universe",
     "fantasy-crystal-lotus",
     "fantasy-crystal-universe"
   ];
+
+  function isNeonSpiralId(id) {
+    return id === "fantasy-neon-christmas" || id === "fantasy-neon-newyear";
+  }
 
   function isFantasyId(id) {
     return SCENES.indexOf(id) !== -1;
@@ -323,6 +329,23 @@
         padWave: "sine",
         notes: [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.0, 783.99, 659.25],
         bass: [261.63, 261.63, 261.63, 196.0, 196.0, 196.0, 220.0, 220.0, 196.0]
+      },
+      "fantasy-neon-christmas": {
+        tempo: 390,
+        wave: "sine",
+        padWave: "triangle",
+        sparkleIntro: true,
+        // Warm festive holiday chime motif (G4 C5 C5 D5 C5 B4 A4 A4 D5 D5 E5 D5 C5 B4 G4)
+        notes: [392.0, 523.25, 523.25, 587.33, 523.25, 493.88, 440.0, 440.0, 587.33, 587.33, 659.25, 587.33, 523.25, 493.88, 392.0, 523.25],
+        bass: [196.0, 261.63, 261.63, 261.63, 220.0, 220.0, 174.61, 174.61, 196.0, 196.0, 261.63, 196.0, 261.63, 196.0, 196.0, 261.63]
+      },
+      "fantasy-neon-newyear": {
+        tempo: 360,
+        wave: "triangle",
+        padWave: "sine",
+        sparkleIntro: true,
+        notes: [523.25, 659.25, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99, 880.0, 987.77, 1046.5, 1174.66],
+        bass: [261.63, 261.63, 196.0, 196.0, 220.0, 220.0, 174.61, 196.0, 220.0, 246.94, 261.63, 261.63]
       }
     };
 
@@ -380,6 +403,19 @@
           playNote(pat.bass[idx % pat.bass.length], pat.tempo / 1000 * 3.4, pat.padWave, 0.18, 0);
         }
         step++;
+      }
+      // Magical sparkling spiral glissando + bright golden star-bell ping at 4.5s for Neon Spiral scenes
+      if (pat.sparkleIntro) {
+        var gliss = sceneId === "fantasy-neon-newyear"
+          ? [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 2093.0]
+          : [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5, 1567.98];
+        for (var gi = 0; gi < gliss.length; gi++) {
+          playNote(gliss[gi], 0.85, "sine", 0.09, 0.15 + gi * 0.42);
+        }
+        // Star peak bloom bell ping at ~4.45s
+        playNote(1318.51, 1.8, "sine", 0.22, 4.45);
+        playNote(1975.53, 1.6, "sine", 0.14, 4.48);
+        playNote(2637.02, 1.4, "sine", 0.09, 4.52);
       }
       tick();
       timer = setInterval(tick, pat.tempo);
@@ -1169,6 +1205,441 @@
       return g;
     }
 
+
+    /* ---------- SCENE 5 & 6: 3D NEON LIGHT-PAINTING SPIRAL (CHRISTMAS & NEW YEAR 2027) ---------- */
+    function buildNeonSpiralScene(mode) {
+      var isNY = mode === "newyear";
+      scene.background = new THREE.Color(0x000000);
+      scene.fog = new THREE.FogExp2(0x000000, 0.025);
+
+      var g = new THREE.Group();
+      neonPortraitGroup = null;
+
+      // Subtle lighting for 3D metallic star rim & optional portrait bezel
+      g.add(new THREE.AmbientLight(isNY ? 0x99d9ff : 0xffcbb8, 0.85));
+      var topLight = new THREE.PointLight(0xffdf80, 3.2, 22);
+      topLight.position.set(0, 2.5, 3.5);
+      g.add(topLight);
+      var rimLight = new THREE.PointLight(isNY ? 0x00e5ff : 0xff1e4d, 2.8, 22);
+      rimLight.position.set(0, -1.2, 4.0);
+      g.add(rimLight);
+
+      // Subtle deep-space micro-stars in pitch black background
+      var bgStars = createParticleField(
+        70, 12, 14, 10, 0xffffff, 0.065,
+        "rgba(255,255,255,0.85)", isNY ? "rgba(120,220,255,0.35)" : "rgba(255,190,140,0.35)"
+      );
+      bgStars.position.z = -3.5;
+      g.add(bgStars);
+
+      // --- 1. MULTI-STRAND 3D HELICAL NEON LIGHT-PAINTING SPIRAL (0 -> 4.5s) ---
+      var spiralGroup = new THREE.Group();
+      g.add(spiralGroup);
+
+      var yBottom = -2.26;
+      var yTop = 1.54;
+      var rBase = isNY ? 1.72 : 1.98;
+      var rTop = 0.05;
+      var turns = isNY ? 5.6 : 6.75;
+      var curveSamples = 210;
+      var tubularSegs = 230;
+      var radialSegs = 6;
+      var strandCount = 4;
+
+      var christmasPalette = [
+        { core: 0xffeef5, glow: 0xff1a4b, halo: 0xd90429, coreR: 0.028, glowR: 0.078, phase: 0.0, twistR: 0.048 },
+        { core: 0xffd6e6, glow: 0xff2e63, halo: 0xc90032, coreR: 0.022, glowR: 0.064, phase: 1.57, twistR: 0.068 },
+        { core: 0xfff5f8, glow: 0xff0d3c, halo: 0xb80028, coreR: 0.019, glowR: 0.056, phase: 3.14, twistR: 0.058 },
+        { core: 0xffe3b8, glow: 0xff4d30, halo: 0xd61c2c, coreR: 0.016, glowR: 0.048, phase: 4.71, twistR: 0.078 }
+      ];
+      var newYearPalette = [
+        { core: 0xeaffff, glow: 0x00e5ff, halo: 0x0284c7, coreR: 0.028, glowR: 0.080, phase: 0.0, twistR: 0.065, angleOff: 0.0 },
+        { core: 0xfff9d6, glow: 0xffc83d, halo: 0xd97706, coreR: 0.026, glowR: 0.074, phase: 2.09, twistR: 0.060, angleOff: Math.PI },
+        { core: 0xf7e6ff, glow: 0xb84dff, halo: 0x7e22ce, coreR: 0.022, glowR: 0.066, phase: 4.18, twistR: 0.072, angleOff: Math.PI * 0.5 },
+        { core: 0xdffbff, glow: 0x38bdf8, halo: 0x0369a1, coreR: 0.018, glowR: 0.054, phase: 1.05, twistR: 0.082, angleOff: Math.PI * 1.5 }
+      ];
+      var pal = isNY ? newYearPalette : christmasPalette;
+
+      function spiralPoint(u, twistPhase, twistRad, angleOff) {
+        var radius = rBase * Math.pow(1 - u, isNY ? 0.88 : 0.96) + rTop * u;
+        var angle = u * turns * Math.PI * 2 + (angleOff || 0);
+        var y = yBottom + u * (yTop - yBottom);
+        var tw = u * 26 + (twistPhase || 0);
+        var twFade = 0.25 + 0.75 * (1 - u * 0.65);
+        var dr = Math.cos(tw) * (twistRad || 0.05) * twFade;
+        var dy = Math.sin(tw) * (twistRad || 0.05) * twFade;
+        return new THREE.Vector3(
+          Math.cos(angle) * (radius + dr),
+          y + dy,
+          Math.sin(angle) * (radius + dr)
+        );
+      }
+
+      var primaryCurve = null;
+      var tubeGeos = [];
+      var outerGlowMats = [];
+
+      for (var s = 0; s < strandCount; s++) {
+        var cfg = pal[s];
+        var pts = [];
+        for (var k = 0; k <= curveSamples; k++) {
+          var u = k / curveSamples;
+          pts.push(spiralPoint(u, cfg.phase, cfg.twistR, cfg.angleOff || 0));
+        }
+        var curve = new THREE.CatmullRomCurve3(pts);
+        if (s === 0) primaryCurve = curve;
+
+        // 1) Hot inner white-tinted neon core tube
+        var coreGeo = new THREE.TubeGeometry(curve, tubularSegs, cfg.coreR, radialSegs, false);
+        coreGeo.setDrawRange(0, 0);
+        var coreMat = new THREE.MeshBasicMaterial({
+          color: cfg.core,
+          transparent: true,
+          opacity: 0.95,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        spiralGroup.add(new THREE.Mesh(coreGeo, coreMat));
+        tubeGeos.push(coreGeo);
+
+        // 2) Saturated outer neon glow tube
+        var glowGeo = new THREE.TubeGeometry(curve, tubularSegs, cfg.glowR, radialSegs, false);
+        glowGeo.setDrawRange(0, 0);
+        var glowMat = new THREE.MeshBasicMaterial({
+          color: cfg.glow,
+          transparent: true,
+          opacity: 0.36,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        spiralGroup.add(new THREE.Mesh(glowGeo, glowMat));
+        tubeGeos.push(glowGeo);
+        outerGlowMats.push(glowMat);
+
+        // 3) Soft wide bloom aura on primary strands
+        if (s < 2) {
+          var haloGeo = new THREE.TubeGeometry(curve, tubularSegs, cfg.glowR * 1.95, radialSegs, false);
+          haloGeo.setDrawRange(0, 0);
+          var haloMat = new THREE.MeshBasicMaterial({
+            color: cfg.halo,
+            transparent: true,
+            opacity: 0.13,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          spiralGroup.add(new THREE.Mesh(haloGeo, haloMat));
+          tubeGeos.push(haloGeo);
+          outerGlowMats.push(haloMat);
+        }
+      }
+
+      // Glowing drawing-tip spark sprite riding the spiral head while drawing
+      var tipSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeGlowTexture(
+          "rgba(255,255,255,1)",
+          isNY ? "rgba(120,235,255,0.92)" : "rgba(255,175,205,0.95)",
+          isNY ? "rgba(0,180,255,0)" : "rgba(255,20,70,0)"
+        ),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      tipSprite.scale.set(0.85, 0.85, 1);
+      spiralGroup.add(tipSprite);
+
+      // --- 2. SPARKLING 3D FAIRY DUST PARTICLES (Continuously Emitted from Spiral) ---
+      var dustCount = 380;
+      var dustGeo = new THREE.BufferGeometry();
+      var dustPos = new Float32Array(dustCount * 3);
+      var dustCols = new Float32Array(dustCount * 3);
+      var dustMeta = [];
+      var cRed = new THREE.Color(isNY ? 0x00e5ff : 0xff2a55);
+      var cGold = new THREE.Color(0xffd866);
+      var cPink = new THREE.Color(isNY ? 0xc084fc : 0xffb3cc);
+
+      for (var di = 0; di < dustCount; di++) {
+        var spawnU = Math.random();
+        var origin = spiralPoint(spawnU, (di % 4) * 1.57, 0.06, isNY ? (di % 2) * Math.PI : 0);
+        var outLen = Math.sqrt(origin.x * origin.x + origin.z * origin.z) || 1;
+        var nx = origin.x / outLen;
+        var nz = origin.z / outLen;
+        var spreadSpeed = 0.08 + Math.random() * 0.34;
+        var col = (di % 3 === 0) ? cGold : ((di % 3 === 1) ? cRed : cPink);
+
+        dustCols[di * 3] = col.r;
+        dustCols[di * 3 + 1] = col.g;
+        dustCols[di * 3 + 2] = col.b;
+        dustPos[di * 3] = 0;
+        dustPos[di * 3 + 1] = -999;
+        dustPos[di * 3 + 2] = 0;
+
+        dustMeta.push({
+          spawnU: spawnU,
+          ox: origin.x + (Math.random() - 0.5) * 0.14,
+          oy: origin.y + (Math.random() - 0.5) * 0.14,
+          oz: origin.z + (Math.random() - 0.5) * 0.14,
+          vx: nx * spreadSpeed + (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.42) * 0.24,
+          vz: nz * spreadSpeed + (Math.random() - 0.5) * 0.18,
+          life: 1.8 + Math.random() * 2.6,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+      dustGeo.setAttribute("color", new THREE.BufferAttribute(dustCols, 3));
+      var dustMat = new THREE.PointsMaterial({
+        size: 0.14,
+        map: makeGlowTexture("rgba(255,255,255,1)", "rgba(255,245,215,0.85)", "rgba(255,200,120,0)"),
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      var fairyDust = new THREE.Points(dustGeo, dustMat);
+      spiralGroup.add(fairyDust);
+
+      // --- 3. GLOWING 3D GOLDEN WIREFRAME STAR PEAK REVEAL (4.5 -> 5.5s) ---
+      var starGroup = new THREE.Group();
+      starGroup.position.set(0, 1.84, 0);
+      starGroup.scale.setScalar(0.001);
+      g.add(starGroup);
+
+      function buildWireframeStar(pointsN, outerR, innerR, depthZ, colorHex) {
+        var verts = [];
+        var ringPts = [];
+        for (var p = 0; p < pointsN * 2; p++) {
+          var rad = (p % 2 === 0) ? outerR : innerR;
+          var ang = (p * Math.PI) / pointsN + Math.PI / 2;
+          ringPts.push(new THREE.Vector3(Math.cos(ang) * rad, Math.sin(ang) * rad, 0));
+        }
+        var frontApex = new THREE.Vector3(0, 0, depthZ);
+        var backApex = new THREE.Vector3(0, 0, -depthZ);
+
+        function pushEdge(a, b) {
+          verts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        }
+        for (var j = 0; j < ringPts.length; j++) {
+          var cur = ringPts[j];
+          var nxt = ringPts[(j + 1) % ringPts.length];
+          pushEdge(cur, nxt);
+          pushEdge(cur, frontApex);
+          pushEdge(cur, backApex);
+          if (j % 2 === 0) {
+            // Crisp inner star-facet cross-ribs
+            pushEdge(cur, ringPts[(j + 4) % ringPts.length]);
+          }
+        }
+        var sGeo = new THREE.BufferGeometry();
+        sGeo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+        var sMat = new THREE.LineBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.98,
+          blending: THREE.AdditiveBlending
+        });
+        return new THREE.LineSegments(sGeo, sMat);
+      }
+
+      var starPts = isNY ? 8 : 5;
+      var outerWireStar = buildWireframeStar(starPts, isNY ? 0.64 : 0.62, isNY ? 0.28 : 0.25, 0.17, 0xffe478);
+      var innerWireStar = buildWireframeStar(starPts, isNY ? 0.42 : 0.40, isNY ? 0.18 : 0.16, 0.12, 0xfff8d6);
+      starGroup.add(outerWireStar);
+      starGroup.add(innerWireStar);
+
+      // Luminous golden core glow + horizontal anamorphic lens flare streak
+      var starFlareSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeLensFlareTexture(
+          "rgba(255,255,245,1)",
+          isNY ? "rgba(120,235,255,0.85)" : "rgba(255,210,85,0.88)",
+          isNY ? "rgba(0,175,255,0.18)" : "rgba(255,140,25,0.18)"
+        ),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      starFlareSprite.scale.set(5.6, 1.05, 1);
+      starGroup.add(starFlareSprite);
+
+      var starCoreSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: makeGlowTexture("rgba(255,255,255,1)", "rgba(255,232,140,0.92)", "rgba(255,165,30,0)"),
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      starCoreSprite.scale.set(1.35, 1.35, 1);
+      starGroup.add(starCoreSprite);
+
+      // --- 4. ARCHED BOLD METALLIC-GOLD TITLE POP-IN (5.5 -> 6.5s) ---
+      var titleTex = makeArchedTitleTexture(mode);
+      var titleMat = new THREE.MeshBasicMaterial({
+        map: titleTex,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      var titleMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.35, 1.96), titleMat);
+      titleMesh.position.set(0, 2.74, 0.18);
+      titleMesh.scale.setScalar(0.001);
+      titleMesh.renderOrder = 12;
+      g.add(titleMesh);
+
+      // --- 5. USER NAMEPLATE BELOW TREE (5.7 -> 6.5s) ---
+      var nameTex = makeNeonNameTexture(data.name, data.wish, mode);
+      var nameMat = new THREE.MeshBasicMaterial({
+        map: nameTex,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      var nameMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.12), nameMat);
+      nameMesh.position.set(0, -2.74, 0.22);
+      nameMesh.scale.setScalar(0.001);
+      nameMesh.renderOrder = 12;
+      g.add(nameMesh);
+      nameplateMesh = nameMesh;
+
+      // --- 6. OPTIONAL FLOATING 3D PORTRAIT MEDALLION (Only shown when user uploads a photo) ---
+      var optPortrait = createPortraitMedallion(0.56, isNY ? "#38e8ff" : "#ffd866");
+      optPortrait.position.set(1.48, 1.18, 0.42);
+      optPortrait.visible = !!data.hasUploadedPhoto;
+      g.add(optPortrait);
+      neonPortraitGroup = optPortrait;
+
+      // Default camera framing for full 9:16 vertical composition
+      orbit.tAz = 0.0;
+      orbit.tEl = 0.05;
+      orbit.tDist = 9.05;
+
+      var totalIndices = tubularSegs * radialSegs * 6;
+
+      function elasticPop(p) {
+        if (p <= 0) return 0.001;
+        if (p >= 1) return 1;
+        // Crisp 0 -> 1.08 -> 1.0 festive pop
+        if (p < 0.65) {
+          var k1 = easeOutCubic(p / 0.65);
+          return 0.001 + k1 * 1.09;
+        }
+        var k2 = (p - 0.65) / 0.35;
+        return 1.09 - easeInOutSine(k2) * 0.09;
+      }
+
+      animUpdater = function (t) {
+        // Phase 1: Progressive 3D Helical Spiral Draw (0.0s -> 4.5s)
+        var drawDur = 4.5;
+        var drawP = Math.max(0, Math.min(1, t / drawDur));
+        // Slight ease at very start & apex while keeping silky upward momentum
+        var drawEased = drawP < 1 ? (0.12 * drawP + 0.88 * easeInOutSine(drawP)) : 1;
+        var drawCount = Math.floor(drawEased * tubularSegs) * radialSegs * 6;
+        if (drawCount > totalIndices) drawCount = totalIndices;
+
+        for (var ti = 0; ti < tubeGeos.length; ti++) {
+          tubeGeos[ti].setDrawRange(0, drawCount);
+        }
+
+        // Subtle breathing neon glow once drawn
+        var glowPulse = 0.92 + Math.sin(t * 3.4) * 0.08;
+        for (var gi = 0; gi < outerGlowMats.length; gi++) {
+          var baseOp = (gi % 2 === 0) ? 0.36 : 0.14;
+          outerGlowMats[gi].opacity = baseOp * glowPulse;
+        }
+
+        // Drawing tip flare rides the leading head during 0 -> 4.5s
+        if (primaryCurve && drawP > 0.005 && drawP < 1) {
+          var headPt = primaryCurve.getPoint(drawEased);
+          tipSprite.position.copy(headPt);
+          tipSprite.visible = true;
+          var ts = 0.78 + Math.sin(t * 18) * 0.18;
+          tipSprite.scale.set(ts, ts, 1);
+          tipSprite.material.opacity = 1;
+        } else if (drawP >= 1) {
+          var fadeTip = Math.max(0, 1 - (t - drawDur) * 2.5);
+          tipSprite.material.opacity = fadeTip;
+          tipSprite.visible = fadeTip > 0.01;
+        } else {
+          tipSprite.visible = false;
+        }
+
+        // Update 3D Fairy Dust particles emitted along spiral
+        var pArr = dustGeo.attributes.position.array;
+        for (var di = 0; di < dustCount; di++) {
+          var m = dustMeta[di];
+          if (drawEased < m.spawnU) {
+            pArr[di * 3 + 1] = -999;
+          } else {
+            var spawnTime = m.spawnU * drawDur;
+            var age = t - spawnTime;
+            var cycleAge = age > m.life ? (age % m.life) : age;
+            var drift = cycleAge * 0.65;
+            pArr[di * 3] = m.ox + m.vx * drift + Math.sin(t * 1.9 + m.phase) * 0.05;
+            pArr[di * 3 + 1] = m.oy + m.vy * drift + Math.cos(t * 1.5 + m.phase) * 0.04;
+            pArr[di * 3 + 2] = m.oz + m.vz * drift + Math.sin(t * 1.7 + m.phase) * 0.05;
+          }
+        }
+        dustGeo.attributes.position.needsUpdate = true;
+
+        // Gentle living rotation of spiral tree after draw completes
+        if (t > drawDur) {
+          spiralGroup.rotation.y = (t - drawDur) * 0.18;
+        } else {
+          spiralGroup.rotation.y = 0;
+        }
+
+        // Phase 2: Glowing Golden 3D Wireframe Star Peak Reveal (4.5s -> 5.5s)
+        var starP = Math.max(0, Math.min(1, (t - 4.45) / 0.95));
+        if (starP > 0) {
+          var sScale = elasticPop(starP);
+          starGroup.scale.setScalar(sScale);
+          outerWireStar.rotation.y = (t - 4.45) * 0.65;
+          innerWireStar.rotation.y = -(t - 4.45) * 0.95;
+          var flarePulse = 0.88 + Math.sin(t * 5.2) * 0.14;
+          starFlareSprite.scale.set(5.5 * flarePulse, 1.02 * flarePulse, 1);
+          starFlareSprite.material.opacity = Math.min(1, starP * 1.35);
+          starCoreSprite.material.opacity = Math.min(1, starP * 1.4);
+        } else {
+          starGroup.scale.setScalar(0.001);
+        }
+
+        // Phase 3: Arched Bold Metallic-Gold Title Pop-In (5.5s -> 6.35s)
+        var titleP = Math.max(0, Math.min(1, (t - 5.45) / 0.85));
+        if (titleP > 0) {
+          titleMesh.scale.setScalar(elasticPop(titleP));
+          titleMat.opacity = Math.min(1, titleP * 2.2);
+          titleMesh.position.y = 2.74 + Math.sin(t * 2.0) * 0.025;
+        } else {
+          titleMesh.scale.setScalar(0.001);
+          titleMat.opacity = 0;
+        }
+
+        // Phase 4: User Nameplate Fade/Pop-In (5.7s -> 6.45s)
+        var nameP = Math.max(0, Math.min(1, (t - 5.65) / 0.78));
+        if (nameP > 0) {
+          nameMesh.scale.setScalar(elasticPop(nameP));
+          nameMat.opacity = Math.min(1, nameP * 2.2);
+          nameMesh.position.y = -2.74 + Math.sin(t * 1.8) * 0.02;
+        } else {
+          nameMesh.scale.setScalar(0.001);
+          nameMat.opacity = 0;
+        }
+
+        // Optional uploaded portrait medallion
+        if (neonPortraitGroup) {
+          neonPortraitGroup.visible = !!data.hasUploadedPhoto;
+          if (neonPortraitGroup.visible) {
+            var pp = Math.max(0, Math.min(1, (t - 3.6) / 1.0));
+            neonPortraitGroup.scale.setScalar(elasticPop(pp));
+            neonPortraitGroup.position.y = 1.18 + Math.sin(t * 2.1) * 0.07;
+            neonPortraitGroup.rotation.y = Math.sin(t * 1.1) * 0.14;
+          }
+        }
+      };
+
+      return g;
+    }
+
     /* ---------- Pointer / Touch 360° Orbit Controls ---------- */
     function bindControls(el) {
       el.addEventListener("pointerdown", function (e) {
@@ -1234,14 +1705,22 @@
 
       if (recordingMode) {
         var rt = (now - recordStart) / 1000;
+        t = rt;
         openP = Math.min(1, rt / 2.3);
-        // Smooth cinematic 6-second 3D camera sweep
-        orbit.tAz = Math.sin(rt * 0.85) * 0.52;
-        orbit.tEl = 0.14 + Math.sin(rt * 0.55) * 0.1;
-        orbit.tDist = 8.4 - easeOutCubic(Math.min(1, rt / 2.8)) * 0.9;
+        if (isNeonSpiralId(currentSceneId)) {
+          // Smooth 7-second cinematic 3D spiral reveal orbit
+          orbit.tAz = Math.sin(rt * 0.55) * 0.30;
+          orbit.tEl = 0.05 + Math.sin(rt * 0.42) * 0.05;
+          orbit.tDist = 9.15 - easeOutCubic(Math.min(1, rt / 4.6)) * 0.35;
+        } else {
+          // Smooth cinematic 6-second 3D camera sweep
+          orbit.tAz = Math.sin(rt * 0.85) * 0.52;
+          orbit.tEl = 0.14 + Math.sin(rt * 0.55) * 0.1;
+          orbit.tDist = 8.4 - easeOutCubic(Math.min(1, rt / 2.8)) * 0.9;
+        }
       } else if (!orbit.dragging && now - orbit.lastInteract > 2400) {
         // Gentle idle camera float
-        orbit.tAz += 0.0022;
+        orbit.tAz += isNeonSpiralId(currentSceneId) ? 0.0014 : 0.0022;
       }
 
       orbit.az += (orbit.tAz - orbit.az) * 0.09;
@@ -1271,7 +1750,9 @@
       nameplateMesh = null;
       currentSceneId = sceneId;
 
-      if (sceneId === "fantasy-magical-portal") worldGroup = buildMagicalPortal();
+      if (sceneId === "fantasy-neon-christmas") worldGroup = buildNeonSpiralScene("christmas");
+      else if (sceneId === "fantasy-neon-newyear") worldGroup = buildNeonSpiralScene("newyear");
+      else if (sceneId === "fantasy-magical-portal") worldGroup = buildMagicalPortal();
       else if (sceneId === "fantasy-floating-universe") worldGroup = buildFloatingUniverse();
       else if (sceneId === "fantasy-crystal-lotus") worldGroup = buildCrystalLotus();
       else worldGroup = buildCrystalUniverse();
@@ -1280,7 +1761,7 @@
       openStart = performance.now();
       orbit.az = orbit.tAz;
       orbit.el = orbit.tEl;
-      orbit.dist = orbit.tDist + 1.4; // Dramatic zoom-in on entry
+      orbit.dist = orbit.tDist + (isNeonSpiralId(sceneId) ? 0.45 : 1.4); // Dramatic zoom-in on entry
       orbit.lastInteract = performance.now();
 
       if (!running) {
@@ -1296,10 +1777,18 @@
       if (typeof next.title === "string" && next.title !== data.title) { data.title = next.title; textChanged = true; }
       if (typeof next.name === "string" && next.name !== data.name) { data.name = next.name; textChanged = true; }
       if (typeof next.wish === "string" && next.wish !== data.wish) { data.wish = next.wish; textChanged = true; }
+      if (typeof next.hasUploadedPhoto === "boolean") {
+        data.hasUploadedPhoto = next.hasUploadedPhoto;
+        if (neonPortraitGroup) neonPortraitGroup.visible = data.hasUploadedPhoto;
+      }
 
       if (!skipTexRefresh && textChanged && nameplateMesh) {
         var oldM = nameplateMesh.material.map;
-        nameplateMesh.material.map = makeMetallicNameplateTexture(data.title, data.name, data.wish, nameplateAccent);
+        if (isNeonSpiralId(currentSceneId)) {
+          nameplateMesh.material.map = makeNeonNameTexture(data.name, data.wish, currentSceneId === "fantasy-neon-newyear" ? "newyear" : "christmas");
+        } else {
+          nameplateMesh.material.map = makeMetallicNameplateTexture(data.title, data.name, data.wish, nameplateAccent);
+        }
         nameplateMesh.material.needsUpdate = true;
         if (oldM) try { oldM.dispose(); } catch (_) {}
       }
@@ -1341,9 +1830,16 @@
 
     function replay() {
       openStart = performance.now();
-      orbit.tAz = 0.08;
-      orbit.tEl = 0.14;
-      orbit.dist = orbit.tDist + 1.5;
+      if (isNeonSpiralId(currentSceneId)) {
+        orbit.tAz = 0.0;
+        orbit.tEl = 0.05;
+        orbit.tDist = 9.05;
+        orbit.dist = 9.5;
+      } else {
+        orbit.tAz = 0.08;
+        orbit.tEl = 0.14;
+        orbit.dist = orbit.tDist + 1.5;
+      }
       orbit.lastInteract = performance.now();
     }
 
