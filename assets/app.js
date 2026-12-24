@@ -652,6 +652,44 @@
 
   NEW_MAGIC_TEMPLATES.forEach(function (mt) { TEMPLATES.push(mt); });
 
+
+  /* ===== NEW Festive Specials: animated Christmas & New Year 2027 templates (procedural canvas, Dec 2026) ===== */
+  var FESTIVE_SPECIAL_TEMPLATES = [
+    {
+      id: "xmas-special-snowfall-golden-tree", name: "🎄 Magical Snowfall & Golden Tree 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-tree", specialBadge: "✨ NEW · Christmas Special",
+      cat: "christmas", extraCats: [], defSec: "festival", defOcc: "christmas", defPhoto: "family",
+      forOcc: ["christmas"],
+      bg1: "#0b2e24", bg2: "#12030a", card1: "#3a0a16", card2: "#061a14", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffffff",
+      words: { en: { title: "Merry Christmas", subtitle: "", message: "" } }
+    },
+    {
+      id: "xmas-special-santa-night-glow", name: "🎅 Santa Night Glow & Crimson Gold",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-santa", specialBadge: "✨ NEW · Christmas Special",
+      cat: "christmas", extraCats: [], defSec: "festival", defOcc: "christmas", defPhoto: "family",
+      forOcc: ["christmas"],
+      bg1: "#4a0714", bg2: "#0b0106", card1: "#4a0714", card2: "#1a0208", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffffff",
+      words: { en: { title: "Merry Christmas", subtitle: "", message: "" } }
+    },
+    {
+      id: "newyear-special-grand-2027-fireworks", name: "🎆 Grand 2027 Fireworks & Gold Neon",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-fireworks", specialBadge: "🎆 NEW · 2027 Special",
+      cat: "newyear", extraCats: [], defSec: "festival", defOcc: "newyear", defPhoto: "family",
+      forOcc: ["newyear"],
+      bg1: "#0b0f3d", bg2: "#03041a", card1: "#14103a", card2: "#03041a", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffe08a",
+      words: { en: { title: "Happy New Year 2027", subtitle: "", message: "" } }
+    },
+    {
+      id: "newyear-special-champagne-gold-2027", name: "🥂 Champagne Gold 2027 Celebration",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-champagne", specialBadge: "🎆 NEW · 2027 Special",
+      cat: "newyear", extraCats: [], defSec: "festival", defOcc: "newyear", defPhoto: "family",
+      forOcc: ["newyear"],
+      bg1: "#1c1408", bg2: "#030202", card1: "#1c1408", card2: "#030202", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffe08a",
+      words: { en: { title: "Happy New Year 2027", subtitle: "", message: "" } }
+    }
+  ];
+  FESTIVE_SPECIAL_TEMPLATES.forEach(function (ft) { TEMPLATES.push(ft); });
+
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
 
   var ENGINES = [
@@ -7627,8 +7665,25 @@
     var dtpl = currentTpl();
     if (dtpl && dtpl.is3d && !dtpl.isLuxury && !dtpl.isMagic) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
   }
+  function festiveDisplayName() {
+    var nm = (state.to || "").trim();
+    if (!nm) return "";
+    try {
+      var d = currentDefaults(state.section);
+      if (d && String(d.to || "").trim() === nm) return "";
+    } catch (_) {}
+    if (/^(dear family & friends|அனைவருக்கும்)$/i.test(nm)) return "";
+    return nm;
+  }
   function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    if (t && t.isFestiveSpecial && window.WishoraFestiveSpecial) {
+      window.WishoraFestiveSpecial.draw(ctx, W, H, tSec, photoImg, wide, t, {
+        name: festiveDisplayName(),
+        message: Object.prototype.hasOwnProperty.call(state.messages, msgKey()) ? String(state.messages[msgKey()] || "").trim() : ""
+      });
+      return;
+    }
     if (t && t.isTrue3DModel) {
       drawTrue3DStudioCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
       return;
@@ -7916,7 +7971,7 @@
         canvas.width = targetW;
         canvas.height = targetH;
       }
-      var tSec = ((now - stageStart) / 1000) % 9.5;
+      var tSec = ((now - stageStart) / 1000) % ((curT && curT.isFestiveSpecial) ? 30 : 9.5);
       renderFrame(ctx, targetW, targetH, tSec, cachedPhotoImg, r.wide, false);
       requestAnimationFrame(tick);
     }
@@ -8009,11 +8064,59 @@
   }
   function gifDims() {
     var r = currentRatio();
-    var long = 400;
+    // Crisp, WhatsApp-friendly: ~450px wide portrait / square, 480px wide landscape.
     var hw = r.hd[1] / r.hd[0];
-    if (hw >= 1) { var h = long, w = Math.round(long / hw); return { w: w - (w % 2), h: h, wide: r.wide }; }
-    var w2 = long, h2 = Math.round(long * hw);
-    return { w: w2, h: h2 - (h2 % 2), wide: r.wide };
+    var fest = !!(currentTpl() && currentTpl().isFestiveSpecial);
+    if (!fest) {
+      // Existing templates keep their previous GIF dimensions.
+      var long = 400;
+      if (hw >= 1) { var h0 = long, w0 = Math.round(long / hw); return { w: w0 - (w0 % 2), h: h0, wide: r.wide }; }
+      var w2 = long, h2 = Math.round(long * hw);
+      return { w: w2, h: h2 - (h2 % 2), wide: r.wide };
+    }
+    var w = r.wide ? 480 : 420;
+    var h = Math.round(w * hw);
+    return { w: w - (w % 2), h: h - (h % 2), wide: r.wide };
+  }
+  /* Floyd-Steinberg dithering against a fixed palette: smooth gradients (glow, bokeh, night sky) without banding. */
+  function gifDitherToPalette(src, w, h, palette) {
+    var n = w * h;
+    var out = new Uint8Array(n);
+    var cache = {};
+    var cur = new Float32Array((w + 2) * 3), nxt = new Float32Array((w + 2) * 3);
+    function nearest(r, g, b) {
+      var key = ((r >> 2) << 12) | ((g >> 2) << 6) | (b >> 2);
+      var c = cache[key];
+      if (c !== undefined) return c;
+      var best = 0, bd = Infinity;
+      for (var k = 0; k < palette.length; k++) {
+        var p = palette[k];
+        var dr = r - p[0], dg = g - p[1], db = b - p[2];
+        var d = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11;
+        if (d < bd) { bd = d; best = k; }
+      }
+      cache[key] = best;
+      return best;
+    }
+    for (var y = 0; y < h; y++) {
+      nxt.fill(0);
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4, ci = (x + 1) * 3;
+        var r = Math.max(0, Math.min(255, src[i] + cur[ci]));
+        var g = Math.max(0, Math.min(255, src[i + 1] + cur[ci + 1]));
+        var b = Math.max(0, Math.min(255, src[i + 2] + cur[ci + 2]));
+        var idx = nearest(Math.round(r), Math.round(g), Math.round(b));
+        out[y * w + x] = idx;
+        var p = palette[idx];
+        var er = (r - p[0]) * 0.8, eg = (g - p[1]) * 0.8, eb = (b - p[2]) * 0.8;
+        cur[ci + 3] += er * 7 / 16; cur[ci + 4] += eg * 7 / 16; cur[ci + 5] += eb * 7 / 16;
+        nxt[ci - 3] += er * 3 / 16; nxt[ci - 2] += eg * 3 / 16; nxt[ci - 1] += eb * 3 / 16;
+        nxt[ci] += er * 5 / 16; nxt[ci + 1] += eg * 5 / 16; nxt[ci + 2] += eb * 5 / 16;
+        nxt[ci + 3] += er * 1 / 16; nxt[ci + 4] += eg * 1 / 16; nxt[ci + 5] += eb * 1 / 16;
+      }
+      var tmp = cur; cur = nxt; nxt = tmp;
+    }
+    return out;
   }
   function triggerDownload(url, name) {
     var a = document.createElement("a");
@@ -8026,11 +8129,13 @@
     setExportBusy(true);
     var note = $("download-note");
     var dims = gifDims();
-    var durSec = exportDuration();
-    var fps = 8;
-    var frames = Math.round(durSec * fps);
-    var delayCs = Math.round(100 / fps); // GIF delay is in 1/100 s
-    note.textContent = tr("gifBusy") + " " + durSec + " " + tr("sec") + " · 0%";
+    var festiveGif = !!(currentTpl() && currentTpl().isFestiveSpecial);
+    // Smooth seamless ~2.9 s loop at 12.5 fps (36 frames): cinematic on WhatsApp, quick to encode on phones.
+    var fps = 12.5;
+    var frames = 36;
+    var durSec = frames / fps;
+    var delayCs = 8; // GIF delay is in 1/100 s
+    note.textContent = tr("gifBusy") + " · 0%";
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.all([ready, ensurePhotoLoaded(), loadGifEncoder()]).then(function (res) {
       var photoImg = res[1], G = res[2];
@@ -8048,7 +8153,7 @@
       }
       var merged = new Uint8Array(samples.length * dims.w * dims.h * 4);
       samples.forEach(function (d, i) { merged.set(d, i * d.length); });
-      var palette = G.quantize(merged, 128, { format: "rgb565" });
+      var palette = G.quantize(merged, festiveGif ? 256 : 160, { format: "rgb565" });
       samples = null; merged = null;
       var gif = G.GIFEncoder();
       var i = 0;
@@ -8061,11 +8166,11 @@
               renderFrame(ctx, dims.w, dims.h, t, photoImg, dims.wide, false);
               if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
               var data = ctx.getImageData(0, 0, dims.w, dims.h).data;
-              var index = G.applyPalette(data, palette, "rgb565");
+              var index = festiveGif ? gifDitherToPalette(data, dims.w, dims.h, palette) : G.applyPalette(data, palette, "rgb565");
               gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
               i++;
             }
-            note.textContent = tr("gifBusy") + " " + durSec + " " + tr("sec") + " · " + Math.round((i / frames) * 100) + "%";
+            note.textContent = tr("gifBusy") + " · " + Math.round((i / frames) * 100) + "%";
             if (i < frames) { setTimeout(step, 0); return; }
             gif.finish();
             resolve(new Blob([gif.bytes()], { type: "image/gif" }));
@@ -8077,7 +8182,7 @@
       if (lastGifUrl) URL.revokeObjectURL(lastGifUrl);
       var url = URL.createObjectURL(blob);
       lastGifUrl = url;
-      var name = "wishora-gif-" + currentOcc().id + "-" + durSec + "s-" + dims.w + "x" + dims.h + ".gif";
+      var name = "wishora-gif-" + (festiveGif ? currentTpl().id.replace(/-special/, "") : currentOcc().id) + "-loop-" + dims.w + "x" + dims.h + ".gif";
       triggerDownload(url, name);
       var img = $("download-gif-img");
       if (img) { img.src = url; img.hidden = false; }
@@ -9006,7 +9111,8 @@
     { id: "pongal", key: "catPongal", def: "🌾 Pongal", sec: "festival", occ: "pongal", photo: "family" },
     { id: "naming", key: "catNaming", def: "👶 Naming", sec: "invite", occ: "naming", photo: "child" },
     { id: "housewarming", key: "catHousewarming", def: "🏠 Housewarming", sec: "invite", occ: "housewarming", photo: "family" },
-    { id: "newyear", key: "catNewyear", def: "🎆 New Year", sec: "festival", occ: "newyear", photo: "family" }
+    { id: "newyear", key: "catNewyear", def: "🎆 New Year", sec: "festival", occ: "newyear", photo: "family" },
+    { id: "christmas", key: "catChristmas", def: "🎄 Christmas", sec: "festival", occ: "christmas", photo: "family" }
   ];
   var activeSimpleCat = "all";
 
@@ -9020,7 +9126,13 @@
     c.width = 270; c.height = 480;
     c.setAttribute("aria-hidden", "true");
     b.appendChild(c);
-    if (t.isFantasy3D) {
+    if (t.isFestiveSpecial) {
+      var fsb = document.createElement("span");
+      fsb.className = "gallery-festive-badge" + (t.festiveStyle && t.festiveStyle.indexOf("ny") === 0 ? " is-ny" : "");
+      fsb.textContent = t.specialBadge || "✨ NEW";
+      b.appendChild(fsb);
+      b.classList.add("gallery-festive");
+    } else if (t.isFantasy3D) {
       var fw = document.createElement("span");
       fw.className = "gallery-world3d-badge";
       fw.textContent = "🌐 3D WORLD";
@@ -9079,8 +9191,8 @@
     }
     root.innerHTML = "";
     var artList = TEMPLATES.filter(function (t) { return t.isArt3D || t.isMagic; }).sort(function (a, b) {
-      var ra = a.isFantasy3D ? 0 : (a.isTrue3DModel ? 1 : 2);
-      var rb = b.isFantasy3D ? 0 : (b.isTrue3DModel ? 1 : 2);
+      var ra = a.isFestiveSpecial ? -1 : (a.isFantasy3D ? 0 : (a.isTrue3DModel ? 1 : 2));
+      var rb = b.isFestiveSpecial ? -1 : (b.isFantasy3D ? 0 : (b.isTrue3DModel ? 1 : 2));
       return ra - rb;
     });
     var filteredArt = activeSimpleCat === "all"
@@ -11217,6 +11329,13 @@
     // Wire Simple 1-Screen Creator primary buttons (Download HD, WhatsApp Share, Change Template)
     if ($("simple-download-hd")) {
       $("simple-download-hd").addEventListener("click", function () { downloadPng(); });
+    }
+    if ($("simple-download-gif")) {
+      $("simple-download-gif").addEventListener("click", function () {
+        downloadGif();
+        var nt = $("download-note");
+        if (nt && nt.scrollIntoView) setTimeout(function () { try { nt.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} }, 300);
+      });
     }
     if ($("simple-share-wa")) {
       $("simple-share-wa").addEventListener("click", function () {
