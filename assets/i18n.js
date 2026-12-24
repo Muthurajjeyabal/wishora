@@ -2321,6 +2321,144 @@
     });
   })();
 
+
+  /* ===== Wishora Ultra Premium UI & Black-Gold Luxury Templates (6 languages) ===== */
+  (function () {
+    var ULTRA_UI = {
+      en: {
+        heroTagline: "Every Moment Deserves a Magical Celebration",
+        heroSubtitle: "Create royal 3D invitations, Black & Gold luxury cards, and Golden Envelope reveals in 6 languages — free HD & 4K downloads.",
+        heroCtaCreate: "✨ Create Your Wish",
+        heroCtaExplore: "✦ Explore Luxury Templates",
+        btnEnvelopeReveal: "✉️ 3D Envelope Reveal",
+        cinemaEnvelopeBtn: "✉️ 3D Envelope",
+        envBadge: "WISHORA · GOLDEN ENVELOPE 3D",
+        envTapHint: "Tap the Golden Wax Seal to open your invitation",
+        envOpenBtn: "✉️ Open Golden Envelope",
+        envReplayBtn: "↻ Replay",
+        envCloseBtn: "✕ Close",
+        envCardReady: "Your luxury Wishora greeting has arrived",
+        footerTagline: "Every Moment Deserves a Magical Celebration · Wishora by JMR Apps"
+      },
+      ta: {
+        heroTagline: "ஒவ்வொரு தருணமும் ஒரு மாயாஜாலக் கொண்டாட்டத்திற்கு உரியது",
+        heroSubtitle: "அரச 3D அழைப்பிதழ்கள், கருப்பு & தங்க ஆடம்பர அட்டைகள் மற்றும் 3D தங்க உறை திறப்பை 6 மொழிகளில் உருவாக்கி HD & 4K-இல் பதிவிறக்குங்கள்.",
+        heroCtaCreate: "✨ வாழ்த்து உருவாக்குங்கள்",
+        heroCtaExplore: "✦ ஆடம்பர டெம்ப்ளேட்கள்",
+        btnEnvelopeReveal: "✉️ 3D தங்க உறை திறப்பு",
+        cinemaEnvelopeBtn: "✉️ 3D தங்க உறை",
+        envBadge: "WISHORA · 3D தங்க உறை திறப்பு",
+        envTapHint: "அழைப்பிதழைத் திறக்க தங்க மெழுகு முத்திரையைத் தொடவும்",
+        envOpenBtn: "✉️ தங்க உறையைத் திற",
+        envReplayBtn: "↻ மீண்டும் இயக்கு",
+        envCloseBtn: "✕ மூடு",
+        envCardReady: "உங்கள் ஆடம்பர Wishora வாழ்த்து தயாராக உள்ளது",
+        footerTagline: "ஒவ்வொரு தருணமும் ஒரு மாயாஜாலக் கொண்டாட்டத்திற்கு உரியது · Wishora by JMR Apps"
+      },
+      hi: {
+        heroTagline: "हर पल एक जादुई उत्सव का हकदार है",
+        heroSubtitle: "6 भाषाओं में शाही 3D निमंत्रण, ब्लैक एंड गोल्ड लक्ज़री कार्ड और गोल्डन लिफाफा अनुभव बनाएं — मुफ़्त HD और 4K डाउनलोड।",
+        heroCtaCreate: "✨ अपनी शुभकामना बनाएं",
+        heroCtaExplore: "✦ लक्ज़री टेम्पलेट देखें",
+        btnEnvelopeReveal: "✉️ 3D गोल्डन लिफाफा खोलें",
+        cinemaEnvelopeBtn: "✉️ 3D लिफाफा",
+        envBadge: "WISHORA · 3D गोल्डन लिफाफा",
+        envTapHint: "निमंत्रण खोलने के लिए गोल्डन वैक्स सील पर टैप करें",
+        envOpenBtn: "✉️ गोल्डन लिफाफा खोलें",
+        envReplayBtn: "↻ फिर चलाएं",
+        envCloseBtn: "✕ बंद करें",
+        envCardReady: "आपका लक्ज़री Wishora कार्ड तैयार है",
+        footerTagline: "हर पल एक जादुई उत्सव का हकदार है · Wishora by JMR Apps"
+      },
+      te: {
+        heroTagline: "ప్రతి క్షణం ఒక అద్భుత వేడుకకు అర్హమైనది",
+        heroSubtitle: "6 భాషలలో రాయల్ 3D ఆహ్వానాలు, బ్లాక్ & గోల్డ్ లగ్జరీ కార్డులు మరియు గోల్డెన్ ఎన్వలప్ అనుభవాన్ని సృష్టించండి — HD & 4K డౌన్‌లోడ్.",
+        heroCtaCreate: "✨ మీ శుభాకాంక్ష సృష్టించండి",
+        heroCtaExplore: "✦ లగ్జరీ టెంప్లేట్‌లు చూడండి",
+        btnEnvelopeReveal: "✉️ 3D గోల్డెన్ ఎన్వలప్ ఓపెన్",
+        cinemaEnvelopeBtn: "✉️ 3D ఎన్వలప్",
+        envBadge: "WISHORA · 3D గోల్డెన్ ఎన్వలప్",
+        envTapHint: "ఆహ్వానాన్ని తెరవడానికి గోల్డెన్ వాక్స్ సీల్‌ను తాకండి",
+        envOpenBtn: "✉️ గోల్డెన్ ఎన్వలప్ తెరవండి",
+        envReplayBtn: "↻ మళ్ళీ చూడండి",
+        envCloseBtn: "✕ మూసివేయి",
+        envCardReady: "మీ లగ్జరీ Wishora శుభాకాంక్ష సిద్ధంగా ఉంది",
+        footerTagline: "ప్రతి క్షణం ఒక అద్భుత వేడుకకు అర్హమైనది · Wishora by JMR Apps"
+      },
+      ml: {
+        heroTagline: "ഓരോ നിമിഷവും ഒരു മാന്ത്രിക ആഘോഷത്തിന് അർഹമാണ്",
+        heroSubtitle: "6 ഭാഷകളിൽ റോയൽ 3D ക്ഷണക്കത്തുകൾ, ബ്ലാക്ക് & ഗോൾഡ് ലക്ഷ്വറി കാർഡുകൾ, ഗോൾഡൻ എൻവലപ്പ് ഓപ്പണിംഗ് എന്നിവ നിർമ്മിക്കൂ.",
+        heroCtaCreate: "✨ ആശംസ നിർമ്മിക്കൂ",
+        heroCtaExplore: "✦ ലക്ഷ്വറി ടെംപ്ലേറ്റുകൾ",
+        btnEnvelopeReveal: "✉️ 3D ഗോൾഡൻ എൻവലപ്പ് തുറക്കുക",
+        cinemaEnvelopeBtn: "✉️ 3D എൻവലപ്പ്",
+        envBadge: "WISHORA · 3D ഗോൾഡൻ എൻവലപ്പ്",
+        envTapHint: "ക്ഷണക്കത്ത് തുറക്കാൻ ഗോൾഡൻ വാക്സ് സീലിൽ തൊടുക",
+        envOpenBtn: "✉️ ഗോൾഡൻ എൻവലപ്പ് തുറക്കുക",
+        envReplayBtn: "↻ വീണ്ടും കാണുക",
+        envCloseBtn: "✕ അടയ്ക്കുക",
+        envCardReady: "നിങ്ങളുടെ ലക്ഷ്വറി Wishora കാർഡ് തയ്യാറാണ്",
+        footerTagline: "ഓരോ നിമിഷവും ഒരു മാന്ത്രിക ആഘോഷത്തിന് അർഹമാണ് · Wishora by JMR Apps"
+      },
+      kn: {
+        heroTagline: "ಪ್ರತಿ ಕ್ಷಣವೂ ಒಂದು ಮಾಂತ್ರಿಕ ಸಂಭ್ರಮಕ್ಕೆ ಅರ್ಹವಾಗಿದೆ",
+        heroSubtitle: "6 ಭಾಷೆಗಳಲ್ಲಿ ರಾಯಲ್ 3D ಆಮಂತ್ರಣಗಳು, ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಲಕ್ಸುರಿ ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ಅನುಭವವನ್ನು ರಚಿಸಿ.",
+        heroCtaCreate: "✨ ನಿಮ್ಮ ಶುಭಾಶಯ ರಚಿಸಿ",
+        heroCtaExplore: "✦ ಲಕ್ಸುರಿ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+        btnEnvelopeReveal: "✉️ 3D ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ತೆರೆಯಿರಿ",
+        cinemaEnvelopeBtn: "✉️ 3D ಎನ್ವಲಪ್",
+        envBadge: "WISHORA · 3D ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್",
+        envTapHint: "ಆಮಂತ್ರಣ ತೆರೆಯಲು ಗೋಲ್ಡನ್ ವ್ಯಾಕ್ಸ್ ಸೀಲ್ ಒತ್ತಿರಿ",
+        envOpenBtn: "✉️ ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ತೆರೆಯಿರಿ",
+        envReplayBtn: "↻ ಮತ್ತೆ ನೋಡಿ",
+        envCloseBtn: "✕ ಮುಚ್ಚಿ",
+        envCardReady: "ನಿಮ್ಮ ಲಕ್ಸುರಿ Wishora ಶುಭಾಶಯ ಸಿದ್ಧವಾಗಿದೆ",
+        footerTagline: "ಪ್ರತಿ ಕ್ಷಣವೂ ಒಂದು ಮಾಂತ್ರಿಕ ಸಂಭ್ರಮಕ್ಕೆ ಅರ್ಹವಾಗಿದೆ · Wishora by JMR Apps"
+      }
+    };
+    Object.keys(ULTRA_UI).forEach(function (lg) {
+      if (!UI[lg]) UI[lg] = {};
+      Object.keys(ULTRA_UI[lg]).forEach(function (k) { UI[lg][k] = ULTRA_UI[lg][k]; });
+    });
+    var LUX_TPL = {
+      en: {
+        "lux-blackgold-wedding": "🖤 Black & Gold Royal Foil Wedding",
+        "lux-mandala-diwali": "✨ Black & Gold Mandala Diwali",
+        "lux-gold-balloons-birthday": "🎈 Black & Gold Balloons Luxury Birthday",
+        "lux-diamond-jubilee-anniv": "💎 Diamond Sparkle Jubilee Anniversary"
+      },
+      hi: {
+        "lux-blackgold-wedding": "🖤 ब्लैक एंड गोल्ड रॉयल फॉइल विवाह",
+        "lux-mandala-diwali": "✨ ब्लैक एंड गोल्ड मंडला दीपावली",
+        "lux-gold-balloons-birthday": "🎈 ब्लैक एंड गोल्ड गुब्बारे लक्ज़री जन्मदिन",
+        "lux-diamond-jubilee-anniv": "💎 डायमंड स्पार्कल जुबली वर्षगाँठ"
+      },
+      te: {
+        "lux-blackgold-wedding": "🖤 బ్లాక్ & గోల్డ్ రాయల్ ఫాయిల్ వివాహం",
+        "lux-mandala-diwali": "✨ బ్లాక్ & గోల్డ్ మండల దీపావళి",
+        "lux-gold-balloons-birthday": "🎈 బ్లాక్ & గోల్డ్ బెలూన్స్ లగ్జరీ పుట్టినరోజు",
+        "lux-diamond-jubilee-anniv": "💎 డైమండ్ స్పార్కిల్ జూబ్లీ వార్షికోత్సవం"
+      },
+      ml: {
+        "lux-blackgold-wedding": "🖤 ബ്ലാക്ക് & ഗോൾഡ് റോയൽ ഫോയിൽ വിവാഹം",
+        "lux-mandala-diwali": "✨ ബ്ലാക്ക് & ഗോൾഡ് മണ്ഡല ദീപാവലി",
+        "lux-gold-balloons-birthday": "🎈 ബ്ലാക്ക് & ഗോൾഡ് ബലൂൺ ലക്ഷ്വറി ജന്മദിനം",
+        "lux-diamond-jubilee-anniv": "💎 ഡയമണ്ട് സ്പാർക്കിൾ ജൂബിലി വാർഷികം"
+      },
+      kn: {
+        "lux-blackgold-wedding": "🖤 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ರಾಯಲ್ ಫಾಯಿಲ್ ವಿವಾಹ",
+        "lux-mandala-diwali": "✨ ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಮಂಡಲ ದೀಪಾವಳಿ",
+        "lux-gold-balloons-birthday": "🎈 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಬಲೂನ್ ಲಕ್ಸುರಿ ಜನ್ಮದಿನ",
+        "lux-diamond-jubilee-anniv": "💎 ಡೈಮಂಡ್ ಸ್ಪಾರ್ಕಲ್ ಜುಬಿಲಿ ವಾರ್ಷಿಕೋತ್ಸವ"
+      }
+    };
+    ["en", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(LUX_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = LUX_TPL[lg][k]; });
+    });
+  })();
+
   window.WishoraI18n = {
     t: t,
     label: label,

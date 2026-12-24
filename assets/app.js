@@ -69,6 +69,78 @@
     { id: "3d-sparkling-newyear-2027", name: "🎆 பிரகாசமான 3D புத்தாண்டு 2027", paid: false, is3d: true, l3d: "diamond-3d", forOcc: ["newyear"], decor: "fireworks", bg1: "#0c1840", bg1: "#0c1840", bg2: "#02030c", card1: "#14265e", card2: "#070d28", ink: "#ffffff", gold1: "#e8f4ff", gold2: "#c8a64a", petal: "#ffe08a", env1: "#122258", env2: "#060c24", arch: "royal", words: { en: { title: "Happy New Year 2027", subtitle: "A Sparkling New Beginning", message: "May 2027 sparkle with new hopes, good health, happiness and success for you and your family!" }, ta: { title: "இனிய புத்தாண்டு 2027 நல்வாழ்த்துக்கள்", subtitle: "புதிய தொடக்கம்", message: "2027 புத்தாண்டு உங்களுக்கும் குடும்பத்தாருக்கும் புதிய நம்பிக்கை, ஆரோக்கியம், வெற்றி தரட்டும்!" }, hi: { title: "नव वर्ष 2027 की शुभकामनाएं", subtitle: "नई शुरुआत", message: "2027 आपके लिए नई उम्मीदें और सफलता लाए!" }, te: { title: "నూతన సంవత్సర 2027 శుభాకాంక్షలు", subtitle: "కొత్త ఆరంభం", message: "2027 మీకు కొత్త ఆశలు, విజయాలు తీసుకురావాలి!" }, ml: { title: "പുതുവത്സര 2027 ആശംസകൾ", subtitle: "പുതിയ തുടക്കം", message: "2027 നിങ്ങൾക്ക് പുതിയ പ്രതീക്ഷകൾ നൽകട്ടെ!" }, kn: { title: "ಹೊಸ ವರ್ಷ 2027 ಶುಭಾಶಯಗಳು", subtitle: "ಹೊಸ ಆರಂಭ", message: "2027 ನಿಮಗೆ ಹೊಸ ಭರವಸೆ ತರಲಿ!" } } },
   ];
   NEW_3D_TEMPLATES.forEach(function (nt) { TEMPLATES.push(nt); });
+  /* 4 Ultra-Luxury Black & Gold Templates (100% original procedural Canvas artwork) */
+  var NEW_LUXURY_TEMPLATES = [
+    {
+      id: "lux-blackgold-wedding",
+      name: "🖤 கருப்பு & தங்க அரச திருமணம்",
+      paid: false, is3d: true, isLuxury: true, luxStyle: "wedding-foil", l3d: "gold-3d",
+      forOcc: ["wedding", "engagement"],
+      bg1: "#141016", bg2: "#060508", card1: "#151118", card2: "#070609",
+      ink: "#faf5ea", gold1: "#f5d27a", gold2: "#c8952e", petal: "#f5d27a",
+      env1: "#1c130c", env2: "#0c0806", arch: "royal",
+      words: {
+        en: { title: "Royal Wedding Invitation", subtitle: "BLACK & GOLD EDITION", message: "Together with our families, we joyfully invite you to witness our union and celebrate an evening of timeless love and grace." },
+        ta: { title: "அரச திருமண அழைப்பிதழ்", subtitle: "கருப்பு & தங்க ஆடம்பர பதிப்பு", message: "அன்பும் மகிழ்ச்சியும் நிறைந்த எங்கள் திருமண நன்னாளில் குடும்பத்தாருடன் வருகை தந்து மணமக்களை வாழ்த்துமாறு அன்புடன் அழைக்கிறோம்." },
+        hi: { title: "शाही विवाह निमंत्रण", subtitle: "ब्लैक एंड गोल्ड संस्करण", message: "सपरिवार हमारे पावन विवाह समारोह में पधारकर नवदंपति को शुभाशीर्वाद प्रदान करने का सादर आमंत्रण है।" },
+        te: { title: "రాయల్ వివాహ ఆహ్వానం", subtitle: "బ్లాక్ & గోల్డ్ ఎడిషన్", message: "మా పవిత్ర వివాహ శుభకార్యానికి మీరు మరియు మీ కుటుంబ సభ్యులు విచ్చేసి వధూవరులను ఆశీర్వదించాలని కోరుచున్నాము." },
+        ml: { title: "റോയൽ വിവാഹ ക്ഷണം", subtitle: "ബ്ലാക്ക് & ഗോൾഡ് എഡിഷൻ", message: "ഞങ്ങളുടെ വിവാഹ ശുഭമുഹൂർത്തത്തിൽ കുടുംബസമേതം പങ്കെടുത്ത് നവദമ്പതികളെ അനുഗ്രഹിക്കണമെന്ന് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ರಾಯಲ್ ವಿವಾಹ ಆಮಂತ್ರಣ", subtitle: "ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಆವೃತ್ತಿ", message: "ನಮ್ಮ ಶುಭ ವಿವಾಹ ಮಹೋತ್ಸವಕ್ಕೆ ಕುಟುಂಬ ಸಮೇತ ಆಗಮಿಸಿ ನವದಂಪತಿಗಳನ್ನು ಆಶೀರ್ವದಿಸಬೇಕಾಗಿ ವಿನಂತಿ." }
+      }
+    },
+    {
+      id: "lux-mandala-diwali",
+      name: "✨ கருப்பு & தங்க மண்டல தீபாவளி",
+      paid: false, is3d: true, isLuxury: true, luxStyle: "mandala-diwali", l3d: "gold-3d",
+      forOcc: ["diwali"],
+      bg1: "#131018", bg2: "#060609", card1: "#16121b", card2: "#07070a",
+      ink: "#fff7e6", gold1: "#f5d27a", gold2: "#c99226", petal: "#f5d27a",
+      env1: "#1c130c", env2: "#0c0806", arch: "temple",
+      words: {
+        en: { title: "Happy Diwali", subtitle: "FESTIVAL OF GOLDEN LIGHTS", message: "May the sacred glow of golden diyas illuminate your home with prosperity, peace, and boundless joy this Diwali." },
+        ta: { title: "இனிய தீபாவளி நல்வாழ்த்துகள்", subtitle: "தங்க ஒளித் திருநாள்", message: "தங்க தீபங்களின் மங்கள ஒளி உங்கள் இல்லத்தில் செல்வம், அமைதி மற்றும் எல்லையற்ற மகிழ்ச்சியை நிறைக்கட்டும்." },
+        hi: { title: "शुभ दीपावली", subtitle: "स्वर्णिम प्रकाश पर्व", message: "स्वर्णिम दीपों का दिव्य प्रकाश आपके घर को सुख, समृद्धि, शांति और अपार खुशियों से भर दे।" },
+        te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "స్వర్ణ దీపాల పండుగ", message: "బంగారు దీపాల కాంతులు మీ ఇంట సిరిసంపదలు, శాంతి మరియు ఆనందాన్ని నింపాలని కోరుకుంటున్నాము." },
+        ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "സുവർണ്ണ ദീപങ്ങളുടെ ഉത്സവം", message: "സ്വർണ്ണ ദീപങ്ങളുടെ പ്രകാശം നിങ്ങളുടെ ഭവനത്തിൽ ഐശ്വര്യവും സമാധാനവും സന്തോഷവും നിറയ്ക്കട്ടെ." },
+        kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "ಸುವರ್ಣ ದೀಪಗಳ ಹಬ್ಬ", message: "ಬಂಗಾರದ ದೀಪಗಳ ಬೆಳಕು ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಸಮೃದ್ಧಿ, ಶಾಂತಿ ಮತ್ತು ಸಂತೋಷವನ್ನು ತುಂಬಲಿ." }
+      }
+    },
+    {
+      id: "lux-gold-balloons-birthday",
+      name: "🎈 கருப்பு & தங்க பலூன் பிறந்தநாள்",
+      paid: false, is3d: true, isLuxury: true, luxStyle: "gold-balloons", l3d: "gold-3d",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#151116", bg2: "#070608", card1: "#181219", card2: "#08070a",
+      ink: "#fff8ec", gold1: "#f5d27a", gold2: "#d8a23c", petal: "#f4c2a8",
+      env1: "#1c130c", env2: "#0c0806", arch: "modern",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "LUXURY GOLD CELEBRATION", message: "Wishing you a dazzling year ahead filled with golden moments, laughter, good health, and every dream come true!" },
+        ta: { title: "இனிய பிறந்தநாள் வாழ்த்துகள்", subtitle: "ஆடம்பர தங்கக் கொண்டாட்டம்", message: "தங்கத் தருணங்கள், நலமும் வளமும், எல்லையற்ற மகிழ்ச்சியும் நிறைந்த அற்புதமான ஆண்டாக அமைய இனிய வாழ்த்துகள்!" },
+        hi: { title: "जन्मदिन की हार्दिक शुभकामनाएं", subtitle: "लक्ज़री गोल्ड सेलिब्रेशन", message: "आपका आने वाला वर्ष सुनहरे पलों, उत्तम स्वास्थ्य, सफलता और ढेर सारी खुशियों से भरा रहे!" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "లగ్జరీ గోల్డ్ వేడుక", message: "బంగారు క్షణాలు, ఆయురారోగ్యాలు మరియు అంతులేని ఆనందంతో మీ కొత్త సంవత్సరం ప్రకాశించాలి!" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "ലക്ഷ്വറി ഗോൾഡ് ആഘോഷം", message: "സുവർണ്ണ നിമിഷങ്ങളും ആരോഗ്യവും സന്തോഷവും നിറഞ്ഞ ഒരു മനോഹര വർഷം ആശംസിക്കുന്നു!" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "ಲಕ್ಸುರಿ ಗೋಲ್ಡ್ ಸಂಭ್ರಮ", message: "ಸುವರ್ಣ ಕ್ಷಣಗಳು, ಉತ್ತಮ ಆರೋಗ್ಯ ಮತ್ತು ಸಂತೋಷದಿಂದ ತುಂಬಿದ ಅದ್ಭುತ ವರ್ಷ ನಿಮ್ಮದಾಗಲಿ!" }
+      }
+    },
+    {
+      id: "lux-diamond-jubilee-anniv",
+      name: "💎 வைர நட்சத்திர திருமண நாள்",
+      paid: false, is3d: true, isLuxury: true, luxStyle: "diamond-jubilee", l3d: "diamond-3d",
+      forOcc: ["anniv"],
+      bg1: "#110e17", bg2: "#06060b", card1: "#14111c", card2: "#06060b",
+      ink: "#f6fbff", gold1: "#f5d27a", gold2: "#c6d8ec", petal: "#e4f2ff",
+      env1: "#14111c", env2: "#08070d", arch: "royal",
+      words: {
+        en: { title: "Happy Anniversary", subtitle: "DIAMOND SPARKLE JUBILEE", message: "Celebrating a radiant bond that shines brighter every year. May your love sparkle like diamonds forever!" },
+        ta: { title: "இனிய திருமண நாள் வாழ்த்துகள்", subtitle: "வைர ஒளி வெள்ளி & தங்க விழா", message: "ஆண்டுகள் செல்லச் செல்ல வைரம் போல் ஒளிரும் உங்கள் அன்புப் பிணைப்பு என்றென்றும் மகிழ்ச்சியுடன் திகழட்டும்!" },
+        hi: { title: "शादी की सालगिरह मुबारक", subtitle: "डायमंड स्पार्कल जुबली", message: "हीरे की तरह चमकता आपका प्रेम बंधन हर वर्ष और भी प्रगाढ़ व खुशहाल होता जाए!" },
+        te: { title: "వివాహ వార్షికోత్సవ శుభాకాంక్షలు", subtitle: "డైమండ్ స్పార్కిల్ జూబ్లీ", message: "వజ్రంలా మెరిసే మీ ప్రేమ బంధం ప్రతి ఏటా మరింత ఆనందంగా వెలగాలని కోరుకుంటున్నాము!" },
+        ml: { title: "വിവാഹ വാർഷികാശംസകൾ", subtitle: "ഡയമണ്ട് സ്പാർക്കിൾ ജൂബിലി", message: "വജ്രം പോലെ തിളങ്ങുന്ന നിങ്ങളുടെ സ്നേഹബന്ധം എന്നെന്നും സന്തോഷത്തോടെ നിലനിൽക്കട്ടെ!" },
+        kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು", subtitle: "ಡೈಮಂಡ್ ಸ್ಪಾರ್ಕಲ್ ಜುಬಿಲಿ", message: "ವಜ್ರದಂತೆ ಹೊಳೆಯುವ ನಿಮ್ಮ ಪ್ರೀತಿಯ ಬಂಧವು ಪ್ರತಿ ವರ್ಷವೂ ಇನ್ನಷ್ಟು ಸಂತೋಷದಿಂದ ಬೆಳಗಲಿ!" }
+      }
+    }
+  ];
+  NEW_LUXURY_TEMPLATES.forEach(function (lt) { TEMPLATES.push(lt); });
 
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
 
@@ -377,9 +449,10 @@
     return base;
   }
   function templatesForOccasion(occId) {
-    var mine = TEMPLATES.filter(function (x) { return x.is3d && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var lux = TEMPLATES.filter(function (x) { return x.isLuxury && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var mine = TEMPLATES.filter(function (x) { return x.is3d && !x.isLuxury && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
     var rest = TEMPLATES.filter(function (x) { return !x.is3d; });
-    return mine.concat(rest);
+    return lux.concat(mine).concat(rest);
   }
   function currentTpl() {
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === state.template) return TEMPLATES[i];
@@ -4155,13 +4228,567 @@
   }
 
   /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, GIF, and HD/4K Video!) */
+  /* ===== 4 Black & Gold Ultra-Luxury Procedural Canvas Templates ===== */
+  function drawLuxuryBlackGoldCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic, tpl) {
+    var u = Math.min(w, h) / 100;
+    var t = isStatic ? 2.4 : tSec;
+    var occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = !!photoImg;
+    var style = tpl.luxStyle || "wedding-foil";
+    var cx = x + w / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+
+    // 1. Deep Obsidian / Midnight Velvet Base
+    var baseG = ctx.createRadialGradient(cx, y + h * 0.36, u * 4, cx, y + h * 0.5, Math.max(w, h) * 0.85);
+    if (style === "diamond-jubilee") {
+      baseG.addColorStop(0, "#191524");
+      baseG.addColorStop(0.55, "#0b0a12");
+      baseG.addColorStop(1, "#040407");
+    } else if (style === "mandala-diwali") {
+      baseG.addColorStop(0, "#1b140d");
+      baseG.addColorStop(0.52, "#0c0a0f");
+      baseG.addColorStop(1, "#040406");
+    } else {
+      baseG.addColorStop(0, "#181312");
+      baseG.addColorStop(0.55, "#0a090c");
+      baseG.addColorStop(1, "#040305");
+    }
+    ctx.fillStyle = baseG;
+    ctx.fillRect(x, y, w, h);
+
+    // Helper: 4-point diamond star glint
+    function drawStarGlint(sx, sy, r, col, alpha) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = alpha;
+      var sg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.4);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.35, col);
+      sg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fffdf5";
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.35); ctx.quadraticCurveTo(r * 0.14, -r * 0.14, r * 1.35, 0);
+      ctx.quadraticCurveTo(r * 0.14, r * 0.14, 0, r * 1.35);
+      ctx.quadraticCurveTo(-r * 0.14, r * 0.14, -r * 1.35, 0);
+      ctx.quadraticCurveTo(-r * 0.14, -r * 0.14, 0, -r * 1.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Helper: Gold foil linear gradient
+    function goldGrad(x0, y0, x1, y1) {
+      var g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, "#fff4c6");
+      g.addColorStop(0.28, "#f5d27a");
+      g.addColorStop(0.55, "#c99228");
+      g.addColorStop(0.82, "#f5d27a");
+      g.addColorStop(1, "#fff2bd");
+      return g;
+    }
+
+    // Helper: Intricate Mandala Vector Medallion
+    function drawGoldMandala(mx, my, rad, alpha, lineCol) {
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(isStatic ? 0 : t * 0.06);
+      ctx.globalAlpha = alpha;
+      var rings = [1.0, 0.84, 0.66, 0.46, 0.28];
+      for (var ri = 0; ri < rings.length; ri++) {
+        ctx.beginPath();
+        ctx.arc(0, 0, rad * rings[ri], 0, Math.PI * 2);
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = Math.max(1, u * (ri === 0 ? 0.34 : 0.2));
+        ctx.stroke();
+      }
+      var petals = 16;
+      for (var p = 0; p < petals; p++) {
+        var ang = (p / petals) * Math.PI * 2;
+        ctx.save();
+        ctx.rotate(ang);
+        // Outer lotus petal
+        ctx.beginPath();
+        ctx.moveTo(0, -rad * 0.46);
+        ctx.quadraticCurveTo(rad * 0.13, -rad * 0.72, 0, -rad * 0.99);
+        ctx.quadraticCurveTo(-rad * 0.13, -rad * 0.72, 0, -rad * 0.46);
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = Math.max(1, u * 0.24);
+        ctx.stroke();
+        // Inner filigree petal
+        ctx.beginPath();
+        ctx.moveTo(0, -rad * 0.18);
+        ctx.quadraticCurveTo(rad * 0.08, -rad * 0.36, 0, -rad * 0.56);
+        ctx.quadraticCurveTo(-rad * 0.08, -rad * 0.36, 0, -rad * 0.18);
+        ctx.stroke();
+        // Gold bead dot at tip
+        ctx.fillStyle = "#fff1ba";
+        ctx.beginPath();
+        ctx.arc(0, -rad * 1.04, Math.max(1.2, u * 0.34), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Helper: Glossy 3D Metallic Balloon
+    function drawMetallicBalloon(bx, by, rx, ry, rot, kind) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(rot);
+      // Curly gold ribbon string
+      ctx.beginPath();
+      ctx.moveTo(0, ry + u * 0.5);
+      ctx.bezierCurveTo(rx * 0.35, ry + u * 5, -rx * 0.35, ry + u * 10, rx * 0.15, ry + u * 16);
+      ctx.strokeStyle = "rgba(245, 210, 122, 0.72)";
+      ctx.lineWidth = Math.max(1, u * 0.22);
+      ctx.stroke();
+      // Balloon body
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      var bg = ctx.createRadialGradient(-rx * 0.34, -ry * 0.35, rx * 0.06, 0, 0, Math.max(rx, ry) * 1.15);
+      if (kind === "black") {
+        bg.addColorStop(0, "#6d6a75");
+        bg.addColorStop(0.24, "#242228");
+        bg.addColorStop(0.7, "#0b0a0e");
+        bg.addColorStop(1, "#020203");
+      } else if (kind === "rose") {
+        bg.addColorStop(0, "#fff2ec");
+        bg.addColorStop(0.24, "#f0b49d");
+        bg.addColorStop(0.65, "#b86b58");
+        bg.addColorStop(1, "#5c2b21");
+      } else {
+        bg.addColorStop(0, "#fffbe0");
+        bg.addColorStop(0.24, "#f5d27a");
+        bg.addColorStop(0.66, "#c28c24");
+        bg.addColorStop(1, "#664308");
+      }
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = kind === "black" ? "rgba(245,210,122,0.38)" : "rgba(255,244,200,0.45)";
+      ctx.lineWidth = Math.max(1, u * 0.16);
+      ctx.stroke();
+      // Crisp specular crescent highlight
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.36, -ry * 0.32, rx * 0.18, ry * 0.32, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = kind === "black" ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.52)";
+      ctx.fill();
+      // Knot
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.12, ry * 0.96);
+      ctx.lineTo(rx * 0.12, ry * 0.96);
+      ctx.lineTo(0, ry * 1.14);
+      ctx.closePath();
+      ctx.fillStyle = kind === "black" ? "#1d1b20" : "#d8a23c";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Template-Specific Bespoke Black & Gold Background Art
+    var gFoil = goldGrad(x, y, x + w, y + h);
+
+    if (style === "wedding-foil") {
+      // Subtle radial champagne glow behind center
+      var wg = ctx.createRadialGradient(cx, y + h * 0.35, 0, cx, y + h * 0.35, Math.max(w, h) * 0.52);
+      wg.addColorStop(0, "rgba(216, 171, 60, 0.12)");
+      wg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = wg; ctx.fillRect(x, y, w, h);
+
+      // Symmetrical Botanical Gold-Foil Corner Vines & Leaves
+      var corners = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+      for (var ci = 0; ci < corners.length; ci++) {
+        var sx = corners[ci][0], sy = corners[ci][1];
+        ctx.save();
+        ctx.translate(sx > 0 ? x + u * 4.5 : x + w - u * 4.5, sy > 0 ? y + u * 4.5 : y + h - u * 4.5);
+        ctx.scale(sx, sy);
+        // Curving gold vine stem
+        ctx.beginPath();
+        ctx.moveTo(0, u * 22);
+        ctx.bezierCurveTo(u * 2, u * 8, u * 8, u * 2, u * 22, 0);
+        ctx.strokeStyle = gFoil;
+        ctx.lineWidth = Math.max(1.2, u * 0.34);
+        ctx.stroke();
+        // Secondary filigree swirl
+        ctx.beginPath();
+        ctx.moveTo(u * 2.5, u * 16);
+        ctx.bezierCurveTo(u * 9, u * 12, u * 12, u * 9, u * 16, u * 2.5);
+        ctx.strokeStyle = "rgba(245, 210, 122, 0.65)";
+        ctx.lineWidth = Math.max(1, u * 0.2);
+        ctx.stroke();
+        // Gold botanical leaves along vine
+        var leafPts = [[u * 3.5, u * 14, -0.9], [u * 7.5, u * 8.5, -0.6], [u * 14, u * 3.5, -0.25], [u * 10, u * 11, 0.55]];
+        for (var li = 0; li < leafPts.length; li++) {
+          ctx.save();
+          ctx.translate(leafPts[li][0], leafPts[li][1]);
+          ctx.rotate(leafPts[li][2]);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(u * 2.8, -u * 1.6, u * 5.6, 0);
+          ctx.quadraticCurveTo(u * 2.8, u * 1.6, 0, 0);
+          ctx.fillStyle = "rgba(245, 210, 122, 0.78)";
+          ctx.fill();
+          ctx.strokeStyle = "#fff4c6";
+          ctx.lineWidth = Math.max(0.8, u * 0.14);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Crisp Architectural L-Bracket Accent
+        ctx.beginPath();
+        ctx.moveTo(-u * 1.2, u * 8.5); ctx.lineTo(-u * 1.2, -u * 1.2); ctx.lineTo(u * 8.5, -u * 1.2);
+        ctx.strokeStyle = "#fff1b8";
+        ctx.lineWidth = Math.max(1.5, u * 0.45);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // Subtle top wax-seal crest emblem ("W")
+      var sealY = y + u * 8.4;
+      ctx.save();
+      var sGrad = ctx.createRadialGradient(cx - u * 1.0, sealY - u * 1.0, u * 0.3, cx, sealY, u * 3.4);
+      sGrad.addColorStop(0, "#fff8d6");
+      sGrad.addColorStop(0.45, "#e5b546");
+      sGrad.addColorStop(1, "#825410");
+      ctx.fillStyle = sGrad;
+      ctx.beginPath(); ctx.arc(cx, sealY, u * 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,244,200,0.85)";
+      ctx.lineWidth = Math.max(1, u * 0.22);
+      ctx.stroke();
+      ctx.fillStyle = "#3c2103";
+      ctx.font = "900 " + (u * 3.1) + "px 'Cinzel Decorative', Georgia, serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("W", cx, sealY + u * 0.12);
+      ctx.restore();
+
+    } else if (style === "mandala-diwali") {
+      // Subtle tonal embossed background mandala
+      drawGoldMandala(cx, y + h * 0.48, Math.min(w, h) * 0.52, 0.11, "#d8ab3c");
+      // Warm golden light rays from upper-center mandala medallion
+      var medY = hasPhoto ? y + h * 0.385 : y + h * 0.27;
+      ctx.save();
+      var rg = ctx.createRadialGradient(cx, medY, u * 2, cx, medY, Math.min(w, h) * 0.58);
+      rg.addColorStop(0, "rgba(255, 226, 138, 0.32)");
+      rg.addColorStop(0.45, "rgba(216, 171, 60, 0.12)");
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(x, y, w, h);
+      // Luminous layered gold vector mandala medallion
+      drawGoldMandala(cx, medY, Math.min(w, h) * (hasPhoto ? 0.35 : 0.27), 0.72, gFoil);
+      // Graceful curved gold accent arc sweeping around composition
+      ctx.beginPath();
+      ctx.arc(cx, y + h * 0.48, Math.min(w, h) * 0.45, -Math.PI * 0.82, Math.PI * 0.18);
+      ctx.strokeStyle = gFoil;
+      ctx.lineWidth = Math.max(1.5, u * 0.4);
+      ctx.globalAlpha = 0.65;
+      ctx.stroke();
+      ctx.restore();
+      // Twin glowing diyas at bottom corners
+      var diyaXs = [x + w * 0.16, x + w * 0.84];
+      var diyaY = y + h - u * 7.8;
+      for (var di = 0; di < 2; di++) {
+        var dx = diyaXs[di];
+        var flk = isStatic ? 1 : (0.9 + 0.12 * Math.sin(t * 7 + di * 2));
+        var dg = ctx.createRadialGradient(dx, diyaY - u * 2.2, 0, dx, diyaY - u * 2.2, u * 7.5 * flk);
+        dg.addColorStop(0, "rgba(255, 240, 180, 0.65)");
+        dg.addColorStop(0.5, "rgba(216, 145, 30, 0.18)");
+        dg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = dg;
+        ctx.beginPath(); ctx.arc(dx, diyaY - u * 2.2, u * 7.5 * flk, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#c98b22";
+        ctx.beginPath();
+        ctx.moveTo(dx - u * 3.4, diyaY);
+        ctx.quadraticCurveTo(dx, diyaY + u * 2.8, dx + u * 3.4, diyaY);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fff5be";
+        ctx.beginPath();
+        ctx.moveTo(dx, diyaY - u * 3.8 * flk);
+        ctx.quadraticCurveTo(dx + u * 1.4, diyaY - u * 1.4, dx, diyaY - u * 0.2);
+        ctx.quadraticCurveTo(dx - u * 1.4, diyaY - u * 1.4, dx, diyaY - u * 3.8 * flk);
+        ctx.fill();
+      }
+
+    } else if (style === "gold-balloons") {
+      // Warm champagne spotlight glow & celebratory bokeh
+      var bSpot = ctx.createRadialGradient(cx, y + h * 0.34, u * 4, cx, y + h * 0.38, Math.max(w, h) * 0.58);
+      bSpot.addColorStop(0, "rgba(245, 210, 122, 0.18)");
+      bSpot.addColorStop(0.55, "rgba(216, 140, 90, 0.06)");
+      bSpot.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = bSpot; ctx.fillRect(x, y, w, h);
+
+      // Matte-black double-gold-bordered centerpiece plaque
+      var plX = x + w * 0.075, plY = y + h * 0.085, plW = w * 0.85, plH = h * 0.83;
+      ctx.save();
+      ctx.fillStyle = "rgba(9, 8, 12, 0.82)";
+      ctx.beginPath(); ctx.roundRect(plX, plY, plW, plH, u * 2.6); ctx.fill();
+      ctx.strokeStyle = gFoil; ctx.lineWidth = Math.max(1.5, u * 0.45); ctx.stroke();
+      ctx.strokeStyle = "rgba(245, 210, 122, 0.45)"; ctx.lineWidth = Math.max(1, u * 0.16);
+      ctx.beginPath(); ctx.roundRect(plX + u * 1.3, plY + u * 1.3, plW - u * 2.6, plH - u * 2.6, u * 1.8); ctx.stroke();
+      ctx.restore();
+
+      // Glossy 3D Black, Champagne-Gold & Rose-Gold Balloons framing the top & upper corners
+      var bob = isStatic ? 0 : Math.sin(t * 1.6) * u * 0.7;
+      drawMetallicBalloon(x + w * 0.13, y + h * 0.09 + bob, u * 7.8, u * 9.8, -0.22, "black");
+      drawMetallicBalloon(x + w * 0.24, y + h * 0.06 - bob * 0.7, u * 6.4, u * 8.1, -0.08, "gold");
+      drawMetallicBalloon(x + w * 0.08, y + h * 0.19 + bob * 0.5, u * 5.6, u * 7.0, -0.32, "rose");
+      drawMetallicBalloon(x + w * 0.87, y + h * 0.09 - bob, u * 7.8, u * 9.8, 0.22, "black");
+      drawMetallicBalloon(x + w * 0.76, y + h * 0.06 + bob * 0.7, u * 6.4, u * 8.1, 0.08, "gold");
+      drawMetallicBalloon(x + w * 0.92, y + h * 0.19 - bob * 0.5, u * 5.6, u * 7.0, 0.32, "rose");
+
+      // Hanging golden stars
+      var hangXs = [0.34, 0.66, 0.19, 0.81];
+      var hangLens = [u * 7.5, u * 7.5, u * 13.5, u * 13.5];
+      for (var hi = 0; hi < hangXs.length; hi++) {
+        var hx = x + w * hangXs[hi], hy = y + hangLens[hi];
+        ctx.strokeStyle = "rgba(245, 210, 122, 0.55)";
+        ctx.lineWidth = Math.max(1, u * 0.16);
+        ctx.beginPath(); ctx.moveTo(hx, y + u * 2.2); ctx.lineTo(hx, hy); ctx.stroke();
+        drawStarGlint(hx, hy, u * 1.9, "#f5d27a", 0.92);
+      }
+
+    } else if (style === "diamond-jubilee") {
+      // Midnight & warm golden bokeh orbs
+      var bokeh = [
+        [0.14, 0.16, 8, "rgba(245,210,122,0.16)"], [0.85, 0.14, 10, "rgba(216,171,60,0.14)"],
+        [0.20, 0.82, 11, "rgba(245,210,122,0.12)"], [0.82, 0.78, 9, "rgba(180,220,255,0.14)"],
+        [0.50, 0.22, 14, "rgba(200,232,255,0.11)"], [0.10, 0.50, 7, "rgba(245,210,122,0.12)"],
+        [0.90, 0.46, 7.5, "rgba(210,235,255,0.13)"]
+      ];
+      for (var bi = 0; bi < bokeh.length; bi++) {
+        var bk = bokeh[bi];
+        var bkx = x + w * bk[0], bky = y + h * bk[1], bkr = u * bk[2];
+        var bkg = ctx.createRadialGradient(bkx, bky, 0, bkx, bky, bkr);
+        bkg.addColorStop(0, bk[3]); bkg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bkg; ctx.beginPath(); ctx.arc(bkx, bky, bkr, 0, Math.PI * 2); ctx.fill();
+      }
+      // Sparkling Diamond-Encrusted Circular Milestone Wreath / Crest
+      var wrCy = hasPhoto ? y + h * 0.385 : y + h * 0.28;
+      var wrR = Math.min(w * 0.335, h * 0.228);
+      ctx.save();
+      ctx.translate(cx, wrCy);
+      // Outer silver-platinum & gold halo rings
+      ctx.beginPath(); ctx.arc(0, 0, wrR, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(235, 246, 255, 0.75)";
+      ctx.lineWidth = Math.max(1.5, u * 0.42); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, wrR + u * 1.4, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 210, 122, 0.65)";
+      ctx.lineWidth = Math.max(1, u * 0.22); ctx.stroke();
+      // 28 faceted crystal diamonds around the wreath
+      var dCount = 28;
+      for (var dj = 0; dj < dCount; dj++) {
+        var da = (dj / dCount) * Math.PI * 2 + (isStatic ? 0 : t * 0.08);
+        var dxp = Math.cos(da) * (wrR + u * 0.7);
+        var dyp = Math.sin(da) * (wrR + u * 0.7);
+        var dr = u * (dj % 2 === 0 ? 1.35 : 0.9);
+        ctx.save();
+        ctx.translate(dxp, dyp);
+        ctx.rotate(da + Math.PI / 4);
+        var dg2 = ctx.createLinearGradient(-dr, -dr, dr, dr);
+        dg2.addColorStop(0, "#ffffff"); dg2.addColorStop(0.45, "#d8f0ff"); dg2.addColorStop(1, "#8ab4d8");
+        ctx.fillStyle = dg2;
+        ctx.beginPath();
+        ctx.moveTo(0, -dr); ctx.lineTo(dr * 0.85, 0); ctx.lineTo(0, dr); ctx.lineTo(-dr * 0.85, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      // Shimmering starlight glints around the diamond wreath
+      for (var si = 0; si < 8; si++) {
+        var sa = (si / 8) * Math.PI * 2 + 0.3;
+        var tw = isStatic ? 0.9 : (0.55 + 0.45 * Math.sin(t * 3.5 + si * 1.4));
+        drawStarGlint(cx + Math.cos(sa) * (wrR + u * 2.2), wrCy + Math.sin(sa) * (wrR + u * 2.2), u * (1.8 + (si % 2) * 0.9), si % 2 === 0 ? "#e6f5ff" : "#f5d27a", tw);
+      }
+    }
+
+    // 3. Universal Double Gold Hairline Luxury Outer Border
+    var bm = u * 2.5;
+    ctx.save();
+    ctx.strokeStyle = gFoil;
+    ctx.lineWidth = Math.max(1.5, u * 0.48);
+    ctx.strokeRect(x + bm, y + bm, w - 2 * bm, h - 2 * bm);
+    ctx.strokeStyle = "rgba(245, 210, 122, 0.48)";
+    ctx.lineWidth = Math.max(1, u * 0.16);
+    ctx.strokeRect(x + bm + u * 1.2, y + bm + u * 1.2, w - 2 * (bm + u * 1.2), h - 2 * (bm + u * 1.2));
+    ctx.restore();
+
+    // Floating subtle golden dust sparks
+    for (var sp = 0; sp < 18; sp++) {
+      var spx = x + ((sp * 73.1 + 19) % 92 + 4) * w / 100;
+      var spy = y + ((sp * 47.7 + 11 + (isStatic ? 0 : -t * 3.2)) % 92 + 92) % 92 * h / 100;
+      var spa = isStatic ? 0.55 : (0.28 + 0.48 * Math.sin(t * 2.6 + sp));
+      drawStarGlint(spx, spy, u * (0.75 + (sp % 3) * 0.35), style === "diamond-jubilee" && sp % 2 === 0 ? "#e8f6ff" : "#f5d27a", spa);
+    }
+
+    // 4. Typography Blocks (honors user fonts, colors, scale, and 3D gold/diamond lettering)
+    var tx = state.text || {};
+    var fScale = Math.max(0.78, Math.min(1.3, tx.scale || 1));
+    var fSerif = tx.font === "sans" ? FONT_SANS : FONT_SERIF;
+    var fSans  = tx.font === "serif" ? FONT_SERIF : FONT_SANS;
+
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: (wide ? 2.45 : 2.75) * u * fScale, weight: "700", color: "#f5d27a", font: fSans, gap: 0.9 * u });
+    }
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.2 : 5.9) * u * fScale, weight: "700", color: tx.title || "#f5d27a", font: fSerif, heroTitle: true, gap: 1.3 * u });
+    if (state.to.trim()) {
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.5 : 4.95) * u * fScale, weight: "700", color: tx.names || "#fff3cc", font: fSerif, gap: 1.2 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 3.05 * u * fScale, weight: "600", color: "#f5d27a", font: fSans, pill: true, gap: 1.2 * u });
+    }
+    var msg = currentMessage().trim();
+    if (msg) {
+      blocks.push({ role: "message", text: msg, size: (wide ? 3.05 : 3.35) * u * fScale, weight: "500", color: tx.message || "#f2eadc", font: fSans, gap: 1.2 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ role: "from", text: state.from, size: (wide ? 3.0 : 3.25) * u * fScale, weight: "600", color: "#f5d27a", font: fSerif, gap: 0 });
+    }
+    applyDesignerType(blocks);
+
+    function measureLux(list, maxW) {
+      var total = 0;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = b.weight + " " + b.size + "px " + b.font;
+        var lines = wrapText(ctx, b.text, maxW);
+        total += lines.length * b.size * 1.34 + b.gap + (b.pill ? u * 1.6 : 0);
+      }
+      return total;
+    }
+    function shrinkLux(list, maxH, maxW) {
+      var tries = 0;
+      while (measureLux(list, maxW) > maxH && tries < 10) {
+        for (var i = 0; i < list.length; i++) { list[i].size *= 0.91; list[i].gap *= 0.91; }
+        tries++;
+      }
+    }
+    function drawLuxPhoto(pcx, pcy, pr) {
+      ctx.save();
+      // Ambient luxury halo behind portrait
+      var pg = ctx.createRadialGradient(pcx, pcy, pr * 0.72, pcx, pcy, pr * 1.32);
+      pg.addColorStop(0, style === "diamond-jubilee" ? "rgba(210, 238, 255, 0.36)" : "rgba(245, 210, 122, 0.34)");
+      pg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = pg;
+      ctx.beginPath(); ctx.arc(pcx, pcy, pr * 1.32, 0, Math.PI * 2); ctx.fill();
+      // Dark velvet interior disc (looks seamless with bg-removed portraits)
+      ctx.fillStyle = "#0e0b12";
+      ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, Math.PI * 2); ctx.fill();
+      // Portrait image
+      drawCoverCircle(ctx, photoImg, pcx, pcy, pr);
+      // Double bevelled gold / diamond metallic ring
+      ctx.beginPath(); ctx.arc(pcx, pcy, pr + u * 0.35, 0, Math.PI * 2);
+      ctx.strokeStyle = style === "diamond-jubilee" ? "#eef8ff" : gFoil;
+      ctx.lineWidth = Math.max(2, u * 0.95);
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(pcx, pcy, pr + u * 1.55, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(245, 210, 122, 0.65)";
+      ctx.lineWidth = Math.max(1, u * 0.25);
+      ctx.stroke();
+      ctx.restore();
+    }
+    function drawLuxBlocks(list, tcx, startY, maxW, baseSec) {
+      var cy = startY;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = b.weight + " " + b.size + "px " + b.font;
+        var lines = wrapText(ctx, b.text, maxW);
+        var bStart = baseSec + i * 0.22;
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 6.0);
+          var ph = lines.length * b.size * 1.34 + u * 1.3;
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(tcx - pw / 2, cy - u * 0.35, pw, ph, ph * 0.5);
+          ctx.fillStyle = "rgba(18, 14, 10, 0.85)"; ctx.fill();
+          ctx.strokeStyle = "rgba(245, 210, 122, 0.72)"; ctx.lineWidth = Math.max(1, u * 0.24); ctx.stroke();
+          ctx.restore();
+          cy += u * 0.32;
+        }
+        for (var j = 0; j < lines.length; j++) {
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) {
+            draw3DLineEntry(ctx, lines[j], tcx, cy, b.size, l3Here, u, tSec, bStart + j * 0.14, isStatic);
+          } else {
+            ctx.save();
+            ctx.font = b.weight + " " + b.size + "px " + b.font;
+            ctx.textAlign = "center"; ctx.textBaseline = "top";
+            ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = u * 1.2; ctx.shadowOffsetY = u * 0.25;
+            ctx.fillStyle = b.color;
+            ctx.fillText(lines[j], tcx, cy);
+            ctx.restore();
+          }
+          cy += b.size * 1.34;
+        }
+        cy += b.gap + (b.pill ? u * 0.65 : 0);
+        if ((b.heroTitle || b.role === "names") && i < list.length - 1) {
+          drawOrnamentDivider(ctx, tcx, cy - b.gap * 0.5, u * 0.9, "#f5d27a", "#c8952e");
+        }
+      }
+      return cy;
+    }
+
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+
+    if (wide) {
+      var left = x + w * 0.08, right = x + w * 0.92, textLeft = left;
+      if (hasPhoto) {
+        var prW = Math.min(w * 0.20, h * 0.36);
+        var pcxW = left + prW + w * 0.03;
+        drawLuxPhoto(pcxW, y + h * 0.50, prW);
+        textLeft = pcxW + prW + w * 0.05;
+      }
+      var twW = right - textLeft;
+      shrinkLux(blocks, h * 0.72, twW * 0.90);
+      var thW = measureLux(blocks, twW * 0.90);
+      drawLuxBlocks(blocks, textLeft + twW / 2, y + (h - thW) / 2, twW * 0.90, 0.4);
+    } else {
+      var maxW = w * 0.80;
+      var topPad = style === "wedding-foil" ? h * 0.095 : (style === "gold-balloons" ? h * 0.115 : h * 0.075);
+      var headY = hasPhoto ? (y + topPad) : (y + h * 0.22);
+      shrinkLux(headBlocks, h * 0.16, maxW);
+      var afterHeadY = drawLuxBlocks(headBlocks, cx, headY, maxW, 0.35);
+
+      var bodyStartY = afterHeadY + (hasPhoto ? u * 2.0 : u * 5.0);
+      if (hasPhoto) {
+        var prP = Math.min(w * 0.265, h * 0.185);
+        var pcyP = Math.max(afterHeadY + prP + u * 1.8, y + h * 0.385);
+        drawLuxPhoto(cx, pcyP, prP);
+        bodyStartY = pcyP + prP + u * 3.6;
+      }
+      var availH = Math.max(h * 0.24, y + h * 0.90 - bodyStartY);
+      shrinkLux(bodyBlocks, availH, maxW);
+      drawLuxBlocks(bodyBlocks, cx, bodyStartY, maxW, 0.85);
+    }
+
+    // Subtle luxury watermark if free tier
+    if (hasWatermark()) {
+      ctx.save();
+      ctx.font = "600 " + (u * 2.05) + "px " + FONT_SANS;
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillStyle = "rgba(245, 210, 122, 0.48)";
+      ctx.fillText("Wishora · wishora.jmrapps.com", cx, y + h - u * 4.2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
     var dtpl = currentTpl();
-    if (dtpl && dtpl.is3d) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
+    if (dtpl && dtpl.is3d && !dtpl.isLuxury) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
   }
   function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    if (t && t.isLuxury) {
+      drawLuxuryBlackGoldCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
+      return;
+    }
     var fx = state.letterFx || "mega";
     var isNeon = (fx === "mega" || fx === "neon-zoom");
 
@@ -5136,7 +5763,7 @@
     tb.innerHTML = "";
     templatesForOccasion(currentOcc().id).forEach(function (t) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "tpl" + (t.is3d ? " tpl-3d" : "");
+      b.type = "button"; b.className = "tpl" + (t.is3d ? " tpl-3d" : "") + (t.isLuxury ? " tpl-luxury" : "");
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
       b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
@@ -5356,7 +5983,7 @@
     templatesForOccasion(g.occ).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "");
+      b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "") + (t.isLuxury ? " gallery-luxury" : "");
       b.setAttribute("data-gallery-template", t.id);
       b.setAttribute("data-gallery-occ", g.occ);
       var c = document.createElement("canvas");
@@ -5853,6 +6480,284 @@
     });
   }
 
+  /* ===== Hollywood Cinematic Hero Particles & Scroll Reveal ===== */
+  function initHeroParticles() {
+    var cv = $("hero-particles");
+    if (!cv) return;
+    var ctx = cv.getContext("2d");
+    var visible = true, raf = 0;
+    var pts = [];
+    function resize() {
+      var r = cv.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(1, Math.floor(r.width * dpr));
+      cv.height = Math.max(1, Math.floor(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts = [];
+      var n = r.width < 520 ? 28 : 46;
+      for (var i = 0; i < n; i++) {
+        pts.push({
+          x: Math.random() * r.width,
+          y: Math.random() * r.height,
+          r: 1.0 + Math.random() * 2.6,
+          vy: -(0.14 + Math.random() * 0.36),
+          vx: (Math.random() - 0.5) * 0.18,
+          a: 0.25 + Math.random() * 0.65,
+          ph: Math.random() * Math.PI * 2,
+          star: i % 5 === 0
+        });
+      }
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0] && entries[0].isIntersecting;
+        if (visible && !raf) raf = requestAnimationFrame(tick);
+      }).observe(cv);
+    }
+    function tick(now) {
+      if (!visible) { raf = 0; return; }
+      var w = cv.clientWidth || 360, h = cv.clientHeight || 320;
+      ctx.clearRect(0, 0, w, h);
+      var ts = now * 0.001;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+        if (p.x < -10) p.x = w + 10;
+        if (p.x > w + 10) p.x = -10;
+        var tw = p.a * (0.55 + 0.45 * Math.sin(ts * 2.4 + p.ph));
+        ctx.save();
+        ctx.globalAlpha = tw;
+        if (p.star) {
+          ctx.translate(p.x, p.y);
+          ctx.fillStyle = "#fff6cf";
+          var sr = p.r * 2.3;
+          ctx.beginPath();
+          ctx.moveTo(0, -sr); ctx.quadraticCurveTo(sr * 0.18, -sr * 0.18, sr, 0);
+          ctx.quadraticCurveTo(sr * 0.18, sr * 0.18, 0, sr);
+          ctx.quadraticCurveTo(-sr * 0.18, sr * 0.18, -sr, 0);
+          ctx.quadraticCurveTo(-sr * 0.18, -sr * 0.18, 0, -sr);
+          ctx.fill();
+        } else {
+          var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
+          g.addColorStop(0, "rgba(255, 245, 200, 0.95)");
+          g.addColorStop(0.5, "rgba(216, 171, 60, 0.45)");
+          g.addColorStop(1, "rgba(216, 171, 60, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+
+  function initScrollReveal() {
+    var els = document.querySelectorAll(".reveal-section");
+    if (!els.length) return;
+    if (!("IntersectionObserver" in window)) {
+      els.forEach(function (el) { el.classList.add("is-visible"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("is-visible"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -24px 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ===== Golden Envelope 3D Opening Experience ===== */
+  var envRaf = 0, envParticles = [], envAmbient = [];
+  function renderCardToEnvelope() {
+    var imgEl = $("env-card-img");
+    if (!imgEl) return;
+    var oc = document.createElement("canvas");
+    oc.width = 540; oc.height = 960;
+    var octx = oc.getContext("2d");
+    renderFrame(octx, 540, 960, 2.6, cachedPhotoImg, false, true);
+    try { imgEl.src = oc.toDataURL("image/png"); } catch (_) {}
+  }
+  function spawnEnvelopeBurst(cx, cy) {
+    for (var i = 0; i < 68; i++) {
+      var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.15;
+      var spd = 2.6 + Math.random() * 7.8;
+      envParticles.push({
+        x: cx + (Math.random() - 0.5) * 64,
+        y: cy + (Math.random() - 0.5) * 24,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        g: 0.09 + Math.random() * 0.06,
+        r: 2.0 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.22,
+        life: 1.0,
+        decay: 0.010 + Math.random() * 0.012,
+        star: i % 3 === 0,
+        col: i % 4 === 0 ? "#fff9db" : (i % 4 === 1 ? "#f5d27a" : (i % 4 === 2 ? "#d8ab3c" : "#e5c7ff"))
+      });
+    }
+  }
+  function startEnvelopeParticles() {
+    var cv = $("env-particles-canvas");
+    if (!cv) return;
+    var ctx = cv.getContext("2d");
+    function sizeCv() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      cv.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeCv();
+    envAmbient = [];
+    for (var i = 0; i < 34; i++) {
+      envAmbient.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1 + Math.random() * 2.2,
+        vy: -(0.18 + Math.random() * 0.35),
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+    if (envRaf) cancelAnimationFrame(envRaf);
+    function loop(now) {
+      var modal = $("envelope-modal");
+      if (!modal || modal.hidden) { envRaf = 0; return; }
+      var w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+      var ts = now * 0.001;
+      // Floating golden dust
+      for (var i = 0; i < envAmbient.length; i++) {
+        var a = envAmbient[i];
+        a.y += a.vy;
+        if (a.y < -8) { a.y = h + 8; a.x = Math.random() * w; }
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.45 * Math.sin(ts * 2.5 + a.ph);
+        ctx.fillStyle = "#f5d27a";
+        ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      // Golden star & glitter burst
+      for (var j = envParticles.length - 1; j >= 0; j--) {
+        var p = envParticles[j];
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.rot += p.vr; p.life -= p.decay;
+        if (p.life <= 0) { envParticles.splice(j, 1); continue; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.col;
+        if (p.star) {
+          var sr = p.r * 1.9;
+          ctx.beginPath();
+          ctx.moveTo(0, -sr); ctx.quadraticCurveTo(sr * 0.2, -sr * 0.2, sr, 0);
+          ctx.quadraticCurveTo(sr * 0.2, sr * 0.2, 0, sr);
+          ctx.quadraticCurveTo(-sr * 0.2, sr * 0.2, -sr, 0);
+          ctx.quadraticCurveTo(-sr * 0.2, -sr * 0.2, 0, -sr);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.r * 0.65, -p.r * 0.4, p.r * 1.3, p.r * 0.8);
+        }
+        ctx.restore();
+      }
+      envRaf = requestAnimationFrame(loop);
+    }
+    envRaf = requestAnimationFrame(loop);
+  }
+  function openEnvelopeReveal(autoPlay) {
+    var modal = $("envelope-modal");
+    if (!modal) return;
+    // Close cinema modal if open
+    var cm = $("cinema-modal");
+    if (cm && !cm.hidden) closeCinemaPreview();
+    renderCardToEnvelope();
+    modal.classList.remove("is-open");
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var hint = $("env-hint");
+    if (hint) hint.textContent = tr("envTapHint");
+    var openBtn = $("env-open-btn");
+    if (openBtn) openBtn.hidden = false;
+    var replayBtn = $("env-replay-btn");
+    if (replayBtn) replayBtn.hidden = true;
+    envParticles = [];
+    startEnvelopeParticles();
+    if (autoPlay) setTimeout(triggerEnvelopeOpen, 550);
+  }
+  function triggerEnvelopeOpen() {
+    var modal = $("envelope-modal");
+    if (!modal || modal.hidden || modal.classList.contains("is-open")) return;
+    modal.classList.add("is-open");
+    var stage = $("env-stage");
+    var rect = stage ? stage.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    spawnEnvelopeBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.52);
+    setTimeout(function () {
+      if (!modal.hidden && modal.classList.contains("is-open")) {
+        spawnEnvelopeBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.42);
+      }
+    }, 320);
+    var hint = $("env-hint");
+    if (hint) hint.textContent = tr("envCardReady");
+    var openBtn = $("env-open-btn");
+    if (openBtn) openBtn.hidden = true;
+    var replayBtn = $("env-replay-btn");
+    if (replayBtn) replayBtn.hidden = false;
+  }
+  function replayEnvelopeReveal() {
+    var modal = $("envelope-modal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    var hint = $("env-hint");
+    if (hint) hint.textContent = tr("envTapHint");
+    var openBtn = $("env-open-btn");
+    if (openBtn) openBtn.hidden = false;
+    var replayBtn = $("env-replay-btn");
+    if (replayBtn) replayBtn.hidden = true;
+    setTimeout(triggerEnvelopeOpen, 520);
+  }
+  function closeEnvelopeReveal() {
+    var modal = $("envelope-modal");
+    if (!modal) return;
+    modal.hidden = true;
+    modal.classList.remove("is-open");
+    document.body.style.overflow = "";
+    if (envRaf) { cancelAnimationFrame(envRaf); envRaf = 0; }
+  }
+  function initEnvelopeModal() {
+    var launch = $("open-envelope-btn");
+    if (launch) launch.addEventListener("click", function () { openEnvelopeReveal(false); });
+    var cLaunch = $("cinema-envelope-btn");
+    if (cLaunch) cLaunch.addEventListener("click", function () { openEnvelopeReveal(false); });
+    var stage = $("env-stage");
+    if (stage) stage.addEventListener("click", triggerEnvelopeOpen);
+    var openBtn = $("env-open-btn");
+    if (openBtn) openBtn.addEventListener("click", triggerEnvelopeOpen);
+    var replayBtn = $("env-replay-btn");
+    if (replayBtn) replayBtn.addEventListener("click", replayEnvelopeReveal);
+    var closeBtn = $("env-close-btn");
+    if (closeBtn) closeBtn.addEventListener("click", closeEnvelopeReveal);
+    var closeX = $("env-close-x");
+    if (closeX) closeX.addEventListener("click", closeEnvelopeReveal);
+    var modal = $("envelope-modal");
+    if (modal) modal.addEventListener("click", function (e) { if (e.target === modal) closeEnvelopeReveal(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        var m = $("envelope-modal");
+        if (m && !m.hidden) closeEnvelopeReveal();
+      }
+    });
+    // Support shared link trigger (?reveal=envelope or #envelope)
+    try {
+      var qs = new URLSearchParams(window.location.search);
+      if (qs.get("reveal") === "envelope" || window.location.hash === "#envelope") {
+        setTimeout(function () { openEnvelopeReveal(false); }, 650);
+      }
+    } catch (_) {}
+  }
+
   function init() {
     if (!$("maker")) return;
     var body = document.body;
@@ -6003,6 +6908,9 @@
     initPhase1();
     initWishora20();
     init3DTilt();
+    initHeroParticles();
+    initScrollReveal();
+    initEnvelopeModal();
     ensurePhotoLoaded();
     update();
     startLoop();
