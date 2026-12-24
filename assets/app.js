@@ -657,7 +657,7 @@
   var FESTIVE_SPECIAL_TEMPLATES = [
     {
       id: "xmas-special-snowfall-golden-tree", name: "🎄 Magical Snowfall & Golden Tree 3D",
-      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-tree", specialBadge: "✨ NEW · Christmas Special",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-tree",bgImg: "assets/templates/xmas-real-golden-tree.webp",  specialBadge: "✨ NEW · Christmas Special",
       cat: "christmas", extraCats: [], defSec: "festival", defOcc: "christmas", defPhoto: "family",
       forOcc: ["christmas"],
       bg1: "#0b2e24", bg2: "#12030a", card1: "#3a0a16", card2: "#061a14", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffffff",
@@ -665,7 +665,7 @@
     },
     {
       id: "xmas-special-santa-night-glow", name: "🎅 Santa Night Glow & Crimson Gold",
-      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-santa", specialBadge: "✨ NEW · Christmas Special",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "xmas-santa",bgImg: "assets/templates/xmas-real-crimson-gold.webp",  specialBadge: "✨ NEW · Christmas Special",
       cat: "christmas", extraCats: [], defSec: "festival", defOcc: "christmas", defPhoto: "family",
       forOcc: ["christmas"],
       bg1: "#4a0714", bg2: "#0b0106", card1: "#4a0714", card2: "#1a0208", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffffff",
@@ -673,7 +673,7 @@
     },
     {
       id: "newyear-special-grand-2027-fireworks", name: "🎆 Grand 2027 Fireworks & Gold Neon",
-      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-fireworks", specialBadge: "🎆 NEW · 2027 Special",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-fireworks",bgImg: "assets/templates/ny2027-real-fireworks.webp",  specialBadge: "🎆 NEW · 2027 Special",
       cat: "newyear", extraCats: [], defSec: "festival", defOcc: "newyear", defPhoto: "family",
       forOcc: ["newyear"],
       bg1: "#0b0f3d", bg2: "#03041a", card1: "#14103a", card2: "#03041a", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffe08a",
@@ -681,7 +681,7 @@
     },
     {
       id: "newyear-special-champagne-gold-2027", name: "🥂 Champagne Gold 2027 Celebration",
-      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-champagne", specialBadge: "🎆 NEW · 2027 Special",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "ny-champagne",bgImg: "assets/templates/ny2027-real-champagne.webp",  specialBadge: "🎆 NEW · 2027 Special",
       cat: "newyear", extraCats: [], defSec: "festival", defOcc: "newyear", defPhoto: "family",
       forOcc: ["newyear"],
       bg1: "#1c1408", bg2: "#030202", card1: "#1c1408", card2: "#030202", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffe08a",
@@ -8137,7 +8137,10 @@
     var delayCs = 8; // GIF delay is in 1/100 s
     note.textContent = tr("gifBusy") + " · 0%";
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.all([ready, ensurePhotoLoaded(), loadGifEncoder()]).then(function (res) {
+    var festiveReady = (festiveGif && window.WishoraFestiveSpecial && window.WishoraFestiveSpecial.ready)
+      ? window.WishoraFestiveSpecial.ready(currentTpl()).catch(function () { return null; })
+      : Promise.resolve(null);
+    Promise.all([ready, ensurePhotoLoaded(), loadGifEncoder(), festiveReady]).then(function (res) {
       var photoImg = res[1], G = res[2];
       var canvas = document.createElement("canvas");
       canvas.width = dims.w; canvas.height = dims.h;
@@ -8153,7 +8156,11 @@
       }
       var merged = new Uint8Array(samples.length * dims.w * dims.h * 4);
       samples.forEach(function (d, i) { merged.set(d, i * d.length); });
-      var palette = G.quantize(merged, festiveGif ? 256 : 160, { format: "rgb565" });
+      var palette = G.quantize(merged, festiveGif ? 255 : 160, { format: "rgb565" });
+      // Festive photo backdrops: reserve one palette slot as transparent for inter-frame deltas.
+      var TRANSP = -1;
+      if (festiveGif) { palette = palette.slice(0, 255); TRANSP = palette.length; palette.push([0, 0, 0]); }
+      var prevIdx = null, prevPix = null;
       samples = null; merged = null;
       var gif = G.GIFEncoder();
       var i = 0;
@@ -8166,8 +8173,34 @@
               renderFrame(ctx, dims.w, dims.h, t, photoImg, dims.wide, false);
               if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
               var data = ctx.getImageData(0, 0, dims.w, dims.h).data;
-              var index = festiveGif ? gifDitherToPalette(data, dims.w, dims.h, palette) : G.applyPalette(data, palette, "rgb565");
-              gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
+              var index;
+              if (!festiveGif) {
+                index = G.applyPalette(data, palette, "rgb565");
+                gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
+              } else {
+                index = G.applyPalette(data, palette.slice(0, TRANSP), "rgb565");
+                if (i === 0) {
+                  gif.writeFrame(index, dims.w, dims.h, { palette: palette, delay: delayCs * 10, repeat: 0 });
+                  prevIdx = new Uint8Array(index);
+                  prevPix = new Uint8ClampedArray(data);
+                } else {
+                  // Pixels that barely changed keep the previous frame (transparent), shrinking photo-heavy GIFs.
+                  var out = new Uint8Array(index.length);
+                  var npx = index.length;
+                  for (var q = 0; q < npx; q++) {
+                    var o = q * 4;
+                    var dd = Math.abs(data[o] - prevPix[o]) + Math.abs(data[o + 1] - prevPix[o + 1]) + Math.abs(data[o + 2] - prevPix[o + 2]);
+                    if (dd <= 12) {
+                      out[q] = TRANSP;
+                    } else {
+                      out[q] = index[q];
+                      prevIdx[q] = index[q];
+                      prevPix[o] = data[o]; prevPix[o + 1] = data[o + 1]; prevPix[o + 2] = data[o + 2];
+                    }
+                  }
+                  gif.writeFrame(out, dims.w, dims.h, { delay: delayCs * 10, transparent: true, transparentIndex: TRANSP, dispose: 1 });
+                }
+              }
               i++;
             }
             note.textContent = tr("gifBusy") + " · " + Math.round((i / frames) * 100) + "%";

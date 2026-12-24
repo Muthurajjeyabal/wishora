@@ -1,4 +1,4 @@
-/* Wishora Festive Specials – procedural animated Christmas & New Year 2027 templates.
+/* Wishora Festive Specials – photorealistic Christmas & New Year 2027 templates (cinema photography backdrops + live animation).
  * Fully canvas-drawn (no baked images) so the live preview AND the exported looping GIF animate:
  * snowfall, twinkling fairy lights, fireworks bursts, gold shimmer sweeps and floating photo frames.
  * All motion is periodic over LOOP seconds (whole number of cycles) so the GIF loops seamlessly. */
@@ -13,6 +13,199 @@
   }
   function frac(v) { return v - Math.floor(v); }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+
+  /* ---------- Photorealistic cinema backdrops (generated photography, 720x1280 WebP) ---------- */
+  var BACKDROPS = {
+    "xmas-tree": "assets/templates/xmas-real-golden-tree.webp",
+    "xmas-santa": "assets/templates/xmas-real-crimson-gold.webp",
+    "ny-fireworks": "assets/templates/ny2027-real-fireworks.webp",
+    "ny-champagne": "assets/templates/ny2027-real-champagne.webp"
+  };
+  var bdCache = {}, bdPromises = {};
+  var canWebp = (function () {
+    try {
+      var c = document.createElement("canvas");
+      return c.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+    } catch (_) { return false; }
+  })();
+  function backdropSrc(style) {
+    var src = BACKDROPS[style] || BACKDROPS["xmas-tree"];
+    return canWebp ? src : src.replace(/\.webp$/, ".jpg");
+  }
+  function loadBackdrop(style) {
+    var src = backdropSrc(style);
+    if (bdCache[src]) return Promise.resolve(bdCache[src]);
+    if (bdPromises[src]) return bdPromises[src];
+    bdPromises[src] = new Promise(function (resolve) {
+      var im = new Image();
+      im.decoding = "async";
+      im.onload = function () {
+        var done = function () { bdCache[src] = im; resolve(im); };
+        if (im.decode) im.decode().then(done, done); else done();
+      };
+      im.onerror = function () {
+        // Fallback to JPEG if WebP fails for any reason
+        if (/\.webp$/.test(im.src) || /\.webp$/.test(src)) {
+          var j = new Image();
+          j.onload = function () { bdCache[src] = j; resolve(j); };
+          j.onerror = function () { resolve(null); };
+          j.src = src.replace(/\.webp$/, ".jpg");
+        } else resolve(null);
+      };
+      im.src = src;
+    });
+    return bdPromises[src];
+  }
+  function preloadAll() {
+    return Promise.all(Object.keys(BACKDROPS).map(loadBackdrop));
+  }
+  function ready(tpl) {
+    if (tpl && tpl.isFestiveSpecial) return loadBackdrop(tpl.festiveStyle || "xmas-tree");
+    return Promise.resolve(null);
+  }
+  if (typeof document !== "undefined") {
+    // Preload as soon as the script runs so thumbnails & first paint have the photo ready.
+    setTimeout(preloadAll, 0);
+  }
+
+  /* Ken Burns breathing zoom + gentle parallax drift, seamless over the loop (sin of loop phase). */
+  function drawBackdrop(ctx, W, H, t, style, wide) {
+    var src = backdropSrc(style);
+    var img = bdCache[src];
+    if (!img) { loadBackdrop(style); }
+    var ph = TAU * t / LOOP;
+    if (img && (img.naturalWidth || img.width)) {
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var zoom = 1.035 + 0.012 * Math.sin(ph);
+      var sc = Math.max(W / iw, H / ih) * zoom;
+      var dw = iw * sc, dh = ih * sc;
+      var dx = (W - dw) / 2 + Math.sin(ph + 0.8) * W * 0.004;
+      var dy = (H - dh) / 2 + Math.cos(ph) * H * 0.003;
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      if (style === "xmas-santa") { g.addColorStop(0, "#2a0508"); g.addColorStop(1, "#0a0103"); }
+      else if (style === "xmas-tree") { g.addColorStop(0, "#04101c"); g.addColorStop(1, "#02060c"); }
+      else { g.addColorStop(0, "#03040f"); g.addColorStop(1, "#010106"); }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* Cinematic grading: vignette + depth shadows behind title / photo / caption zones. */
+  function drawCinemaGrade(ctx, W, H, style, zones) {
+    var v = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    v.addColorStop(0, "rgba(0,0,0,0)");
+    v.addColorStop(1, "rgba(0,0,0,0.48)");
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+    (zones || []).forEach(function (z) {
+      var g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r);
+      g.addColorStop(0, "rgba(0,0,0," + z.a + ")");
+      g.addColorStop(0.65, "rgba(0,0,0," + (z.a * 0.55).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save();
+      ctx.translate(z.x, z.y); ctx.scale(z.sx || 1.6, 1); ctx.translate(-z.x, -z.y);
+      ctx.fillStyle = g; ctx.fillRect(z.x - z.r * 2, z.y - z.r, z.r * 4, z.r * 2);
+      ctx.restore();
+    });
+  }
+
+  /* Soft out-of-focus bokeh snow at three depths (photographic, no drawn flake shapes). */
+  function drawBokehSnow(ctx, W, H, t, front) {
+    var s = W / 450;
+    var layers = front
+      ? [{ n: 9, r: 11, loops: 2, a: 0.42, blur: true, salt: 40 }]
+      : [{ n: 46, r: 1.3, loops: 1, a: 0.75, salt: 31 }, { n: 24, r: 2.8, loops: 1, a: 0.7, salt: 32 }, { n: 8, r: 6.5, loops: 2, a: 0.32, salt: 33 }];
+    layers.forEach(function (L) {
+      for (var i = 0; i < L.n; i++) {
+        var x0 = rnd(i, L.salt) * W;
+        var p = frac(rnd(i, L.salt + 1) + L.loops * t / LOOP);
+        var y = -30 * s + p * (H + 60 * s);
+        var x = x0 + Math.sin(TAU * (1 + (i % 2)) * t / LOOP + i) * W * 0.03;
+        var r = L.r * s * (0.7 + rnd(i, L.salt + 2) * 0.6);
+        var g = ctx.createRadialGradient(x, y, 0, x, y, r * (L.blur ? 1.6 : 2.0));
+        if (L.blur) {
+          g.addColorStop(0, "rgba(255,255,255," + (L.a * 0.55).toFixed(3) + ")");
+          g.addColorStop(0.55, "rgba(240,246,255," + (L.a * 0.35).toFixed(3) + ")");
+          g.addColorStop(0.85, "rgba(230,240,255," + (L.a * 0.18).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(230,240,255,0)");
+        } else {
+          g.addColorStop(0, "rgba(255,255,255," + L.a + ")");
+          g.addColorStop(0.45, "rgba(235,244,255," + (L.a * 0.45).toFixed(3) + ")");
+          g.addColorStop(1, "rgba(225,238,255,0)");
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, r * (L.blur ? 1.6 : 2.0), 0, TAU); ctx.fill();
+      }
+    });
+  }
+
+  /* Warm lens-flare twinkles pulsing over the fairy-light areas of the photo. */
+  function drawLightTwinkles(ctx, W, H, t, spots, color) {
+    var s = W / 450;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    spots.forEach(function (sp, i) {
+      var tw = Math.pow(0.5 + 0.5 * Math.sin(TAU * (1 + i % 3) * t / LOOP + i * 1.7), 2);
+      var x = sp[0] * W, y = sp[1] * H;
+      var R = (10 + 16 * tw) * s * (sp[2] || 1);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, "rgba(255,236,180," + (0.55 * tw + 0.08).toFixed(3) + ")");
+      g.addColorStop(0.25, "rgba(" + color + "," + (0.28 * tw).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(" + color + ",0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+      if (tw > 0.35) {
+        var L = R * 1.6;
+        var lg = ctx.createLinearGradient(x - L, y, x + L, y);
+        lg.addColorStop(0, "rgba(255,230,170,0)"); lg.addColorStop(0.5, "rgba(255,240,200," + (0.5 * tw).toFixed(3) + ")"); lg.addColorStop(1, "rgba(255,230,170,0)");
+        ctx.fillStyle = lg; ctx.fillRect(x - L, y - 0.6 * s, L * 2, 1.2 * s);
+        var lg2 = ctx.createLinearGradient(x, y - L, x, y + L);
+        lg2.addColorStop(0, "rgba(255,230,170,0)"); lg2.addColorStop(0.5, "rgba(255,240,200," + (0.45 * tw).toFixed(3) + ")"); lg2.addColorStop(1, "rgba(255,230,170,0)");
+        ctx.fillStyle = lg2; ctx.fillRect(x - 0.6 * s, y - L, 1.2 * s, L * 2);
+      }
+    });
+    ctx.restore();
+  }
+
+  /* Fine golden glitter / stardust drifting slowly. */
+  function drawGlitterDust(ctx, W, H, t, n, rising, tint) {
+    var s = W / 450;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < n; i++) {
+      var loops = 1 + (i % 2);
+      var p = frac(rnd(i, 101) + loops * t / LOOP);
+      var y = rising ? H + 10 * s - p * (H + 20 * s) : -10 * s + p * (H + 20 * s);
+      var x = rnd(i, 102) * W + Math.sin(TAU * (1 + i % 3) * t / LOOP + i) * W * 0.025;
+      var tw = Math.pow(Math.abs(Math.sin(TAU * (2 + i % 3) * t / LOOP + i * 0.7)), 2);
+      var r = (0.8 + rnd(i, 103) * 1.8) * s;
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+      g.addColorStop(0, "rgba(" + tint + "," + (0.25 + 0.7 * tw).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(" + tint + ",0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* Subtle rotating specular light rays from top. */
+  function drawLightRays(ctx, W, H, t, tint) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var ph = TAU * t / LOOP;
+    for (var i = 0; i < 4; i++) {
+      var a = -Math.PI / 2 + (i - 1.5) * 0.22 + Math.sin(ph + i) * 0.05;
+      var ox = W * (0.5 + (i - 1.5) * 0.12), oy = -H * 0.05;
+      var len = H * 1.1, wdt = W * 0.07;
+      ctx.save();
+      ctx.translate(ox, oy); ctx.rotate(a + Math.PI / 2);
+      var g = ctx.createLinearGradient(0, 0, 0, len);
+      g.addColorStop(0, "rgba(" + tint + ",0.10)"); g.addColorStop(1, "rgba(" + tint + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(-wdt * 0.2, 0); ctx.lineTo(wdt * 0.2, 0); ctx.lineTo(wdt, len); ctx.lineTo(-wdt, len); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
   function isLatin(s) { return /^[\x00-\x7F\s.,!'"’&-]*$/.test(String(s || "")); }
 
@@ -561,17 +754,43 @@
     ctx.fillStyle = iv; ctx.fillRect(-rw * 1.1, -rh * 1.4, rw * 2.2, rh * 3);
     ctx.restore();
 
-    // metallic gold ring
+    // photoreal brushed metallic gold bevel: outer dark rim, gold body, inner shadow lip
+    ctx.save();
+    ctx.lineWidth = R * 0.012;
+    ctx.strokeStyle = "rgba(30,16,2,0.85)";
+    ctx.save(); ctx.scale(1.075, 1.075); path(); ctx.stroke(); ctx.restore();
     var ring = ctx.createLinearGradient(-R, -R, R, R);
-    ring.addColorStop(0, "#fff6cf"); ring.addColorStop(0.2, "#e9bd55"); ring.addColorStop(0.4, "#fff1b8");
-    ring.addColorStop(0.6, "#b8801c"); ring.addColorStop(0.8, "#ffe08a"); ring.addColorStop(1, "#8a5a0c");
-    ctx.lineWidth = R * 0.075;
+    ring.addColorStop(0, "#fff4c4"); ring.addColorStop(0.18, "#d9a63c"); ring.addColorStop(0.36, "#fff0b0");
+    ring.addColorStop(0.52, "#a86f14"); ring.addColorStop(0.7, "#f2cb63"); ring.addColorStop(0.86, "#8a5a0c"); ring.addColorStop(1, "#e8bd55");
+    ctx.lineWidth = R * 0.085;
     ctx.strokeStyle = ring;
     path(); ctx.stroke();
-    ctx.lineWidth = R * 0.012;
-    ctx.strokeStyle = "rgba(255,250,225,0.9)";
-    ctx.save(); ctx.scale(1.045, 1.045); path(); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.scale(0.955, 0.955); path(); ctx.stroke(); ctx.restore();
+    // brushed highlights: thin bright inner & outer lips
+    ctx.lineWidth = R * 0.010;
+    ctx.strokeStyle = "rgba(255,250,225,0.85)";
+    ctx.save(); ctx.scale(1.046, 1.046); path(); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = "rgba(60,32,4,0.7)";
+    ctx.save(); ctx.scale(0.956, 0.956); path(); ctx.stroke(); ctx.restore();
+    // animated specular sheen sweeping around the rim
+    var sweepA = TAU * t / LOOP - Math.PI * 0.75;
+    ctx.save();
+    path();
+    ctx.lineWidth = R * 0.085;
+    ctx.globalCompositeOperation = "lighter";
+    for (var k = 0; k < 2; k++) {
+      var ca = sweepA + k * Math.PI;
+      ctx.beginPath();
+      if (shape === "circle" || !shape) ctx.arc(0, 0, R, ca - 0.42, ca + 0.42);
+      else { ctx.arc(0, 0, R, ca - 0.42, ca + 0.42); }
+      var hx = Math.cos(ca) * R, hy = Math.sin(ca) * R;
+      var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.55);
+      hg.addColorStop(0, "rgba(255,255,240," + (k ? 0.45 : 0.8) + ")");
+      hg.addColorStop(1, "rgba(255,240,200,0)");
+      ctx.strokeStyle = hg;
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
 
     // rotating rim sparkles
     var nSp = 14;
@@ -587,19 +806,6 @@
       ctx.restore();
     }
 
-    if (theme === "xmas") {
-      // holly at bottom of medallion
-      var hy = rh * 1.02;
-      drawHollyLeaf(ctx, -R * 0.02, hy, Math.PI * 0.85, R * 0.42);
-      drawHollyLeaf(ctx, R * 0.02, hy, Math.PI * 0.15, R * 0.42);
-      drawHollyLeaf(ctx, 0, hy, Math.PI * 0.5, R * 0.36);
-      for (var bI = 0; bI < 3; bI++) {
-        var bx = (bI - 1) * R * 0.09, by = hy + (bI === 1 ? R * 0.07 : 0);
-        var bg = ctx.createRadialGradient(bx - R * 0.02, by - R * 0.02, 0, bx, by, R * 0.06);
-        bg.addColorStop(0, "#ff8a8a"); bg.addColorStop(0.4, "#e0102a"); bg.addColorStop(1, "#6a0410");
-        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, R * 0.055, 0, TAU); ctx.fill();
-      }
-    }
     ctx.restore();
   }
 
@@ -689,129 +895,119 @@
     ctx.restore();
   }
 
-  /* ---------- Layout helpers ---------- */
-  function layoutFor(W, H, wide) {
-    return { wide: wide };
+  function drawCaption(ctx, W, H, text, y) {
+    ctx.save();
+    ctx.font = "600 " + Math.round(W * 0.038) + "px \"Playfair Display\", Georgia, serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "#ffe9b0";
+    ctx.fillText(text, W * 0.5, y);
+    ctx.restore();
   }
 
   function draw(ctx, W, H, tSec, photoImg, wide, tpl, info) {
     info = info || {};
     var t = tSec || 0;
     var style = tpl.festiveStyle || "xmas-tree";
-    var s = Math.min(W, H * 0.6) / 450 * (wide ? 1.25 : 1);
     var isXmas = style.indexOf("xmas") === 0;
+    var santa = style === "xmas-santa";
+    var champ = style === "ny-champagne";
     var name = (info.name || "").trim();
     var msg = (info.message || "").trim();
-
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-
-    if (isXmas) {
-      drawChristmasBg(ctx, W, H, t, style === "xmas-santa" ? "santa" : "tree");
-      drawSnow(ctx, W, H, t, false);
-    } else {
-      drawNewYearBg(ctx, W, H, t, style === "ny-champagne" ? "champagne" : "fireworks");
-    }
-
     var titleFont = '"Playfair Display", Georgia, serif';
     var scriptFont = '"Great Vibes", "Playfair Display", cursive';
     var maxW = wide ? W * 0.46 : W * 0.88;
 
-    if (isXmas) {
-      if (style === "xmas-santa") {
-        drawGarland(ctx, W, H, t, H * 0.015);
-        // bells hanging top corners
-        var bsw = Math.sin(TAU * t / LOOP) * 0.16;
-        drawBell(ctx, W * 0.12, H * 0.045, W * 0.075, bsw, t);
-        drawBell(ctx, W * 0.88, H * 0.05, W * 0.075, -bsw, t);
-      }
-      if (!wide) {
-        // tree behind / under photo
-        var treeH = H * (style === "xmas-santa" ? 0.42 : 0.5);
-        var treeW = W * 0.78;
-        drawTree(ctx, W * 0.5, H * 0.30, treeH, treeW, t, style === "xmas-santa" ? "santa" : "tree");
-        // photo medallion in front of tree
-        var R = W * 0.215;
-        drawMedallion(ctx, W * 0.5, H * 0.385, R, t, photoImg, "xmas", style === "xmas-santa" ? "arch" : "circle");
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
 
-        var y1 = H * 0.10;
-        if (style === "xmas-santa") y1 = H * 0.115;
-        var sz1 = fitFont(ctx, "Merry", "400", scriptFont, W * 0.19, maxW);
+    // 1) Photoreal cinema backdrop with seamless Ken Burns breathing
+    drawBackdrop(ctx, W, H, t, style, wide);
+
+    // 2) Atmosphere animations blended into the photograph
+    if (isXmas) {
+      drawBokehSnow(ctx, W, H, t, false);
+      if (santa) {
+        drawLightTwinkles(ctx, W, H, t, [[0.10, 0.50, 0.8], [0.9, 0.47, 0.8], [0.15, 0.60, 0.6], [0.86, 0.58, 0.6], [0.5, 0.30, 0.5]], "255,190,90");
+      } else {
+        drawLightTwinkles(ctx, W, H, t, [[0.50, 0.20, 1.1], [0.40, 0.36, 0.7], [0.60, 0.40, 0.7], [0.34, 0.56, 0.8], [0.66, 0.58, 0.8], [0.30, 0.76, 0.7], [0.70, 0.78, 0.7], [0.50, 0.88, 0.8], [0.44, 0.66, 0.6], [0.57, 0.30, 0.6]], "255,190,90");
+      }
+      drawGlitterDust(ctx, W, H, t, 26, false, "255,236,190");
+    } else {
+      drawLightRays(ctx, W, H, t, champ ? "255,210,120" : "255,220,160");
+      if (!champ) drawFireworks(ctx, W, H, t, 4, { top: 0.05, bottom: 0.24 });
+      else drawBubbles(ctx, W, H, t);
+      drawGlitterDust(ctx, W, H, t, champ ? 60 : 40, champ, "255,214,120");
+    }
+
+    // 3) Cinema grading for contrast behind photo & text
+    if (!wide) {
+      drawCinemaGrade(ctx, W, H, style, [
+        { x: W * 0.5, y: H * 0.11, r: H * 0.13, a: 0.42 },
+        { x: W * 0.5, y: H * 0.86, r: H * 0.10, a: 0.45 }
+      ]);
+    } else {
+      drawCinemaGrade(ctx, W, H, style, []);
+    }
+
+    // 4) Photo medallion + typography
+    if (isXmas) {
+      if (!wide) {
+        var tree = style === "xmas-tree";
+        var R = W * (tree ? 0.205 : 0.215);
+        var cy = H * (tree ? 0.455 : 0.43);
+        // soft shadow plate behind medallion
+        drawMedallion(ctx, W * 0.5, cy, R, t, photoImg, "xmas", santa ? "arch" : "circle");
+
+        var y1 = H * (tree ? 0.075 : 0.10);
+        var sz1 = fitFont(ctx, "Merry", "400", scriptFont, W * (tree ? 0.17 : 0.18), maxW);
         drawGoldText(ctx, "Merry", W * 0.5, y1, sz1, "400", scriptFont, t, { frost: true });
-        var sz2 = fitFont(ctx, "CHRISTMAS", "800", titleFont, W * 0.125, maxW);
+        var sz2 = fitFont(ctx, "CHRISTMAS", "800", titleFont, W * 0.115, maxW);
         drawGoldText(ctx, "CHRISTMAS", W * 0.5, y1 + sz1 * 0.62 + sz2 * 0.25, sz2, "800", titleFont, t + 0.6, { frost: true });
 
-        // bottom text block
-        var by = H * 0.845;
+        var by = H * 0.86;
         if (name) {
           var sn = fitFont(ctx, name, "700", isLatin(name) ? titleFont : '"Noto Serif Tamil", serif', W * 0.07, maxW);
           drawGoldText(ctx, name, W * 0.5, by, sn, "700", isLatin(name) ? titleFont : '"Noto Serif Tamil", serif', t, {});
           by += sn * 1.25;
         }
-        if (msg) {
-          drawWrapped(ctx, msg, W * 0.5, name ? by : H * 0.86, W * 0.84, W * 0.04, "#fff4dc");
-        } else if (!name) {
-          var sub = "✨ Wishing you joy, peace & love ✨";
-          ctx.save();
-          ctx.font = "600 " + Math.round(W * 0.04) + "px " + titleFont;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
-          ctx.fillStyle = "#ffe9b0";
-          ctx.fillText(sub, W * 0.5, H * 0.865);
-          ctx.restore();
-        }
+        if (msg) drawWrapped(ctx, msg, W * 0.5, name ? by : H * 0.865, W * 0.84, W * 0.04, "#fff4dc");
+        else if (!name) drawCaption(ctx, W, H, "Wishing you joy, peace & love", H * 0.87);
       } else {
-        drawTree(ctx, W * 0.2, H * 0.2, H * 0.72, H * 0.62, t, style === "xmas-santa" ? "santa" : "tree");
-        drawMedallion(ctx, W * 0.78, H * 0.5, H * 0.27, t, photoImg, "xmas", style === "xmas-santa" ? "arch" : "circle");
-        var lx = W * 0.49;
-        var a1 = fitFont(ctx, "Merry", "400", scriptFont, H * 0.2, W * 0.32);
+        drawMedallion(ctx, W * 0.76, H * 0.5, H * 0.27, t, photoImg, "xmas", santa ? "arch" : "circle");
+        var lx = W * 0.30;
+        var a1 = fitFont(ctx, "Merry", "400", scriptFont, H * 0.2, W * 0.36);
         drawGoldText(ctx, "Merry", lx, H * 0.36, a1, "400", scriptFont, t, { frost: true });
-        var a2 = fitFont(ctx, "CHRISTMAS", "800", titleFont, H * 0.12, W * 0.34);
+        var a2 = fitFont(ctx, "CHRISTMAS", "800", titleFont, H * 0.12, W * 0.38);
         drawGoldText(ctx, "CHRISTMAS", lx, H * 0.54, a2, "800", titleFont, t + 0.6, { frost: true });
-        if (name) drawGoldText(ctx, name, lx, H * 0.68, fitFont(ctx, name, "700", titleFont, H * 0.07, W * 0.32), "700", titleFont, t, {});
+        if (name) drawGoldText(ctx, name, lx, H * 0.68, fitFont(ctx, name, "700", titleFont, H * 0.07, W * 0.36), "700", titleFont, t, {});
       }
-      drawSnow(ctx, W, H, t, true);
+      drawBokehSnow(ctx, W, H, t, true);
     } else {
-      var champ = style === "ny-champagne";
-      drawFireworks(ctx, W, H, t, champ ? 4 : 7, champ ? { top: 0.04, bottom: 0.22 } : { top: 0.05, bottom: 0.36 });
-      if (champ) drawBubbles(ctx, W, H, t);
-      drawConfetti(ctx, W, H, t, champ);
-
       if (!wide) {
-        // Big 2027 at top
-        var z = fitFont(ctx, "2027", "900", titleFont, W * 0.27, W * 0.8);
-        drawGoldText(ctx, "2027", W * 0.5, H * 0.135, z, "900", titleFont, t, { neon: champ ? "#ffb830" : "#ff4fd8" });
-        // photo frame
-        var Rn = W * 0.225;
-        drawMedallion(ctx, W * 0.5, H * 0.44, Rn, t, photoImg, "ny", champ ? "circle" : "rect");
-        var h1 = fitFont(ctx, "Happy", "400", scriptFont, W * 0.17, maxW);
-        drawGoldText(ctx, "Happy", W * 0.5, H * 0.675, h1, "400", scriptFont, t + 0.4, { neon: champ ? null : "#5ad8ff" });
-        var h2 = fitFont(ctx, "NEW YEAR", "800", titleFont, W * 0.12, maxW);
-        drawGoldText(ctx, "NEW YEAR", W * 0.5, H * 0.765, h2, "800", titleFont, t + 0.9, { neon: champ ? "#ffb830" : "#ff4fd8" });
-        var by2 = H * 0.86;
+        var z = fitFont(ctx, "2027", "900", titleFont, W * 0.25, W * 0.8);
+        drawGoldText(ctx, "2027", W * 0.5, H * 0.125, z, "900", titleFont, t, { neon: champ ? "#ffb830" : "#c89bff" });
+        var Rn = W * 0.215;
+        drawMedallion(ctx, W * 0.5, H * 0.43, Rn, t, photoImg, "ny", champ ? "circle" : "rect");
+        var h1 = fitFont(ctx, "Happy", "400", scriptFont, W * 0.16, maxW);
+        drawGoldText(ctx, "Happy", W * 0.5, H * 0.665, h1, "400", scriptFont, t + 0.4, {});
+        var h2 = fitFont(ctx, "NEW YEAR", "800", titleFont, W * 0.115, maxW);
+        drawGoldText(ctx, "NEW YEAR", W * 0.5, H * 0.755, h2, "800", titleFont, t + 0.9, { neon: champ ? "#ffb830" : "#c89bff" });
+        var by2 = H * 0.865;
         if (name) {
           var snn = fitFont(ctx, name, "700", isLatin(name) ? titleFont : '"Noto Serif Tamil", serif', W * 0.065, maxW);
           drawGoldText(ctx, name, W * 0.5, by2, snn, "700", isLatin(name) ? titleFont : '"Noto Serif Tamil", serif', t, {});
           by2 += snn * 1.2;
         }
         if (msg) drawWrapped(ctx, msg, W * 0.5, by2, W * 0.84, W * 0.038, "#fff4dc");
-        else if (!name) {
-          ctx.save();
-          ctx.font = "600 " + Math.round(W * 0.038) + "px " + titleFont;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 8;
-          ctx.fillStyle = "#ffe9b0";
-          ctx.fillText(champ ? "🥂 Cheers to new beginnings 🥂" : "✨ Health · Happiness · Success ✨", W * 0.5, H * 0.865);
-          ctx.restore();
-        }
+        else if (!name) drawCaption(ctx, W, H, champ ? "Cheers to new beginnings" : "Health · Happiness · Success", H * 0.865);
       } else {
-        drawMedallion(ctx, W * 0.22, H * 0.5, H * 0.28, t, photoImg, "ny", champ ? "circle" : "rect");
+        drawMedallion(ctx, W * 0.24, H * 0.5, H * 0.28, t, photoImg, "ny", champ ? "circle" : "rect");
         var zx = W * 0.64;
-        drawGoldText(ctx, "2027", zx, H * 0.3, fitFont(ctx, "2027", "900", titleFont, H * 0.3, W * 0.5), "900", titleFont, t, { neon: champ ? "#ffb830" : "#ff4fd8" });
+        drawGoldText(ctx, "2027", zx, H * 0.3, fitFont(ctx, "2027", "900", titleFont, H * 0.3, W * 0.5), "900", titleFont, t, { neon: champ ? "#ffb830" : "#c89bff" });
         drawGoldText(ctx, "Happy New Year", zx, H * 0.6, fitFont(ctx, "Happy New Year", "700", scriptFont, H * 0.16, W * 0.52), "700", scriptFont, t + 0.5, {});
         if (name) drawGoldText(ctx, name, zx, H * 0.76, fitFont(ctx, name, "700", titleFont, H * 0.07, W * 0.5), "700", titleFont, t, {});
       }
-      // foreground sparkles already drawn
     }
     ctx.restore();
   }
@@ -834,5 +1030,5 @@
     ctx.restore();
   }
 
-  window.WishoraFestiveSpecial = { draw: draw, LOOP: LOOP };
+  window.WishoraFestiveSpecial = { draw: draw, LOOP: LOOP, ready: ready, preloadAll: preloadAll, backdrops: BACKDROPS };
 })();
