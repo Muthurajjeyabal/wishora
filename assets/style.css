@@ -2785,3 +2785,12 @@ footer.site .footer-sub-line {
   opacity: 0.72;
   cursor: wait;
 }
+
+#stage-canvas[hidden] {
+  display: none !important;
+}
+.stage-card.is-fantasy3d {
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto;
+}

@@ -270,7 +270,7 @@
       ctx.font = "600 32px 'Playfair Display', 'Noto Sans Tamil', sans-serif";
       ctx.fillStyle = "#f4eaff";
       // Wrap up to 2 lines cleanly
-      var words = safeWish.split(/s+/);
+      var words = safeWish.split(/\s+/);
       var l1 = "", l2 = "";
       for (var w = 0; w < words.length; w++) {
         var cand = l1 ? l1 + " " + words[w] : words[w];
@@ -532,6 +532,7 @@
         side: THREE.DoubleSide
       });
       var mesh = new THREE.Mesh(planeGeo, planeMat);
+      mesh.renderOrder = 10;
       g.add(mesh);
       nameplateMesh = mesh;
 
@@ -815,8 +816,8 @@
       g.add(portrait);
 
       // 3D Metallic Nameplate
-      var nameplate = create3DNameplate(3.9, 1.58, "#7effe5");
-      nameplate.position.set(0, -0.58, 1.55);
+      var nameplate = create3DNameplate(3.8, 1.54, "#7effe5");
+      nameplate.position.set(0, -0.58, 2.48);
       g.add(nameplate);
 
       // 360° Nebula Starfield
@@ -957,8 +958,8 @@
       g.add(portrait);
 
       // 3D Metallic Gold Nameplate
-      var nameplate = create3DNameplate(3.9, 1.58, "#ffe28a");
-      nameplate.position.set(0, -0.58, 1.55);
+      var nameplate = create3DNameplate(3.8, 1.54, "#ffe28a");
+      nameplate.position.set(0, -0.58, 2.28);
       g.add(nameplate);
 
       // Rising golden fireflies

@@ -3017,17 +3017,13 @@
         "fantasy-crystal-universe": "04. ಕ್ರಿಸ್ಟಲ್ ಯೂನಿವರ್ಸ್"
       }
     };
-    if (window.WishoraI18n && window.WishoraI18n.UI) {
-      Object.keys(F3D_UI).forEach(function (lang) {
-        if (window.WishoraI18n.UI[lang]) Object.assign(window.WishoraI18n.UI[lang], F3D_UI[lang]);
-      });
-    }
-    if (window.WishoraI18n && window.WishoraI18n.LABELS) {
-      Object.keys(F3D_TPLS).forEach(function (lang) {
-        if (window.WishoraI18n.LABELS[lang] && window.WishoraI18n.LABELS[lang].templates) {
-          Object.assign(window.WishoraI18n.LABELS[lang].templates, F3D_TPLS[lang]);
-        }
-      });
-    }
+    Object.keys(F3D_UI).forEach(function (lang) {
+      if (!UI[lang]) return;
+      Object.keys(F3D_UI[lang]).forEach(function (k) { UI[lang][k] = F3D_UI[lang][k]; });
+    });
+    Object.keys(F3D_TPLS).forEach(function (lang) {
+      if (!LABELS[lang] || !LABELS[lang].templates) return;
+      Object.keys(F3D_TPLS[lang]).forEach(function (k) { LABELS[lang].templates[k] = F3D_TPLS[lang][k]; });
+    });
   })();
 })();
