@@ -1134,7 +1134,7 @@
       return sceneP.then(function () { return cachedPhotoImg; });
     }
     cachedPhotoKey = key;
-    if (state.upload === null && state.photo === "none") {
+    if (state.hidePhoto || (state.upload === null && state.photo === "none")) {
       cachedPhotoImg = null;
       return sceneP.then(function () { return null; });
     }
@@ -7680,7 +7680,10 @@
     if (t && t.isFestiveSpecial && window.WishoraFestiveSpecial) {
       window.WishoraFestiveSpecial.draw(ctx, W, H, tSec, photoImg, wide, t, {
         name: festiveDisplayName(),
-        message: Object.prototype.hasOwnProperty.call(state.messages, msgKey()) ? String(state.messages[msgKey()] || "").trim() : ""
+        message: Object.prototype.hasOwnProperty.call(state.messages, msgKey()) ? String(state.messages[msgKey()] || "").trim() : "",
+        photo: (photoImg && photoImg === cachedPhotoImg && state.crop)
+          ? { zoom: state.crop.zoom || 1, x: state.crop.x || 0, y: state.crop.y || 0 }
+          : { zoom: 1, x: 0, y: 0 }
       });
       return;
     }
@@ -8757,7 +8760,7 @@
       tile.title = fullLbl;
       tile.innerHTML = '<img src="' + samplePhotoSrc(p.id) + '" alt="" loading="lazy"><span>' + tr("photoShort_" + p.id) + '</span>';
       tile.addEventListener("click", function () {
-        state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgJob++;
+        state.hidePhoto = false; state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgJob++;
         ensurePhotoLoaded(); update();
       });
       ph.appendChild(tile);
@@ -8941,7 +8944,41 @@
     }
   }
 
+  /* ---------- Photo Size / Zoom slider under "Change Photo" (shares state.crop with the crop dialog) ---------- */
+  function syncPhotoZoomUi() {
+    var npb = $("no-photo-toggle");
+    if (npb) {
+      var off = !!state.hidePhoto || (state.upload === null && state.photo === "none");
+      npb.classList.toggle("active", off);
+      npb.setAttribute("aria-pressed", off ? "true" : "false");
+      npb.innerHTML = off ? "📷 Add Photo <small>(show photo again)</small>" : "🚫 No Photo <small>(card / GIF without photo)</small>";
+    }
+    var row = $("photo-zoom-row");
+    if (!row) return;
+    var active = !state.hidePhoto && state.photo !== "none" && (state.upload !== null || !!state.photo);
+    row.hidden = !active;
+    if (!state.crop) state.crop = { zoom: 1, x: 0, y: 0 };
+    var z = state.crop.zoom || 1;
+    var sl = $("photo-zoom-slider");
+    if (sl && document.activeElement !== sl) sl.value = String(Math.round(z * 100));
+    if ($("photo-zoom-val")) $("photo-zoom-val").textContent = Math.round(z * 100) + "%";
+  }
+  function setPhotoZoom(z) {
+    if (!state.crop) state.crop = { zoom: 1, x: 0, y: 0 };
+    state.crop.zoom = Math.max(0.5, Math.min(3, z));
+    syncPhotoZoomUi();
+    update();
+  }
+  function initPhotoZoomSlider() {
+    var sl = $("photo-zoom-slider");
+    if (!sl) return;
+    sl.addEventListener("input", function (e) { setPhotoZoom(Number(e.target.value) / 100); });
+    if ($("photo-zoom-minus")) $("photo-zoom-minus").addEventListener("click", function () { setPhotoZoom(((state.crop && state.crop.zoom) || 1) - 0.1); });
+    if ($("photo-zoom-plus")) $("photo-zoom-plus").addEventListener("click", function () { setPhotoZoom(((state.crop && state.crop.zoom) || 1) + 0.1); });
+  }
+
   function update() {
+    syncPhotoZoomUi();
     buildControls();
     var t = currentTpl(), dims = currentDims();
     $("preview-caption").textContent = fill("previewCaption", { t: trLbl("templates", t.id, t.name), d: dims.w + "×" + dims.h, w: hasWatermark() ? tr("wmYes") : tr("wmNo") });
@@ -9006,6 +9043,7 @@
         state.when = gdf.when; state.place = gdf.place;
         state.messages = {};
         state.upload = null;
+        state.hidePhoto = false;
         state.photo = group.photo;
         state.template = tplId;
         state.text = { font: "default", scale: 1, title: "", names: "", message: "" };
@@ -9560,6 +9598,7 @@
   function initPhase1() {
     buildGallery();
     initCrop();
+    initPhotoZoomSlider();
     initMobilePreview();
     var size = $("text-size");
     if (size) size.addEventListener("input", function (e) {
@@ -10217,6 +10256,35 @@
     return c.toDataURL("image/jpeg", 0.85);
   }
 
+  var tiltFrameToken = 0;
+  function applyTiltPhotoFraming(pImg, photoUrl, tpl) {
+    var token = ++tiltFrameToken;
+    var layer = pImg.parentNode;
+    pImg.classList.remove("tilt-framed-medallion", "tilt-framed-cutout");
+    if (layer && layer.classList) layer.classList.remove("tilt-cutout-layer");
+    window.__wishoraTiltApi.load(photoUrl).then(function (img) {
+      if (token !== tiltFrameToken || !img || tiltPhotoHidden()) return;
+      try {
+        if (tpl && tpl.isFestiveSpecial) {
+          pImg.src = window.__wishoraTiltApi.medallion(img).toDataURL("image/png");
+          pImg.classList.add("tilt-framed-medallion");
+          pImg.style.filter = "drop-shadow(0 10px 18px rgba(0,0,0,0.55))";
+        } else {
+          var tp = window.__wishoraTiltApi.portrait(img);
+          if (tp.cutout) {
+            pImg.src = tp.canvas.toDataURL("image/png");
+            pImg.classList.add("tilt-framed-cutout");
+            if (layer && layer.classList) layer.classList.add("tilt-cutout-layer");
+          }
+        }
+      } catch (_) {}
+    });
+  }
+
+  function tiltPhotoHidden() {
+    return !!state.hidePhoto || (state.upload === null && state.photo === "none");
+  }
+
   function populateTiltModal() {
     ensureMagicDom();
     var tpl = currentTpl();
@@ -10229,7 +10297,7 @@
     if ($("tilt-bg-img")) $("tilt-bg-img").src = bgUrl;
     if ($("tilt-flip-front-bg")) $("tilt-flip-front-bg").src = bgUrl;
 
-    var photoUrl = state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+    var photoUrl = tiltPhotoHidden() ? "" : (state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : ""));
     var tiltProfile = getSceneLightProfile(tpl);
     var tiltFilter = (tiltProfile && tiltProfile.filter) || "";
     var tiltRimGlow = (tiltProfile && tiltProfile.rimLight && tiltProfile.rimLight[0]) ? tiltProfile.rimLight[0].color : "rgba(255, 206, 112, 0.35)";
@@ -10239,7 +10307,10 @@
         pImg.src = photoUrl;
         pImg.hidden = false;
         pImg.style.filter = (tiltFilter ? tiltFilter + " " : "") + "drop-shadow(0 0 18px " + tiltRimGlow + ")";
+        applyTiltPhotoFraming(pImg, photoUrl, tpl);
       } else {
+        pImg.classList.remove("tilt-framed-medallion", "tilt-framed-cutout");
+        var pl0 = pImg.parentNode; if (pl0 && pl0.classList) pl0.classList.remove("tilt-cutout-layer");
         pImg.removeAttribute("src");
         pImg.hidden = true;
         pImg.style.filter = "";
@@ -10340,9 +10411,42 @@
     if (!tiltState.rafId) tiltState.rafId = requestAnimationFrame(tickTilt3D);
   }
 
+  function enableTiltShareViewer() {
+    document.body.classList.add("wishora-share-viewer");
+    ensureMagicDom();
+    var modal = $("tilt-modal");
+    if (modal) modal.classList.add("share-viewer-mode");
+    if (modal && !$("tilt-viewer-cta")) {
+      var cta = document.createElement("button");
+      cta.type = "button";
+      cta.id = "tilt-viewer-cta";
+      cta.className = "tilt-viewer-cta";
+      cta.textContent = "\u2728 Create yours FREE \u2192";
+      cta.addEventListener("click", function () {
+        document.body.classList.remove("wishora-share-viewer");
+        modal.classList.remove("share-viewer-mode");
+        close3DTiltModal();
+        try {
+          var u = new URL(location.href);
+          ["s", "reveal", "view", "mode", "np"].forEach(function (k) { u.searchParams.delete(k); });
+          history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+        } catch (_) {}
+        var vc = document.querySelector(".wishora-viral-cta");
+        if (vc) vc.hidden = true;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      var shell = modal.querySelector(".tilt-shell") || modal;
+      shell.appendChild(cta);
+    }
+  }
+
   function close3DTiltModal() {
     var modal = $("tilt-modal");
     if (modal) modal.hidden = true;
+    if (document.body.classList.contains("wishora-share-viewer")) {
+      document.body.classList.remove("wishora-share-viewer");
+      if (modal) modal.classList.remove("share-viewer-mode");
+    }
     tiltState.open = false;
     document.body.style.overflow = "";
     if (tiltState.rafId) { cancelAnimationFrame(tiltState.rafId); tiltState.rafId = 0; }
@@ -10371,6 +10475,130 @@
       im.onerror = function () { resolve(null); };
       im.src = src;
     });
+  }
+
+  function tiltPhotoHidden() {
+    return !!state.hidePhoto || (state.upload === null && state.photo === "none");
+  }
+
+  function tiltCutoutBox(img) {
+    try {
+      if (img._wishoraTiltBoxChecked) return img._wishoraTiltBox || null;
+      img._wishoraTiltBoxChecked = true;
+      img._wishoraTiltBox = null;
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return null;
+      var sc = Math.min(1, 256 / Math.max(iw, ih));
+      var w = Math.max(1, Math.round(iw * sc)), h = Math.max(1, Math.round(ih * sc));
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      var cx = c.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, w, h);
+      var d = cx.getImageData(0, 0, w, h).data;
+      var minX = w, minY = h, maxX = -1, maxY = -1, clear = 0;
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        var a = d[(y * w + x) * 4 + 3];
+        if (a <= 16) { clear++; continue; }
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+      if (maxX < 0 || clear / (w * h) < 0.02) return null;
+      var k = 1 / sc;
+      img._wishoraTiltBox = {
+        sx: minX * k, sy: minY * k, sw: (maxX - minX + 1) * k, sh: (maxY - minY + 1) * k,
+        cutLeft: minX <= 1, cutRight: maxX >= w - 2, cutBottom: maxY >= h - 2, cutTop: minY <= 1
+      };
+      return img._wishoraTiltBox;
+    } catch (_) { return null; }
+  }
+
+  /* Golden circular medallion for the 4 festive specials in 3D Tilt (matches the main card look). */
+  function buildTiltMedallion(img) {
+    var S = 600, c = document.createElement("canvas");
+    c.width = S; c.height = S;
+    var ctx = c.getContext("2d");
+    var cx = S / 2, cy = S / 2, R = S * 0.455, ring = S * 0.034;
+    var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
+    var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
+    var panY = (state.crop && state.crop.y) ? state.crop.y : 0;
+    // soft drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.62)"; ctx.shadowBlur = S * 0.05; ctx.shadowOffsetY = S * 0.018;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = "#2a1706"; ctx.fill();
+    ctx.restore();
+    var Ri = R - ring;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, Math.PI * 2); ctx.clip();
+    // warm festive glow behind the portrait
+    var g = ctx.createRadialGradient(cx, cy * 0.82, Ri * 0.08, cx, cy, Ri * 1.05);
+    g.addColorStop(0, "#8a5a1e"); g.addColorStop(0.55, "#4a2c0c"); g.addColorStop(1, "#1e1005");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    var box = tiltCutoutBox(img);
+    var sx = 0, sy = 0, sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+    if (box) { sx = box.sx; sy = box.sy; sw = box.sw; sh = box.sh; }
+    var D = Ri * 2;
+    var fit;
+    if (box) {
+      // cut-out: fill the circle with the subject (cover), biased to the top so faces stay in frame
+      fit = Math.max(D / sw, D / sh) * 1.0 * zoom;
+    } else {
+      fit = Math.max(D / sw, D / sh) * zoom;
+    }
+    var dw = sw * fit, dh = sh * fit;
+    var dx = cx - dw / 2 + panX * D;
+    var dy = (dh > D) ? (cy - Ri - (dh - D) * (box ? 0.08 : 0.2)) : (cy - dh / 2);
+    if (box && dh <= D) dy = cy - Ri + (D - dh) * 0.35; // portrait sits slightly low so shoulders reach the rim
+    dy += panY * D;
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    // inner rim shading
+    var ig = ctx.createRadialGradient(cx, cy, Ri * 0.78, cx, cy, Ri);
+    ig.addColorStop(0, "rgba(0,0,0,0)"); ig.addColorStop(1, "rgba(20,8,0,0.42)");
+    ctx.fillStyle = ig; ctx.fillRect(0, 0, S, S);
+    ctx.restore();
+    // brushed gold ring
+    var rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rg.addColorStop(0, "#fff4c2"); rg.addColorStop(0.22, "#e2b04a"); rg.addColorStop(0.45, "#fff0b0");
+    rg.addColorStop(0.62, "#b9822a"); rg.addColorStop(0.82, "#f6d77a"); rg.addColorStop(1, "#8f5e16");
+    ctx.beginPath(); ctx.arc(cx, cy, R - ring / 2, 0, Math.PI * 2);
+    ctx.lineWidth = ring; ctx.strokeStyle = rg; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, Math.PI * 2);
+    ctx.lineWidth = S * 0.006; ctx.strokeStyle = "rgba(70,40,6,0.75)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R - S * 0.004, 0, Math.PI * 2);
+    ctx.lineWidth = S * 0.005; ctx.strokeStyle = "rgba(255,240,190,0.55)"; ctx.stroke();
+    return c;
+  }
+
+  function buildTiltPortrait(img) {
+    var box = tiltCutoutBox(img);
+    if (!box) return { canvas: buildFeatheredPortraitCanvas(img, 470, 540, currentTpl()), cutout: false };
+    var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
+    var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
+    var outW = 560, maxH = 860;
+    var scale = (outW / box.sw) * zoom;
+    var c = document.createElement("canvas");
+    var dh = box.sh * scale;
+    c.width = outW; c.height = Math.max(2, Math.round(Math.min(dh, maxH)));
+    var ctx = c.getContext("2d");
+    var dx = (outW - box.sw * scale) / 2 + panX * outW;
+    ctx.drawImage(img, box.sx, box.sy, box.sw, box.sh, dx, 0, box.sw * scale, box.sh * scale);
+    function featherX(xEdge, xIn) {
+      var g = ctx.createLinearGradient(xEdge, 0, xIn, 0);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,1)");
+      ctx.fillStyle = g; ctx.fillRect(Math.min(xEdge, xIn), 0, Math.abs(xIn - xEdge), c.height);
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-in";
+    if (box.cutLeft || zoom > 1.02) featherX(0, outW * 0.07);
+    if (box.cutRight || zoom > 1.02) featherX(outW, outW * 0.93);
+    var gb = ctx.createLinearGradient(0, c.height * 0.84, 0, c.height);
+    gb.addColorStop(0, "rgba(0,0,0,1)"); gb.addColorStop(0.6, "rgba(0,0,0,0.62)"); gb.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gb; ctx.fillRect(0, 0, outW, c.height);
+    if (box.cutTop) {
+      var gt = ctx.createLinearGradient(0, 0, 0, c.height * 0.06);
+      gt.addColorStop(0, "rgba(0,0,0,0)"); gt.addColorStop(1, "rgba(0,0,0,1)");
+      ctx.fillStyle = gt; ctx.fillRect(0, 0, outW, c.height);
+    }
+    ctx.restore();
+    return { canvas: c, cutout: true };
   }
 
   function buildFeatheredPortraitCanvas(img, boxW, boxH, tpl) {
@@ -10402,7 +10630,7 @@
       var mode = tiltState.mode || "text-front";
       var isHolo = !!(tpl && tpl.magicStyle === "holographic");
       var bgSrc = ($("tilt-bg-img") && $("tilt-bg-img").src) || renderTiltBackdropDataUrl(tpl);
-      var photoSrc = state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+      var photoSrc = tiltPhotoHidden() ? "" : (state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : ""));
       var titleTxt = (occ && occ.title) || "Happy Birthday";
       var nameTxt = (state.to || "").trim();
       var msgTxt = (currentMessage() || "").trim();
@@ -10420,7 +10648,11 @@
         canvas.width = W; canvas.height = H;
         // Canvas ready for both Video and GIF export
         var ctx = canvas.getContext("2d");
-        var featheredPhoto = photoImg ? buildFeatheredPortraitCanvas(photoImg, 470, 540, tpl) : null;
+        var tiltIsFestive = !!(tpl && tpl.isFestiveSpecial);
+        var tiltPortrait = photoImg ? (tiltIsFestive ? { canvas: buildTiltMedallion(photoImg), cutout: false, medallion: true } : buildTiltPortrait(photoImg)) : null;
+        var featheredPhoto = tiltPortrait ? tiltPortrait.canvas : null;
+        var tiltPortraitIsCutout = !!(tiltPortrait && tiltPortrait.cutout);
+        var tiltPortraitIsMedallion = !!(tiltPortrait && tiltPortrait.medallion);
 
         function roundRectPath(c2, x, y, w, h, r) {
           c2.beginPath();
@@ -10483,7 +10715,7 @@
           c2.shadowOffsetY = 8;
           // Extrusion pass
           c2.fillStyle = isHolo ? "#481874" : "#5b3305";
-          c2.fillText(titleTxt, tx, ty + 5, W - 110);
+          c2.fillText(titleTxt, tx, ty + 5, W - 2 * 34 - 96);
           // Metallic gradient pass
           var tg = c2.createLinearGradient(tx, ty - 38, tx, ty + 38);
           if (isHolo) {
@@ -10499,7 +10731,7 @@
           }
           c2.fillStyle = tg;
           c2.shadowOffsetY = 3;
-          c2.fillText(titleTxt, tx, ty, W - 110);
+          c2.fillText(titleTxt, tx, ty, W - 2 * 34 - 96);
 
           if (nameTxt) {
             c2.font = "800 44px 'Outfit', system-ui, sans-serif";
@@ -10598,18 +10830,21 @@
 
               // Circular gold-framed portrait on back
               var pr = 175, pcy = padY + 340;
-              ctx.save();
-              ctx.beginPath();
-              ctx.arc(cx, pcy, pr, 0, Math.PI * 2);
-              ctx.clip();
-              if (photoImg) drawCover(ctx, photoImg, cx - pr, pcy - pr, pr * 2, pr * 2);
-              else if (bgImg) drawCover(ctx, bgImg, cx - pr, pcy - pr, pr * 2, pr * 2);
-              ctx.restore();
-              ctx.beginPath();
-              ctx.arc(cx, pcy, pr + 5, 0, Math.PI * 2);
-              ctx.lineWidth = 10;
-              ctx.strokeStyle = "#ffd977";
-              ctx.stroke();
+              if (photoImg && tiltPortraitIsMedallion && featheredPhoto) {
+                ctx.drawImage(featheredPhoto, cx - pr - 12, pcy - pr - 12, pr * 2 + 24, pr * 2 + 24);
+              } else if (photoImg) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, pcy, pr, 0, Math.PI * 2);
+                ctx.clip();
+                drawCover(ctx, photoImg, cx - pr, pcy - pr, pr * 2, pr * 2);
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(cx, pcy, pr + 5, 0, Math.PI * 2);
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = "#ffd977";
+                ctx.stroke();
+              }
 
               // Back text
               ctx.textAlign = "center";
@@ -10672,6 +10907,21 @@
             if (!featheredPhoto) return;
             var pw = featheredPhoto.width;
             var ph = featheredPhoto.height;
+            if (tiltPortraitIsMedallion) {
+              // compact gold medallion on the tree body, below the star / title area and above the bottom title
+              var dia = cardW * 0.47;
+              var mcy = padY + cardH * 0.43;
+              ctx.drawImage(featheredPhoto, cx - dia / 2 + shiftX, mcy - dia / 2 + shiftY, dia, dia);
+              return;
+            }
+            if (tiltPortraitIsCutout) {
+              var bottomY = H * 0.665;
+              var topLimit = padY + 56;
+              var k = Math.min(1, (bottomY - topLimit) / ph, (cardW * 0.92) / pw);
+              var dw2 = pw * k, dh2 = ph * k;
+              ctx.drawImage(featheredPhoto, cx - dw2 / 2 + shiftX, bottomY - dh2 + shiftY, dw2, dh2);
+              return;
+            }
             ctx.drawImage(featheredPhoto, cx - pw / 2 + shiftX, padY + 135 + shiftY);
           }
 
@@ -10989,7 +11239,10 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && tiltState.open) close3DTiltModal();
     });
+    window.__wishoraTiltApi = { load: loadTiltImg, hidden: tiltPhotoHidden, medallion: buildTiltMedallion, portrait: buildTiltPortrait };
   }
+
+  // Expose tilt portrait helpers (declared inside init3DTiltModal) to populateTiltModal for live framing.
 
   var SHARE_API_BASE = "https://wishora-share.muthurajjeyabal.workers.dev";
   var shareLinkCache = {};
@@ -11052,7 +11305,7 @@
     var cacheKey = [
       state.template, occStr, state.to || "", currentMessage() || "",
       state.when || "", state.place || "", state.from || "", state.lang || "",
-      state.style || "", state.font3d || "", tiltState.mode || "", reveal,
+      state.style || "", state.font3d || "", tiltState.mode || "", reveal, state.hidePhoto ? "np" : "",
       up.length, up.slice(0, 48), up.slice(-32)
     ].join("|");
 
@@ -11088,7 +11341,8 @@
         tiltMode: tiltState.mode || "text-front",
         reveal: reveal,
         fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
-        photoDataUrl: photoDataUrl
+        photoDataUrl: photoDataUrl,
+        noPhoto: !!(state.hidePhoto || (state.upload === null && state.photo === "none"))
       };
       return fetch(SHARE_API_BASE + "/api/share", {
         method: "POST",
@@ -11099,7 +11353,7 @@
         return resp.json();
       }).then(function (data) {
         if (!data || !data.id) throw new Error("share_bad_response");
-        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "");
+        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "") + (payload.noPhoto ? "&np=1" : "");
         shareLinkCache[cacheKey] = finalUrl;
         return finalUrl;
       });
@@ -11160,7 +11414,13 @@
         if (typeof data.message === "string") state.messages[msgKey()] = data.message;
         if (data.style) state.style = data.style;
         if (data.font3d) state.font3d = data.font3d;
-        if (data.photoDataUrl && typeof data.photoDataUrl === "string" && data.photoDataUrl.indexOf("data:image/") === 0) {
+        if (data.noPhoto === true || (qp && qp.get("np") === "1")) {
+          state.hidePhoto = true;
+          state.upload = null;
+          cachedPhotoKey = "";
+          cachedPhotoImg = null;
+        } else if (data.photoDataUrl && typeof data.photoDataUrl === "string" && data.photoDataUrl.indexOf("data:image/") === 0) {
+          state.hidePhoto = false;
           state.upload = data.photoDataUrl;
           cachedPhotoKey = "";
           cachedPhotoImg = null;
@@ -11182,6 +11442,7 @@
           scrollToSharedWish();
           if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
             var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
+            if (qp && qp.get("s")) enableTiltShareViewer();
             setTimeout(function () { open3DTiltModal(m); }, 120);
           } else if (rev === "envelope") {
             setTimeout(function () { openEnvelopeReveal(false); }, 180);
@@ -11223,6 +11484,24 @@
     $("place").addEventListener("input", function (e) { state.place = e.target.value; });
     $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false); });
     $("reset-message").addEventListener("click", function () { delete state.messages[msgKey()]; update(); });
+    if ($("no-photo-toggle")) $("no-photo-toggle").addEventListener("click", function () {
+      var turningOn = !state.hidePhoto;
+      if (turningOn) {
+        state.hidePhoto = true;
+        state.photoBeforeHide = { upload: state.upload, uploadOriginal: state.uploadOriginal, photo: state.photo, bgRemoved: state.bgRemoved, cutout: state.uploadCutout };
+      } else {
+        state.hidePhoto = false;
+        var pb = state.photoBeforeHide;
+        if (pb) {
+          state.upload = pb.upload; state.uploadOriginal = pb.uploadOriginal; state.bgRemoved = pb.bgRemoved; state.uploadCutout = pb.cutout;
+          if (pb.photo && pb.photo !== "none") state.photo = pb.photo;
+        }
+        if (state.upload === null && (!state.photo || state.photo === "none")) state.photo = "family";
+      }
+      cachedPhotoKey = "";
+      ensurePhotoLoaded().then(function () { update(); if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false); });
+      update();
+    });
     if ($("photo-none-btn")) $("photo-none-btn").addEventListener("click", function () {
       /* Same behaviour as the former "No Photo" tile */
       state.photo = "none"; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgJob++;
@@ -11236,7 +11515,7 @@
       if (!f) return;
       if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = tr("photoNotImage"); return; }
       var reader = new FileReader();
-      reader.onload = function () { if (typeof reader.result === "string") { state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgPref = "auto"; state.bgJob++; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); autoRemoveBg(); }); } };
+      reader.onload = function () { if (typeof reader.result === "string") { state.hidePhoto = false; state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgPref = "auto"; state.bgJob++; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); autoRemoveBg(); }); } };
       e.target.value = "";
       reader.onerror = function () { $("photo-note").textContent = tr("photoOpenErr"); };
       reader.readAsDataURL(f);

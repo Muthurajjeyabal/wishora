@@ -658,36 +658,79 @@
   }
 
   /* ---------- Photo medallion with gentle 3D tilt/float ---------- */
-  function drawPhotoCover(ctx, img, cx, cy, rw, rh) {
+  /* Tight bounding box of the visible subject in a transparent cutout (cached per image). */
+  function trimBoxFor(img) {
+    if (!img) return null;
+    if (img._wishoraTrimChecked) return img._wishoraTrimBox || null;
+    var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return null;
+    img._wishoraTrimChecked = true;
+    img._wishoraTrimBox = null;
+    try {
+      var maxSide = 256;
+      var k = Math.min(1, maxSide / Math.max(iw, ih));
+      var cw = Math.max(1, Math.round(iw * k)), ch = Math.max(1, Math.round(ih * k));
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      var cx = c.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, cw, ch);
+      var d = cx.getImageData(0, 0, cw, ch).data;
+      var minX = cw, minY = ch, maxX = -1, maxY = -1, transparent = 0;
+      for (var y = 0; y < ch; y++) {
+        for (var x = 0; x < cw; x++) {
+          var al = d[(y * cw + x) * 4 + 3];
+          if (al < 250) transparent++;
+          if (al > 16) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX || transparent < cw * ch * 0.02) return null; // opaque photo: no trim
+      var bx = minX / cw * iw, by = minY / ch * ih;
+      var bw = (maxX - minX + 1) / cw * iw, bh = (maxY - minY + 1) / ch * ih;
+      if (bw * bh > iw * ih * 0.92) return null; // subject already fills the frame
+      var mx = bw * 0.04, my = bh * 0.04;
+      bx = Math.max(0, bx - mx); by = Math.max(0, by - my);
+      bw = Math.min(iw - bx, bw + mx * 2); bh = Math.min(ih - by, bh + my * 2);
+      img._wishoraTrimBox = { sx: bx, sy: by, sw: bw, sh: bh };
+    } catch (_) { img._wishoraTrimBox = null; }
+    return img._wishoraTrimBox;
+  }
+
+  /* Draw the photo (or tight-cropped cutout subject) into the frame.
+     adj: { zoom, x, y } from the user's Photo Zoom / crop controls. */
+  function drawPhotoCover(ctx, img, cx, cy, rw, rh, adj) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     if (!iw || !ih) return;
-    var sc = Math.max(rw / iw, rh / ih);
-    var dw = iw * sc, dh = ih * sc;
+    adj = adj || {};
+    var zoom = adj.zoom || 1;
+    var box = trimBoxFor(img);
+    if (box) {
+      // Cutout: cover-fit the tight subject box so the people fill the gold frame big & clear.
+      var fit = Math.max(rw / box.sw, rh / box.sh) * 1.0 * zoom;
+      var dw = box.sw * fit, dh = box.sh * fit;
+      var dx = cx - dw / 2 + (adj.x || 0) * rw;
+      // bias upward toward faces: subject centre sits ~46% down the frame
+      // bias toward the top of the subject (~30% from top) so faces stay in frame
+      var dy = (dh > rh) ? (cy - rh / 2 - (dh - rh) * 0.12) : (cy - dh / 2);
+      dy += (adj.y || 0) * rh;
+      ctx.drawImage(img, box.sx, box.sy, box.sw, box.sh, dx, dy, dw, dh);
+      return;
+    }
+    var sc = Math.max(rw / iw, rh / ih) * zoom;
+    var dw2 = iw * sc, dh2 = ih * sc;
     // bias slightly upward so faces stay in frame
-    var dy = cy - dh * 0.46;
-    if (dy > cy - rh / 2) dy = cy - rh / 2;
-    if (dy + dh < cy + rh / 2) dy = cy + rh / 2 - dh;
-    ctx.drawImage(img, cx - dw / 2, dy, dw, dh);
+    var dy2 = cy - dh2 * 0.46;
+    if (dy2 > cy - rh / 2) dy2 = cy - rh / 2;
+    if (dy2 + dh2 < cy + rh / 2) dy2 = cy + rh / 2 - dh2;
+    var dx2 = cx - dw2 / 2 + (adj.x || 0) * rw;
+    dy2 += (adj.y || 0) * rh;
+    ctx.drawImage(img, dx2, dy2, dw2, dh2);
   }
 
-  function drawHollyLeaf(ctx, x, y, rot, len) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    var g = ctx.createLinearGradient(0, 0, len, 0);
-    g.addColorStop(0, "#0b5a2a"); g.addColorStop(1, "#1f9a4a");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(len * 0.25, -len * 0.32, len * 0.45, -len * 0.12);
-    ctx.quadraticCurveTo(len * 0.6, -len * 0.36, len * 0.78, -len * 0.1);
-    ctx.quadraticCurveTo(len * 0.95, -len * 0.2, len, 0);
-    ctx.quadraticCurveTo(len * 0.95, len * 0.2, len * 0.78, len * 0.1);
-    ctx.quadraticCurveTo(len * 0.6, len * 0.36, len * 0.45, len * 0.12);
-    ctx.quadraticCurveTo(len * 0.25, len * 0.32, 0, 0);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawMedallion(ctx, cx, cy, R, t, img, theme, shape) {
+  function drawMedallion(ctx, cx, cy, R, t, img, theme, shape, adj) {
     var s = R / 100;
     var tilt = Math.sin(TAU * t / LOOP);
     var floatY = Math.sin(TAU * t / LOOP + 1.2) * R * 0.035;
@@ -741,9 +784,38 @@
     // photo
     ctx.save();
     path(); ctx.clip();
-    if (img) {
-      drawPhotoCover(ctx, img, 0, 0, rw * 2, rh * 2 + (shape === "arch" ? 0 : 0));
+    var isCutout = !!(img && trimBoxFor(img));
+    if (img && !isCutout) {
+      drawPhotoCover(ctx, img, 0, 0, rw * 2, rh * 2, adj);
     } else {
+      // warm luminous festive glow behind cutouts (and when there is no photo)
+      var wg = ctx.createRadialGradient(0, -rh * 0.25, R * 0.05, 0, rh * 0.1, R * 1.25);
+      if (theme === "ny") {
+        wg.addColorStop(0, "#ffe2a0"); wg.addColorStop(0.3, "#c9922f"); wg.addColorStop(0.65, "#6a4612"); wg.addColorStop(1, "#1d1206");
+      } else {
+        wg.addColorStop(0, "#ffd98a"); wg.addColorStop(0.3, "#d08a2a"); wg.addColorStop(0.62, "#7a2a1a"); wg.addColorStop(1, "#2a0a0c");
+      }
+      ctx.fillStyle = wg; ctx.fillRect(-rw * 1.1, -rh * 1.4, rw * 2.2, rh * 3);
+      // soft bokeh orbs inside the frame
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (var bo = 0; bo < 9; bo++) {
+        var bxo = (rnd(bo, 121) - 0.5) * rw * 1.9, byo = (rnd(bo, 122) - 0.5) * rh * 1.9;
+        var bro = R * (0.08 + rnd(bo, 123) * 0.16);
+        var bg2 = ctx.createRadialGradient(bxo, byo, 0, bxo, byo, bro);
+        bg2.addColorStop(0, "rgba(255,226,150,0.35)"); bg2.addColorStop(1, "rgba(255,200,110,0)");
+        ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(bxo, byo, bro, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+      if (img) {
+        // soft shadow under the cutout to seat it in the glow
+        ctx.save();
+        ctx.shadowColor = "rgba(20,8,2,0.55)"; ctx.shadowBlur = R * 0.12; ctx.shadowOffsetY = R * 0.04;
+        drawPhotoCover(ctx, img, 0, 0, rw * 2, rh * 2, adj);
+        ctx.restore();
+      }
+    }
+    if (false) {
       var pg = ctx.createRadialGradient(0, -rh * 0.2, 0, 0, 0, R * 1.2);
       pg.addColorStop(0, "#3a2a14"); pg.addColorStop(1, "#120a04");
       ctx.fillStyle = pg; ctx.fillRect(-rw, -rh * 1.4, rw * 2, rh * 3);
@@ -914,6 +986,7 @@
     var champ = style === "ny-champagne";
     var name = (info.name || "").trim();
     var msg = (info.message || "").trim();
+    var photoAdj = info.photo || null;
     var titleFont = '"Playfair Display", Georgia, serif';
     var scriptFont = '"Great Vibes", "Playfair Display", cursive';
     var maxW = wide ? W * 0.46 : W * 0.88;
@@ -957,7 +1030,7 @@
         var R = W * (tree ? 0.205 : 0.215);
         var cy = H * (tree ? 0.455 : 0.43);
         // soft shadow plate behind medallion
-        drawMedallion(ctx, W * 0.5, cy, R, t, photoImg, "xmas", santa ? "arch" : "circle");
+        if (photoImg) drawMedallion(ctx, W * 0.5, cy, R, t, photoImg, "xmas", santa ? "arch" : "circle", photoAdj);
 
         var y1 = H * (tree ? 0.075 : 0.10);
         var sz1 = fitFont(ctx, "Merry", "400", scriptFont, W * (tree ? 0.17 : 0.18), maxW);
@@ -974,7 +1047,7 @@
         if (msg) drawWrapped(ctx, msg, W * 0.5, name ? by : H * 0.865, W * 0.84, W * 0.04, "#fff4dc");
         else if (!name) drawCaption(ctx, W, H, "Wishing you joy, peace & love", H * 0.87);
       } else {
-        drawMedallion(ctx, W * 0.76, H * 0.5, H * 0.27, t, photoImg, "xmas", santa ? "arch" : "circle");
+        if (photoImg) drawMedallion(ctx, W * 0.76, H * 0.5, H * 0.27, t, photoImg, "xmas", santa ? "arch" : "circle", photoAdj);
         var lx = W * 0.30;
         var a1 = fitFont(ctx, "Merry", "400", scriptFont, H * 0.2, W * 0.36);
         drawGoldText(ctx, "Merry", lx, H * 0.36, a1, "400", scriptFont, t, { frost: true });
@@ -988,7 +1061,7 @@
         var z = fitFont(ctx, "2027", "900", titleFont, W * 0.25, W * 0.8);
         drawGoldText(ctx, "2027", W * 0.5, H * 0.125, z, "900", titleFont, t, { neon: champ ? "#ffb830" : "#c89bff" });
         var Rn = W * 0.215;
-        drawMedallion(ctx, W * 0.5, H * 0.43, Rn, t, photoImg, "ny", champ ? "circle" : "rect");
+        if (photoImg) drawMedallion(ctx, W * 0.5, H * 0.43, Rn, t, photoImg, "ny", champ ? "circle" : "rect", photoAdj);
         var h1 = fitFont(ctx, "Happy", "400", scriptFont, W * 0.16, maxW);
         drawGoldText(ctx, "Happy", W * 0.5, H * 0.665, h1, "400", scriptFont, t + 0.4, {});
         var h2 = fitFont(ctx, "NEW YEAR", "800", titleFont, W * 0.115, maxW);
@@ -1002,7 +1075,7 @@
         if (msg) drawWrapped(ctx, msg, W * 0.5, by2, W * 0.84, W * 0.038, "#fff4dc");
         else if (!name) drawCaption(ctx, W, H, champ ? "Cheers to new beginnings" : "Health · Happiness · Success", H * 0.865);
       } else {
-        drawMedallion(ctx, W * 0.24, H * 0.5, H * 0.28, t, photoImg, "ny", champ ? "circle" : "rect");
+        if (photoImg) drawMedallion(ctx, W * 0.24, H * 0.5, H * 0.28, t, photoImg, "ny", champ ? "circle" : "rect", photoAdj);
         var zx = W * 0.64;
         drawGoldText(ctx, "2027", zx, H * 0.3, fitFont(ctx, "2027", "900", titleFont, H * 0.3, W * 0.5), "900", titleFont, t, { neon: champ ? "#ffb830" : "#c89bff" });
         drawGoldText(ctx, "Happy New Year", zx, H * 0.6, fitFont(ctx, "Happy New Year", "700", scriptFont, H * 0.16, W * 0.52), "700", scriptFont, t + 0.5, {});
