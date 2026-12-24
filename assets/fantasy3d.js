@@ -1,0 +1,1464 @@
+/* Wishora Interactive Fantasy 3D Studio (Three.js WebGL + Web Audio + Cinematic Video Export)
+ * 4 Unique Real Interactive 3D Worlds:
+ *   1. fantasy-magical-portal     - 01. Magical Portal
+ *   2. fantasy-floating-universe  - 02. Floating Universe
+ *   3. fantasy-crystal-lotus      - 03. Crystal Lotus
+ *   4. fantasy-crystal-universe   - 04. Crystal Universe
+ */
+(function (global) {
+  "use strict";
+
+  var SCENES = [
+    "fantasy-magical-portal",
+    "fantasy-floating-universe",
+    "fantasy-crystal-lotus",
+    "fantasy-crystal-universe"
+  ];
+
+  function isFantasyId(id) {
+    return SCENES.indexOf(id) !== -1;
+  }
+
+  function easeOutCubic(t) {
+    t = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - t, 3);
+  }
+  function easeInOutSine(t) {
+    t = Math.max(0, Math.min(1, t));
+    return -(Math.cos(Math.PI * t) - 1) / 2;
+  }
+
+  /* ---------- Procedural Canvas Textures ---------- */
+  function makeGlowTexture(innerColor, midColor, outerColor) {
+    var c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, innerColor || "rgba(255,255,255,1)");
+    g.addColorStop(0.28, midColor || "rgba(255,220,130,0.75)");
+    g.addColorStop(0.65, outerColor || "rgba(160,90,255,0.22)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeVortexTexture() {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 512, 512);
+    var cx = 256, cy = 256;
+    var bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 250);
+    bg.addColorStop(0, "rgba(255,250,220,1)");
+    bg.addColorStop(0.18, "rgba(255,190,110,0.92)");
+    bg.addColorStop(0.45, "rgba(180,75,255,0.78)");
+    bg.addColorStop(0.78, "rgba(75,24,160,0.38)");
+    bg.addColorStop(1, "rgba(15,6,40,0)");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (var arm = 0; arm < 7; arm++) {
+      ctx.save();
+      ctx.rotate((arm / 7) * Math.PI * 2);
+      ctx.beginPath();
+      for (var i = 0; i < 70; i++) {
+        var frac = i / 70;
+        var ang = frac * 3.8;
+        var rad = 10 + frac * 225;
+        var x = Math.cos(ang) * rad;
+        var y = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = arm % 2 === 0 ? "rgba(255,220,145,0.65)" : "rgba(225,130,255,0.58)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeSkyBackdropTexture(topHex, midHex, botHex, nebulaHex1, nebulaHex2) {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, topHex);
+    g.addColorStop(0.55, midHex);
+    g.addColorStop(1, botHex);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Nebula clouds
+    var n1 = ctx.createRadialGradient(140, 170, 10, 140, 170, 210);
+    n1.addColorStop(0, nebulaHex1);
+    n1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = n1;
+    ctx.fillRect(0, 0, 512, 512);
+
+    var n2 = ctx.createRadialGradient(380, 290, 10, 380, 290, 220);
+    n2.addColorStop(0, nebulaHex2);
+    n2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = n2;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Crisp stars
+    for (var i = 0; i < 180; i++) {
+      var sx = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+      var sy = (Math.sin(i * 78.233) * 43758.5453) % 1;
+      sx = (sx < 0 ? sx + 1 : sx) * 512;
+      sy = (sy < 0 ? sy + 1 : sy) * 512;
+      var sr = (i % 7 === 0) ? 1.9 : ((i % 3 === 0) ? 1.2 : 0.7);
+      ctx.fillStyle = i % 5 === 0 ? "rgba(255,236,175,0.9)" : "rgba(235,245,255,0.8)";
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makePortraitCanvasTexture(img, ringHex) {
+    var c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    var ctx = c.getContext("2d");
+    var cx = 256, cy = 256, r = 240;
+
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    // Luminous studio backdrop behind cutout/transparent portraits
+    var bg = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, r);
+    bg.addColorStop(0, "#3b2266");
+    bg.addColorStop(0.55, "#190e36");
+    bg.addColorStop(1, "#090414");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 512);
+
+    if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var scale = Math.max(512 / iw, 512 / ih);
+      var dw = iw * scale, dh = ih * scale;
+      var dx = (512 - dw) / 2;
+      // Bias slightly upward so faces/heads stay centered
+      var dy = Math.min(0, (512 - dh) * 0.28);
+      ctx.drawImage(img, dx, dy, dw, dh);
+    } else {
+      // Elegant glowing golden silhouette emblem when no photo uploaded
+      var sg = ctx.createRadialGradient(cx, cy - 20, 10, cx, cy, 170);
+      sg.addColorStop(0, "rgba(255,235,165,0.45)");
+      sg.addColorStop(1, "rgba(255,180,80,0)");
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = "rgba(255,232,168,0.85)";
+      ctx.beginPath();
+      ctx.arc(cx, cy - 48, 58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 108, 112, 92, 0, Math.PI, 0, false);
+      ctx.fill();
+    }
+
+    // Soft vignette inside rim
+    var vig = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(8,4,20,0.48)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.restore();
+
+    // Inner metallic gold ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 6, 0, Math.PI * 2);
+    ctx.strokeStyle = ringHex || "#ffd875";
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function makeMetallicNameplateTexture(title, name, wish, accentHex) {
+    var c = document.createElement("canvas");
+    c.width = 1024; c.height = 420;
+    var ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 1024, 420);
+
+    var safeTitle = (title || "Happy Birthday").trim().slice(0, 44);
+    var safeName = (name || "Dear Friend").trim().slice(0, 34);
+    var safeWish = (wish || "").trim().slice(0, 90);
+
+    // Subtle dark glass aura behind typography for crystal-clear readability in 3D space
+    var aura = ctx.createRadialGradient(512, 200, 30, 512, 200, 470);
+    aura.addColorStop(0, "rgba(10, 6, 26, 0.74)");
+    aura.addColorStop(0.65, "rgba(10, 6, 26, 0.36)");
+    aura.addColorStop(1, "rgba(10, 6, 26, 0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, 1024, 420);
+
+    // Ornamental top golden divider
+    var divG = ctx.createLinearGradient(220, 0, 804, 0);
+    divG.addColorStop(0, "rgba(255,215,120,0)");
+    divG.addColorStop(0.5, accentHex || "#ffe28a");
+    divG.addColorStop(1, "rgba(255,215,120,0)");
+    ctx.fillStyle = divG;
+    ctx.fillRect(220, 38, 584, 3);
+
+    // 1) Greeting Title (luminous silver-gold)
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 44px 'Playfair Display', 'Noto Sans Tamil', Georgia, serif";
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 4;
+    var tg = ctx.createLinearGradient(0, 64, 0, 118);
+    tg.addColorStop(0, "#ffffff");
+    tg.addColorStop(0.5, "#ffe9a8");
+    tg.addColorStop(1, "#e8b347");
+    ctx.fillStyle = tg;
+    ctx.fillText(safeTitle, 512, 92, 940);
+
+    // 2) Hero 3D Metallic Extruded Name
+    var nameSize = safeName.length > 18 ? 72 : (safeName.length > 12 ? 88 : 104);
+    ctx.font = "900 " + nameSize + "px 'Cinzel Decorative', 'Playfair Display', 'Noto Sans Tamil', serif";
+    ctx.shadowColor = "rgba(0,0,0,0)";
+    ctx.shadowBlur = 0;
+
+    // 3D metallic depth extrusion stack
+    for (var d = 10; d >= 1; d--) {
+      ctx.fillStyle = d > 6 ? "#3c2104" : (d > 3 ? "#7a470a" : "#b87416");
+      ctx.fillText(safeName, 512, 206 + d * 1.4, 940);
+    }
+
+    // Metallic gold sheen gradient face
+    var ng = ctx.createLinearGradient(0, 148, 0, 260);
+    ng.addColorStop(0, "#fffdf0");
+    ng.addColorStop(0.24, "#ffe68a");
+    ng.addColorStop(0.5, "#f3b838");
+    ng.addColorStop(0.72, "#fff2ba");
+    ng.addColorStop(1, "#b87312");
+    ctx.fillStyle = ng;
+    ctx.shadowColor = "rgba(255, 210, 95, 0.72)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 0;
+    ctx.fillText(safeName, 512, 206, 940);
+
+    // Bright bevel outline
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = "rgba(255,252,230,0.82)";
+    ctx.strokeText(safeName, 512, 206, 940);
+
+    // 3) Animated Short Wish line (if present)
+    ctx.shadowColor = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 2;
+    if (safeWish) {
+      ctx.font = "600 32px 'Playfair Display', 'Noto Sans Tamil', sans-serif";
+      ctx.fillStyle = "#f4eaff";
+      // Wrap up to 2 lines cleanly
+      var words = safeWish.split(/s+/);
+      var l1 = "", l2 = "";
+      for (var w = 0; w < words.length; w++) {
+        var cand = l1 ? l1 + " " + words[w] : words[w];
+        if (ctx.measureText(cand).width < 880 || !l1) l1 = cand;
+        else l2 = l2 ? l2 + " " + words[w] : words[w];
+      }
+      ctx.fillText(l1, 512, l2 ? 314 : 332, 920);
+      if (l2) ctx.fillText(l2, 512, 358, 920);
+    }
+
+    // Bottom ornamental golden bar
+    ctx.fillStyle = divG;
+    ctx.fillRect(280, 392, 464, 3);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  /* ---------- Unique Web Audio API Synth per Fantasy 3D Scene ---------- */
+  function createAudioEngine() {
+    var ctx = null, master = null, recDest = null, timer = null;
+    var muted = false, activeScene = null, step = 0;
+
+    var PATTERNS = {
+      "fantasy-magical-portal": {
+        tempo: 620,
+        wave: "triangle",
+        padWave: "sine",
+        notes: [293.66, 349.23, 440.0, 523.25, 587.33, 440.0, 392.0, 349.23],
+        bass: [146.83, 146.83, 130.81, 130.81, 116.54, 116.54, 130.81, 146.83]
+      },
+      "fantasy-floating-universe": {
+        tempo: 520,
+        wave: "sine",
+        padWave: "triangle",
+        notes: [329.63, 392.0, 493.88, 659.25, 587.33, 493.88, 440.0, 392.0],
+        bass: [164.81, 164.81, 196.0, 196.0, 146.83, 146.83, 130.81, 164.81]
+      },
+      "fantasy-crystal-lotus": {
+        tempo: 480,
+        wave: "triangle",
+        padWave: "sine",
+        notes: [261.63, 329.63, 392.0, 523.25, 659.25, 523.25, 392.0, 329.63],
+        bass: [130.81, 130.81, 196.0, 196.0, 174.61, 174.61, 196.0, 130.81]
+      },
+      "fantasy-crystal-universe": {
+        tempo: 430,
+        wave: "sine",
+        padWave: "sine",
+        notes: [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.0, 783.99, 659.25],
+        bass: [261.63, 261.63, 261.63, 196.0, 196.0, 196.0, 220.0, 220.0, 196.0]
+      }
+    };
+
+    function ensureCtx() {
+      var AC = global.AudioContext || global.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 0.24;
+        master.connect(ctx.destination);
+        try {
+          recDest = ctx.createMediaStreamDestination();
+          master.connect(recDest);
+        } catch (_) { recDest = null; }
+      }
+      if (ctx.state === "suspended") {
+        try { ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    function playNote(freq, dur, wave, gainVal, delay) {
+      if (!ctx || !master) return;
+      var t0 = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = wave || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(gainVal, t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.04);
+    }
+
+    function start(sceneId) {
+      stop();
+      activeScene = sceneId;
+      step = 0;
+      if (!ensureCtx()) return;
+      var pat = PATTERNS[sceneId] || PATTERNS["fantasy-magical-portal"];
+      function tick() {
+        if (!ctx || activeScene !== sceneId) return;
+        var idx = step % pat.notes.length;
+        playNote(pat.notes[idx], pat.tempo / 1000 * 1.9, pat.wave, 0.28, 0);
+        // Shimmering octave chime
+        if (step % 2 === 0) {
+          playNote(pat.notes[idx] * 2, pat.tempo / 1000 * 1.4, "sine", 0.09, 0.08);
+        }
+        // Warm bass pad
+        if (step % 2 === 0) {
+          playNote(pat.bass[idx % pat.bass.length], pat.tempo / 1000 * 3.4, pat.padWave, 0.18, 0);
+        }
+        step++;
+      }
+      tick();
+      timer = setInterval(tick, pat.tempo);
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+      activeScene = null;
+    }
+
+    function setMuted(m) {
+      muted = !!m;
+      if (master && ctx) {
+        master.gain.setTargetAtTime(muted ? 0 : 0.24, ctx.currentTime, 0.04);
+      }
+    }
+
+    return {
+      start: start,
+      stop: stop,
+      setMuted: setMuted,
+      isMuted: function () { return muted; },
+      ensureForRecord: function (sceneId) {
+        ensureCtx();
+        if (!timer) start(sceneId);
+        // Ensure recording stream gets audio even if speakers were muted
+        if (master && ctx && muted) master.gain.setValueAtTime(0.22, ctx.currentTime);
+        return recDest ? recDest.stream : null;
+      },
+      restoreAfterRecord: function () {
+        if (master && ctx) master.gain.setValueAtTime(muted ? 0 : 0.24, ctx.currentTime);
+      }
+    };
+  }
+
+  /* ---------- Main Interactive 3D Engine ---------- */
+  function createEngine() {
+    var container = null;
+    var renderer = null;
+    var scene = null;
+    var camera = null;
+    var rafId = 0;
+    var running = false;
+    var currentSceneId = null;
+    var worldGroup = null;
+    var animUpdater = null;
+    var openStart = 0;
+    var lastFrame = 0;
+    var recordingMode = false;
+    var recordStart = 0;
+
+    // Live user data
+    var data = {
+      title: "Happy Birthday",
+      name: "Aarav",
+      wish: "",
+      photoImg: null,
+      photoSrc: ""
+    };
+
+    // Shared references updated live when photo/name change
+    var portraitMesh = null;
+    var portraitRingHex = "#ffd875";
+    var nameplateMesh = null;
+    var nameplateAccent = "#ffe28a";
+
+    // Orbit camera state
+    var orbit = {
+      az: 0, el: 0.14, dist: 7.4,
+      tAz: 0, tEl: 0.14, tDist: 7.4,
+      dragging: false, lastX: 0, lastY: 0,
+      lastInteract: 0,
+      pinchDist: 0
+    };
+
+    var audio = createAudioEngine();
+
+    function disposeGroup(g) {
+      if (!g) return;
+      g.traverse(function (obj) {
+        if (obj.geometry) { try { obj.geometry.dispose(); } catch (_) {} }
+        if (obj.material) {
+          var mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(function (m) {
+            if (m.map) { try { m.map.dispose(); } catch (_) {} }
+            try { m.dispose(); } catch (_) {}
+          });
+        }
+      });
+    }
+
+    function createPortraitMedallion(radius, ringHex) {
+      portraitRingHex = ringHex || "#ffd875";
+      var g = new THREE.Group();
+      var tex = makePortraitCanvasTexture(data.photoImg, portraitRingHex);
+
+      var discGeo = new THREE.CircleGeometry(radius, 48);
+      var discMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+      var disc = new THREE.Mesh(discGeo, discMat);
+      disc.position.z = 0.03;
+      g.add(disc);
+      portraitMesh = disc;
+
+      // Sculpted 3D metallic gold bezel ring
+      var bezelGeo = new THREE.TorusGeometry(radius + 0.04, 0.075, 18, 56);
+      var bezelMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166,
+        emissive: 0x5c3605,
+        metalness: 0.88,
+        roughness: 0.22
+      });
+      g.add(new THREE.Mesh(bezelGeo, bezelMat));
+
+      // Outer luminous energy halo ring
+      var haloGeo = new THREE.TorusGeometry(radius + 0.15, 0.022, 10, 56);
+      var haloMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(portraitRingHex),
+        transparent: true,
+        opacity: 0.72
+      });
+      g.add(new THREE.Mesh(haloGeo, haloMat));
+
+      // Back golden seal plate so rotating 360° looks finished from behind too!
+      var backGeo = new THREE.CircleGeometry(radius, 36);
+      var backMat = new THREE.MeshStandardMaterial({
+        color: 0x261442,
+        emissive: 0x160a2a,
+        metalness: 0.7,
+        roughness: 0.35
+      });
+      var back = new THREE.Mesh(backGeo, backMat);
+      back.rotation.y = Math.PI;
+      back.position.z = -0.03;
+      g.add(back);
+
+      return g;
+    }
+
+    function create3DNameplate(width, height, accentHex) {
+      nameplateAccent = accentHex || "#ffe28a";
+      var g = new THREE.Group();
+      var tex = makeMetallicNameplateTexture(data.title, data.name, data.wish, nameplateAccent);
+
+      // Front metallic typography plane
+      var planeGeo = new THREE.PlaneGeometry(width, height);
+      var planeMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      var mesh = new THREE.Mesh(planeGeo, planeMat);
+      g.add(mesh);
+      nameplateMesh = mesh;
+
+      // Subtle 3D golden rail bar underneath for physical depth when rotating
+      var barGeo = new THREE.BoxGeometry(width * 0.62, 0.045, 0.08);
+      var barMat = new THREE.MeshStandardMaterial({
+        color: 0xffd166,
+        emissive: 0x6b3f08,
+        metalness: 0.9,
+        roughness: 0.2
+      });
+      var bar = new THREE.Mesh(barGeo, barMat);
+      bar.position.y = -height * 0.44;
+      bar.position.z = -0.05;
+      g.add(bar);
+
+      return g;
+    }
+
+    function createParticleField(count, spreadX, spreadY, spreadZ, colorHex, size, innerCol, midCol) {
+      var geo = new THREE.BufferGeometry();
+      var pos = new Float32Array(count * 3);
+      var phases = new Float32Array(count);
+      for (var i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * spreadX;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * spreadY;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * spreadZ;
+        phases[i] = Math.random() * Math.PI * 2;
+      }
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var mat = new THREE.PointsMaterial({
+        color: colorHex,
+        size: size,
+        map: makeGlowTexture(innerCol || "rgba(255,255,255,1)", midCol || "rgba(255,220,130,0.8)", "rgba(180,100,255,0)"),
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      var pts = new THREE.Points(geo, mat);
+      pts.userData.phases = phases;
+      return pts;
+    }
+
+    /* ==================== SCENE 1: 01. MAGICAL PORTAL ==================== */
+    function buildMagicalPortal() {
+      var g = new THREE.Group();
+      scene.background = makeSkyBackdropTexture("#090418", "#1a0c3c", "#0b041c", "rgba(145,55,255,0.42)", "rgba(255,145,70,0.22)");
+      orbit.tAz = 0.08; orbit.tEl = 0.1; orbit.tDist = 7.6;
+
+      // Lighting
+      g.add(new THREE.AmbientLight(0x8866cc, 0.95));
+      var key = new THREE.PointLight(0xffb85c, 2.8, 18);
+      key.position.set(0, 1.4, 2.8);
+      g.add(key);
+      var rim = new THREE.PointLight(0xb84dff, 2.6, 18);
+      rim.position.set(0, 1.2, -1.5);
+      g.add(rim);
+
+      var stoneMat = new THREE.MeshStandardMaterial({ color: 0x261d3a, roughness: 0.65, metalness: 0.35 });
+      var goldMat = new THREE.MeshStandardMaterial({ color: 0xf7c552, emissive: 0x5c3708, roughness: 0.22, metalness: 0.88 });
+
+      // Luminous misty stone steps
+      for (var s = 0; s < 4; s++) {
+        var stepW = 4.6 - s * 0.48;
+        var stepD = 2.6 - s * 0.35;
+        var stepMesh = new THREE.Mesh(new THREE.BoxGeometry(stepW, 0.22, stepD), stoneMat);
+        stepMesh.position.set(0, -2.55 + s * 0.22, 0.55 - s * 0.18);
+        g.add(stepMesh);
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(stepW + 0.04, 0.04, stepD + 0.04), goldMat);
+        trim.position.set(0, -2.44 + s * 0.22, 0.55 - s * 0.18);
+        g.add(trim);
+      }
+
+      // Left & Right sculpted portal pillars
+      [-1.58, 1.58].forEach(function (px) {
+        var pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 3.45, 12), stoneMat);
+        pillar.position.set(px, -0.15, -0.2);
+        g.add(pillar);
+        var cap = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.26, 0.78), goldMat);
+        cap.position.set(px, 1.62, -0.2);
+        g.add(cap);
+        var base = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.32, 0.84), goldMat);
+        base.position.set(px, -1.8, -0.2);
+        g.add(base);
+      });
+
+      // Ornate arched gateway + glowing rune studs
+      var arch = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.28, 16, 40, Math.PI), stoneMat);
+      arch.position.set(0, 1.58, -0.2);
+      g.add(arch);
+      var goldArch = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.09, 12, 48, Math.PI), goldMat);
+      goldArch.position.set(0, 1.58, 0.06);
+      g.add(goldArch);
+
+      // Crown spire on top of arch
+      var crown = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.95, 6), goldMat);
+      crown.position.set(0, 3.55, -0.15);
+      g.add(crown);
+
+      var runes = [];
+      for (var r = 0; r < 11; r++) {
+        var ang = (r / 10) * Math.PI;
+        var rune = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.09, 0),
+          new THREE.MeshBasicMaterial({ color: 0xffe484 })
+        );
+        rune.position.set(Math.cos(ang) * 1.58, 1.58 + Math.sin(ang) * 1.58, 0.16);
+        g.add(rune);
+        runes.push(rune);
+      }
+
+      // Swirling energy vortex inside the portal
+      var vortexTex = makeVortexTexture();
+      var vortexPlane = new THREE.Mesh(
+        new THREE.CircleGeometry(1.52, 48),
+        new THREE.MeshBasicMaterial({ map: vortexTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
+      );
+      vortexPlane.position.set(0, 0.72, -0.25);
+      g.add(vortexPlane);
+
+      // Counter-rotating energy torus rings
+      var ring1 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.36, 0.045, 12, 48),
+        new THREE.MeshBasicMaterial({ color: 0xd975ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
+      );
+      ring1.position.set(0, 0.72, -0.1);
+      g.add(ring1);
+
+      var ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.12, 0.035, 12, 48),
+        new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending })
+      );
+      ring2.position.set(0, 0.72, 0.0);
+      g.add(ring2);
+
+      // User 3D Portrait Medallion gliding OUT of the portal
+      var portrait = createPortraitMedallion(0.92, "#ffd875");
+      portrait.position.set(0, 1.05, -0.8);
+      g.add(portrait);
+
+      // 3D Metallic Gold Nameplate floating heroically in front
+      var nameplate = create3DNameplate(3.9, 1.58, "#ffe28a");
+      nameplate.position.set(0, -1.05, 1.15);
+      g.add(nameplate);
+
+      // Spiraling portal starlight particles
+      var stars = createParticleField(340, 7.5, 8.5, 6.5, 0xffe4a0, 0.16, "rgba(255,255,255,1)", "rgba(235,140,255,0.8)");
+      g.add(stars);
+
+      animUpdater = function (t, openP) {
+        var ep = easeOutCubic(openP);
+        vortexPlane.rotation.z = -t * 1.15;
+        vortexPlane.scale.setScalar(0.15 + ep * 0.88 + Math.sin(t * 2.4) * 0.04);
+        ring1.rotation.z = t * 0.9;
+        ring1.rotation.x = Math.sin(t * 0.8) * 0.25;
+        ring2.rotation.z = -t * 1.35;
+        ring2.rotation.y = Math.cos(t * 0.9) * 0.3;
+
+        // Portrait glides smoothly forward out of portal
+        portrait.position.z = -1.2 + ep * 2.05;
+        portrait.position.y = 1.02 + Math.sin(t * 1.8) * 0.09;
+        portrait.scale.setScalar(0.25 + ep * 0.75);
+
+        // Nameplate rises & reveals
+        var np = easeOutCubic((openP - 0.22) / 0.78);
+        nameplate.position.y = -1.55 + np * 0.45 + Math.sin(t * 1.6 + 1) * 0.04;
+        nameplate.scale.setScalar(0.4 + np * 0.6);
+
+        // Runes pulse
+        for (var i = 0; i < runes.length; i++) {
+          var s = 0.75 + 0.45 * Math.sin(t * 3.2 + i * 0.65);
+          runes[i].scale.setScalar(s * ep);
+        }
+        stars.rotation.y = t * 0.12;
+        stars.rotation.z = t * 0.05;
+      };
+
+      return g;
+    }
+
+    /* ==================== SCENE 2: 02. FLOATING UNIVERSE ==================== */
+    function buildFloatingUniverse() {
+      var g = new THREE.Group();
+      scene.background = makeSkyBackdropTexture("#070822", "#171148", "#0b1a3a", "rgba(180,65,255,0.40)", "rgba(35,230,220,0.34)");
+      orbit.tAz = -0.18; orbit.tEl = 0.16; orbit.tDist = 7.9;
+
+      g.add(new THREE.AmbientLight(0x7ca2ff, 0.95));
+      var moonLight = new THREE.PointLight(0x66ffda, 2.4, 20);
+      moonLight.position.set(-2.5, 3.4, 2.5);
+      g.add(moonLight);
+      var warmLight = new THREE.PointLight(0xffcb6b, 2.5, 16);
+      warmLight.position.set(2.2, 1.5, 2.6);
+      g.add(warmLight);
+
+      var islandGroup = new THREE.Group();
+      islandGroup.position.set(0, -1.15, -0.2);
+      g.add(islandGroup);
+
+      // Faceted floating obsidian rock base
+      var rockMat = new THREE.MeshStandardMaterial({ color: 0x1b2038, roughness: 0.75, metalness: 0.25, flatShading: true });
+      var rock = new THREE.Mesh(new THREE.ConeGeometry(1.95, 2.45, 7), rockMat);
+      rock.rotation.x = Math.PI;
+      rock.position.y = -1.2;
+      islandGroup.add(rock);
+
+      // Lush emerald-teal plateau top
+      var topMat = new THREE.MeshStandardMaterial({ color: 0x168068, emissive: 0x063028, roughness: 0.55, flatShading: true });
+      var plateau = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.85, 0.28, 8), topMat);
+      plateau.position.y = 0.1;
+      islandGroup.add(plateau);
+
+      // Glowing cyan crystal shards on island
+      var crysMat = new THREE.MeshStandardMaterial({ color: 0x4df7e6, emissive: 0x149990, roughness: 0.15, metalness: 0.35, flatShading: true });
+      [[-1.1, 0.55, 0.35, 0.22, 0.85], [1.15, 0.45, -0.25, 0.18, 0.7], [-0.75, 0.38, -0.7, 0.15, 0.55]].forEach(function (c) {
+        var sh = new THREE.Mesh(new THREE.ConeGeometry(c[3], c[4], 5), crysMat);
+        sh.position.set(c[0], c[1], c[2]);
+        sh.rotation.z = (c[0] < 0 ? 0.18 : -0.2);
+        islandGroup.add(sh);
+      });
+
+      // Stylized crystalline fantasy tree
+      var trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.2, 1.15, 7),
+        new THREE.MeshStandardMaterial({ color: 0x3b251c, roughness: 0.8 })
+      );
+      trunk.position.set(-0.95, 0.72, -0.45);
+      islandGroup.add(trunk);
+      var canopyMat = new THREE.MeshStandardMaterial({ color: 0x2df2b8, emissive: 0x0a6b52, roughness: 0.25, flatShading: true });
+      [[-0.95, 1.48, -0.45, 0.62], [-1.35, 1.25, -0.3, 0.42], [-0.58, 1.28, -0.62, 0.45]].forEach(function (f) {
+        var leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(f[3], 0), canopyMat);
+        leaf.position.set(f[0], f[1], f[2]);
+        islandGroup.add(leaf);
+      });
+
+      // Glowing cyan waterfall cascading off front-right edge
+      var wfGeo = new THREE.CylinderGeometry(0.24, 0.34, 2.5, 10, 1, true);
+      var wfMat = new THREE.MeshBasicMaterial({ color: 0x54fff2, transparent: true, opacity: 0.78, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+      var waterfall = new THREE.Mesh(wfGeo, wfMat);
+      waterfall.position.set(0.85, -1.15, 1.18);
+      islandGroup.add(waterfall);
+
+      // Orbiting golden astrolabe rings around island
+      var goldRingMat = new THREE.MeshStandardMaterial({ color: 0xffd260, emissive: 0x6b4308, metalness: 0.9, roughness: 0.2 });
+      var astro1 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.045, 12, 64), goldRingMat);
+      astro1.rotation.x = 1.22;
+      astro1.rotation.y = 0.28;
+      astro1.position.y = 0.45;
+      islandGroup.add(astro1);
+
+      var astro2 = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.03, 10, 64), goldRingMat);
+      astro2.rotation.x = 1.38;
+      astro2.rotation.y = -0.32;
+      astro2.position.y = 0.52;
+      islandGroup.add(astro2);
+
+      // Glowing emerald-gold crescent moon in upper-left sky
+      var moonGroup = new THREE.Group();
+      moonGroup.position.set(-1.65, 2.75, -1.8);
+      var moonMain = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.14, 12, 32, Math.PI * 1.25), new THREE.MeshBasicMaterial({ color: 0x7effd4 }));
+      moonMain.rotation.z = 2.25;
+      moonGroup.add(moonMain);
+      g.add(moonGroup);
+
+      // Floating golden celebration lanterns
+      var lanterns = [];
+      var lanMat = new THREE.MeshBasicMaterial({ color: 0xffda73 });
+      for (var l = 0; l < 6; l++) {
+        var lg = new THREE.Group();
+        var body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.24, 6), lanMat);
+        lg.add(body);
+        var ang = (l / 6) * Math.PI * 2;
+        lg.position.set(Math.cos(ang) * 2.45, 0.6 + (l % 3) * 0.75, Math.sin(ang) * 1.65);
+        g.add(lg);
+        lanterns.push({ mesh: lg, baseY: lg.position.y, ang: ang, rad: 2.35 + (l % 2) * 0.4 });
+      }
+
+      // Levitating 3D Portrait above the island
+      var portrait = createPortraitMedallion(0.95, "#66ffe3");
+      portrait.position.set(0.15, 1.35, 0.55);
+      g.add(portrait);
+
+      // 3D Metallic Nameplate
+      var nameplate = create3DNameplate(3.9, 1.58, "#7effe5");
+      nameplate.position.set(0, -0.58, 1.55);
+      g.add(nameplate);
+
+      // 360° Nebula Starfield
+      var stars = createParticleField(420, 12, 12, 10, 0x9ef7ff, 0.15, "rgba(255,255,255,1)", "rgba(95,245,235,0.8)");
+      g.add(stars);
+
+      animUpdater = function (t, openP) {
+        var ep = easeOutCubic(openP);
+        islandGroup.position.y = -1.25 + Math.sin(t * 1.1) * 0.14;
+        astro1.rotation.z = t * 0.45;
+        astro2.rotation.z = -t * 0.32;
+        waterfall.material.opacity = 0.62 + Math.sin(t * 5.2) * 0.18;
+
+        portrait.position.y = 0.2 + ep * 1.2 + Math.sin(t * 1.7) * 0.11;
+        portrait.scale.setScalar(0.2 + ep * 0.8);
+
+        var np = easeOutCubic((openP - 0.2) / 0.8);
+        nameplate.position.y = -1.15 + np * 0.52 + Math.sin(t * 1.5 + 1.2) * 0.05;
+        nameplate.scale.setScalar(0.35 + np * 0.65);
+
+        for (var i = 0; i < lanterns.length; i++) {
+          var ln = lanterns[i];
+          var a = ln.ang + t * 0.28;
+          ln.mesh.position.x = Math.cos(a) * ln.rad;
+          ln.mesh.position.z = Math.sin(a) * (ln.rad * 0.72);
+          ln.mesh.position.y = ln.baseY + Math.sin(t * 2 + i) * 0.22;
+        }
+        stars.rotation.y = t * 0.06;
+      };
+
+      return g;
+    }
+
+    /* ==================== SCENE 3: 03. CRYSTAL LOTUS ==================== */
+    function buildCrystalLotus() {
+      var g = new THREE.Group();
+      scene.background = makeSkyBackdropTexture("#09061a", "#1f1242", "#140a24", "rgba(255,175,85,0.28)", "rgba(120,75,255,0.34)");
+      orbit.tAz = 0.12; orbit.tEl = 0.22; orbit.tDist = 7.7;
+
+      g.add(new THREE.AmbientLight(0x9a78e6, 1.0));
+      var coreLight = new THREE.PointLight(0xffcb5c, 3.2, 16);
+      coreLight.position.set(0, 0.2, 0.6);
+      g.add(coreLight);
+      var cyanRim = new THREE.PointLight(0x52e8ff, 2.2, 16);
+      cyanRim.position.set(-2.6, 2.2, 2.0);
+      g.add(cyanRim);
+      var magRim = new THREE.PointLight(0xff6be0, 2.0, 16);
+      magRim.position.set(2.6, 1.8, -1.6);
+      g.add(magRim);
+
+      // Dark reflective mirror water surface + concentric golden ripples
+      var water = new THREE.Mesh(
+        new THREE.CircleGeometry(5.5, 48),
+        new THREE.MeshStandardMaterial({ color: 0x0b081c, emissive: 0x160c28, roughness: 0.12, metalness: 0.85 })
+      );
+      water.rotation.x = -Math.PI / 2;
+      water.position.y = -1.62;
+      g.add(water);
+
+      var ripples = [];
+      for (var rp = 0; rp < 3; rp++) {
+        var rMesh = new THREE.Mesh(
+          new THREE.RingGeometry(1.5 + rp * 0.72, 1.56 + rp * 0.72, 48),
+          new THREE.MeshBasicMaterial({ color: 0xffcf70, transparent: true, opacity: 0.35 - rp * 0.08, side: THREE.DoubleSide })
+        );
+        rMesh.rotation.x = -Math.PI / 2;
+        rMesh.position.y = -1.6 + rp * 0.005;
+        g.add(rMesh);
+        ripples.push(rMesh);
+      }
+
+      // Build 3D tapered crystal petal geometry
+      function makePetalGeo(w, h) {
+        var shape = new THREE.Shape();
+        shape.moveTo(0, 0);
+        shape.quadraticCurveTo(w, h * 0.38, 0, h);
+        shape.quadraticCurveTo(-w, h * 0.38, 0, 0);
+        var geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 2 });
+        geo.translate(0, 0, -0.04);
+        return geo;
+      }
+
+      var lotusGroup = new THREE.Group();
+      lotusGroup.position.set(0, -1.42, 0);
+      g.add(lotusGroup);
+
+      // Glowing golden stamen core
+      var core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 24, 18),
+        new THREE.MeshBasicMaterial({ color: 0xffe078 })
+      );
+      core.position.y = 0.25;
+      lotusGroup.add(core);
+
+      // 3 Concentric tiers of 3D crystal petals that physically UNFOLD open!
+      var petalTiers = [
+        { count: 8, radius: 0.52, w: 0.44, h: 1.72, color: 0x8f5cff, emissive: 0x3b1775, closedTilt: 0.32, openTilt: 1.18 },
+        { count: 8, radius: 0.36, w: 0.38, h: 1.52, color: 0x4de6ff, emissive: 0x135978, closedTilt: 0.22, openTilt: 0.84, offset: Math.PI / 8 },
+        { count: 6, radius: 0.22, w: 0.32, h: 1.24, color: 0xff92e8, emissive: 0x6e1a5e, closedTilt: 0.14, openTilt: 0.52, offset: Math.PI / 6 }
+      ];
+
+      var allPetals = [];
+      petalTiers.forEach(function (tier) {
+        var geo = makePetalGeo(tier.w, tier.h);
+        var mat = new THREE.MeshStandardMaterial({
+          color: tier.color,
+          emissive: tier.emissive,
+          roughness: 0.14,
+          metalness: 0.42,
+          transparent: true,
+          opacity: 0.88,
+          flatShading: true
+        });
+        for (var i = 0; i < tier.count; i++) {
+          var ang = (i / tier.count) * Math.PI * 2 + (tier.offset || 0);
+          var pivot = new THREE.Group();
+          pivot.rotation.y = ang;
+          pivot.position.set(Math.sin(ang) * tier.radius, 0.06, Math.cos(ang) * tier.radius);
+          var pMesh = new THREE.Mesh(geo, mat);
+          pivot.add(pMesh);
+          lotusGroup.add(pivot);
+          allPetals.push({ mesh: pMesh, closed: tier.closedTilt, open: tier.openTilt });
+        }
+      });
+
+      // Radiant upward golden light shaft cone
+      var beam = new THREE.Mesh(
+        new THREE.ConeGeometry(1.55, 4.2, 24, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffd578, transparent: true, opacity: 0.14, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      beam.rotation.x = Math.PI;
+      beam.position.set(0, 1.0, 0);
+      g.add(beam);
+
+      // User 3D Portrait rising out of the blooming Crystal Lotus heart
+      var portrait = createPortraitMedallion(0.92, "#ffdf85");
+      portrait.position.set(0, 1.15, 0.15);
+      g.add(portrait);
+
+      // 3D Metallic Gold Nameplate
+      var nameplate = create3DNameplate(3.9, 1.58, "#ffe28a");
+      nameplate.position.set(0, -0.58, 1.55);
+      g.add(nameplate);
+
+      // Rising golden fireflies
+      var fireflies = createParticleField(320, 7.5, 7.5, 7.5, 0xffe082, 0.16, "rgba(255,255,230,1)", "rgba(255,195,75,0.85)");
+      g.add(fireflies);
+
+      animUpdater = function (t, openP) {
+        var bloom = easeInOutSine(Math.min(1, openP * 1.15));
+        for (var i = 0; i < allPetals.length; i++) {
+          var p = allPetals[i];
+          var breathe = Math.sin(t * 1.4 + i * 0.4) * 0.04;
+          p.mesh.rotation.x = p.closed + (p.open - p.closed) * bloom + breathe;
+        }
+        lotusGroup.rotation.y = t * 0.18;
+        core.scale.setScalar(0.85 + Math.sin(t * 3.0) * 0.12);
+        beam.material.opacity = 0.04 + bloom * 0.14 + Math.sin(t * 2.2) * 0.03;
+
+        // Portrait rises smoothly out of the opening lotus
+        var rise = easeOutCubic((openP - 0.12) / 0.88);
+        portrait.position.y = -0.65 + rise * 2.0 + Math.sin(t * 1.7) * 0.09;
+        portrait.scale.setScalar(0.18 + rise * 0.82);
+
+        var np = easeOutCubic((openP - 0.26) / 0.74);
+        nameplate.position.y = -1.15 + np * 0.56 + Math.sin(t * 1.6 + 1) * 0.04;
+        nameplate.scale.setScalar(0.35 + np * 0.65);
+
+        for (var r = 0; r < ripples.length; r++) {
+          var sc = 1 + ((t * 0.25 + r * 0.33) % 1) * 0.45;
+          ripples[r].scale.setScalar(sc);
+        }
+        fireflies.rotation.y = -t * 0.1;
+        fireflies.position.y = Math.sin(t * 0.6) * 0.25;
+      };
+
+      return g;
+    }
+
+    /* ==================== SCENE 4: 04. CRYSTAL UNIVERSE ==================== */
+    function buildCrystalUniverse() {
+      var g = new THREE.Group();
+      scene.background = makeSkyBackdropTexture("#040615", "#0c1238", "#050412", "rgba(55,190,255,0.34)", "rgba(185,75,255,0.32)");
+      orbit.tAz = 0.15; orbit.tEl = 0.14; orbit.tDist = 7.7;
+
+      g.add(new THREE.AmbientLight(0x8ea8ff, 1.0));
+      var topGlow = new THREE.PointLight(0x82f0ff, 2.4, 18);
+      topGlow.position.set(-2.2, 3.2, 2.8);
+      g.add(topGlow);
+      var goldKey = new THREE.PointLight(0xffcf6b, 2.9, 18);
+      goldKey.position.set(2.0, 1.0, 3.0);
+      g.add(goldKey);
+
+      var goldMat = new THREE.MeshStandardMaterial({ color: 0xf6c34e, emissive: 0x5c3606, metalness: 0.9, roughness: 0.2 });
+
+      // Ornate carved 3D gold-and-jeweled pedestal
+      var pedGroup = new THREE.Group();
+      pedGroup.position.set(0, -1.92, 0);
+      g.add(pedGroup);
+
+      var pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.78, 0.72, 24), goldMat);
+      pedGroup.add(pedBase);
+      var pedCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.52, 1.44, 0.28, 24), goldMat);
+      pedCollar.position.y = 0.46;
+      pedGroup.add(pedCollar);
+      var pedRing = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.09, 14, 48), goldMat);
+      pedRing.rotation.x = Math.PI / 2;
+      pedRing.position.y = 0.6;
+      pedGroup.add(pedRing);
+
+      // Sapphire & Amethyst jewels studded around pedestal
+      for (var j = 0; j < 12; j++) {
+        var jAng = (j / 12) * Math.PI * 2;
+        var gem = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.11, 0),
+          new THREE.MeshBasicMaterial({ color: j % 2 === 0 ? 0x38b6ff : 0xc05cff })
+        );
+        gem.position.set(Math.sin(jAng) * 1.56, 0.02, Math.cos(jAng) * 1.56);
+        pedGroup.add(gem);
+      }
+
+      // Inside the Globe: Soft snowy cloud floor + Glowing Golden Miniature Palace Spire
+      var globeCenterY = 0.52;
+      var palaceGroup = new THREE.Group();
+      palaceGroup.position.set(0, globeCenterY - 1.38, -0.32);
+      g.add(palaceGroup);
+
+      var snowFloor = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.55, 1.18, 0.28, 28),
+        new THREE.MeshStandardMaterial({ color: 0xe6f2ff, emissive: 0x263866, roughness: 0.7 })
+      );
+      palaceGroup.add(snowFloor);
+
+      // Central golden palace spire & side turrets
+      var mainKeep = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.85, 8), goldMat);
+      mainKeep.position.y = 0.52;
+      palaceGroup.add(mainKeep);
+      var mainSpire = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.92, 8), goldMat);
+      mainSpire.position.y = 1.4;
+      palaceGroup.add(mainSpire);
+      [[-0.55, 0.4, 0.15, 0.52], [0.55, 0.4, 0.15, 0.52], [-0.36, 0.45, -0.38, 0.62], [0.36, 0.45, -0.38, 0.62]].forEach(function (tw) {
+        var tBody = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, tw[3], 6), goldMat);
+        tBody.position.set(tw[0], tw[1], tw[2]);
+        palaceGroup.add(tBody);
+        var tRoof = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.42, 6), goldMat);
+        tRoof.position.set(tw[0], tw[1] + tw[3] * 0.5 + 0.2, tw[2]);
+        palaceGroup.add(tRoof);
+      });
+
+      // Swirling aurora ribbons inside the glass globe
+      var aurora1 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.62, 0.04, 10, 56),
+        new THREE.MeshBasicMaterial({ color: 0x4df5ff, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending })
+      );
+      aurora1.position.set(0, globeCenterY, 0);
+      aurora1.rotation.set(0.75, 0.4, 0.2);
+      g.add(aurora1);
+
+      var aurora2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.48, 0.038, 10, 56),
+        new THREE.MeshBasicMaterial({ color: 0xffd260, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending })
+      );
+      aurora2.position.set(0, globeCenterY, 0);
+      aurora2.rotation.set(-0.65, -0.5, 0.35);
+      g.add(aurora2);
+
+      // User 3D Portrait floating magically INSIDE the crystal orb
+      var portrait = createPortraitMedallion(0.76, "#7ceeff");
+      portrait.position.set(0, globeCenterY + 0.52, 0.38);
+      g.add(portrait);
+
+      // Sparkling gold snow-dust inside spherical boundary
+      var snowGeo = new THREE.BufferGeometry();
+      var sCount = 340;
+      var sPos = new Float32Array(sCount * 3);
+      for (var s = 0; s < sCount; s++) {
+        var u = Math.random(), v = Math.random();
+        var theta = u * 2.0 * Math.PI;
+        var phi = Math.acos(2.0 * v - 1.0);
+        var rr = Math.cbrt(Math.random()) * 1.78;
+        sPos[s * 3] = rr * Math.sin(phi) * Math.cos(theta);
+        sPos[s * 3 + 1] = globeCenterY + rr * Math.cos(phi);
+        sPos[s * 3 + 2] = rr * Math.sin(phi) * Math.sin(theta);
+      }
+      snowGeo.setAttribute("position", new THREE.BufferAttribute(sPos, 3));
+      var snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
+        color: 0xfff0b8,
+        size: 0.12,
+        map: makeGlowTexture("rgba(255,255,255,1)", "rgba(135,235,255,0.85)", "rgba(0,0,0,0)"),
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      g.add(snow);
+
+      // Outer Translucent Crystal Glass Dome (rendered cleanly around the interior)
+      var glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc8eeff,
+        emissive: 0x0b1f44,
+        roughness: 0.06,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 0.22,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
+        depthWrite: false
+      });
+      var glassSphere = new THREE.Mesh(new THREE.SphereGeometry(2.05, 42, 32), glassMat);
+      glassSphere.position.set(0, globeCenterY, 0);
+      g.add(glassSphere);
+
+      // Specular iridescent rim halo around the crystal globe
+      var rimHalo = new THREE.Mesh(
+        new THREE.TorusGeometry(2.06, 0.032, 12, 64),
+        new THREE.MeshBasicMaterial({ color: 0x8ef2ff, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending })
+      );
+      rimHalo.position.set(0, globeCenterY, 0);
+      g.add(rimHalo);
+
+      // 3D Metallic Gold Nameplate floating in front of the crystal globe
+      var nameplate = create3DNameplate(3.85, 1.54, "#96f2ff");
+      nameplate.position.set(0, -1.08, 1.95);
+      g.add(nameplate);
+
+      // Outer deep space stars
+      var outerStars = createParticleField(220, 12, 12, 10, 0xd8e8ff, 0.13);
+      g.add(outerStars);
+
+      animUpdater = function (t, openP) {
+        var ep = easeOutCubic(openP);
+        aurora1.rotation.z = t * 0.65;
+        aurora1.rotation.y = t * 0.35;
+        aurora2.rotation.z = -t * 0.55;
+        aurora2.rotation.x = -0.65 + Math.sin(t * 0.8) * 0.2;
+
+        snow.rotation.y = t * 0.28;
+        rimHalo.lookAt(camera.position);
+
+        portrait.scale.setScalar(0.2 + ep * 0.8);
+        portrait.position.y = globeCenterY + 0.5 + Math.sin(t * 1.9) * 0.08;
+
+        var np = easeOutCubic((openP - 0.22) / 0.78);
+        nameplate.scale.setScalar(0.35 + np * 0.65);
+        nameplate.position.y = -1.48 + np * 0.4 + Math.sin(t * 1.6) * 0.04;
+        outerStars.rotation.y = -t * 0.04;
+      };
+
+      return g;
+    }
+
+    /* ---------- Pointer / Touch 360° Orbit Controls ---------- */
+    function bindControls(el) {
+      el.addEventListener("pointerdown", function (e) {
+        orbit.dragging = true;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.lastInteract = performance.now();
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      el.addEventListener("pointermove", function (e) {
+        if (!orbit.dragging) return;
+        var dx = e.clientX - orbit.lastX;
+        var dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        orbit.tAz -= dx * 0.011;
+        orbit.tEl = Math.max(-0.42, Math.min(0.72, orbit.tEl + dy * 0.0085));
+        orbit.lastInteract = performance.now();
+      });
+      function endDrag(e) {
+        orbit.dragging = false;
+        try { if (e && e.pointerId != null) el.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      el.addEventListener("pointerup", endDrag);
+      el.addEventListener("pointercancel", endDrag);
+      el.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        orbit.tDist = Math.max(5.2, Math.min(11.2, orbit.tDist + e.deltaY * 0.004));
+        orbit.lastInteract = performance.now();
+      }, { passive: false });
+    }
+
+    function ensureMounted(viewportEl) {
+      if (renderer && container === viewportEl) return true;
+      if (!global.THREE) return false;
+      container = viewportEl;
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance"
+      });
+      renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 2));
+      renderer.setSize(480, 853, false);
+      renderer.domElement.className = "fantasy3d-canvas";
+      renderer.domElement.setAttribute("aria-label", "Interactive 3D Fantasy Scene");
+
+      // Insert canvas before overlay controls
+      container.insertBefore(renderer.domElement, container.firstChild);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(44, 480 / 853, 0.1, 160);
+      bindControls(renderer.domElement);
+      return true;
+    }
+
+    function renderLoop(now) {
+      if (!running) return;
+      rafId = requestAnimationFrame(renderLoop);
+      if (!renderer || !scene || !camera) return;
+
+      var t = (now - openStart) / 1000;
+      var openP = Math.min(1, t / 2.6);
+
+      if (recordingMode) {
+        var rt = (now - recordStart) / 1000;
+        openP = Math.min(1, rt / 2.3);
+        // Smooth cinematic 6-second 3D camera sweep
+        orbit.tAz = Math.sin(rt * 0.85) * 0.52;
+        orbit.tEl = 0.14 + Math.sin(rt * 0.55) * 0.1;
+        orbit.tDist = 8.4 - easeOutCubic(Math.min(1, rt / 2.8)) * 0.9;
+      } else if (!orbit.dragging && now - orbit.lastInteract > 2400) {
+        // Gentle idle camera float
+        orbit.tAz += 0.0022;
+      }
+
+      orbit.az += (orbit.tAz - orbit.az) * 0.09;
+      orbit.el += (orbit.tEl - orbit.el) * 0.09;
+      orbit.dist += (orbit.tDist - orbit.dist) * 0.09;
+
+      camera.position.x = Math.sin(orbit.az) * Math.cos(orbit.el) * orbit.dist;
+      camera.position.y = Math.sin(orbit.el) * orbit.dist + 0.15;
+      camera.position.z = Math.cos(orbit.az) * Math.cos(orbit.el) * orbit.dist;
+      camera.lookAt(0, 0.08, 0);
+
+      if (animUpdater) animUpdater(t, openP);
+      renderer.render(scene, camera);
+      lastFrame = now;
+    }
+
+    function loadScene(sceneId, viewportEl, userData) {
+      if (!ensureMounted(viewportEl)) return false;
+      if (userData) setData(userData, true);
+
+      if (worldGroup) {
+        scene.remove(worldGroup);
+        disposeGroup(worldGroup);
+        worldGroup = null;
+      }
+      portraitMesh = null;
+      nameplateMesh = null;
+      currentSceneId = sceneId;
+
+      if (sceneId === "fantasy-magical-portal") worldGroup = buildMagicalPortal();
+      else if (sceneId === "fantasy-floating-universe") worldGroup = buildFloatingUniverse();
+      else if (sceneId === "fantasy-crystal-lotus") worldGroup = buildCrystalLotus();
+      else worldGroup = buildCrystalUniverse();
+
+      scene.add(worldGroup);
+      openStart = performance.now();
+      orbit.az = orbit.tAz;
+      orbit.el = orbit.tEl;
+      orbit.dist = orbit.tDist + 1.4; // Dramatic zoom-in on entry
+      orbit.lastInteract = performance.now();
+
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(renderLoop);
+      }
+      return true;
+    }
+
+    function setData(next, skipTexRefresh) {
+      if (!next) return;
+      var textChanged = false;
+      if (typeof next.title === "string" && next.title !== data.title) { data.title = next.title; textChanged = true; }
+      if (typeof next.name === "string" && next.name !== data.name) { data.name = next.name; textChanged = true; }
+      if (typeof next.wish === "string" && next.wish !== data.wish) { data.wish = next.wish; textChanged = true; }
+
+      if (!skipTexRefresh && textChanged && nameplateMesh) {
+        var oldM = nameplateMesh.material.map;
+        nameplateMesh.material.map = makeMetallicNameplateTexture(data.title, data.name, data.wish, nameplateAccent);
+        nameplateMesh.material.needsUpdate = true;
+        if (oldM) try { oldM.dispose(); } catch (_) {}
+      }
+
+      if (next.photoImg && next.photoImg !== data.photoImg) {
+        data.photoImg = next.photoImg;
+        if (!skipTexRefresh && portraitMesh) {
+          var oldP = portraitMesh.material.map;
+          portraitMesh.material.map = makePortraitCanvasTexture(data.photoImg, portraitRingHex);
+          portraitMesh.material.needsUpdate = true;
+          if (oldP) try { oldP.dispose(); } catch (_) {}
+        }
+      } else if (typeof next.photoSrc === "string" && next.photoSrc !== data.photoSrc) {
+        data.photoSrc = next.photoSrc;
+        if (!next.photoSrc) {
+          data.photoImg = null;
+          if (!skipTexRefresh && portraitMesh) {
+            var oldE = portraitMesh.material.map;
+            portraitMesh.material.map = makePortraitCanvasTexture(null, portraitRingHex);
+            portraitMesh.material.needsUpdate = true;
+            if (oldE) try { oldE.dispose(); } catch (_) {}
+          }
+        } else {
+          var im = new Image();
+          im.crossOrigin = "anonymous";
+          im.onload = function () {
+            data.photoImg = im;
+            if (portraitMesh) {
+              var oldI = portraitMesh.material.map;
+              portraitMesh.material.map = makePortraitCanvasTexture(im, portraitRingHex);
+              portraitMesh.material.needsUpdate = true;
+              if (oldI) try { oldI.dispose(); } catch (_) {}
+            }
+          };
+          im.src = next.photoSrc;
+        }
+      }
+    }
+
+    function replay() {
+      openStart = performance.now();
+      orbit.tAz = 0.08;
+      orbit.tEl = 0.14;
+      orbit.dist = orbit.tDist + 1.5;
+      orbit.lastInteract = performance.now();
+    }
+
+    function pause() {
+      running = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      audio.stop();
+    }
+
+    function capturePngBlob() {
+      return new Promise(function (resolve, reject) {
+        if (!renderer || !scene || !camera) return reject(new Error("3D viewer not active"));
+        renderer.render(scene, camera);
+        renderer.domElement.toBlob(function (b) {
+          b ? resolve(b) : reject(new Error("3D snapshot failed"));
+        }, "image/png");
+      });
+    }
+
+    function exportVideo(durationSec, onProgress) {
+      durationSec = durationSec || 6;
+      return new Promise(function (resolve, reject) {
+        if (!renderer || !renderer.domElement || typeof renderer.domElement.captureStream !== "function" || typeof global.MediaRecorder === "undefined") {
+          return reject(new Error("Video recording not supported in this browser"));
+        }
+        var vStream = renderer.domElement.captureStream(30);
+        var tracks = vStream.getVideoTracks().slice();
+        var aStream = audio.ensureForRecord(currentSceneId);
+        if (aStream) {
+          aStream.getAudioTracks().forEach(function (t) { tracks.push(t); });
+        }
+        var combined = new MediaStream(tracks);
+        var mimes = [
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=vp8,opus",
+          "video/webm;codecs=vp8",
+          "video/webm",
+          "video/mp4"
+        ];
+        var mime = "";
+        for (var i = 0; i < mimes.length; i++) {
+          if (MediaRecorder.isTypeSupported(mimes[i])) { mime = mimes[i]; break; }
+        }
+        var rec;
+        try {
+          rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 3200000 }) : new MediaRecorder(combined);
+        } catch (err) {
+          audio.restoreAfterRecord();
+          return reject(err);
+        }
+
+        var chunks = [];
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        rec.onerror = function (ev) {
+          recordingMode = false;
+          audio.restoreAfterRecord();
+          reject(ev.error || new Error("Recorder error"));
+        };
+        rec.onstop = function () {
+          recordingMode = false;
+          audio.restoreAfterRecord();
+          var ext = (mime && mime.indexOf("mp4") !== -1) ? "mp4" : "webm";
+          var blob = new Blob(chunks, { type: mime || "video/webm" });
+          resolve({ blob: blob, ext: ext, mime: mime || "video/webm" });
+        };
+
+        recordingMode = true;
+        recordStart = performance.now();
+        openStart = recordStart;
+        rec.start(250);
+
+        var progTimer = setInterval(function () {
+          var elapsed = Math.min(durationSec, (performance.now() - recordStart) / 1000);
+          if (typeof onProgress === "function") onProgress(elapsed, durationSec);
+        }, 250);
+
+        setTimeout(function () {
+          clearInterval(progTimer);
+          if (rec.state !== "inactive") rec.stop();
+        }, durationSec * 1000);
+      });
+    }
+
+    return {
+      SCENES: SCENES,
+      isFantasyId: isFantasyId,
+      loadScene: loadScene,
+      setData: setData,
+      replay: replay,
+      pause: pause,
+      startMusic: function () { if (currentSceneId) audio.start(currentSceneId); },
+      stopMusic: function () { audio.stop(); },
+      toggleMusic: function () {
+        if (!currentSceneId) return false;
+        if (audio.isMuted()) {
+          audio.setMuted(false);
+          audio.start(currentSceneId);
+          return true;
+        } else {
+          audio.setMuted(true);
+          return false;
+        }
+      },
+      isMusicOn: function () { return !audio.isMuted(); },
+      capturePngBlob: capturePngBlob,
+      exportVideo: exportVideo,
+      getCameraOrbit: function () { return { az: orbit.az, el: orbit.el, dist: orbit.dist }; },
+      setCameraOrbit: function (az, el, dist) {
+        if (typeof az === "number") orbit.tAz = az;
+        if (typeof el === "number") orbit.tEl = el;
+        if (typeof dist === "number") orbit.tDist = dist;
+        orbit.lastInteract = performance.now();
+      },
+      getCanvas: function () { return renderer ? renderer.domElement : null; }
+    };
+  }
+
+  global.WishoraFantasy3D = createEngine();
+})(window);

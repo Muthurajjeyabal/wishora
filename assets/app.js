@@ -267,6 +267,87 @@
   ];
   TRUE_3D_MODELS.forEach(function (tm) { TEMPLATES.push(tm); });
 
+  /* ===== 4 REAL INTERACTIVE FANTASY 3D WEBGL WORLDS (Three.js + Web Audio + Cinematic Video Export) ===== */
+  var FANTASY_3D_MODELS = [
+    {
+      id: "fantasy-magical-portal",
+      name: "01. Magical Portal",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      bgImg: "assets/templates/fantasy/fantasy-magical-portal.jpg",
+      forOcc: ["bday", "bdayparty", "wedding", "anniv", "diwali", "pongal", "newyear"],
+      bg1: "#14082e", bg2: "#060211", card1: "#1c0b3d", card2: "#080316",
+      gold1: "#fff2b6", gold2: "#f5be48", gold3: "#8f590e",
+      text: "#fff9eb", sub: "#e5d0ff", accent: "#c084fc",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "", message: "" },
+        ta: { title: "இனிய பிறந்தநாள்", subtitle: "", message: "" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "", message: "" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "fantasy-floating-universe",
+      name: "02. Floating Universe",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      bgImg: "assets/templates/fantasy/fantasy-floating-universe.jpg",
+      forOcc: ["bday", "bdayparty", "anniv", "newyear", "naming"],
+      bg1: "#091032", bg2: "#04081a", card1: "#111a4a", card2: "#050b22",
+      gold1: "#e6fff8", gold2: "#5ce6d0", gold3: "#1c7a72",
+      text: "#f2fffe", sub: "#a7f3e8", accent: "#4df7e6",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "", message: "" },
+        ta: { title: "இனிய பிறந்தநாள்", subtitle: "", message: "" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "", message: "" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "fantasy-crystal-lotus",
+      name: "03. Crystal Lotus",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "couple",
+      bgImg: "assets/templates/fantasy/fantasy-crystal-lotus.jpg",
+      forOcc: ["bday", "wedding", "anniv", "diwali", "pongal", "housewarming"],
+      bg1: "#1a0c38", bg2: "#090414", card1: "#26124d", card2: "#0c051c",
+      gold1: "#fff2be", gold2: "#f5c24f", gold3: "#9b6414",
+      text: "#fff8eb", sub: "#f5d7ff", accent: "#f472b6",
+      words: {
+        en: { title: "Warmest Wishes", subtitle: "", message: "" },
+        ta: { title: "இனிய நல்வாழ்த்துகள்", subtitle: "", message: "" },
+        hi: { title: "हार्दिक शुभकामनाएँ", subtitle: "", message: "" },
+        te: { title: "హృదయపూర్వక శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ഹൃദയം നിറഞ്ഞ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಹೃತ್ಪೂರ್ವಕ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "fantasy-crystal-universe",
+      name: "04. Crystal Universe",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
+      cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "couple",
+      bgImg: "assets/templates/fantasy/fantasy-crystal-universe.jpg",
+      forOcc: ["bday", "wedding", "anniv", "diwali", "newyear", "housewarming"],
+      bg1: "#070c26", bg2: "#02040e", card1: "#0c143d", card2: "#040718",
+      gold1: "#fff6cc", gold2: "#f5c452", gold3: "#8e5c12",
+      text: "#f4fbff", sub: "#bae6fd", accent: "#38bdf8",
+      words: {
+        en: { title: "Magical Celebration", subtitle: "", message: "" },
+        ta: { title: "மாய கொண்டாட்ட வாழ்த்து", subtitle: "", message: "" },
+        hi: { title: "जादुई उत्सव की शुभकामनाएँ", subtitle: "", message: "" },
+        te: { title: "మ్యాజికల్ సెలబ్రేషన్ శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "മാജിക്കൽ സെലിബ്രേഷൻ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಮ್ಯಾಜಿಕಲ್ ಸೆಲೆಬ್ರೇಷನ್ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    }
+  ];
+  FANTASY_3D_MODELS.forEach(function (fm) { TEMPLATES.push(fm); });
+
   /* ===== 2 Ultra-Premium 1-Tap Instant 3D Birthday Templates (Top of Birthday!) ===== */
   var NEW_MAGIC_TEMPLATES = [
     {
@@ -981,7 +1062,7 @@
     }
     var src = state.upload !== null ? state.upload : samplePhotoSrc(state.photo);
     var photoP = loadImage(src).then(function (img) {
-      if (cachedPhotoKey === key) cachedPhotoImg = img;
+      if (cachedPhotoKey === key) cachedPhotoImg = img; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
       return img;
     }).catch(function () {
       if (state.upload === null && SAMPLE_ART[state.photo]) {
@@ -7281,6 +7362,11 @@
     if (!canvas) return;
     var ctx = canvas.getContext("2d");
     function tick(now) {
+      var curT = currentTpl();
+      if (curT && curT.isFantasy3D) {
+        requestAnimationFrame(tick);
+        return;
+      }
       var r = currentRatio();
       var targetW = r.wide ? 640 : 480;
       var targetH = Math.round(targetW * (r.hd[1] / r.hd[0]));
@@ -7301,6 +7387,25 @@
   function downloadPng() {
     var dims = currentDims();
     var note = $("download-note");
+    var curT = currentTpl();
+    if (curT && curT.isFantasy3D && window.WishoraFantasy3D) {
+      note.textContent = fill("pngBusy", { d: "HD 3D" });
+      window.WishoraFantasy3D.capturePngBlob().then(function (blob) {
+        if (lastPngUrl) URL.revokeObjectURL(lastPngUrl);
+        var url = URL.createObjectURL(blob);
+        lastPngUrl = url;
+        var name = "wishora-" + curT.id + "-3d-hd.png";
+        var a = document.createElement("a");
+        a.href = url; a.download = name; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+        note.textContent = tr("pngReady") + ": " + name + " (" + Math.round(blob.size / 1024) + " KB).";
+        window.__wishoraLastPng = { name: name, w: 960, h: 1706, bytes: blob.size };
+        lastPngBlob = blob; lastPngName = name; lastKind = "png";
+      }).catch(function () {
+        note.textContent = tr("pngFail");
+      });
+      return;
+    }
     note.textContent = fill("pngBusy", { d: dims.w + "×" + dims.h });
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.all([ready, ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function (res) {
@@ -8096,6 +8201,60 @@
     if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(sec, occId);
   }
 
+  var activeFantasySceneId = "";
+  function getFantasyUserData() {
+    var t = currentTpl();
+    var w = t && t.words && (t.words[state.lang] || t.words.en);
+    var title = (w && w.title) || "Happy Birthday";
+    var name = (state.to || "").trim() || (currentDefaults(state.section, currentOcc().id).to || "Dear Friend");
+    var wish = (currentMessage() || "").trim();
+    var photoSrc = state.upload !== null ? state.upload : (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+    return {
+      title: title,
+      name: name,
+      wish: wish,
+      photoImg: cachedPhotoImg || null,
+      photoSrc: photoSrc
+    };
+  }
+  function syncFantasy3DStage(forceReload) {
+    var t = currentTpl();
+    var vp = $("fantasy3d-viewport");
+    var sc = $("stage-canvas");
+    var card = $("stage-card");
+    var expBtn = $("simple-export-3d-video");
+    var actRow = document.querySelector(".simple-actions-row");
+    var f3d = window.WishoraFantasy3D;
+    if (!vp || !sc || !f3d) return;
+
+    if (t && t.isFantasy3D) {
+      sc.hidden = true;
+      vp.hidden = false;
+      if (card) card.classList.add("is-fantasy3d");
+      if (expBtn) expBtn.hidden = false;
+      if (actRow) actRow.classList.add("has-3d-video");
+      var uData = getFantasyUserData();
+      if (forceReload || activeFantasySceneId !== t.id) {
+        activeFantasySceneId = t.id;
+        f3d.loadScene(t.id, vp, uData);
+      } else {
+        f3d.setData(uData);
+      }
+      var mb = $("f3d-music-btn");
+      if (mb) mb.textContent = f3d.isMusicOn() ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
+    } else {
+      if (activeFantasySceneId) {
+        f3d.pause();
+        activeFantasySceneId = "";
+      }
+      vp.hidden = true;
+      sc.hidden = false;
+      if (card) card.classList.remove("is-fantasy3d");
+      if (expBtn) expBtn.hidden = true;
+      if (actRow) actRow.classList.remove("has-3d-video");
+    }
+  }
+
   function update() {
     buildControls();
     var t = currentTpl(), dims = currentDims();
@@ -8108,6 +8267,7 @@
     var st = $("plan-status");
     if (st) st.textContent = t.paid ? (state.premium ? tr("planPaidClean") : tr("planPaidSample")) : tr("planFreeStatus");
     if (typeof syncMagicUi === "function") syncMagicUi();
+    if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
   }
 
   function init3DTilt() {
@@ -8163,7 +8323,17 @@
         state.photo = group.photo;
         state.template = tplId;
         state.text = { font: "default", scale: 1, title: "", names: "", message: "" };
-        renderFrame(canvas.getContext("2d"), canvas.width, canvas.height, 4.2, img, false, true);
+        var tChk = TEMPLATES.filter(function (x) { return x.id === tplId; })[0];
+        if (tChk && tChk.isFantasy3D && tChk.bgImg && magicBgCache[tChk.bgImg]) {
+          var tctx = canvas.getContext("2d");
+          var bImg = magicBgCache[tChk.bgImg];
+          var sc = Math.max(canvas.width / bImg.naturalWidth, canvas.height / bImg.naturalHeight);
+          var dw = bImg.naturalWidth * sc, dh = bImg.naturalHeight * sc;
+          tctx.clearRect(0, 0, canvas.width, canvas.height);
+          tctx.drawImage(bImg, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+        } else {
+          renderFrame(canvas.getContext("2d"), canvas.width, canvas.height, 4.2, img, false, true);
+        }
       } finally {
         restoreState(saved);
         cachedPhotoKey = savedKey; cachedPhotoImg = savedImg;
@@ -8280,6 +8450,7 @@
   }
   var SIMPLE_CATS = [
     { id: "all", key: "catAll", def: "✨ All 3D" },
+    { id: "fantasy3d", key: "catFantasy3d", def: "🌌 Fantasy 3D", sec: "birthday", occ: "bday", photo: "child" },
     { id: "birthday", key: "catBirthday", def: "🎂 Birthday", sec: "birthday", occ: "bday", photo: "child" },
     { id: "wedding", key: "catWedding", def: "💍 Wedding", sec: "invite", occ: "wedding", photo: "couple" },
     { id: "anniversary", key: "catAnniversary", def: "💎 Anniversary", sec: "anniversary", occ: "anniv", photo: "couple" },
@@ -8301,7 +8472,12 @@
     c.width = 270; c.height = 480;
     c.setAttribute("aria-hidden", "true");
     b.appendChild(c);
-    if (t.isTrue3DModel) {
+    if (t.isFantasy3D) {
+      var fw = document.createElement("span");
+      fw.className = "gallery-world3d-badge";
+      fw.textContent = "🌐 3D WORLD";
+      b.appendChild(fw);
+    } else if (t.isTrue3DModel) {
       var tb3 = document.createElement("span");
       tb3.className = "gallery-true3d-badge";
       tb3.textContent = "✨ TRUE 3D";
@@ -8354,7 +8530,11 @@
       });
     }
     root.innerHTML = "";
-    var artList = TEMPLATES.filter(function (t) { return t.isArt3D || t.isMagic; });
+    var artList = TEMPLATES.filter(function (t) { return t.isArt3D || t.isMagic; }).sort(function (a, b) {
+      var ra = a.isFantasy3D ? 0 : (a.isTrue3DModel ? 1 : 2);
+      var rb = b.isFantasy3D ? 0 : (b.isTrue3DModel ? 1 : 2);
+      return ra - rb;
+    });
     var filteredArt = activeSimpleCat === "all"
       ? artList
       : artList.filter(function (t) { return t.cat === activeSimpleCat; });
@@ -9541,11 +9721,11 @@
       state.track = ps === "invite" ? "wedding" : ps === "festival" ? "festive" : "celebration";
     }
     $("occasion").addEventListener("change", function (e) { var prevO = state.occ[state.section]; var prevD = currentDefaults(state.section, prevO); state.occ[state.section] = e.target.value; var nextD = currentDefaults(state.section, state.occ[state.section]); if (!state.to || state.to === prevD.to) { state.to = nextD.to; state.from = nextD.from; state.when = nextD.when; state.place = nextD.place; } stageStart = performance.now(); update(); if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(state.section, state.occ[state.section]); });
-    $("to").addEventListener("input", function (e) { state.to = e.target.value; });
+    $("to").addEventListener("input", function (e) { state.to = e.target.value; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false); });
     $("from").addEventListener("input", function (e) { state.from = e.target.value; });
     $("when").addEventListener("input", function (e) { state.when = e.target.value; });
     $("place").addEventListener("input", function (e) { state.place = e.target.value; });
-    $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; });
+    $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false); });
     $("reset-message").addEventListener("click", function () { delete state.messages[msgKey()]; update(); });
     if ($("photo-none-btn")) $("photo-none-btn").addEventListener("click", function () {
       /* Same behaviour as the former "No Photo" tile */
@@ -9698,6 +9878,47 @@
         if (g) g.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
+    if ($("f3d-replay-btn")) {
+      $("f3d-replay-btn").addEventListener("click", function () {
+        if (window.WishoraFantasy3D) window.WishoraFantasy3D.replay();
+      });
+    }
+    if ($("f3d-music-btn")) {
+      $("f3d-music-btn").addEventListener("click", function () {
+        if (!window.WishoraFantasy3D) return;
+        var on = window.WishoraFantasy3D.toggleMusic();
+        $("f3d-music-btn").textContent = on ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
+      });
+    }
+    if ($("simple-export-3d-video")) {
+      $("simple-export-3d-video").addEventListener("click", function () {
+        var btn = $("simple-export-3d-video");
+        var note = $("download-note");
+        var curT = currentTpl();
+        if (!window.WishoraFantasy3D || !curT || !curT.isFantasy3D) return;
+        btn.disabled = true;
+        btn.textContent = tr("f3dRecording") + " 0s / 6s";
+        if (note) note.textContent = tr("f3dRecording");
+        window.WishoraFantasy3D.exportVideo(6, function (el, tot) {
+          btn.textContent = tr("f3dRecording") + " " + Math.ceil(el) + "s / " + tot + "s";
+        }).then(function (res) {
+          var name = "wishora-" + curT.id + "-3d." + res.ext;
+          var url = URL.createObjectURL(res.blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = name; a.rel = "noopener";
+          document.body.appendChild(a); a.click(); a.remove();
+          lastVidBlob = res.blob; lastVidName = name; lastKind = "video";
+          window.__wishoraLast3dVideo = { name: name, bytes: res.blob.size, mime: res.mime };
+          if (note) note.textContent = tr("f3dVideoReady") + " (" + Math.round(res.blob.size / 1024) + " KB)";
+          btn.disabled = false;
+          btn.textContent = tr("simpleExport3dVideo");
+        }).catch(function (err) {
+          if (note) note.textContent = tr("f3dVideoFail") + (err && err.message ? " (" + err.message + ")" : "");
+          btn.disabled = false;
+          btn.textContent = tr("simpleExport3dVideo");
+        });
+      });
+    }
     // Default homepage to a real 3D studio artwork template if no URL param overrides it
     if (!document.body.getAttribute("data-occasion") && !pickPhoto) {
       var curT = currentTpl();
@@ -9740,6 +9961,14 @@
       return null;
     },
     makePng: function () {
+      var curT = currentTpl();
+      if (curT && curT.isFantasy3D && window.WishoraFantasy3D) {
+        return window.WishoraFantasy3D.capturePngBlob().then(function (blob) {
+          var name = "wishora-" + curT.id + "-3d-hd.png";
+          lastPngBlob = blob; lastPngName = name; lastKind = "png";
+          return { blob: blob, name: name, kind: "png" };
+        });
+      }
       var dims = currentDims();
       var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       return Promise.all([ready, ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function (res) {

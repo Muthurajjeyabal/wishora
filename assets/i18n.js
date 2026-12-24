@@ -2908,4 +2908,126 @@
     initialLang: initialLang,
     DEFAULTS: DEFAULTS_I18N
   };
+
+  /* Fantasy 3D Interactive Worlds (6 languages) */
+  (function () {
+    var F3D_UI = {
+      en: {
+        catFantasy3d: "🌌 Fantasy 3D",
+        f3dDragHint: "👆 Drag to Rotate 360°",
+        f3dReplayBtn: "🔄 Replay 3D",
+        f3dMusicBtn: "🔊 Music",
+        f3dMusicMuted: "🔇 Muted",
+        simpleExport3dVideo: "🎬 Export 3D Video",
+        f3dRecording: "🎬 Recording 3D Video…",
+        f3dVideoReady: "✅ 3D Video ready & downloaded!",
+        f3dVideoFail: "Video export unsupported in this browser — HD Snapshot works!"
+      },
+      ta: {
+        catFantasy3d: "🌌 மாய 3D உலகம்",
+        f3dDragHint: "👆 360° சுழற்ற இழுக்கவும்",
+        f3dReplayBtn: "🔄 மீண்டும் இயக்கு",
+        f3dMusicBtn: "🔊 இசை",
+        f3dMusicMuted: "🔇 அமைதி",
+        simpleExport3dVideo: "🎬 3D வீடியோ ஏற்றுமதி",
+        f3dRecording: "🎬 3D வீடியோ பதிவாகிறது…",
+        f3dVideoReady: "✅ 3D வீடியோ பதிவிறக்கம் ஆனது!",
+        f3dVideoFail: "இந்த உலாவியில் வீடியோ பதிவு இல்லை — HD படம் பதிவிறக்கலாம்!"
+      },
+      hi: {
+        catFantasy3d: "🌌 फैंटेसी 3D",
+        f3dDragHint: "👆 360° घुमाने के लिए खींचें",
+        f3dReplayBtn: "🔄 3D रीप्ले",
+        f3dMusicBtn: "🔊 संगीत",
+        f3dMusicMuted: "🔇 म्यूट",
+        simpleExport3dVideo: "🎬 3D वीडियो एक्सपोर्ट",
+        f3dRecording: "🎬 3D वीडियो रिकॉर्ड हो रहा है…",
+        f3dVideoReady: "✅ 3D वीडियो डाउनलोड हो गया!",
+        f3dVideoFail: "इस ब्राउज़र में वीडियो रिकॉर्डिंग समर्थित नहीं — HD स्नैपशॉट उपलब्ध है!"
+      },
+      te: {
+        catFantasy3d: "🌌 ఫాంటసీ 3D",
+        f3dDragHint: "👆 360° తిప్పడానికి లాగండి",
+        f3dReplayBtn: "🔄 3D రీప్లే",
+        f3dMusicBtn: "🔊 సంగీతం",
+        f3dMusicMuted: "🔇 మ్యూట్",
+        simpleExport3dVideo: "🎬 3D వీడియో ఎక్స్‌పోర్ట్",
+        f3dRecording: "🎬 3D వీడియో రికార్డ్ అవుతోంది…",
+        f3dVideoReady: "✅ 3D వీడియో డౌన్‌లోడ్ అయింది!",
+        f3dVideoFail: "ఈ బ్రౌజర్‌లో వీడియో సపోర్ట్ లేదు — HD ఫోటో డౌన్‌లోడ్ చేసుకోండి!"
+      },
+      ml: {
+        catFantasy3d: "🌌 ഫാന്റസി 3D",
+        f3dDragHint: "👆 360° തിരിക്കാൻ വലിക്കുക",
+        f3dReplayBtn: "🔄 3D റീപ്ലേ",
+        f3dMusicBtn: "🔊 സംഗീതം",
+        f3dMusicMuted: "🔇 മ്യൂട്ട്",
+        simpleExport3dVideo: "🎬 3D വീഡിയോ എക്സ്പോർട്ട്",
+        f3dRecording: "🎬 3D വീഡിയോ റെക്കോർഡ് ചെയ്യുന്നു…",
+        f3dVideoReady: "✅ 3D വീഡിയോ ഡൗൺലോഡ് ആയി!",
+        f3dVideoFail: "ഈ ബ്രൗസറിൽ വീഡിയോ റെക്കോർഡിംഗ് ഇല്ല — HD ഫോട്ടോ ഡൗൺലോഡ് ചെയ്യാം!"
+      },
+      kn: {
+        catFantasy3d: "🌌 ಫ್ಯಾಂಟಸಿ 3D",
+        f3dDragHint: "👆 360° ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ",
+        f3dReplayBtn: "🔄 3D ರಿಪ್ಲೇ",
+        f3dMusicBtn: "🔊 ಸಂಗೀತ",
+        f3dMusicMuted: "🔇 ಮ್ಯೂಟ್",
+        simpleExport3dVideo: "🎬 3D ವೀಡಿಯೊ ಎಕ್ಸ್‌ಪೋರ್ಟ್",
+        f3dRecording: "🎬 3D ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ…",
+        f3dVideoReady: "✅ 3D ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಯಿತು!",
+        f3dVideoFail: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ವೀಡಿಯೊ ರೆಕಾರ್ಡಿಂಗ್ ಇಲ್ಲ — HD ಫೋಟೋ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ!"
+      }
+    };
+    var F3D_TPLS = {
+      en: {
+        "fantasy-magical-portal": "01. Magical Portal",
+        "fantasy-floating-universe": "02. Floating Universe",
+        "fantasy-crystal-lotus": "03. Crystal Lotus",
+        "fantasy-crystal-universe": "04. Crystal Universe"
+      },
+      ta: {
+        "fantasy-magical-portal": "01. மாய வாசல் (Magical Portal)",
+        "fantasy-floating-universe": "02. மிதக்கும் உலகம் (Floating Universe)",
+        "fantasy-crystal-lotus": "03. படிகத் தாமரை (Crystal Lotus)",
+        "fantasy-crystal-universe": "04. கண்ணாடி உலகம் (Crystal Universe)"
+      },
+      hi: {
+        "fantasy-magical-portal": "01. मैजिकल पोर्टल",
+        "fantasy-floating-universe": "02. फ्लोटिंग यूनिवर्स",
+        "fantasy-crystal-lotus": "03. क्रिस्टल लोटस",
+        "fantasy-crystal-universe": "04. क्रिस्टल यूनिवर्स"
+      },
+      te: {
+        "fantasy-magical-portal": "01. మ్యాజికల్ పోర్టల్",
+        "fantasy-floating-universe": "02. ఫ్లోటింగ్ యూనివర్స్",
+        "fantasy-crystal-lotus": "03. క్రిస్టల్ లోటస్",
+        "fantasy-crystal-universe": "04. క్రిస్టల్ యూనివర్స్"
+      },
+      ml: {
+        "fantasy-magical-portal": "01. മാജിക്കൽ പോർട്ടൽ",
+        "fantasy-floating-universe": "02. ഫ്ലോട്ടിംഗ് യൂണിവേഴ്സ്",
+        "fantasy-crystal-lotus": "03. ക്രിസ്റ്റൽ ലോട്ടസ്",
+        "fantasy-crystal-universe": "04. ക്രിസ്റ്റൽ യൂണിവേഴ്സ്"
+      },
+      kn: {
+        "fantasy-magical-portal": "01. ಮ್ಯಾಜಿಕಲ್ ಪೋರ್ಟಲ್",
+        "fantasy-floating-universe": "02. ಫ್ಲೋಟಿಂಗ್ ಯೂನಿವರ್ಸ್",
+        "fantasy-crystal-lotus": "03. ಕ್ರಿಸ್ಟಲ್ ಲೋಟಸ್",
+        "fantasy-crystal-universe": "04. ಕ್ರಿಸ್ಟಲ್ ಯೂನಿವರ್ಸ್"
+      }
+    };
+    if (window.WishoraI18n && window.WishoraI18n.UI) {
+      Object.keys(F3D_UI).forEach(function (lang) {
+        if (window.WishoraI18n.UI[lang]) Object.assign(window.WishoraI18n.UI[lang], F3D_UI[lang]);
+      });
+    }
+    if (window.WishoraI18n && window.WishoraI18n.LABELS) {
+      Object.keys(F3D_TPLS).forEach(function (lang) {
+        if (window.WishoraI18n.LABELS[lang] && window.WishoraI18n.LABELS[lang].templates) {
+          Object.assign(window.WishoraI18n.LABELS[lang].templates, F3D_TPLS[lang]);
+        }
+      });
+    }
+  })();
 })();
