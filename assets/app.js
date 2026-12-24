@@ -10238,182 +10238,6 @@
     return c;
   }
 
-  var SHARE_API_BASE = "https://wishora-share.muthurajjeyabal.workers.dev";
-  var shareLinkCache = {};
-
-  function compressPhotoForShare(dataUrl) {
-    if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
-      return Promise.resolve(null);
-    }
-    return new Promise(function (resolve) {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var iw = img.naturalWidth || img.width || 1;
-          var ih = img.naturalHeight || img.height || 1;
-          var maxSide = 512;
-          var sc = Math.min(1, maxSide / Math.max(iw, ih));
-          var w = Math.max(1, Math.round(iw * sc));
-          var h = Math.max(1, Math.round(ih * sc));
-          var c = document.createElement("canvas");
-          c.width = w; c.height = h;
-          var ctx = c.getContext("2d");
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-
-          var out = "";
-          try { out = c.toDataURL("image/webp", 0.82); } catch (_) { out = ""; }
-          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
-            return resolve(out);
-          }
-          if (out && out.indexOf("data:image/webp") === 0) {
-            try { out = c.toDataURL("image/webp", 0.66); } catch (_) {}
-            if (out.length <= 320000) return resolve(out);
-          }
-          var sc2 = Math.min(1, 384 / Math.max(iw, ih));
-          c.width = Math.max(1, Math.round(iw * sc2));
-          c.height = Math.max(1, Math.round(ih * sc2));
-          ctx = c.getContext("2d");
-          ctx.clearRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-          try { out = c.toDataURL("image/webp", 0.72); } catch (_) { out = ""; }
-          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
-            return resolve(out);
-          }
-          try { out = c.toDataURL("image/jpeg", 0.78); } catch (_) { out = ""; }
-          resolve(out && out.length <= 320000 ? out : null);
-        } catch (_) {
-          resolve(null);
-        }
-      };
-      img.onerror = function () { resolve(null); };
-      img.src = dataUrl;
-    });
-  }
-
-  function createShortShareLink(opts) {
-    opts = opts || {};
-    var reveal = opts.reveal || "";
-    var occStr = state.section + ":" + (state.occ[state.section] || "");
-    var up = state.upload || "";
-    var cacheKey = [
-      state.template, occStr, state.to || "", currentMessage() || "",
-      state.when || "", state.place || "", state.from || "", state.lang || "",
-      state.style || "", state.font3d || "", tiltState.mode || "", reveal,
-      up.length, up.slice(0, 48), up.slice(-32)
-    ].join("|");
-
-    if (shareLinkCache[cacheKey]) {
-      return Promise.resolve(shareLinkCache[cacheKey]);
-    }
-
-    var fallbackUrl = (function () {
-      var u = new URL("https://wishora.jmrapps.com/");
-      u.searchParams.set("tpl", state.template);
-      if (reveal === "tilt") {
-        u.searchParams.set("reveal", "tilt");
-        u.searchParams.set("mode", tiltState.mode || "text-front");
-      } else if (reveal) {
-        u.searchParams.set("reveal", reveal);
-      }
-      return u.toString();
-    })();
-
-    return compressPhotoForShare(state.upload).then(function (photoDataUrl) {
-      var curT = currentTpl();
-      var payload = {
-        template: state.template || "",
-        occasion: occStr,
-        name: state.to || "",
-        message: currentMessage() || "",
-        date: state.when || "",
-        venue: state.place || "",
-        from: state.from || "",
-        lang: state.lang || "en",
-        style: state.style || "",
-        font3d: state.font3d || "",
-        tiltMode: tiltState.mode || "text-front",
-        reveal: reveal,
-        fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
-        photoDataUrl: photoDataUrl
-      };
-      return fetch(SHARE_API_BASE + "/api/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).then(function (resp) {
-        if (!resp.ok) throw new Error("share_http_" + resp.status);
-        return resp.json();
-      }).then(function (data) {
-        if (!data || !data.id) throw new Error("share_bad_response");
-        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "");
-        shareLinkCache[cacheKey] = finalUrl;
-        return finalUrl;
-      });
-    }).catch(function () {
-      return fallbackUrl;
-    });
-  }
-
-  function loadSharedGreetingFromUrl(shareId, qp) {
-    if (!shareId || !/^[a-z0-9]{6,16}$/i.test(shareId)) return Promise.resolve(false);
-    return fetch(SHARE_API_BASE + "/api/share/" + encodeURIComponent(shareId))
-      .then(function (resp) {
-        if (!resp.ok) throw new Error("share_load_" + resp.status);
-        return resp.json();
-      })
-      .then(function (data) {
-        if (!data || typeof data !== "object") return false;
-        if (data.lang && window.WISHORA_I18N && window.WISHORA_I18N[data.lang]) {
-          state.lang = data.lang;
-          document.documentElement.lang = data.lang;
-        }
-        if (data.occasion && data.occasion.indexOf(":") > 0) {
-          var parts = data.occasion.split(":");
-          if (OCCASIONS[parts[0]] && OCCASIONS[parts[0]].some(function (o) { return o.id === parts[1]; })) {
-            state.section = parts[0];
-            state.occ[parts[0]] = parts[1];
-          }
-        }
-        if (data.template && TEMPLATES.some(function (x) { return x.id === data.template; })) {
-          state.template = data.template;
-        }
-        if (typeof data.name === "string") state.to = data.name;
-        if (typeof data.from === "string") state.from = data.from;
-        if (typeof data.date === "string") state.when = data.date;
-        if (typeof data.venue === "string") state.place = data.venue;
-        if (typeof data.message === "string") state.messages[msgKey()] = data.message;
-        if (data.style) state.style = data.style;
-        if (data.font3d) state.font3d = data.font3d;
-        if (data.photoDataUrl && typeof data.photoDataUrl === "string" && data.photoDataUrl.indexOf("data:image/") === 0) {
-          state.upload = data.photoDataUrl;
-          cachedPhotoKey = "";
-          cachedPhotoImg = null;
-        }
-        if ($("to")) $("to").value = state.to || "";
-        if ($("from")) $("from").value = state.from || "";
-        if ($("when")) $("when").value = state.when || "";
-        if ($("place")) $("place").value = state.place || "";
-        if ($("message")) $("message").value = currentMessage() || "";
-        if ($("simple-name-input")) $("simple-name-input").value = state.to || "";
-        if ($("simple-msg-input")) $("simple-msg-input").value = currentMessage() || "";
-
-        return Promise.all([ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function () {
-          update();
-          if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
-          var rev = (qp && qp.get("reveal")) || data.reveal || "";
-          if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
-            var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
-            setTimeout(function () { open3DTiltModal(m); }, 120);
-          } else if (rev === "envelope") {
-            setTimeout(function () { openEnvelopeReveal(false); }, 180);
-          }
-          return true;
-        });
-      })
-      .catch(function () { return false; });
-  }
-
   function getTiltShareUrl() {
     var u = new URL(location.href);
     u.searchParams.set("view", "3dtilt");
@@ -11015,6 +10839,183 @@
       if (e.key === "Escape" && tiltState.open) close3DTiltModal();
     });
   }
+
+  var SHARE_API_BASE = "https://wishora-share.muthurajjeyabal.workers.dev";
+  var shareLinkCache = {};
+
+  function compressPhotoForShare(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
+      return Promise.resolve(null);
+    }
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var iw = img.naturalWidth || img.width || 1;
+          var ih = img.naturalHeight || img.height || 1;
+          var maxSide = 512;
+          var sc = Math.min(1, maxSide / Math.max(iw, ih));
+          var w = Math.max(1, Math.round(iw * sc));
+          var h = Math.max(1, Math.round(ih * sc));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          var ctx = c.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          var out = "";
+          try { out = c.toDataURL("image/webp", 0.82); } catch (_) { out = ""; }
+          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
+            return resolve(out);
+          }
+          if (out && out.indexOf("data:image/webp") === 0) {
+            try { out = c.toDataURL("image/webp", 0.66); } catch (_) {}
+            if (out.length <= 320000) return resolve(out);
+          }
+          var sc2 = Math.min(1, 384 / Math.max(iw, ih));
+          c.width = Math.max(1, Math.round(iw * sc2));
+          c.height = Math.max(1, Math.round(ih * sc2));
+          ctx = c.getContext("2d");
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          try { out = c.toDataURL("image/webp", 0.72); } catch (_) { out = ""; }
+          if (out && out.indexOf("data:image/webp") === 0 && out.length <= 320000) {
+            return resolve(out);
+          }
+          try { out = c.toDataURL("image/jpeg", 0.78); } catch (_) { out = ""; }
+          resolve(out && out.length <= 320000 ? out : null);
+        } catch (_) {
+          resolve(null);
+        }
+      };
+      img.onerror = function () { resolve(null); };
+      img.src = dataUrl;
+    });
+  }
+
+  function createShortShareLink(opts) {
+    opts = opts || {};
+    var reveal = opts.reveal || "";
+    var occStr = state.section + ":" + (state.occ[state.section] || "");
+    var up = state.upload || "";
+    var cacheKey = [
+      state.template, occStr, state.to || "", currentMessage() || "",
+      state.when || "", state.place || "", state.from || "", state.lang || "",
+      state.style || "", state.font3d || "", tiltState.mode || "", reveal,
+      up.length, up.slice(0, 48), up.slice(-32)
+    ].join("|");
+
+    if (shareLinkCache[cacheKey]) {
+      return Promise.resolve(shareLinkCache[cacheKey]);
+    }
+
+    var fallbackUrl = (function () {
+      var u = new URL("https://wishora.jmrapps.com/");
+      u.searchParams.set("tpl", state.template);
+      if (reveal === "tilt") {
+        u.searchParams.set("reveal", "tilt");
+        u.searchParams.set("mode", tiltState.mode || "text-front");
+      } else if (reveal) {
+        u.searchParams.set("reveal", reveal);
+      }
+      return u.toString();
+    })();
+
+    return compressPhotoForShare(state.upload).then(function (photoDataUrl) {
+      var curT = currentTpl();
+      var payload = {
+        template: state.template || "",
+        occasion: occStr,
+        name: state.to || "",
+        message: currentMessage() || "",
+        date: state.when || "",
+        venue: state.place || "",
+        from: state.from || "",
+        lang: state.lang || "en",
+        style: state.style || "",
+        font3d: state.font3d || "",
+        tiltMode: tiltState.mode || "text-front",
+        reveal: reveal,
+        fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
+        photoDataUrl: photoDataUrl
+      };
+      return fetch(SHARE_API_BASE + "/api/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (resp) {
+        if (!resp.ok) throw new Error("share_http_" + resp.status);
+        return resp.json();
+      }).then(function (data) {
+        if (!data || !data.id) throw new Error("share_bad_response");
+        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "");
+        shareLinkCache[cacheKey] = finalUrl;
+        return finalUrl;
+      });
+    }).catch(function () {
+      return fallbackUrl;
+    });
+  }
+
+  function loadSharedGreetingFromUrl(shareId, qp) {
+    if (!shareId || !/^[a-z0-9]{6,16}$/i.test(shareId)) return Promise.resolve(false);
+    return fetch(SHARE_API_BASE + "/api/share/" + encodeURIComponent(shareId))
+      .then(function (resp) {
+        if (!resp.ok) throw new Error("share_load_" + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== "object") return false;
+        if (data.lang && window.WISHORA_I18N && window.WISHORA_I18N[data.lang]) {
+          state.lang = data.lang;
+          document.documentElement.lang = data.lang;
+        }
+        if (data.occasion && data.occasion.indexOf(":") > 0) {
+          var parts = data.occasion.split(":");
+          if (OCCASIONS[parts[0]] && OCCASIONS[parts[0]].some(function (o) { return o.id === parts[1]; })) {
+            state.section = parts[0];
+            state.occ[parts[0]] = parts[1];
+          }
+        }
+        if (data.template && TEMPLATES.some(function (x) { return x.id === data.template; })) {
+          state.template = data.template;
+        }
+        if (typeof data.name === "string") state.to = data.name;
+        if (typeof data.from === "string") state.from = data.from;
+        if (typeof data.date === "string") state.when = data.date;
+        if (typeof data.venue === "string") state.place = data.venue;
+        if (typeof data.message === "string") state.messages[msgKey()] = data.message;
+        if (data.style) state.style = data.style;
+        if (data.font3d) state.font3d = data.font3d;
+        if (data.photoDataUrl && typeof data.photoDataUrl === "string" && data.photoDataUrl.indexOf("data:image/") === 0) {
+          state.upload = data.photoDataUrl;
+          cachedPhotoKey = "";
+          cachedPhotoImg = null;
+        }
+        if ($("to")) $("to").value = state.to || "";
+        if ($("from")) $("from").value = state.from || "";
+        if ($("when")) $("when").value = state.when || "";
+        if ($("place")) $("place").value = state.place || "";
+        if ($("message")) $("message").value = currentMessage() || "";
+        if ($("simple-name-input")) $("simple-name-input").value = state.to || "";
+        if ($("simple-msg-input")) $("simple-msg-input").value = currentMessage() || "";
+
+        return Promise.all([ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function () {
+          update();
+          if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+          var rev = (qp && qp.get("reveal")) || data.reveal || "";
+          if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
+            var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
+            setTimeout(function () { open3DTiltModal(m); }, 120);
+          } else if (rev === "envelope") {
+            setTimeout(function () { openEnvelopeReveal(false); }, 180);
+          }
+          return true;
+        });
+      })
+      .catch(function () { return false; });
+  }
+
 
   function init() {
     if (!$("maker")) return;
