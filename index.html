@@ -95,7 +95,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Great+Vibes&family=Kavivanar&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261224g">
+<link rel="stylesheet" href="assets/style.css?v=20261224h">
 <meta name="google-site-verification" content="-FvBQKww2NYHZzs-v4TEtNN_1NWX-6X82czIjgwaW94" />
 <script>
 /* Wishora language boot: ?lang= > saved choice > English. Hides body briefly so the first paint is already in the chosen language. */
@@ -213,292 +213,290 @@
   </details>
 </aside>
 <main class="wrap">
-  <section class="hero hero-cinema" id="hero-cinema">
+  <section class="hero hero-cinema hero-compact" id="hero-cinema">
     <div class="hero-rays" aria-hidden="true"></div>
     <canvas class="hero-particles" id="hero-particles" aria-hidden="true"></canvas>
     <div class="hero-cinema-inner">
-      <div class="hero-crest">
-        <img src="assets/wishora-logo-header.png" alt="Wishora Royal 3D Logo" width="82" height="82">
-      </div>
-      <div class="hero-tagline" data-i18n="heroTagline">Every Moment Deserves a Magical Celebration</div>
-      <h1 data-i18n="heroTitle">3D வாழ்த்துகள் &amp; அழைப்பிதழ்கள்</h1>
-      <p class="hero-sub" data-i18n="heroSubtitle">Create royal 3D invitations, Black &amp; Gold luxury cards, and Golden Envelope reveals in 6 languages — free HD &amp; 4K downloads.</p>
-      <div class="hero-cta-row">
-        <a href="#maker" class="btn-shimmer-gold" data-i18n="heroCtaCreate">✨ Create Your Wish</a>
-        <a href="#gallery" class="btn-royal-glass" data-i18n="heroCtaExplore">✦ Explore Luxury Templates</a>
+      <div class="hero-compact-row">
+        <div class="hero-crest">
+          <img src="assets/wishora-logo-header.png" alt="Wishora Royal 3D Logo" width="52" height="52">
+        </div>
+        <div class="hero-compact-copy">
+          <div class="hero-tagline" data-i18n="heroTagline">Every Moment Deserves a Magical Celebration</div>
+          <h1 data-i18n="heroTitle">3D வாழ்த்துகள் &amp; அழைப்பிதழ்கள்</h1>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="block reveal-section" id="gallery">
-    <h2 data-i18n="galleryTitle">டெம்ப்ளேட் கேலரி</h2>
+    <div class="gallery-head">
+      <h2 data-i18n="galleryTitle">Pick a 3D Template</h2>
+      <p class="gallery-sub" data-i18n="gallerySub">Tap any design → Add your photo → Download HD or Share on WhatsApp</p>
+    </div>
     <div class="chips gallery-tabs" id="gallery-tabs"></div>
     <div id="template-gallery" class="template-gallery"></div>
   </section>
 
-  <section class="block reveal-section" id="maker">
-  <h2 data-i18n="studioTitle">3D ஸ்டுடியோ</h2>
-  <div class="flow-steps" id="flow-steps" role="navigation" aria-label="Wishora 2.0 Steps">
-    <button type="button" class="flow-step active" data-step-target="step-event" data-i18n="step1">1. நிகழ்வு</button>
-    <button type="button" class="flow-step" data-step-target="step-style" data-i18n="step2">2. பாணி</button>
-    <button type="button" class="flow-step" data-step-target="step-template" data-i18n="step3">3. டெம்ப்ளேட்</button>
-    <button type="button" class="flow-step" data-step-target="step-photo" data-i18n="step4">4. புகைப்படம்</button>
-    <button type="button" class="flow-step" data-step-target="step-name" data-i18n="step5">5. பெயர்</button>
-    <button type="button" class="flow-step" data-step-target="step-lang" data-i18n="step6">6. மொழி</button>
-    <button type="button" class="flow-step" data-step-target="step-music" data-i18n="step7">7. இசை</button>
-  </div>
-  <div class="maker">
-    <div class="card-panel controls step-mode" id="studio-controls">
-      <div class="step-section" id="step-event">
-        <div>
-          <div class="lbl" data-i18n="lblStep1">நிகழ்வு</div>
-          <div class="chips" id="sections"></div>
-          <div class="hint" id="section-hint"></div>
-        </div>
-        <div class="field" id="occasion-wrap">
-          <label for="occasion" data-i18n="lblOccasion">வகை</label>
-          <select id="occasion"></select>
-        </div>
-      </div>
-
-      <div class="step-section" id="step-style">
-        <div class="lbl" data-i18n="lblStep2">பாணி</div>
-        <div class="engine-grid" id="engines"></div>
-      </div>
-
-      <div class="step-section" id="step-template">
-        <div class="lbl" data-i18n="lblStep3">டெம்ப்ளேட்</div>
-        <div class="templates" id="templates"></div>
-      </div>
-
-      <div class="step-section" id="step-photo">
-        <div class="lbl" data-i18n="lblStep4">புகைப்படம்</div>
-        <div class="photo-upload-row">
-          <label class="photo-upload-cta" for="photo-file" id="photo-upload-cta" tabindex="0" role="button">
-            <svg class="photo-upload-ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6zm0 1.8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/><path fill="currentColor" d="M18.2 8.2h1.8v1.8h-1.8z"/></svg>
-            <span id="photo-upload-text" data-i18n="btnUploadYourPhoto">Upload Your Photo</span>
-          </label>
-          <input type="file" id="photo-file" accept="image/*" hidden>
-          <button type="button" class="photo-none-btn" id="photo-none-btn" aria-pressed="false"><span aria-hidden="true">✕</span> <span id="photo-none-text" data-i18n="btnNoPhoto">No Photo</span></button>
-        </div>
-        <div class="photo-upload-help" id="photo-upload-help" data-i18n="photoUploadHelp">Choose from gallery or camera</div>
-        <div class="btn-row photo-crop-row">
-          <button type="button" class="btn" id="crop-photo-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
-        </div>
-        <div class="hint" id="photo-note"></div>
-        <div class="bg-box bg-auto-box" id="bg-remove-box">
-          <div class="bg-seg" id="bg-seg" role="group" aria-label="Background">
-            <button type="button" class="bg-seg-btn active" id="bg-seg-auto" aria-pressed="true" data-i18n="bgSegAuto">✨ No Background (Auto)</button>
-            <button type="button" class="bg-seg-btn" id="bg-seg-orig" aria-pressed="false" data-i18n="bgSegOriginal">🖼️ Original Photo</button>
-          </div>
-          <div class="bg-auto-status" id="bg-auto-status" role="status" aria-live="polite" hidden></div>
-          <div class="bg-auto-extra">
-            <button type="button" class="bg-mini-link" id="bg-remove-color-btn" data-i18n="bgColorChip">🎯 Color/Object BG</button>
-            <label class="switch bg-mini-switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம்</span></label>
-          </div>
-          <div class="bg-slider-row bg-mini-slider">
-            <label class="lbl" for="bg-sens" style="margin:0"><span data-i18n="bgSensLbl">விளிம்பு நுட்பம்</span> <span id="bg-sens-val">50%</span></label>
-            <input type="range" id="bg-sens" min="15" max="85" step="5" value="50">
-          </div>
-          <div class="hint" id="bg-status" hidden></div>
-          <button type="button" id="bg-remove-ai-btn" hidden aria-hidden="true" tabindex="-1"></button>
-          <button type="button" id="bg-restore-btn" hidden aria-hidden="true" tabindex="-1"></button>
-        </div>
-        <div class="photo-sample-sep"><span data-i18n="photoSampleTitle">Or try a sample preview</span></div>
-        <div class="photo-grid photo-samples" id="photos"></div>
-      </div>
-
-      <div class="step-section" id="step-name">
-        <div class="lbl" data-i18n="lblStep5">பெயர் &amp; செய்தி</div>
-        <div class="field">
-          <label for="to" id="to-label">மணமக்கள் / விழா நாயகர் பெயர்</label>
-          <input type="text" id="to" data-i18n-ph="phTo" placeholder="பெயர்" maxlength="60">
-        </div>
-
-        <div class="field">
-          <label for="from" id="from-label">அழைப்பவர்</label>
-          <input type="text" id="from" data-i18n-ph="phFrom" placeholder="உங்கள் பெயர் / குடும்பம்" maxlength="60">
-        </div>
-
-        <div class="two" id="invite-extra">
-          <div class="field">
-            <label for="when" data-i18n="lblWhen">நாள் மற்றும் நேரம்</label>
-            <input type="text" id="when" data-i18n-ph="phWhen" placeholder="எ.கா. ஞாயிறு, காலை 9:00" maxlength="60">
-          </div>
-          <div class="field">
-            <label for="place" data-i18n="lblPlace">இடம்</label>
-            <input type="text" id="place" data-i18n-ph="phPlace" placeholder="எ.கா. மதுரை" maxlength="60">
-          </div>
-        </div>
-
-        <div class="ai-box">
-          <div class="ai-head">
-            <span class="ai-title" data-i18n="aiWriterTitle">✨ AI எழுத்தாளர்</span>
-            <span class="ai-tag">Cloudflare Workers AI</span>
-          </div>
-          <div class="ai-lang-row">
-            <span class="lbl" data-i18n="aiWriterLang">செய்தி மொழி</span>
-            <div class="chips" id="ai-langs"></div>
-          </div>
-          <div class="chips" id="ai-tones"></div>
-          <input type="text" id="ai-hint" data-i18n-ph="aiWriterPh" placeholder="விருப்பக் குறிப்பு (எ.கா. கோவில் திருமணம், அம்மா பிறந்தநாள்)" maxlength="120">
-          <div class="btn-row">
-            <button type="button" class="btn primary" id="ai-btn" data-i18n="aiWriterBtn">✨ AI 3 செய்திகள் எழுது</button>
-          </div>
-          <div class="hint" id="ai-status" data-i18n="aiWriterIdle"></div>
-          <div class="ai-results" id="ai-results"></div>
-        </div>
-
-        <div class="ai-design-box" id="ai-design-box">
-          <div class="ai-head">
-            <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு</span>
-            <span class="ai-tag">Cloudflare Workers AI</span>
-          </div>
-          <input type="text" id="ai-design-hint" data-i18n-ph="aiDesignPh" placeholder="விருப்ப பாணி (எ.கா. அரச தங்கம், மலர் மழை, பட்டாசு கொண்டாட்டம்)" maxlength="120">
-          <div class="btn-row">
-            <button type="button" class="btn primary" id="ai-design-btn" data-i18n="aiDesignBtn">✨ AI வடிவமைப்பு பரிந்துரை</button>
-            <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
-          </div>
-          <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle"></div>
-          <div class="ai-design-result" id="ai-design-card"></div>
-        </div>
-
-        <div class="field">
-          <label for="message" data-i18n="lblMessage">செய்தி</label>
-          <textarea id="message" maxlength="220"></textarea>
-          <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-message" data-i18n="btnResetMsg">மீட்டமை</button></div>
-        </div>
-
-        <div class="letter3d-box" id="letter3d-box">
-          <div class="lbl" id="letter3d-lbl">✨ 3D Lettering Style</div>
-          <div class="chips letter3d-chips" id="letter3d-styles"></div>
-        </div>
-        <details class="editor-box" id="text-editor">
-          <summary data-i18n="editorTitle">✍ உரை திருத்தி</summary>
-          <div class="editor-body">
-            <div>
-              <div class="lbl" data-i18n="editorFont">எழுத்துரு</div>
-              <div class="chips" id="text-fonts"></div>
-            </div>
-            <div>
-              <label class="lbl" for="text-size"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-size-val">100%</span></label>
-              <input type="range" id="text-size" min="80" max="125" step="5" value="100">
-            </div>
-            <div>
-              <div class="lbl" data-i18n="editorTitleColor">தலைப்பு நிறம்</div>
-              <div class="swatches" id="color-title"></div>
-            </div>
-            <div>
-              <div class="lbl" data-i18n="editorNamesColor">பெயர்கள் நிறம்</div>
-              <div class="swatches" id="color-names"></div>
-            </div>
-            <div>
-              <div class="lbl" data-i18n="editorMsgColor">செய்தி நிறம்</div>
-              <div class="swatches" id="color-message"></div>
-            </div>
-            <div class="btn-row"><button type="button" class="btn" id="text-reset" data-i18n="editorReset">மீட்டமை</button></div>
-          </div>
-        </details>
-      </div>
-
-      <div class="step-section" id="step-lang">
-        <div class="lbl" data-i18n="lblStep6">மொழி</div>
-        <div class="lang-flow-bar" role="group" aria-label="Studio Language">
-          <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
-          <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">English</button>
-          <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
-          <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
-          <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
-          <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
-        </div>
-      </div>
-
-      <div class="step-section" id="step-music">
-        <div class="lbl" data-i18n="lblStep7">இசை &amp; எபெக்ட்</div>
-        <div>
-          <div class="lbl" data-i18n="lblTracks">இசை</div>
-          <div class="chips" id="tracks"></div>
-        </div>
-        <div>
-          <div class="lbl" data-i18n="lblReveals">திறப்பு அனிமேஷன்</div>
-          <div class="chips" id="reveals"></div>
-        </div>
-        <div>
-          <div class="lbl" data-i18n="lblLetterFx">எழுத்து எபெக்ட்</div>
-          <div class="chips" id="letter-fx"></div>
-        </div>
-        <div>
-          <div class="lbl" data-i18n="lblCameraFx">காட்சி அசைவு</div>
-          <div class="chips" id="camera-fx"></div>
-        </div>
-      </div>
+  <section class="block reveal-section simple-creator-section" id="maker">
+    <div class="creator-head-row">
+      <h2 data-i18n="studioTitle">Create Your Card</h2>
+      <button type="button" class="btn-change-tpl" id="simple-change-tpl" data-i18n="simpleChangeTpl">← Change Template</button>
     </div>
-<div class="step-nav" id="step-nav">
+
+    <!-- Hidden legacy 7-step hooks kept in DOM for zero JS breakage -->
+    <div class="flow-steps" id="flow-steps" hidden aria-hidden="true">
+      <button type="button" class="flow-step active" data-step-target="step-event" data-i18n="step1">1. நிகழ்வு</button>
+      <button type="button" class="flow-step" data-step-target="step-style" data-i18n="step2">2. பாணி</button>
+      <button type="button" class="flow-step" data-step-target="step-template" data-i18n="step3">3. டெம்ப்ளேட்</button>
+      <button type="button" class="flow-step" data-step-target="step-photo" data-i18n="step4">4. புகைப்படம்</button>
+      <button type="button" class="flow-step" data-step-target="step-name" data-i18n="step5">5. பெயர்</button>
+      <button type="button" class="flow-step" data-step-target="step-lang" data-i18n="step6">6. மொழி</button>
+      <button type="button" class="flow-step" data-step-target="step-music" data-i18n="step7">7. இசை</button>
+    </div>
+    <div class="step-nav" id="step-nav" hidden aria-hidden="true">
       <button type="button" class="btn" id="step-prev" data-i18n="stepPrev">← முன்</button>
       <span class="step-count" id="step-count" aria-live="polite">1 / 7</span>
       <button type="button" class="btn primary" id="step-next" data-i18n="stepNext">அடுத்து →</button>
     </div>
-    <div class="card-panel preview-col" id="preview-panel">
-      <div class="stage-3d" id="stage-3d">
-        <div class="stage-card" id="stage-card">
-          <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்" data-i18n-aria="stageAria"></canvas>
-        </div>
-      </div>
-      <div class="stage-bar">
-        <button type="button" class="btn primary" id="watch-cinema-btn" data-i18n="btnWatchCinema">🎬 சினிமா முன்னோட்டம்</button>
-        <button type="button" class="btn env-launch-btn" id="open-envelope-btn" data-i18n="btnEnvelopeReveal">✉️ 3D Envelope Reveal</button>
-        <button type="button" class="btn" id="play-3d-btn" data-i18n="btnPlay3d">▶ 3D வீடியோ &amp; இசை இயக்கு</button>
-        <button type="button" class="btn" id="stop-audio-btn" data-i18n="btnStopAudio">■ இசை நிறுத்து</button>
-      </div>
-      <div class="caption" id="preview-caption"></div>
 
-      <div class="download-box" id="download-box">
-        <div class="lbl dl-head" data-i18n="dlHead">⬇ பதிவிறக்கம்</div>
-        <div>
-          <div class="lbl" data-i18n="dlRatio">1. அளவு</div>
-          <div class="chips" id="ratios"></div>
+    <div class="maker simple-maker">
+      <!-- 1. LIVE CARD PREVIEW + SUBTLE 1-TAP 3D PILLS -->
+      <div class="card-panel preview-col simple-preview-col" id="preview-panel">
+        <div class="stage-3d" id="stage-3d">
+          <div class="stage-card" id="stage-card">
+            <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்" data-i18n-aria="stageAria"></canvas>
+          </div>
         </div>
-        <div>
-          <div class="lbl" data-i18n="dlQuality">2. தரம் HD / 4K</div>
-          <div class="chips" id="qualities"></div>
+        <div class="stage-bar simple-preview-pills">
+          <button type="button" class="pill-mini env-launch-btn" id="open-envelope-btn" data-i18n="btnEnvelopeReveal">✉️ 3D Envelope</button>
+          <button type="button" class="pill-mini" id="watch-cinema-btn" data-i18n="btnWatchCinema">🎬 Cinema</button>
+          <button type="button" class="pill-mini" id="play-3d-btn" data-i18n="btnPlay3d" hidden>▶ 3D</button>
+          <button type="button" class="pill-mini" id="stop-audio-btn" data-i18n="btnStopAudio" hidden>■</button>
         </div>
-        <div>
-          <div class="lbl" data-i18n="dlFormat">3. வீடியோ வகை</div>
-          <div class="chips" id="video-formats"></div>
+        <div class="caption" id="preview-caption" hidden></div>
+      </div>
+
+      <!-- 2. SIMPLE 1-SCREEN CONTROLS: UPLOAD PHOTO -> NAME/WISH -> DOWNLOAD HD & WHATSAPP -->
+      <div class="card-panel controls simple-controls" id="studio-controls">
+        <div class="simple-photo-block" id="step-photo">
+          <div class="photo-upload-row simple-upload-row">
+            <label class="photo-upload-cta simple-upload-gold" for="photo-file" id="photo-upload-cta" tabindex="0" role="button">
+              <svg class="photo-upload-ico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6zm0 1.8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/><path fill="currentColor" d="M18.2 8.2h1.8v1.8h-1.8z"/></svg>
+              <span id="photo-upload-text" data-i18n="btnUploadYourPhoto">Upload Your Photo</span>
+            </label>
+            <input type="file" id="photo-file" accept="image/*" hidden>
+          </div>
+          <div class="photo-upload-help" id="photo-upload-help" data-i18n="photoUploadHelp" hidden>Choose from gallery or camera</div>
+
+          <div class="bg-auto-box simple-bg-box" id="bg-auto-box" hidden>
+            <div class="bg-seg" id="bg-seg" role="group" aria-label="Background">
+              <button type="button" class="bg-seg-btn active" id="bg-seg-auto" aria-pressed="true" data-i18n="bgSegAuto">✨ Auto Cutout</button>
+              <button type="button" class="bg-seg-btn" id="bg-seg-orig" aria-pressed="false" data-i18n="bgSegOriginal">🖼️ Original</button>
+              <button type="button" class="bg-seg-btn photo-none-btn" id="photo-none-btn" aria-pressed="false"><span aria-hidden="true">✕</span> <span id="photo-none-text" data-i18n="btnNoPhoto">No Photo</span></button>
+            </div>
+            <div class="bg-auto-status" id="bg-auto-status" role="status" aria-live="polite" hidden></div>
+            <div class="bg-auto-extra" hidden>
+              <button type="button" class="bg-mini-link" id="bg-remove-color-btn" data-i18n="bgColorChip">🎯 Color/Object BG</button>
+              <label class="switch bg-mini-switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம்</span></label>
+            </div>
+            <div class="bg-slider-row bg-mini-slider" hidden>
+              <label class="lbl" for="bg-sens" style="margin:0"><span data-i18n="bgSensLbl">விளிம்பு நுட்பம்</span> <span id="bg-sens-val">50%</span></label>
+              <input type="range" id="bg-sens" min="15" max="85" step="5" value="50">
+            </div>
+            <div class="hint" id="bg-status" hidden></div>
+            <button type="button" id="bg-remove-ai-btn" hidden aria-hidden="true" tabindex="-1"></button>
+            <button type="button" id="bg-restore-btn" hidden aria-hidden="true" tabindex="-1"></button>
+          </div>
+          <details class="sample-photos-drawer">
+            <summary data-i18n="simpleSampleToggle">Or try a sample photo</summary>
+            <div class="photo-grid photo-samples" id="photos"></div>
+          </details>
         </div>
-        <div>
-          <div class="lbl" data-i18n="dlDuration">வீடியோ நீளம்</div>
-          <div class="chips" id="durations" role="group"></div>
+
+        <!-- 2 SIMPLE OPTIONAL INPUTS -->
+        <div class="simple-inputs-block">
+          <div class="field">
+            <label for="to" id="to-label" data-i18n="simpleNameLbl">Name (Optional)</label>
+            <input type="text" id="to" data-i18n-ph="phTo" placeholder="Name" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="message" data-i18n="simpleWishLbl">Short Wish (Optional)</label>
+            <textarea id="message" rows="2" maxlength="220"></textarea>
+          </div>
         </div>
-        <div class="caption" id="download-summary" style="text-align:left"></div>
-        <div class="dl-choice">
-          <div class="lbl" data-i18n="dlImage">படம்</div>
-          <button type="button" class="btn primary" id="download-png-btn">🖼 படம் PNG</button>
+
+        <!-- BIG SIDE-BY-SIDE PRIMARY ACTIONS: DOWNLOAD HD + SHARE ON WHATSAPP -->
+        <div class="simple-actions-row">
+          <button type="button" class="btn-simple-dl" id="simple-download-hd" data-i18n="simpleDownloadHd">⬇ Download HD</button>
+          <button type="button" class="btn-simple-wa" id="simple-share-wa" data-i18n="simpleShareWa">💬 Share on WhatsApp</button>
         </div>
-        <div class="dl-choice">
-          <div class="lbl" data-i18n="dlVideo">வீடியோ</div>
-          <button type="button" class="btn video" id="download-video-btn">🎬 வீடியோ + இசை</button>
-        </div>
-        <div class="dl-choice">
-          <div class="lbl" data-i18n="dlGif">GIF (ஒலியில்லா அனிமேஷன்)</div>
-          <button type="button" class="btn gif" id="download-gif-btn">🎞 GIF அனிமேஷன்</button>
-        </div>
-        <a id="download-gif-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
-        <img id="download-gif-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய GIF அனிமேஷன்" hidden>
-        <div class="caption" id="download-note" style="text-align:left"></div>
-        <a id="download-video-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
-        <video id="download-video" controls playsinline hidden></video>
-        <a id="download-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
-        <img id="download-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய வாழ்த்துப் படம்" hidden>
-        <div class="wa-share" id="whatsapp-share-box">
-          <button type="button" class="btn wa-btn" id="whatsapp-share-btn"><svg class="wa-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg><span data-i18n="waShare">WhatsApp-இல் பகிர்</span></button>
-          <a class="wa-link-btn" id="whatsapp-link-btn" href="https://wa.me/?text=Wishora%20https%3A%2F%2Fwishora.jmrapps.com%2F" target="_blank" rel="noopener" data-i18n="waLink">🔗 Wishora இணைப்பைப் பகிர்</a>
-          <div class="caption" id="whatsapp-share-note" role="status" aria-live="polite" hidden></div>
-        </div>
+        <div class="caption" id="download-note" style="text-align:center"></div>
+        <div class="caption" id="whatsapp-share-note" role="status" aria-live="polite" hidden style="text-align:center"></div>
+
+        <!-- COLLAPSED MORE OPTIONS DRAWER (ALL ADVANCED CONTROLS + ALL 26 CLASSIC TEMPLATES) -->
+        <details class="more-options-drawer" id="more-options-drawer">
+          <summary data-i18n="customizeMoreSummary">⚙ Customize More (3D Text Style, Event Details, Music, Video/GIF, All Templates)</summary>
+          <div class="more-options-body">
+            <div class="adv-group" id="step-name">
+              <div class="letter3d-box" id="letter3d-box">
+                <div class="lbl" id="letter3d-lbl">✨ 3D Lettering Style</div>
+                <div class="chips letter3d-chips" id="letter3d-styles"></div>
+              </div>
+
+              <div class="field">
+                <label for="from" id="from-label">அழைப்பவர்</label>
+                <input type="text" id="from" data-i18n-ph="phFrom" placeholder="உங்கள் பெயர் / குடும்பம்" maxlength="60">
+              </div>
+
+              <div class="two" id="invite-extra">
+                <div class="field">
+                  <label for="when" data-i18n="lblWhen">நாள் மற்றும் நேரம்</label>
+                  <input type="text" id="when" data-i18n-ph="phWhen" placeholder="எ.கா. ஞாயிறு, காலை 9:00" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="place" data-i18n="lblPlace">இடம்</label>
+                  <input type="text" id="place" data-i18n-ph="phPlace" placeholder="எ.கா. மதுரை" maxlength="60">
+                </div>
+              </div>
+
+              <div class="btn-row" style="margin-top:6px"><button type="button" class="btn" id="reset-message" data-i18n="btnResetMsg">மீட்டமை</button></div>
+
+              <details class="editor-box" id="text-editor">
+                <summary data-i18n="editorTitle">✍ உரை திருத்தி</summary>
+                <div class="editor-body">
+                  <div>
+                    <div class="lbl" data-i18n="editorFont">எழுத்துரு</div>
+                    <div class="chips" id="text-fonts"></div>
+                  </div>
+                  <div>
+                    <label class="lbl" for="text-size"><span data-i18n="editorSize">எழுத்து அளவு</span> <span id="text-size-val">100%</span></label>
+                    <input type="range" id="text-size" min="80" max="125" step="5" value="100">
+                  </div>
+                  <div>
+                    <div class="lbl" data-i18n="editorTitleColor">தலைப்பு நிறம்</div>
+                    <div class="swatches" id="color-title"></div>
+                  </div>
+                  <div>
+                    <div class="lbl" data-i18n="editorNamesColor">பெயர்கள் நிறம்</div>
+                    <div class="swatches" id="color-names"></div>
+                  </div>
+                  <div>
+                    <div class="lbl" data-i18n="editorMsgColor">செய்தி நிறம்</div>
+                    <div class="swatches" id="color-message"></div>
+                  </div>
+                  <div class="btn-row"><button type="button" class="btn" id="text-reset" data-i18n="editorReset">மீட்டமை</button></div>
+                </div>
+              </details>
+
+              <div class="ai-box">
+                <div class="ai-head">
+                  <span class="ai-title" data-i18n="aiWriterTitle">✨ AI எழுத்தாளர்</span>
+                  <span class="ai-tag">Cloudflare Workers AI</span>
+                </div>
+                <div class="ai-lang-row">
+                  <span class="lbl" data-i18n="aiWriterLang">செய்தி மொழி</span>
+                  <div class="chips" id="ai-langs"></div>
+                </div>
+                <div class="chips" id="ai-tones"></div>
+                <input type="text" id="ai-hint" data-i18n-ph="aiWriterPh" placeholder="விருப்பக் குறிப்பு" maxlength="120">
+                <div class="btn-row">
+                  <button type="button" class="btn primary" id="ai-btn" data-i18n="aiWriterBtn">✨ AI 3 செய்திகள் எழுது</button>
+                </div>
+                <div class="hint" id="ai-status" data-i18n="aiWriterIdle"></div>
+                <div class="ai-results" id="ai-results"></div>
+              </div>
+
+              <div class="ai-design-box" id="ai-design-box">
+                <div class="ai-head">
+                  <span class="ai-title" data-i18n="aiDesignTitle">🎨 AI வடிவமைப்பு</span>
+                  <span class="ai-tag">Cloudflare Workers AI</span>
+                </div>
+                <input type="text" id="ai-design-hint" data-i18n-ph="aiDesignPh" placeholder="விருப்ப பாணி" maxlength="120">
+                <div class="btn-row">
+                  <button type="button" class="btn primary" id="ai-design-btn" data-i18n="aiDesignBtn">✨ AI வடிவமைப்பு பரிந்துரை</button>
+                  <button type="button" class="btn" id="ai-design-undo" data-i18n="aiDesignUndo" hidden>↩ முந்தைய வடிவமைப்பு</button>
+                </div>
+                <div class="hint" id="ai-design-status" data-i18n="aiDesignIdle"></div>
+                <div class="ai-design-result" id="ai-design-card"></div>
+              </div>
+            </div>
+
+            <div class="adv-group" id="step-event">
+              <div class="lbl" data-i18n="lblStep1">நிகழ்வு</div>
+              <div class="chips" id="sections"></div>
+              <div class="hint" id="section-hint"></div>
+              <div class="field" id="occasion-wrap">
+                <label for="occasion" data-i18n="lblOccasion">வகை</label>
+                <select id="occasion"></select>
+              </div>
+            </div>
+
+            <div class="adv-group" id="step-style">
+              <div class="lbl" data-i18n="lblStep2">பாணி</div>
+              <div class="engine-grid" id="engines"></div>
+            </div>
+
+            <div class="adv-group" id="step-template">
+              <div class="lbl" data-i18n="lblStep3">டெம்ப்ளேட் (All Templates)</div>
+              <div class="templates" id="templates"></div>
+            </div>
+
+            <div class="adv-group" id="step-lang">
+              <div class="lbl" data-i18n="lblStep6">மொழி</div>
+              <div class="lang-flow-bar" role="group" aria-label="Studio Language">
+                <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
+                <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">English</button>
+                <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
+                <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
+                <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
+                <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+              </div>
+            </div>
+
+            <div class="adv-group" id="step-music">
+              <div class="lbl" data-i18n="lblStep7">இசை &amp; எபெக்ட்</div>
+              <div><div class="lbl" data-i18n="lblTracks">இசை</div><div class="chips" id="tracks"></div></div>
+              <div><div class="lbl" data-i18n="lblReveals">திறப்பு அனிமேஷன்</div><div class="chips" id="reveals"></div></div>
+              <div><div class="lbl" data-i18n="lblLetterFx">எழுத்து எபெக்ட்</div><div class="chips" id="letter-fx"></div></div>
+              <div><div class="lbl" data-i18n="lblCameraFx">காட்சி அசைவு</div><div class="chips" id="camera-fx"></div></div>
+            </div>
+
+            <div class="download-box" id="download-box">
+              <div class="lbl dl-head" data-i18n="dlHead">⬇ Video, GIF &amp; 4K Export</div>
+              <div><div class="lbl" data-i18n="dlRatio">1. அளவு</div><div class="chips" id="ratios"></div></div>
+              <div><div class="lbl" data-i18n="dlQuality">2. தரம் HD / 4K</div><div class="chips" id="qualities"></div></div>
+              <div><div class="lbl" data-i18n="dlFormat">3. வீடியோ வகை</div><div class="chips" id="video-formats"></div></div>
+              <div><div class="lbl" data-i18n="dlDuration">வீடியோ நீளம்</div><div class="chips" id="durations" role="group"></div></div>
+              <div class="caption" id="download-summary" style="text-align:left"></div>
+              <div class="dl-choice">
+                <div class="lbl" data-i18n="dlImage">படம்</div>
+                <button type="button" class="btn primary" id="download-png-btn">🖼 படம் PNG</button>
+              </div>
+              <div class="dl-choice">
+                <div class="lbl" data-i18n="dlVideo">வீடியோ</div>
+                <button type="button" class="btn video" id="download-video-btn">🎬 வீடியோ + இசை</button>
+              </div>
+              <div class="dl-choice">
+                <div class="lbl" data-i18n="dlGif">GIF (ஒலியில்லா அனிமேஷன்)</div>
+                <button type="button" class="btn gif" id="download-gif-btn">🎞 GIF அனிமேஷன்</button>
+              </div>
+              <a id="download-gif-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
+              <img id="download-gif-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய GIF அனிமேஷன்" hidden>
+              <a id="download-video-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
+              <video id="download-video" controls playsinline hidden></video>
+              <a id="download-link" href="#" download hidden style="text-align:center; font-size:14px"></a>
+              <img id="download-img" alt="பதிவிறக்கத்திற்காக உருவாக்கிய வாழ்த்துப் படம்" hidden>
+              <div class="wa-share" id="whatsapp-share-box">
+                <button type="button" class="btn wa-btn" id="whatsapp-share-btn"><span data-i18n="waShare">WhatsApp-இல் பகிர்</span></button>
+                <a class="wa-link-btn" id="whatsapp-link-btn" href="https://wa.me/?text=Wishora%20https%3A%2F%2Fwishora.jmrapps.com%2F" target="_blank" rel="noopener" data-i18n="waLink">🔗 Wishora இணைப்பைப் பகிர்</a>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 </main>
 
 <div class="modal-backdrop" id="crop-modal" hidden>
@@ -580,10 +578,10 @@
   <div class="footer-brand-line" data-i18n="footerTagline">Every Moment Deserves a Magical Celebration · Wishora by JMR Apps</div>
   <div class="footer-sub-line" data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
-<script src="assets/i18n.js?v=20261224g" defer></script>
+<script src="assets/i18n.js?v=20261224h" defer></script>
 <script src="assets/menu.js?v=20261224a" defer></script>
 <script src="assets/bg-remover.js" defer></script>
-<script src="assets/app.js?v=20261224g" defer></script>
+<script src="assets/app.js?v=20261224h" defer></script>
 <script src="assets/share.js" defer></script>
 </body>
 </html>

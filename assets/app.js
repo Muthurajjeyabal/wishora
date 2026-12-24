@@ -181,6 +181,229 @@
       }
     }
   ];
+
+  /* ===== 10 Brand-New 100% Original Photorealistic 3D Studio Art Templates (12 Total Real-Art 3D Templates) ===== */
+  NEW_MAGIC_TEMPLATES.forEach(function (mt) {
+    mt.isArt3D = true;
+    mt.cat = "birthday";
+    mt.defSec = "birthday";
+    mt.defOcc = "bday";
+    mt.defPhoto = "child";
+  });
+  var NEW_ART3D_TEMPLATES = [
+    {
+      id: "art-bday-goldcake",
+      name: "🎂 தங்க பலூன் & 3D கேக் பிறந்தநாள்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "gold-3d",
+      cat: "birthday", defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      bgImg: "assets/templates/art-bday-goldcake.jpg",
+      photoZone: { cx: 0.50, cy: 0.255, w: 0.50, h: 0.32, glow: "rgba(255, 206, 112, 0.34)" },
+      titleY: 0.425,
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#181512", bg2: "#080706", card1: "#1c1915", card2: "#090807",
+      gold1: "#fff2b6", gold2: "#e8b648", gold3: "#946110",
+      text: "#fff9eb", sub: "#f6dfaa", accent: "#f2c45a",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "Cheers to a Golden Year", message: "Wishing you a royal birthday filled with sweet moments, joy, and golden memories!" },
+        ta: { title: "இனிய பிறந்தநாள்", subtitle: "தங்கக் கொண்டாட்டம்", message: "இனிப்பும் மகிழ்ச்சியும் அன்பும் நிறைந்த அரச பிறந்தநாள் நல்வாழ்த்துகள்!" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "सुनहरा जश्न", message: "खुशियों, मिठास और सुनहरी यादों से भरा शानदार जन्मदिन मुबारक हो!" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "బంగారు వేడుక", message: "ఆనందం, ప్రేమ మరియు మధుర జ్ఞాపకాలతో నిండిన పుట్టినరోజు శుభాకాంక్షలు!" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "സുവർണ്ണ ആഘോഷം", message: "മധുരവും സന്തോഷവും നിറഞ്ഞ സുവർണ്ണ ജന്മദിനം ആശംസിക്കുന്നു!" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "ಸುವರ್ಣ ಸಂಭ್ರಮ", message: "ಸಿಹಿ ಕ್ಷಣಗಳು ಮತ್ತು ಸಂತೋಷದಿಂದ ತುಂಬಿದ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!" }
+      }
+    },
+    {
+      id: "art-wedding-blackgold",
+      name: "🖤 கருப்பு & தங்க அரச திருமணம்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "gold-3d",
+      cat: "wedding", defSec: "invite", defOcc: "wedding", defPhoto: "couple",
+      bgImg: "assets/templates/art-wedding-blackgold.jpg",
+      photoZone: { cx: 0.50, cy: 0.275, w: 0.54, h: 0.37, glow: "rgba(255, 206, 112, 0.34)" },
+      titleY: 0.49,
+      forOcc: ["wedding", "engagement"],
+      bg1: "#141210", bg2: "#060606", card1: "#181512", card2: "#070707",
+      gold1: "#fff2b6", gold2: "#e8b648", gold3: "#946110",
+      text: "#fff8e8", sub: "#f5d996", accent: "#e8b648",
+      words: {
+        en: { title: "Wedding Invitation", subtitle: "Two Souls · One Journey", message: "With joy and blessings, we warmly invite you to grace our wedding celebration!" },
+        ta: { title: "திருமண அழைப்பிதழ்", subtitle: "இரு உள்ளம் இணையும் நன்னாள்", message: "அன்பும் ஆசியும் நிறைந்த எங்கள் திருமண விழாவிற்குத் தங்கள் குடும்பத்துடன் வருக!" },
+        hi: { title: "विवाह निमंत्रण", subtitle: "शुभ विवाह", message: "स्नेह और आशीर्वाद के साथ हमारे शुभ विवाह समारोह में सादर आमंत्रित हैं!" },
+        te: { title: "వివాహ ఆహ్వానం", subtitle: "శుభ వివాహం", message: "ప్రేమ మరియు ఆశీర్వాదాలతో మా వివాహ వేడుకకు కుటుంబ సమేతంగా విచ్చేయండి!" },
+        ml: { title: "വിവാഹ ക്ഷണക്കത്ത്", subtitle: "ശുഭ വിവാഹം", message: "സ്നേഹത്തോടും ആശീർവാദങ്ങളോടും ഞങ്ങളുടെ വിവാഹ ചടങ്ങിലേക്ക് സ്വാഗതം!" },
+        kn: { title: "ವಿವಾಹ ಆಮಂತ್ರಣ", subtitle: "ಶುಭ ವಿವಾಹ", message: "ಪ್ರೀತಿ ಮತ್ತು ಆಶೀರ್ವಾದಗಳೊಂದಿಗೆ ನಮ್ಮ ವಿವಾಹ ಮಹೋತ್ಸವಕ್ಕೆ ಆದರದ ಸ್ವಾಗತ!" }
+      }
+    },
+    {
+      id: "art-wedding-palace",
+      name: "🌸 தந்தம் & ரோஸ்-கோல்ட் அரண்மனை திருமணம்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, artLight: true, l3d: "rose-3d",
+      cat: "wedding", defSec: "invite", defOcc: "wedding", defPhoto: "couple",
+      bgImg: "assets/templates/art-wedding-palace.jpg",
+      photoZone: { cx: 0.50, cy: 0.30, w: 0.48, h: 0.34, glow: "rgba(232, 168, 178, 0.25)" },
+      titleY: 0.50,
+      forOcc: ["wedding", "engagement"],
+      bg1: "#f9efe7", bg2: "#efe0d5", card1: "#fbf3ec", card2: "#eedcd0",
+      gold1: "#8f4a28", gold2: "#b96e40", gold3: "#5c2a14",
+      text: "#3a1b14", sub: "#6e3b2c", accent: "#c96f7b",
+      words: {
+        en: { title: "Royal Wedding", subtitle: "Together Forever", message: "Requesting the honour of your presence as we celebrate love, family, and forever!" },
+        ta: { title: "அரண்மனைத் திருமணம்", subtitle: "என்றென்றும் இணையும் அன்பு", message: "மங்கள இசையும் மலர் மணமும் சூழ நடைபெறும் எங்கள் திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்!" },
+        hi: { title: "शाही विवाह", subtitle: "जन्मों का बंधन", message: "प्रेम और मंगलमय आशीर्वाद के इस पावन उत्सव में आपकी गरिमामयी उपस्थिति प्रार्थनीय है!" },
+        te: { title: "రాయల్ వివాహం", subtitle: "శాశ్వత బంధం", message: "ప్రేమ మరియు ఆనందాల ఈ శుభ వివాహ వేడుకకు మీ రాకను కోరుకుంటున్నాము!" },
+        ml: { title: "റോയൽ വിവാഹം", subtitle: "എന്നെന്നും ഒന്നായി", message: "സ്നേഹത്തിന്റെയും അനുഗ്രഹങ്ങളുടെയും ഈ സുദിനത്തിൽ ഏവരെയും ഹൃദയപൂർവ്വം ക്ഷണിക്കുന്നു!" },
+        kn: { title: "ರಾಯಲ್ ವಿವಾಹ", subtitle: "ಶಾಶ್ವತ ಬಂಧನ", message: "ಪ್ರೀತಿ ಮತ್ತು ಸಂತೋಷದ ಈ ಶುಭ ವಿವಾಹ ಸಮಾರಂಭಕ್ಕೆ ತಮ್ಮ ಉಪಸ್ಥಿತಿಯನ್ನು ಕೋರುತ್ತೇವೆ!" }
+      }
+    },
+    {
+      id: "art-anniv-diamond",
+      name: "💎 வைர ஒளி திருமண நாள்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "diamond-3d",
+      cat: "anniversary", defSec: "anniversary", defOcc: "anniv", defPhoto: "couple",
+      bgImg: "assets/templates/art-anniv-diamond.jpg",
+      photoZone: { cx: 0.50, cy: 0.33, w: 0.42, h: 0.30, glow: "rgba(220, 238, 255, 0.36)" },
+      titleY: 0.565,
+      forOcc: ["anniv"],
+      bg1: "#0c1428", bg2: "#040812", card1: "#101b36", card2: "#050915",
+      gold1: "#ffffff", gold2: "#cde8ff", gold3: "#7ea8d8",
+      text: "#ffffff", sub: "#d7ebff", accent: "#a8d8ff",
+      words: {
+        en: { title: "Happy Anniversary", subtitle: "Sparkling Forever", message: "Celebrating another sparkling year of love, laughter, and cherished togetherness!" },
+        ta: { title: "இனிய திருமண நாள்", subtitle: "வைரமாய் ஒளிரும் அன்பு", message: "அன்பும் புரிதலும் மகிழ்ச்சியும் என்றும் வைரம் போல் ஒளிரும் இனிய திருமண நாள் வாழ்த்துகள்!" },
+        hi: { title: "शादी की सालगिरह", subtitle: "चमकता साथ", message: "प्रेम, विश्वास और खुशियों से भरे इस सुंदर सफर की हार्दिक शुभकामनाएं!" },
+        te: { title: "వివాహ వార్షికోత్సవం", subtitle: "మెరిసే బంధం", message: "ప్రేమ, నవ్వులు మరియు మధుర జ్ఞాపకాలతో నిండిన వివాహ వార్షికోత్సవ శుభాకాంక్షలు!" },
+        ml: { title: "വിവാഹ വാർഷികം", subtitle: "തിളങ്ങുന്ന സ്നേഹം", message: "സ്നേഹവും സന്തോഷവും നിറഞ്ഞ മനോഹരമായ വിവാഹ വാർഷിക ആശംസകൾ!" },
+        kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ", subtitle: "ಹೊಳೆಯುವ ಪ್ರೀತಿ", message: "ಪ್ರೀತಿ, ನಗು ಮತ್ತು ಸುಂದರ ಕ್ಷಣಗಳಿಂದ ತುಂಬಿದ ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು!" }
+      }
+    },
+    {
+      id: "art-anniv-roses",
+      name: "🌹 வெல்வெட் ரோஜா & மெழுகுவர்த்தி திருமண நாள்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "rose-3d",
+      cat: "anniversary", defSec: "anniversary", defOcc: "anniv", defPhoto: "couple",
+      bgImg: "assets/templates/art-anniv-roses.jpg",
+      photoZone: { cx: 0.50, cy: 0.285, w: 0.50, h: 0.35, glow: "rgba(255, 190, 140, 0.32)" },
+      titleY: 0.495,
+      forOcc: ["anniv"],
+      bg1: "#3a0914", bg2: "#160307", card1: "#450b18", card2: "#1a0409",
+      gold1: "#ffe8dc", gold2: "#f3a79c", gold3: "#9e4842",
+      text: "#fff2ee", sub: "#ffd2c6", accent: "#ff7e88",
+      words: {
+        en: { title: "Happy Anniversary", subtitle: "Forever My Love", message: "Every moment with you is a timeless love story — happy anniversary!" },
+        ta: { title: "இனிய திருமண நாள்", subtitle: "என்றும் என் அன்பு", message: "ரோஜா மலர் போல் மணக்கும் அன்பும் இனிமையும் நிறைந்த இனிய திருமண நாள் வாழ்த்துகள்!" },
+        hi: { title: "शादी की सालगिरह", subtitle: "अटूट प्रेम", message: "आप दोनों का प्यार हर साल और गहरा और खूबसूरत होता जाए — सालगिरह मुबारक!" },
+        te: { title: "వివాహ వార్షికోత్సవం", subtitle: "అనంతమైన ప్రేమ", message: "మీ ప్రేమ బంధం ఎప్పటికీ గులాబీలా వికసిస్తూ ఉండాలని శుభాకాంక్షలు!" },
+        ml: { title: "വിവാഹ വാർഷികം", subtitle: "എന്നും സ്നേഹത്തോടെ", message: "നിങ്ങളുടെ പ്രണയയാത്ര എന്നും മധുരമായി തുടരട്ടെ — വിവാഹ വാർഷിക ആശംസകൾ!" },
+        kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ", subtitle: "ಶಾಶ್ವತ ಪ್ರೀತಿ", message: "ನಿಮ್ಮ ಪ್ರೀತಿಯ ಪಯಣ ಸದಾ ಸುಂದರವಾಗಿರಲಿ — ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು!" }
+      }
+    },
+    {
+      id: "art-diwali-mandala",
+      name: "🪔 கருப்பு & தங்க மண்டல தீபாவளி",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "gold-3d",
+      cat: "diwali", defSec: "festival", defOcc: "diwali", defPhoto: "family",
+      bgImg: "assets/templates/art-diwali-mandala.jpg",
+      photoZone: { cx: 0.50, cy: 0.285, w: 0.48, h: 0.34, glow: "rgba(255, 206, 98, 0.38)" },
+      titleY: 0.495,
+      forOcc: ["diwali"],
+      bg1: "#16120c", bg2: "#070504", card1: "#1d170e", card2: "#080604",
+      gold1: "#fff2b6", gold2: "#f0b942", gold3: "#99630c",
+      text: "#fff9e8", sub: "#f8dc96", accent: "#ffae38",
+      words: {
+        en: { title: "Happy Diwali", subtitle: "Festival of Lights", message: "May the golden glow of diyas illuminate your home with peace, prosperity, and joy!" },
+        ta: { title: "இனிய தீபாவளி", subtitle: "ஒளிமயமான திருநாள்", message: "தீப ஒளி போல் உங்கள் வாழ்வில் மகிழ்ச்சியும் செல்வமும் அமைதியும் பெருக இனிய தீபாவளி வாழ்த்துகள்!" },
+        hi: { title: "शुभ दीपावली", subtitle: "रोशनी का त्योहार", message: "दीपों की सुनहरी रोशनी आपके जीवन में सुख, समृद्धि और अपार खुशियाँ लेकर आए!" },
+        te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "వెలుగుల పండుగ", message: "దీపాల వెలుగు మీ ఇంట ఆనందం, ఆరోగ్యం మరియు ఐశ్వర్యాన్ని నింపాలని కోరుకుంటున్నాము!" },
+        ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "വെളിച്ചത്തിന്റെ ഉത്സവം", message: "ദീപങ്ങളുടെ പ്രകാശം നിങ്ങളുടെ ജീവിതത്തിൽ സന്തോഷവും സമൃദ്ധിയും നിറയ്ക്കട്ടെ!" },
+        kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "ಬೆಳಕಿನ ಹಬ್ಬ", message: "ದೀಪಗಳ ಬೆಳಕು ನಿಮ್ಮ ಬಾಳಲ್ಲಿ ಸುಖ, ಶಾಂತಿ ಮತ್ತು ಸಮೃದ್ಧಿಯನ್ನು ತರಲಿ!" }
+      }
+    },
+    {
+      id: "art-pongal-harvest",
+      name: "🌾 பிரமாண்ட 3D தங்கப் பொங்கல்",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, artLight: true, l3d: "brass-3d",
+      cat: "pongal", defSec: "festival", defOcc: "pongal", defPhoto: "family",
+      bgImg: "assets/templates/art-pongal-harvest.jpg",
+      photoZone: { cx: 0.50, cy: 0.285, w: 0.46, h: 0.32, glow: "rgba(255, 226, 130, 0.30)" },
+      titleY: 0.465,
+      forOcc: ["pongal"],
+      bg1: "#f7d589", bg2: "#d89c3a", card1: "#fae1a2", card2: "#cc8f2e",
+      gold1: "#7d2c0b", gold2: "#b55214", gold3: "#4a1704",
+      text: "#3b1506", sub: "#61250c", accent: "#c94c14",
+      words: {
+        en: { title: "Happy Pongal", subtitle: "Harvest of Joy", message: "May the warmth of the harvest bring overflowing abundance, health, and happiness!" },
+        ta: { title: "இனிய பொங்கல்", subtitle: "தை பிறந்தால் வழி பிறக்கும்", message: "பொங்கலோ பொங்கல்! உங்கள் இல்லத்தில் மகிழ்ச்சியும் வளமும் பொங்கிப் பெருக இனிய பொங்கல் நல்வாழ்த்துகள்!" },
+        hi: { title: "शुभ पोंगल", subtitle: "समृद्धि का उत्सव", message: "पोंगल का यह पावन पर्व आपके घर में सुख, समृद्धि और खुशहाली लेकर आए!" },
+        te: { title: "సంక్రాంతి శుభాకాంక్షలు", subtitle: "సిరిసంపదల పండుగ", message: "మీ ఇంట ఆనందం, ఆరోగ్యం మరియు సంపదలు పొంగిపొర్లాలని కోరుకుంటున్నాము!" },
+        ml: { title: "പൊങ്കൽ ആശംസകൾ", subtitle: "സമൃദ്ധിയുടെ ഉത്സവം", message: "സന്തോഷവും ഐശ്വര്യവും നിറഞ്ഞ മനോഹരമായ പൊങ്കൽ ആശംസകൾ!" },
+        kn: { title: "ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು", subtitle: "ಸಮೃದ್ಧಿಯ ಹಬ್ಬ", message: "ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಸುಖ, ಶಾಂತಿ ಮತ್ತು ಸಮೃದ್ಧಿ ಸದಾ ತುಂಬಿರಲಿ!" }
+      }
+    },
+    {
+      id: "art-naming-dreamy",
+      name: "☁️ கனவு 3D மேகங்கள் பெயர் சூட்டு",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, artLight: true, l3d: "rose-3d",
+      cat: "naming", defSec: "invite", defOcc: "naming", defPhoto: "child",
+      bgImg: "assets/templates/art-naming-dreamy.jpg",
+      photoZone: { cx: 0.50, cy: 0.295, w: 0.48, h: 0.34, glow: "rgba(255, 215, 150, 0.24)" },
+      titleY: 0.50,
+      forOcc: ["naming"],
+      bg1: "#fdf6ee", bg2: "#e8eff8", card1: "#fff9f2", card2: "#e5eef8",
+      gold1: "#8d4d2c", gold2: "#c27a4b", gold3: "#5e2f18",
+      text: "#3a221c", sub: "#6b473d", accent: "#d47c8e",
+      words: {
+        en: { title: "Naming Ceremony", subtitle: "Welcome Little Star", message: "Join us with love and blessings as we name and celebrate our precious little miracle!" },
+        ta: { title: "பெயர் சூட்டு விழா", subtitle: "செல்லக் குழந்தைக்கு ஆசி", message: "எங்கள் அன்புச் செல்லக் குழந்தையின் பெயர் சூட்டு விழாவிற்குத் தங்கள் குடும்பத்துடன் வருக!" },
+        hi: { title: "नामकरण समारोह", subtitle: "नन्हे सितारे का स्वागत", message: "हमारे नन्हे राजकुमार/राजकुमारी के नामकरण समारोह में स्नेह और आशीर्वाद देने पधारें!" },
+        te: { title: "నామకరణ మహోత్సవం", subtitle: "చిన్ని తారకు ఆశీస్సులు", message: "మా చిన్ని పాపాయి నామకరణ వేడుకకు విచ్చేసి ఆశీర్వదించాలని కోరుకుంటున్నాము!" },
+        ml: { title: "പേരിടൽ ചടങ്ങ്", subtitle: "കുഞ്ഞുമോന് അനുഗ്രഹം", message: "ഞങ്ങളുടെ കുഞ്ഞിന്റെ പേരിടൽ ചടങ്ങിലേക്ക് ഏവരെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു!" },
+        kn: { title: "ನಾಮಕರಣ ಸಮಾರಂಭ", subtitle: "ಪುಟ್ಟ ತಾರೆಗೆ ಆಶೀರ್ವಾದ", message: "ನಮ್ಮ ಮುದ್ದು ಮಗುವಿನ ನಾಮಕರಣ ಸಮಾರಂಭಕ್ಕೆ ಬಂದು ಆಶೀರ್ವದಿಸಿ!" }
+      }
+    },
+    {
+      id: "art-housewarming-lamp",
+      name: "🪔 3D குத்துவிளக்கு & மாவிலை வீடு புகுவிழா",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "gold-3d",
+      cat: "housewarming", defSec: "invite", defOcc: "housewarming", defPhoto: "family",
+      bgImg: "assets/templates/art-housewarming-lamp.jpg",
+      photoZone: { cx: 0.50, cy: 0.295, w: 0.48, h: 0.33, glow: "rgba(255, 210, 118, 0.34)" },
+      titleY: 0.485,
+      forOcc: ["housewarming"],
+      bg1: "#5e330d", bg2: "#261103", card1: "#6b3b10", card2: "#2c1404",
+      gold1: "#fff4c2", gold2: "#f3be4e", gold3: "#9e6610",
+      text: "#fff9ec", sub: "#f9e0a6", accent: "#ffad3b",
+      words: {
+        en: { title: "Housewarming", subtitle: "New Home · New Blessings", message: "We warmly invite you to bless our new home with your presence and good wishes!" },
+        ta: { title: "வீடு புகுவிழா", subtitle: "புதுமனைப் புகுவிழா அழைப்பு", message: "மங்கள ஒளியும் மகிழ்ச்சியும் சூழ நடைபெறும் எங்கள் புதுமனைப் புகுவிழாவிற்கு அன்புடன் வருக!" },
+        hi: { title: "गृह प्रवेश", subtitle: "नए घर की शुभ शुरुआत", message: "हमारे नए घर के पावन गृह प्रवेश समारोह में पधारकर अपना स्नेह और आशीर्वाद दें!" },
+        te: { title: "గృహప్రవేశం", subtitle: "కొత్త ఇంటి శుభారంభం", message: "మా నూతన గృహప్రవేశ వేడుకకు విచ్చేసి మీ ఆశీస్సులు అందించాలని కోరుకుంటున్నాము!" },
+        ml: { title: "ഗൃഹപ്രവേശം", subtitle: "പുതിയ വീടിന്റെ സന്തോഷം", message: "ഞങ്ങളുടെ പുതിയ വീടിന്റെ ഗൃഹപ്രവേശ ചടങ്ങിലേക്ക് സ്നേഹപൂർവ്വം സ്വാഗതം!" },
+        kn: { title: "ಗೃಹಪ್ರವೇಶ", subtitle: "ಹೊಸ ಮನೆಯ ಶುಭಾರಂಭ", message: "ನಮ್ಮ ನೂತನ ಗೃಹಪ್ರವೇಶ ಸಮಾರಂಭಕ್ಕೆ ಬಂದು ಆಶೀರ್ವದಿಸಬೇಕಾಗಿ ವಿನಂತಿ!" }
+      }
+    },
+    {
+      id: "art-newyear-2027",
+      name: "🎆 3D தங்க வாணவேடிக்கை புத்தாண்டு 2027",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, l3d: "diamond-3d",
+      cat: "newyear", defSec: "festival", defOcc: "newyear", defPhoto: "family",
+      bgImg: "assets/templates/art-newyear-2027.jpg",
+      photoZone: { cx: 0.50, cy: 0.285, w: 0.52, h: 0.35, glow: "rgba(130, 232, 255, 0.34)" },
+      titleY: 0.50,
+      forOcc: ["newyear"],
+      bg1: "#141042", bg2: "#06051c", card1: "#191552", card2: "#080624",
+      gold1: "#ffffff", gold2: "#ffe08c", gold3: "#5ee2ff",
+      text: "#ffffff", sub: "#d8f2ff", accent: "#4de2ff",
+      words: {
+        en: { title: "Happy New Year 2027", subtitle: "Cheers to New Beginnings", message: "Wishing you a dazzling 2027 filled with success, good health, and magical moments!" },
+        ta: { title: "இனிய புத்தாண்டு 2027", subtitle: "புதிய தொடக்கம் · புதிய வெற்றி", message: "வெற்றியும் ஆரோக்கியமும் மகிழ்ச்சியும் நிறைந்த இனிய 2027 புத்தாண்டு நல்வாழ்த்துகள்!" },
+        hi: { title: "नव वर्ष 2027 मुबारक", subtitle: "नई शुरुआत · नई ऊंचाइयाँ", message: "नया साल 2027 आपके जीवन में सफलता, स्वास्थ्य और ढेर सारी खुशियाँ लेकर आए!" },
+        te: { title: "నూతన సంవత్సరం 2027", subtitle: "కొత్త ఆశలు · కొత్త విజయాలు", message: "2027 నూతన సంవత్సరం మీకు విజయం, ఆరోగ్యం మరియు ఆనందాన్ని అందించాలని శుభాకాంక్షలు!" },
+        ml: { title: "പുതുവത്സരാശംസകൾ 2027", subtitle: "പുതിയ പ്രതീക്ഷകൾ", message: "വിജയവും സന്തോഷവും നിറഞ്ഞ മനോഹരമായ 2027 പുതുവത്സരം ആശംസിക്കുന്നു!" },
+        kn: { title: "ಹೊಸ ವರ್ಷ 2027 ಶುಭಾಶಯ", subtitle: "ಹೊಸ ಆರಂಭ · ಹೊಸ ಯಶಸ್ಸು", message: "2027 ಹೊಸ ವರ್ಷ ನಿಮಗೆ ಯಶಸ್ಸು, ಆರೋಗ್ಯ ಮತ್ತು ಸಂತೋಷವನ್ನು ತರಲಿ!" }
+      }
+    }
+  ];
+  NEW_ART3D_TEMPLATES.forEach(function (at) { NEW_MAGIC_TEMPLATES.push(at); });
+
   NEW_MAGIC_TEMPLATES.forEach(function (mt) { TEMPLATES.push(mt); });
 
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
@@ -5902,6 +6125,7 @@
     var u = Math.min(w, h) / 100;
     var occ = currentOcc();
     var isHolo = tpl.magicStyle === "holographic";
+    var isLight = !!tpl.artLight;
     var bgImg = tpl.bgImg ? magicBgCache[tpl.bgImg] : null;
     if (!bgImg && tpl.bgImg) ensureMagicBgLoaded(tpl);
 
@@ -5917,43 +6141,58 @@
       ctx.fillRect(x, y, w, h);
     }
 
-    // Subtle animated depth shimmer / vignette for cinematic polish
-    var vig = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, u * 16, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
+    // Subtle cinematic edge vignette (very gentle on bright ivory/pastel cards)
+    var vig = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, u * 18, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
     vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(1, isHolo ? "rgba(6, 4, 26, 0.34)" : "rgba(0, 0, 0, 0.30)");
+    vig.addColorStop(1, isLight ? "rgba(90, 50, 20, 0.14)" : (isHolo ? "rgba(6, 4, 26, 0.34)" : "rgba(0, 0, 0, 0.30)"));
     ctx.fillStyle = vig;
     ctx.fillRect(x, y, w, h);
 
     var toName = (state.to || "").trim();
     var fromName = (state.from || "").trim();
+    var whenTxt = (state.when || "").trim();
+    var placeTxt = (state.place || "").trim();
     var msgText = (currentMessage() || "").trim();
-    var rawTitle = (occ.title || "Happy Birthday").trim();
+    var tplWords = (tpl.words && (tpl.words[state.lang] || tpl.words.en)) || null;
+    var rawTitle = ((tplWords && tplWords.title) || occ.title || "Happy Birthday").trim();
     var latin = isLatinText(rawTitle);
 
-    // Split English "Happy Birthday" into 2 sculpted lines for iconic 3D poster layout
+    // Split multi-word titles cleanly into 2 sculpted lines
     var line1 = "", line2 = rawTitle;
     if (latin && /^happy\s+birthday!?$/i.test(rawTitle)) {
       line1 = "Happy";
       line2 = isHolo ? "Birthday!" : "BIRTHDAY";
-    } else if (rawTitle.indexOf(" ") > 0 && rawTitle.length > 13) {
-      var sp = rawTitle.indexOf(" ");
-      line1 = rawTitle.slice(0, sp);
-      line2 = rawTitle.slice(sp + 1);
+    } else if (rawTitle.indexOf(" ") > 0 && rawTitle.length > 11) {
+      var wordsArr = rawTitle.split(/\s+/);
+      if (wordsArr.length === 2) {
+        line1 = wordsArr[0];
+        line2 = wordsArr[1];
+      } else {
+        var mid = Math.ceil(wordsArr.length / 2);
+        line1 = wordsArr.slice(0, mid).join(" ");
+        line2 = wordsArr.slice(mid).join(" ");
+      }
     }
 
     var textCx = wide ? x + w * 0.34 : x + w * 0.50;
-    var maxTextW = wide ? w * 0.56 : w * 0.86;
+    var maxTextW = wide ? w * 0.56 : w * 0.84;
 
     // 2. Seamlessly composite the user's background-removed portrait (NO harsh circle border!)
     if (photoImg) {
-      if (isHolo) {
+      if (tpl.photoZone) {
+        var pz = tpl.photoZone;
+        var pCx = wide ? x + w * 0.76 : x + w * pz.cx;
+        var pCy = wide ? y + h * 0.48 : y + h * pz.cy;
+        var pW = wide ? w * 0.42 : w * pz.w;
+        var pH = wide ? h * 0.74 : h * pz.h;
+        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, pz.glow || "rgba(255, 206, 112, 0.34)", wide);
+      } else if (isHolo) {
         var hpCx = wide ? x + w * 0.76 : x + w * 0.50;
         var hpCy = wide ? y + h * 0.48 : y + h * 0.245;
         var hpW = wide ? w * 0.42 : w * 0.58;
         var hpH = wide ? h * 0.74 : h * 0.37;
         drawFeatheredPortrait(ctx, photoImg, hpCx, hpCy, hpW, hpH, "rgba(125, 232, 255, 0.38)", wide);
       } else {
-        // Sculptural 3D Birthday: upper-right dark-lit obsidian quadrant!
         var spCx = wide ? x + w * 0.77 : x + w * 0.67;
         var spCy = wide ? y + h * 0.46 : y + h * 0.255;
         var spW = wide ? w * 0.44 : w * 0.60;
@@ -5964,20 +6203,28 @@
 
     // 3. Raised 3D Studio Typography
     var sc = (state.text && state.text.scale) ? state.text.scale : 1;
-    var titleBaseY = wide ? y + h * 0.24 : (isHolo ? (photoImg ? y + h * 0.43 : y + h * 0.32) : y + h * 0.435);
+    var baseRatio = tpl.titleY || (isHolo ? (photoImg ? 0.43 : 0.32) : 0.435);
+    if (!photoImg && tpl.titleY) baseRatio = Math.max(0.28, tpl.titleY - 0.10);
+    var titleBaseY = wide ? y + h * 0.24 : y + h * baseRatio;
     var curY = titleBaseY;
 
-    // Soft readability glow behind center typography
+    // Soft readability halo behind center typography
     ctx.save();
-    var tbG = ctx.createRadialGradient(textCx, curY + u * 12, u * 4, textCx, curY + u * 14, w * 0.48);
-    tbG.addColorStop(0, isHolo ? "rgba(12, 8, 44, 0.42)" : "rgba(10, 9, 13, 0.56)");
-    tbG.addColorStop(1, "rgba(0,0,0,0)");
+    var tbG = ctx.createRadialGradient(textCx, curY + u * 12, u * 4, textCx, curY + u * 14, w * 0.46);
+    if (isLight) {
+      tbG.addColorStop(0, "rgba(255, 250, 240, 0.62)");
+      tbG.addColorStop(1, "rgba(255, 250, 240, 0)");
+    } else {
+      tbG.addColorStop(0, isHolo ? "rgba(12, 8, 44, 0.42)" : "rgba(10, 9, 13, 0.54)");
+      tbG.addColorStop(1, "rgba(0,0,0,0)");
+    }
     ctx.fillStyle = tbG;
-    ctx.fillRect(x, curY - u * 8, w, u * 46);
+    ctx.fillRect(x, curY - u * 8, w, u * 48);
     ctx.restore();
 
+    var activeL3d = (state.letter3d && state.letter3d !== "none") ? state.letter3d : (tpl.l3d || "gold-3d");
+
     if (isHolo) {
-      // 3D Iridescent Holographic Chrome Typography
       if (line1) {
         var f1 = Math.round(u * (latin ? 11.5 : 8.2) * sc);
         var font1 = (latin ? 'italic 700 ' : '800 ') + f1 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
@@ -5985,57 +6232,137 @@
         curY += f1 * 1.05;
       }
       var f2 = Math.round(u * (latin ? 13.8 : 9.4) * sc);
-      ctx.font = '900 ' + f2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
-      while (ctx.measureText(line2).width > maxTextW && f2 > u * 5.2) {
+      ctx.font = (latin ? 'italic 800 ' : '900 ') + f2 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      while (ctx.measureText(line2).width > maxTextW && f2 > u * 5.0) {
         f2 = Math.round(f2 * 0.92);
-        ctx.font = '900 ' + f2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        ctx.font = (latin ? 'italic 800 ' : '900 ') + f2 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
       }
       drawHolographicChrome3DText(ctx, line2, textCx, curY, f2, { font: ctx.font });
       curY += f2 * 1.24;
 
       if (toName) {
-        var fn = Math.round(u * (isLatinText(toName) ? 8.0 : 7.0) * sc);
+        var fn = Math.round(u * (isLatinText(toName) ? 7.8 : 6.8) * sc);
         ctx.font = '800 ' + fn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
-        while (ctx.measureText(toName).width > maxTextW && fn > u * 4.4) {
+        while (ctx.measureText(toName).width > maxTextW && fn > u * 4.2) {
           fn = Math.round(fn * 0.92);
           ctx.font = '800 ' + fn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
         }
-        draw3DText(ctx, toName, textCx, curY, fn, "diamond-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
-        curY += fn * 1.38;
+        drawHolographicChrome3DText(ctx, toName, textCx, curY, fn, { font: ctx.font });
+        curY += fn * 1.32;
+      }
+    } else if (isLight) {
+      // High-contrast Royal Embossed Bronze/Maroon-Gold 3D Typography for bright ivory/pastel/sunrise artworks
+      var drawLight3D = function (txt, cx, cy, sz, fontStr) {
+        ctx.save();
+        ctx.font = fontStr;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        // Soft warm depth extrusion
+        for (var di = 4; di >= 1; di--) {
+          ctx.fillStyle = "rgba(74, 28, 12, " + (0.28 + (4 - di) * 0.12) + ")";
+          ctx.fillText(txt, cx + di * 0.65, cy + di * 1.15);
+        }
+        // Rich royal bronze-gold gradient face
+        var lg = ctx.createLinearGradient(cx, cy, cx, cy + sz);
+        lg.addColorStop(0, tpl.gold2 || "#b96e40");
+        lg.addColorStop(0.45, tpl.gold1 || "#7d3616");
+        lg.addColorStop(1, tpl.gold3 || "#4a1704");
+        ctx.shadowColor = "rgba(255, 250, 240, 0.85)";
+        ctx.shadowBlur = u * 1.4;
+        ctx.fillStyle = lg;
+        ctx.fillText(txt, cx, cy);
+        ctx.restore();
+      };
+      if (line1) {
+        var l1 = Math.round(u * (latin ? 9.8 : 7.4) * sc);
+        var lf1 = (latin ? 'italic 700 ' : '800 ') + l1 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        ctx.font = lf1;
+        while (ctx.measureText(line1).width > maxTextW && l1 > u * 4.5) {
+          l1 = Math.round(l1 * 0.92);
+          lf1 = (latin ? 'italic 700 ' : '800 ') + l1 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+          ctx.font = lf1;
+        }
+        drawLight3D(line1, textCx, curY, l1, lf1);
+        curY += l1 * 1.06;
+      }
+      var l2 = Math.round(u * (latin ? 11.4 : 8.4) * sc);
+      var lf2 = '900 ' + l2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      ctx.font = lf2;
+      while (ctx.measureText(line2).width > maxTextW && l2 > u * 4.8) {
+        l2 = Math.round(l2 * 0.92);
+        lf2 = '900 ' + l2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        ctx.font = lf2;
+      }
+      drawLight3D(line2, textCx, curY, l2, lf2);
+      curY += l2 * 1.24;
+
+      if (toName) {
+        var ln = Math.round(u * (isLatinText(toName) ? 7.4 : 6.4) * sc);
+        var lfn = '800 ' + ln + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        ctx.font = lfn;
+        while (ctx.measureText(toName).width > maxTextW && ln > u * 4.0) {
+          ln = Math.round(ln * 0.92);
+          lfn = '800 ' + ln + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+          ctx.font = lfn;
+        }
+        drawLight3D(toName, textCx, curY, ln, lfn);
+        curY += ln * 1.28;
       }
     } else {
-      // 3D Sculptural Metallic Gold Typography
+      // Luminous 3D Gold / Diamond / Rose-Gold / Brass Typography on dark luxury studio backdrops
       if (line1) {
-        var s1 = Math.round(u * (latin ? 11.2 : 8.0) * sc);
+        var s1 = Math.round(u * (latin ? 10.6 : 7.8) * sc);
         var sfont1 = (latin ? 'italic 700 ' : '800 ') + s1 + 'px ' + (latin ? '"Great Vibes", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
-        draw3DText(ctx, line1, textCx, curY, s1, "gold-3d", { font: sfont1, u: u, t: tSec, static: isStatic });
+        ctx.font = sfont1;
+        while (ctx.measureText(line1).width > maxTextW && s1 > u * 4.5) {
+          s1 = Math.round(s1 * 0.92);
+          sfont1 = (latin ? 'italic 700 ' : '800 ') + s1 + 'px ' + (latin ? '"Great Vibes", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+          ctx.font = sfont1;
+        }
+        draw3DText(ctx, line1, textCx, curY, s1, activeL3d, { font: sfont1, u: u, t: tSec, static: isStatic });
         curY += s1 * (latin ? 0.92 : 1.08);
       }
-      var s2 = Math.round(u * (latin ? 13.4 : 9.2) * sc);
+      var s2 = Math.round(u * (latin ? 12.6 : 8.8) * sc);
       ctx.font = '900 ' + s2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
-      while (ctx.measureText(line2).width > maxTextW && s2 > u * 5.0) {
+      while (ctx.measureText(line2).width > maxTextW && s2 > u * 4.8) {
         s2 = Math.round(s2 * 0.92);
         ctx.font = '900 ' + s2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
       }
-      draw3DText(ctx, line2, textCx, curY, s2, "gold-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
+      draw3DText(ctx, line2, textCx, curY, s2, activeL3d, { font: ctx.font, u: u, t: tSec, static: isStatic });
       curY += s2 * 1.24;
 
       if (toName) {
-        var sn = Math.round(u * (isLatinText(toName) ? 7.8 : 6.8) * sc);
+        var sn = Math.round(u * (isLatinText(toName) ? 7.6 : 6.6) * sc);
         ctx.font = '800 ' + sn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
-        while (ctx.measureText(toName).width > maxTextW && sn > u * 4.2) {
+        while (ctx.measureText(toName).width > maxTextW && sn > u * 4.0) {
           sn = Math.round(sn * 0.92);
           ctx.font = '800 ' + sn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
         }
-        draw3DText(ctx, toName, textCx, curY, sn, "gold-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
-        curY += sn * 1.32;
+        draw3DText(ctx, toName, textCx, curY, sn, activeL3d, { font: ctx.font, u: u, t: tSec, static: isStatic });
+        curY += sn * 1.28;
       }
     }
 
-    // 4. Concise heartfelt message & sender name (clean shadow for readability over 3D props)
+    // Optional date/place line for invites
+    if (state.section === "invite" && (whenTxt || placeTxt)) {
+      ctx.save();
+      var wf = Math.round(u * 3.1 * sc);
+      ctx.font = '700 ' + wf + 'px "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.shadowColor = isLight ? "rgba(255,250,240,0.9)" : "rgba(0,0,0,0.9)";
+      ctx.shadowBlur = u * 1.6;
+      ctx.fillStyle = isLight ? "#5e2a16" : "#f8dc96";
+      var meta = [whenTxt, placeTxt].filter(Boolean).join(" · ");
+      ctx.fillText(meta, textCx, curY);
+      curY += wf * 1.5;
+      ctx.restore();
+    }
+
+    // 4. Concise heartfelt message & sender name
     if (msgText) {
       ctx.save();
-      var mf = Math.round(u * (isLatinText(msgText) ? 3.55 : 3.35) * sc);
+      var mf = Math.round(u * (isLatinText(msgText) ? 3.45 : 3.25) * sc);
       ctx.font = '600 ' + mf + 'px "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
@@ -6043,33 +6370,34 @@
       var lines = [], curLine = "";
       for (var wi = 0; wi < words.length; wi++) {
         var test = curLine ? curLine + " " + words[wi] : words[wi];
-        if (ctx.measureText(test).width > maxTextW * 0.92 && curLine) {
+        if (ctx.measureText(test).width > maxTextW * 0.90 && curLine) {
           lines.push(curLine);
           curLine = words[wi];
         } else curLine = test;
       }
       if (curLine) lines.push(curLine);
       if (lines.length > 3) lines = lines.slice(0, 3);
-      var msgY = Math.min(curY + u * 1.2, y + h - (lines.length * mf * 1.45) - (fromName ? u * 9 : u * 4));
-      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
-      ctx.shadowBlur = u * 2.2;
-      ctx.fillStyle = isHolo ? "#f6e8ff" : "#fff5de";
+      var bottomPad = (tpl.id === "art-bday-goldcake" || tpl.id === "art-pongal-harvest" || tpl.id === "art-housewarming-lamp") ? u * 22 : (fromName ? u * 9 : u * 5);
+      var msgY = Math.min(curY + u * 0.8, y + h - (lines.length * mf * 1.42) - bottomPad);
+      ctx.shadowColor = isLight ? "rgba(255, 250, 240, 0.95)" : "rgba(0, 0, 0, 0.92)";
+      ctx.shadowBlur = u * 2.0;
+      ctx.fillStyle = isLight ? (tpl.text || "#3a1b14") : (isHolo ? "#f6e8ff" : "#fff5de");
       for (var li = 0; li < lines.length; li++) {
-        ctx.fillText(lines[li], textCx, msgY + li * mf * 1.42);
+        ctx.fillText(lines[li], textCx, msgY + li * mf * 1.40);
       }
-      curY = msgY + lines.length * mf * 1.42 + u * 1.8;
+      curY = msgY + lines.length * mf * 1.40 + u * 1.5;
       ctx.restore();
     }
 
     if (fromName) {
       ctx.save();
-      var ff = Math.round(u * 3.45 * sc);
+      var ff = Math.round(u * 3.35 * sc);
       ctx.font = '700 ' + ff + 'px "Noto Sans Tamil", "Playfair Display", Georgia, serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
-      ctx.shadowBlur = u * 2.0;
-      ctx.fillStyle = isHolo ? "#9ef0ff" : "#f8d47a";
+      ctx.shadowColor = isLight ? "rgba(255, 250, 240, 0.95)" : "rgba(0, 0, 0, 0.95)";
+      ctx.shadowBlur = u * 1.8;
+      ctx.fillStyle = isLight ? (tpl.sub || "#61250c") : (isHolo ? "#9ef0ff" : "#f8d47a");
       var fromTxt = withLovePrefix() + " " + fromName;
       ctx.fillText(fromTxt, textCx, Math.min(curY, y + h - u * 6.5));
       ctx.restore();
@@ -6077,18 +6405,20 @@
 
     // 5. Floating luxury sparkles / studio dust
     ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    var spCount = isStatic ? 16 : 22;
+    ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
+    var spCount = isStatic ? 14 : 20;
     for (var si = 0; si < spCount; si++) {
       var seed = si * 73.13;
       var sx = x + ((Math.sin(seed) * 0.5 + 0.5) * w);
       var sy = y + ((Math.cos(seed * 1.7) * 0.5 + 0.5) * h);
       if (!isStatic) sy = y + ((sy - y + tSec * (8 + (si % 5) * 3)) % h);
       var pulse = isStatic ? 0.65 : (0.35 + 0.65 * Math.abs(Math.sin(tSec * 2.4 + si)));
-      var sr = u * (0.38 + (si % 3) * 0.25);
-      ctx.fillStyle = isHolo
-        ? (si % 2 ? "rgba(155, 240, 255, " + (0.65 * pulse) + ")" : "rgba(255, 165, 238, " + (0.65 * pulse) + ")")
-        : "rgba(255, 232, 160, " + (0.62 * pulse) + ")";
+      var sr = u * (0.35 + (si % 3) * 0.22);
+      ctx.fillStyle = isLight
+        ? "rgba(218, 165, 72, " + (0.35 * pulse) + ")"
+        : (isHolo
+          ? (si % 2 ? "rgba(155, 240, 255, " + (0.65 * pulse) + ")" : "rgba(255, 165, 238, " + (0.65 * pulse) + ")")
+          : "rgba(255, 232, 160, " + (0.58 * pulse) + ")");
       ctx.beginPath();
       ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
@@ -7119,12 +7449,7 @@
         if (t.crystal) state.cardStyle = "crystal-asian";
         stageStart = performance.now();
         ensureMagicBgLoaded(t);
-        if (t.isMagic) {
-          enterMagic1TapPhotoFlow(t);
-        } else {
-          update();
-          openCinemaPreview();
-        }
+        enterMagic1TapPhotoFlow(t);
       });
       tb.appendChild(b);
     });
@@ -7360,12 +7685,7 @@
         state.template = t.id;
         stageStart = performance.now();
         ensureMagicBgLoaded(t);
-        if (t.isMagic) {
-          enterMagic1TapPhotoFlow(t);
-        } else {
-          update();
-          openCinemaPreview();
-        }
+        enterMagic1TapPhotoFlow(t);
       });
       row.appendChild(b);
       var draw = function () { renderGalleryThumb(c, g, t.id); };
@@ -7382,13 +7702,127 @@
     galleryGroups.push(entry);
     return entry;
   }
+  var SIMPLE_CATS = [
+    { id: "all", key: "catAll", def: "✨ All 3D" },
+    { id: "birthday", key: "catBirthday", def: "🎂 Birthday", sec: "birthday", occ: "bday", photo: "child" },
+    { id: "wedding", key: "catWedding", def: "💍 Wedding", sec: "invite", occ: "wedding", photo: "couple" },
+    { id: "anniversary", key: "catAnniversary", def: "💎 Anniversary", sec: "anniversary", occ: "anniv", photo: "couple" },
+    { id: "diwali", key: "catDiwali", def: "🪔 Diwali", sec: "festival", occ: "diwali", photo: "family" },
+    { id: "pongal", key: "catPongal", def: "🌾 Pongal", sec: "festival", occ: "pongal", photo: "family" },
+    { id: "naming", key: "catNaming", def: "👶 Naming", sec: "invite", occ: "naming", photo: "child" },
+    { id: "housewarming", key: "catHousewarming", def: "🏠 Housewarming", sec: "invite", occ: "housewarming", photo: "family" },
+    { id: "newyear", key: "catNewyear", def: "🎆 New Year", sec: "festival", occ: "newyear", photo: "family" }
+  ];
+  var activeSimpleCat = "all";
+
+  function makeGalleryCardEl(t, g) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "") + (t.isLuxury ? " gallery-luxury" : "") + (t.isMagic ? " gallery-magic" : "") + (t.isArt3D ? " gallery-art3d" : "");
+    b.setAttribute("data-gallery-template", t.id);
+    b.setAttribute("data-gallery-occ", g.occ);
+    var c = document.createElement("canvas");
+    c.width = 270; c.height = 480;
+    c.setAttribute("aria-hidden", "true");
+    b.appendChild(c);
+    if (t.isArt3D || t.isMagic) {
+      var mb = document.createElement("span");
+      mb.className = "gallery-magic-badge";
+      mb.textContent = tr("magic1TapBadge");
+      b.appendChild(mb);
+    } else if (t.isLuxury) {
+      var lb = document.createElement("span");
+      lb.className = "gallery-lux-badge";
+      lb.textContent = "✦ LUXURY";
+      b.appendChild(lb);
+    } else if (t.is3d) {
+      var b3 = document.createElement("span");
+      b3.className = "gallery-3d-badge";
+      b3.textContent = "3D";
+      b.appendChild(b3);
+    }
+    var sp = document.createElement("span");
+    sp.className = "gallery-card-name";
+    sp.textContent = tplLabel(t);
+    b.appendChild(sp);
+    b.addEventListener("click", function () {
+      chooseOccasion(g.section, g.occ, g.photo);
+      state.template = t.id;
+      stageStart = performance.now();
+      ensureMagicBgLoaded(t).then(function () { update(); });
+      enterMagic1TapPhotoFlow(t);
+    });
+    var draw = function () { renderGalleryThumb(c, g, t.id); };
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { io.disconnect(); draw(); } });
+      }, { rootMargin: "350px" });
+      io.observe(b);
+    } else draw();
+    return b;
+  }
+
+  function showSimpleCategory(catId) {
+    activeSimpleCat = catId || "all";
+    var root = $("template-gallery");
+    var tabs = $("gallery-tabs");
+    if (!root) return;
+    if (tabs) {
+      Array.prototype.forEach.call(tabs.querySelectorAll("[data-simple-cat]"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-simple-cat") === activeSimpleCat ? "true" : "false");
+      });
+    }
+    root.innerHTML = "";
+    var artList = TEMPLATES.filter(function (t) { return t.isArt3D || t.isMagic; });
+    var filteredArt = activeSimpleCat === "all"
+      ? artList
+      : artList.filter(function (t) { return t.cat === activeSimpleCat; });
+
+    var grid = document.createElement("div");
+    grid.className = "gallery-row gallery-grid-2col";
+    filteredArt.forEach(function (t) {
+      var g = { section: t.defSec || "birthday", occ: t.defOcc || "bday", photo: t.defPhoto || "child", label: t.name };
+      grid.appendChild(makeGalleryCardEl(t, g));
+    });
+    root.appendChild(grid);
+
+    // Preserve ALL 26 classic / older 3D templates inside a clean expandable "More Classic Templates" drawer
+    var catObj = SIMPLE_CATS.filter(function (c) { return c.id === activeSimpleCat; })[0];
+    var classicTpls = activeSimpleCat === "all"
+      ? TEMPLATES.filter(function (t) { return !t.isArt3D && !t.isMagic; })
+      : (catObj && catObj.occ ? templatesForOccasion(catObj.occ).filter(function (t) { return !t.isArt3D && !t.isMagic; }) : []);
+
+    if (classicTpls.length) {
+      var det = document.createElement("details");
+      det.className = "classic-more-drawer";
+      var sum = document.createElement("summary");
+      sum.textContent = tr("moreClassicTemplates") + " (" + classicTpls.length + ")";
+      det.appendChild(sum);
+      var cGrid = document.createElement("div");
+      cGrid.className = "gallery-row gallery-grid-2col classic-grid";
+      var rendered = false;
+      det.addEventListener("toggle", function () {
+        if (!det.open || rendered) return;
+        rendered = true;
+        classicTpls.forEach(function (t) {
+          var sec = (catObj && catObj.sec) || (t.forOcc && t.forOcc[0] === "wedding" ? "invite" : (t.forOcc && t.forOcc[0] === "anniv" ? "anniversary" : (t.forOcc && t.forOcc[0] === "bday" ? "birthday" : "festival")));
+          var occ = (catObj && catObj.occ) || (t.forOcc && t.forOcc[0]) || "wedding";
+          var g = { section: sec, occ: occ, photo: galleryPhotoFor(sec, occ), label: t.name };
+          cGrid.appendChild(makeGalleryCardEl(t, g));
+        });
+      });
+      det.appendChild(cGrid);
+      root.appendChild(det);
+    }
+    highlightGallery();
+  }
+
   function buildGallery() {
     var root = $("template-gallery");
     if (!root || galleryBuilt) return;
     galleryBuilt = true;
     var tabs = $("gallery-tabs");
     var isOccasionPage = !!document.body.getAttribute("data-occasion");
-    var prevKey = galleryActiveKey;
     galleryGroups = [];
     root.innerHTML = "";
     if (tabs) { tabs.innerHTML = ""; tabs.hidden = isOccasionPage; }
@@ -7400,10 +7834,15 @@
       showGalleryOccasion(ps, po);
       return;
     }
-    GALLERY_GROUPS.forEach(function (g) { addGalleryGroup(root, tabs, g); });
-    var sec = state.section, occ = state.occ[state.section];
-    if (prevKey) { var pp = prevKey.split(":"); sec = pp[0]; occ = pp[1]; }
-    showGalleryOccasion(sec, occ);
+    SIMPLE_CATS.forEach(function (c) {
+      var lbl = (window.WishoraI18n && window.WishoraI18n.t(state.lang, c.key)) || c.def;
+      var tb = chipButton(lbl, c.id === activeSimpleCat, function () {
+        showSimpleCategory(c.id);
+      });
+      tb.setAttribute("data-simple-cat", c.id);
+      if (tabs) tabs.appendChild(tb);
+    });
+    showSimpleCategory(activeSimpleCat || "all");
   }
 
   function highlightGallery() {
@@ -8239,7 +8678,7 @@
   function syncMagicUi() {
     ensureMagicDom();
     var t = currentTpl();
-    var isM = !!(t && t.isMagic);
+    var isM = !!(t && t.isMagic) && !document.querySelector(".simple-controls");
     var banner = $("magic-photo-banner");
     if (banner) {
       banner.hidden = !isM;
@@ -8654,6 +9093,30 @@
         ensureMagicBgLoaded(found).then(function () { update(); });
         enterMagic1TapPhotoFlow(found);
       };
+    }
+    // Wire Simple 1-Screen Creator primary buttons (Download HD, WhatsApp Share, Change Template)
+    if ($("simple-download-hd")) {
+      $("simple-download-hd").addEventListener("click", function () { downloadPng(); });
+    }
+    if ($("simple-share-wa")) {
+      $("simple-share-wa").addEventListener("click", function () {
+        if ($("whatsapp-share-btn")) $("whatsapp-share-btn").click();
+      });
+    }
+    if ($("simple-change-tpl")) {
+      $("simple-change-tpl").addEventListener("click", function () {
+        var g = $("gallery");
+        if (g) g.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+    // Default homepage to a real 3D studio artwork template if no URL param overrides it
+    if (!document.body.getAttribute("data-occasion") && !pickPhoto) {
+      var curT = currentTpl();
+      if (!curT || !curT.isArt3D) {
+        chooseOccasion("birthday", "bday", "child");
+        state.template = "magic-bday-sculptural";
+        state.bgPref = "auto";
+      }
     }
     ensurePhotoLoaded();
     ensureMagicBgLoaded(currentTpl());

@@ -2675,6 +2675,229 @@
     });
   })();
 
+
+  /* ===== Wishora Simple 3-Tap UX & 12 Real 3D Studio Art Templates (6 languages) ===== */
+  (function () {
+    var SIMPLE_UI = {
+      en: {
+        galleryTitle: "Pick a 3D Template",
+        gallerySub: "Tap any design → Add your photo → Download HD or Share on WhatsApp",
+        studioTitle: "Create Your Card",
+        catAll: "✨ All 3D",
+        catBirthday: "🎂 Birthday",
+        catWedding: "💍 Wedding",
+        catAnniversary: "💎 Anniversary",
+        catDiwali: "🪔 Diwali",
+        catPongal: "🌾 Pongal",
+        catNaming: "👶 Naming",
+        catHousewarming: "🏠 Housewarming",
+        catNewyear: "🎆 New Year",
+        moreClassicTemplates: "✦ More Classic Templates",
+        simpleNameLbl: "Name (Optional)",
+        simpleWishLbl: "Short Wish (Optional)",
+        simpleDownloadHd: "⬇ Download HD",
+        simpleShareWa: "💬 Share on WhatsApp",
+        customizeMoreSummary: "⚙ Customize More (3D Text Style, Event Details, Music, Video/GIF, All Templates)",
+        simpleChangeTpl: "← Change Template",
+        simpleSampleToggle: "Or try a sample photo"
+      },
+      ta: {
+        galleryTitle: "3D டெம்ப்ளேட்டைத் தேர்ந்தெடுக்கவும்",
+        gallerySub: "பிடித்த டெம்ப்ளேட்டைத் தொடுங்கள் → போட்டோ சேருங்கள் → HD பதிவிறக்கம் / WhatsApp பகிர்வு",
+        studioTitle: "உங்கள் கார்டை உருவாக்குங்கள்",
+        catAll: "✨ அனைத்தும் 3D",
+        catBirthday: "🎂 பிறந்தநாள்",
+        catWedding: "💍 திருமணம்",
+        catAnniversary: "💎 திருமண நாள்",
+        catDiwali: "🪔 தீபாவளி",
+        catPongal: "🌾 பொங்கல்",
+        catNaming: "👶 பெயர் சூட்டு",
+        catHousewarming: "🏠 வீடு புகுவிழா",
+        catNewyear: "🎆 புத்தாண்டு",
+        moreClassicTemplates: "✦ மேலும் பழைய டெம்ப்ளேட்கள்",
+        simpleNameLbl: "பெயர் (விருப்பம்)",
+        simpleWishLbl: "சிறிய வாழ்த்து (விருப்பம்)",
+        simpleDownloadHd: "⬇ HD பதிவிறக்கு",
+        simpleShareWa: "💬 WhatsApp பகிர்",
+        customizeMoreSummary: "⚙ மேலும் தனிப்பயனாக்கு (3D எழுத்து, விவரம், இசை, வீடியோ/GIF, எல்லா டெம்ப்ளேட்கள்)",
+        simpleChangeTpl: "← டெம்ப்ளேட் மாற்று",
+        simpleSampleToggle: "அல்லது மாதிரி போட்டோ பாருங்கள்"
+      },
+      hi: {
+        galleryTitle: "3D टेम्पलेट चुनें",
+        gallerySub: "पसंदीदा डिज़ाइन टैप करें → फ़ोटो अपलोड करें → HD डाउनलोड या WhatsApp शेयर",
+        studioTitle: "अपना कार्ड बनाएं",
+        catAll: "✨ सभी 3D",
+        catBirthday: "🎂 जन्मदिन",
+        catWedding: "💍 शादी",
+        catAnniversary: "💎 सालगिरह",
+        catDiwali: "🪔 दिवाली",
+        catPongal: "🌾 पोंगल",
+        catNaming: "👶 नामकरण",
+        catHousewarming: "🏠 गृह प्रवेश",
+        catNewyear: "🎆 नव वर्ष",
+        moreClassicTemplates: "✦ और क्लासिक टेम्पलेट्स",
+        simpleNameLbl: "नाम (वैकल्पिक)",
+        simpleWishLbl: "संक्षिप्त शुभकामना (वैकल्पिक)",
+        simpleDownloadHd: "⬇ HD डाउनलोड",
+        simpleShareWa: "💬 WhatsApp शेयर",
+        customizeMoreSummary: "⚙ और कस्टमाइज़ करें (3D टेक्स्ट, विवरण, संगीत, वीडियो/GIF, सभी टेम्पलेट्स)",
+        simpleChangeTpl: "← टेम्पलेट बदलें",
+        simpleSampleToggle: "या सैंपल फ़ोटो आज़माएं"
+      },
+      te: {
+        galleryTitle: "3D టెంప్లేట్ ఎంచుకోండి",
+        gallerySub: "నచ్చిన డిజైన్ తాకండి → ఫోటో అప్‌లోడ్ చేయండి → HD డౌన్‌లోడ్ లేదా WhatsApp షేర్",
+        studioTitle: "మీ కార్డు తయారు చేయండి",
+        catAll: "✨ అన్నీ 3D",
+        catBirthday: "🎂 పుట్టినరోజు",
+        catWedding: "💍 పెళ్లి",
+        catAnniversary: "💎 వార్షికోత్సవం",
+        catDiwali: "🪔 దీపావళి",
+        catPongal: "🌾 సంక్రాంతి",
+        catNaming: "👶 నామకరణం",
+        catHousewarming: "🏠 గృహప్రవేశం",
+        catNewyear: "🎆 కొత్త సంవత్సరం",
+        moreClassicTemplates: "✦ మరిన్ని క్లాసిక్ టెంప్లేట్లు",
+        simpleNameLbl: "పేరు (ఐచ్ఛికం)",
+        simpleWishLbl: "చిన్న శుభాకాంక్ష (ఐచ్ఛికం)",
+        simpleDownloadHd: "⬇ HD డౌన్‌లోడ్",
+        simpleShareWa: "💬 WhatsApp షేర్",
+        customizeMoreSummary: "⚙ మరింత కస్టమైజ్ చేయండి (3D టెక్స్ట్, వివరాలు, సంగీతం, వీడియో/GIF, అన్ని టెంప్లేట్లు)",
+        simpleChangeTpl: "← టెంప్లేట్ మార్చండి",
+        simpleSampleToggle: "లేదా శాంపిల్ ఫోటో చూడండి"
+      },
+      ml: {
+        galleryTitle: "3D ടെംപ്ലേറ്റ് തിരഞ്ഞെടുക്കുക",
+        gallerySub: "ഇഷ്ടമുള്ള ഡിസൈൻ തൊടുക → ഫോട്ടോ ചേർക്കുക → HD ഡൗൺലോഡ് അല്ലെങ്കിൽ WhatsApp ഷെയർ",
+        studioTitle: "നിങ്ങളുടെ കാർഡ് നിർമ്മിക്കുക",
+        catAll: "✨ എല്ലാം 3D",
+        catBirthday: "🎂 ജന്മദിനം",
+        catWedding: "💍 വിവാഹം",
+        catAnniversary: "💎 വാർഷികം",
+        catDiwali: "🪔 ദീപാവലി",
+        catPongal: "🌾 പൊങ്കൽ",
+        catNaming: "👶 പേരിടൽ",
+        catHousewarming: "🏠 ഗൃഹപ്രവേശം",
+        catNewyear: "🎆 പുതുവത്സരം",
+        moreClassicTemplates: "✦ കൂടുതൽ ക്ലാസിക് ടെംപ്ലേറ്റുകൾ",
+        simpleNameLbl: "പേര് (ഐച്ഛികം)",
+        simpleWishLbl: "ചെറിയ ആശംസ (ഐച്ഛികം)",
+        simpleDownloadHd: "⬇ HD ഡൗൺലോഡ്",
+        simpleShareWa: "💬 WhatsApp ഷെയർ",
+        customizeMoreSummary: "⚙ കൂടുതൽ കസ്റ്റമൈസ് ചെയ്യുക (3D ടെക്സ്റ്റ്, വിശദാംശങ്ങൾ, സംഗീതം, വീഡിയോ/GIF, എല്ലാ ടെംപ്ലേറ്റുകളും)",
+        simpleChangeTpl: "← ടെംപ്ലേറ്റ് മാറ്റുക",
+        simpleSampleToggle: "അല്ലെങ്കിൽ സാമ്പിൾ ഫോട്ടോ നോക്കുക"
+      },
+      kn: {
+        galleryTitle: "3D ಟೆಂಪ್ಲೇಟ್ ಆಯ್ಕೆಮಾಡಿ",
+        gallerySub: "ಇಷ್ಟವಾದ ವಿನ್ಯಾಸ ಒತ್ತಿರಿ → ಫೋಟೋ ಸೇರಿಸಿ → HD ಡೌನ್‌ಲೋಡ್ ಅಥವಾ WhatsApp ಶೇರ್",
+        studioTitle: "ನಿಮ್ಮ ಕಾರ್ಡ್ ರಚಿಸಿ",
+        catAll: "✨ ಎಲ್ಲಾ 3D",
+        catBirthday: "🎂 ಹುಟ್ಟುಹಬ್ಬ",
+        catWedding: "💍 ಮದುವೆ",
+        catAnniversary: "💎 ವಾರ್ಷಿಕೋತ್ಸವ",
+        catDiwali: "🪔 ದೀಪಾವಳಿ",
+        catPongal: "🌾 ಪೊಂಗಲ್",
+        catNaming: "👶 ನಾಮಕರಣ",
+        catHousewarming: "🏠 ಗೃಹಪ್ರವೇಶ",
+        catNewyear: "🎆 ಹೊಸ ವರ್ಷ",
+        moreClassicTemplates: "✦ ಇನ್ನಷ್ಟು ಕ್ಲಾಸಿಕ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+        simpleNameLbl: "ಹೆಸರು (ಐಚ್ಛಿಕ)",
+        simpleWishLbl: "ಚಿಕ್ಕ ಶುಭಾಶಯ (ಐಚ್ಛಿಕ)",
+        simpleDownloadHd: "⬇ HD ಡೌನ್‌ಲೋಡ್",
+        simpleShareWa: "💬 WhatsApp ಶೇರ್",
+        customizeMoreSummary: "⚙ ಇನ್ನಷ್ಟು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ (3D ಪಠ್ಯ, ವಿವರ, ಸಂಗೀತ, ವೀಡಿಯೊ/GIF, ಎಲ್ಲಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು)",
+        simpleChangeTpl: "← ಟೆಂಪ್ಲೇಟ್ ಬದಲಿಸಿ",
+        simpleSampleToggle: "ಅಥವಾ ಮಾದರಿ ಫೋಟೋ ನೋಡಿ"
+      }
+    };
+    Object.keys(SIMPLE_UI).forEach(function (lg) {
+      if (!UI[lg]) return;
+      Object.keys(SIMPLE_UI[lg]).forEach(function (k) { UI[lg][k] = SIMPLE_UI[lg][k]; });
+    });
+
+    var ART3D_TPL = {
+      en: {
+        "art-wedding-blackgold": "🖤 Black & Gold Royal Foil Wedding",
+        "art-wedding-palace": "🌸 Ivory & Rose-Gold Palace Wedding",
+        "art-bday-goldcake": "🎂 Gold Balloons & 3D Cake Birthday",
+        "art-anniv-diamond": "💎 Diamond Sparkle Jubilee Anniversary",
+        "art-anniv-roses": "🌹 Romantic Velvet Roses Anniversary",
+        "art-diwali-mandala": "🪔 Black & Gold Mandala Diwali",
+        "art-pongal-harvest": "🌾 Grand 3D Golden Pongal Harvest",
+        "art-naming-dreamy": "☁️ Dreamy 3D Pastel Clouds Naming",
+        "art-housewarming-lamp": "🪔 Royal 3D Brass Lamp Housewarming",
+        "art-newyear-2027": "🎆 Cinematic 3D Fireworks New Year 2027"
+      },
+      ta: {
+        "art-wedding-blackgold": "🖤 கருப்பு & தங்க அரச திருமணம்",
+        "art-wedding-palace": "🌸 தந்தம் & ரோஸ்-கோல்ட் அரண்மனை திருமணம்",
+        "art-bday-goldcake": "🎂 தங்க பலூன் & 3D கேக் பிறந்தநாள்",
+        "art-anniv-diamond": "💎 வைர ஒளி திருமண நாள்",
+        "art-anniv-roses": "🌹 வெல்வெட் ரோஜா & மெழுகுவர்த்தி திருமண நாள்",
+        "art-diwali-mandala": "🪔 கருப்பு & தங்க மண்டல தீபாவளி",
+        "art-pongal-harvest": "🌾 பிரமாண்ட 3D தங்கப் பொங்கல்",
+        "art-naming-dreamy": "☁️ கனவு 3D மேகங்கள் பெயர் சூட்டு",
+        "art-housewarming-lamp": "🪔 3D குத்துவிளக்கு & மாவிலை வீடு புகுவிழா",
+        "art-newyear-2027": "🎆 3D தங்க வாணவேடிக்கை புத்தாண்டு 2027"
+      },
+      hi: {
+        "art-wedding-blackgold": "🖤 ब्लैक एंड गोल्ड रॉयल शादी",
+        "art-wedding-palace": "🌸 आइवरी और रोज़-गोल्ड पैलेस शादी",
+        "art-bday-goldcake": "🎂 गोल्ड गुब्बारे और 3D केक जन्मदिन",
+        "art-anniv-diamond": "💎 डायमंड स्पार्कल जुबली सालगिरह",
+        "art-anniv-roses": "🌹 वेलवेट गुलाब और कैंडललाइट सालगिरह",
+        "art-diwali-mandala": "🪔 ब्लैक एंड गोल्ड मंडला दिवाली",
+        "art-pongal-harvest": "🌾 भव्य 3D सुनहरा पोंगल उत्सव",
+        "art-naming-dreamy": "☁️ ड्रीमी 3D पेस्टल बादल नामकरण",
+        "art-housewarming-lamp": "🪔 शाही 3D पीतल दीप गृह प्रवेश",
+        "art-newyear-2027": "🎆 3D सुनहरी आतिशबाज़ी नव वर्ष 2027"
+      },
+      te: {
+        "art-wedding-blackgold": "🖤 బ్లాక్ & గోల్డ్ రాయల్ పెళ్లి",
+        "art-wedding-palace": "🌸 ఐవరీ & రోజ్-గోల్డ్ ప్యాలెస్ పెళ్లి",
+        "art-bday-goldcake": "🎂 గోల్డ్ బెలూన్లు & 3D కేక్ పుట్టినరోజు",
+        "art-anniv-diamond": "💎 డైమండ్ స్పార్కిల్ జూబ్లీ వార్షికోత్సవం",
+        "art-anniv-roses": "🌹 వెల్వెట్ గులాబీల వార్షికోత్సవం",
+        "art-diwali-mandala": "🪔 బ్లాక్ & గోల్డ్ మండల దీపావళి",
+        "art-pongal-harvest": "🌾 గ్రాండ్ 3D గోల్డెన్ సంక్రాంతి",
+        "art-naming-dreamy": "☁️ డ్రీమీ 3D మేఘాల నామకరణం",
+        "art-housewarming-lamp": "🪔 రాయల్ 3D దీపం గృహప్రవేశం",
+        "art-newyear-2027": "🎆 3D గోల్డెన్ బాణసంచా కొత్త సంవత్సరం 2027"
+      },
+      ml: {
+        "art-wedding-blackgold": "🖤 ബ്ലാക്ക് & ഗോൾഡ് റോയൽ വിവാഹം",
+        "art-wedding-palace": "🌸 ഐവറി & റോസ്-ഗോൾഡ് പാലസ് വിവാഹം",
+        "art-bday-goldcake": "🎂 ഗോൾഡ് ബലൂൺ & 3D കേക്ക് ജന്മദിനം",
+        "art-anniv-diamond": "💎 ഡയമണ്ട് സ്പാർക്കിൾ വാർഷികം",
+        "art-anniv-roses": "🌹 വെൽവെറ്റ് റോസ് കാൻഡിൽലൈറ്റ് വാർഷികം",
+        "art-diwali-mandala": "🪔 ബ്ലാക്ക് & ഗോൾഡ് മണ്ഡല ദീപാവലി",
+        "art-pongal-harvest": "🌾 ഗ്രാൻഡ് 3D ഗോൾഡൻ പൊങ്കൽ",
+        "art-naming-dreamy": "☁️ ഡ്രീമി 3D മേഘങ്ങൾ പേരിടൽ",
+        "art-housewarming-lamp": "🪔 റോയൽ 3D നിലവിളക്ക് ഗൃഹപ്രവേശം",
+        "art-newyear-2027": "🎆 3D ഗോൾഡൻ വെടിക്കെട്ട് പുതുവത്സരം 2027"
+      },
+      kn: {
+        "art-wedding-blackgold": "🖤 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ರಾಯಲ್ ಮದುವೆ",
+        "art-wedding-palace": "🌸 ಐವರಿ & ರೋಸ್-ಗೋಲ್ಡ್ ಅರಮನೆ ಮದುವೆ",
+        "art-bday-goldcake": "🎂 ಗೋಲ್ಡ್ ಬಲೂನ್ & 3D ಕೇಕ್ ಹುಟ್ಟುಹಬ್ಬ",
+        "art-anniv-diamond": "💎 ಡೈಮಂಡ್ ಸ್ಪಾರ್ಕಲ್ ವಾರ್ಷಿಕೋತ್ಸವ",
+        "art-anniv-roses": "🌹 ವೆಲ್ವೆಟ್ ಗುಲಾಬಿ ವಾರ್ಷಿಕೋತ್ಸವ",
+        "art-diwali-mandala": "🪔 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಮಂಡಲ ದೀಪಾವಳಿ",
+        "art-pongal-harvest": "🌾 ಗ್ರ್ಯಾಂಡ್ 3D ಗೋಲ್ಡನ್ ಪೊಂಗಲ್",
+        "art-naming-dreamy": "☁️ ಡ್ರೀಮಿ 3D ಮೋಡಗಳ ನಾಮಕರಣ",
+        "art-housewarming-lamp": "🪔 ರಾಯಲ್ 3D ದೀಪ ಗೃಹಪ್ರವೇಶ",
+        "art-newyear-2027": "🎆 3D ಗೋಲ್ಡನ್ ಪಟಾಕಿ ಹೊಸ ವರ್ಷ 2027"
+      }
+    };
+    ["en", "ta", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(ART3D_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = ART3D_TPL[lg][k]; });
+    });
+  })();
+
   window.WishoraI18n = {
     t: t,
     label: label,
