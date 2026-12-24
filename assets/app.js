@@ -6220,12 +6220,12 @@
       cinemaGrade: { bloomColor: "rgba(255, 206, 125, 0.10)", bloomX: 0.48, bloomY: 0.54, vignetteColor: "rgba(6, 6, 9, 0.34)", gradeTint: "rgba(255, 218, 155, 0.04)", grainOpacity: 0.028 }
     },
     "true3d-bday-chrome-tilt": {
-      filter: "brightness(0.96) contrast(1.09) saturate(1.03) hue-rotate(-5deg)",
-      ambientTint: { color: "#7cc8ff", alpha: 0.22, mode: "soft-light" },
-      ambientTint2: { color: "#9c72ff", alpha: 0.10, mode: "color" },
+      filter: "brightness(0.93) contrast(1.13) saturate(1.04) hue-rotate(-6deg)",
+      ambientTint: { color: "#60b8ff", alpha: 0.20, mode: "soft-light" },
+      ambientTint2: { color: "#9060ff", alpha: 0.09, mode: "color" },
       rimLight: [
-        { dir: "left", color: "rgba(92, 238, 255, 0.64)" },
-        { dir: "right", color: "rgba(255, 110, 224, 0.58)" }
+        { dir: "left", color: "rgba(80, 236, 255, 0.52)" },
+        { dir: "right", color: "rgba(255, 102, 222, 0.46)" }
       ],
       surfaceIntegration: "tilted-glass",
       cinemaGrade: { bloomColor: "rgba(120, 210, 255, 0.11)", bloomX: 0.50, bloomY: 0.42, vignetteColor: "rgba(4, 5, 24, 0.36)", gradeTint: "rgba(125, 165, 255, 0.045)", grainOpacity: 0.026 }
@@ -6419,22 +6419,20 @@
     octx.filter = "none";
     octx.restore();
 
-    // 2. Ambient color wash via source-atop so skin & clothes pick up exact scene lighting hue
+    // 2. Ambient color harmony using soft-light/overlay so deep blacks & facial contrast stay razor-crisp (zero milky veil)
     if (profile.ambientTint) {
       octx.save();
-      octx.globalCompositeOperation = "source-atop";
-      octx.globalAlpha = profile.ambientTint.alpha || 0.16;
+      octx.globalCompositeOperation = profile.ambientTint.mode || "soft-light";
+      octx.globalAlpha = Math.min(0.28, (profile.ambientTint.alpha || 0.16) * 1.15);
       octx.fillStyle = profile.ambientTint.color;
       octx.fillRect(0, 0, ow, oh);
       octx.restore();
-      if (profile.ambientTint.mode && profile.ambientTint.mode !== "source-over") {
-        octx.save();
-        octx.globalCompositeOperation = profile.ambientTint.mode;
-        octx.globalAlpha = (profile.ambientTint.alpha || 0.16) * 0.75;
-        octx.fillStyle = profile.ambientTint.color;
-        octx.fillRect(0, 0, ow, oh);
-        octx.restore();
-      }
+      octx.save();
+      octx.globalCompositeOperation = "color";
+      octx.globalAlpha = (profile.ambientTint.alpha || 0.16) * 0.42;
+      octx.fillStyle = profile.ambientTint.color;
+      octx.fillRect(0, 0, ow, oh);
+      octx.restore();
     }
     if (profile.ambientTint2) {
       octx.save();
@@ -6530,10 +6528,10 @@
       octx.save();
       octx.globalCompositeOperation = "screen";
       var tg = octx.createLinearGradient(0, 0, ow, oh);
-      tg.addColorStop(0, "rgba(185, 244, 255, 0.20)");
-      tg.addColorStop(0.24, "rgba(255, 255, 255, 0.04)");
-      tg.addColorStop(0.46, "rgba(255, 255, 255, 0.20)");
-      tg.addColorStop(0.54, "rgba(255, 165, 238, 0.09)");
+      tg.addColorStop(0, "rgba(185, 244, 255, 0.12)");
+      tg.addColorStop(0.24, "rgba(255, 255, 255, 0.02)");
+      tg.addColorStop(0.46, "rgba(255, 255, 255, 0.13)");
+      tg.addColorStop(0.54, "rgba(255, 165, 238, 0.06)");
       tg.addColorStop(0.70, "rgba(255, 255, 255, 0)");
       tg.addColorStop(1, "rgba(255, 150, 235, 0.10)");
       octx.fillStyle = tg;
