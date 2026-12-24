@@ -3021,11 +3021,10 @@
       if (!UI[lang]) return;
       Object.keys(F3D_UI[lang]).forEach(function (k) { UI[lang][k] = F3D_UI[lang][k]; });
     });
-    if (typeof LBL !== "undefined") {
-      Object.keys(F3D_TPLS).forEach(function (lang) {
-        if (!LBL[lang] || !LBL[lang].templates) return;
-        Object.keys(F3D_TPLS[lang]).forEach(function (k) { LBL[lang].templates[k] = F3D_TPLS[lang][k]; });
-      });
-    }
+    Object.keys(F3D_TPLS).forEach(function (lang) {
+      if (!LABELS_I18N[lang]) LABELS_I18N[lang] = {};
+      if (!LABELS_I18N[lang].templates) LABELS_I18N[lang].templates = {};
+      Object.keys(F3D_TPLS[lang]).forEach(function (k) { LABELS_I18N[lang].templates[k] = F3D_TPLS[lang][k]; });
+    });
   })();
 })();
