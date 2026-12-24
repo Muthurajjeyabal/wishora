@@ -1268,8 +1268,50 @@
     };
   }
 
-  function defaultsFor(lang, section) {
+
+  var OCC_DEFAULTS_I18N = {
+    ta: {
+      naming:       { to: "குழந்தை ஆரவ்", from: "அன்புடன்: பெற்றோர் & குடும்பத்தினர்", when: "ஞாயிறு, காலை 9:00", place: "மதுரை" },
+      housewarming: { to: "கார்த்திக் & குடும்பத்தினர்", from: "புதிய இல்லத்திற்கு அன்புடன் வரவேற்கிறோம்", when: "ஞாயிறு, காலை 9:00", place: "மதுரை" },
+      bdayparty:    { to: "அனன்யா", from: "அன்புடன்: அப்பா & அம்மா", when: "சனி, மாலை 6:00", place: "மதுரை" },
+      bday:         { to: "அனன்யா", from: "அப்பா & அம்மா", when: "", place: "" }
+    },
+    en: {
+      naming:       { to: "Baby Aarav", from: "With love, Aarav's Parents & Family", when: "Sunday, 9:00 AM", place: "Madurai" },
+      housewarming: { to: "Karthik & Family", from: "Warmly welcoming you to our new home", when: "Sunday, 9:00 AM", place: "Madurai" },
+      bdayparty:    { to: "Ananya", from: "Hosted with love by Mom & Dad", when: "Saturday, 6:00 PM", place: "Madurai" },
+      bday:         { to: "Ananya", from: "With love, Mom & Dad", when: "", place: "" }
+    },
+    hi: {
+      naming:       { to: "बेबी आरव", from: "स्नेह सहित: माता-पिता एवं परिवार", when: "रविवार, सुबह 9:00 बजे", place: "मदुरै" },
+      housewarming: { to: "कार्तिक एवं परिवार", from: "हमारे नए घर में आपका हार्दिक स्वागत है", when: "रविवार, सुबह 9:00 बजे", place: "मदुरै" },
+      bdayparty:    { to: "अनन्या", from: "स्नेह सहित: मम्मी-पापा", when: "शनिवार, शाम 6:00 बजे", place: "मदुरै" },
+      bday:         { to: "अनन्या", from: "स्नेह सहित, माता-पिता", when: "", place: "" }
+    },
+    te: {
+      naming:       { to: "బేబీ ఆరవ్", from: "ప్రేమతో: తల్లిదండ్రులు & కుటుంబం", when: "ఆదివారం, ఉదయం 9:00", place: "మదురై" },
+      housewarming: { to: "కార్తీక్ & కుటుంబం", from: "మా కొత్త ఇంటికి సాదర స్వాగతం", when: "ఆదివారం, ఉదయం 9:00", place: "మదురై" },
+      bdayparty:    { to: "అనన్య", from: "ప్రేమతో: అమ్మ & నాన్న", when: "శనివారం, సాయంత్రం 6:00", place: "మదురై" },
+      bday:         { to: "అనన్య", from: "ప్రేమతో, అమ్మ & నాన్న", when: "", place: "" }
+    },
+    ml: {
+      naming:       { to: "ബേബി ആരവ്", from: "സ്നേഹപൂർവ്വം: മാതാപിതാക്കൾ & കുടുംബം", when: "ഞായർ, രാവിലെ 9:00", place: "മധുരൈ" },
+      housewarming: { to: "കാർത്തിക് & കുടുംബം", from: "ഞങ്ങളുടെ പുതിയ വീട്ടിലേക്ക് സ്നേഹപൂർവ്വം സ്വാഗതം", when: "ഞായർ, രാവിലെ 9:00", place: "മധുരൈ" },
+      bdayparty:    { to: "അനന്യ", from: "സ്നേഹത്തോടെ: അമ്മയും അച്ഛനും", when: "ശനി, വൈകിട്ട് 6:00", place: "മധുരൈ" },
+      bday:         { to: "അനന്യ", from: "സ്നേഹത്തോടെ, അമ്മയും അച്ഛനും", when: "", place: "" }
+    },
+    kn: {
+      naming:       { to: "ಬೇಬಿ ಆರವ್", from: "ಪ್ರೀತಿಯಿಂದ: ಪೋಷಕರು & ಕುಟುಂಬ", when: "ಭಾನುವಾರ, ಬೆಳಿಗ್ಗೆ 9:00", place: "ಮಧುರೈ" },
+      housewarming: { to: "ಕಾರ್ತಿಕ್ & ಕುಟುಂಬ", from: "ನಮ್ಮ ಹೊಸ ಮನೆಗೆ ಹೃತ್ಪೂರ್ವಕ ಸ್ವಾಗತ", when: "ಭಾನುವಾರ, ಬೆಳಿಗ್ಗೆ 9:00", place: "ಮಧುರೈ" },
+      bdayparty:    { to: "ಅನನ್ಯ", from: "ಪ್ರೀತಿಯಿಂದ: ಅಮ್ಮ & ಅಪ್ಪ", when: "ಶನಿವಾರ, ಸಂಜೆ 6:00", place: "ಮಧುರೈ" },
+      bday:         { to: "ಅನನ್ಯ", from: "ಪ್ರೀತಿಯಿಂದ, ಅಮ್ಮ & ಅಪ್ಪ", when: "", place: "" }
+    }
+  };
+
+  function defaultsFor(lang, section, occId) {
     var l = norm(lang);
+    if (occId && OCC_DEFAULTS_I18N[l] && OCC_DEFAULTS_I18N[l][occId]) return OCC_DEFAULTS_I18N[l][occId];
+    if (occId && OCC_DEFAULTS_I18N.en && OCC_DEFAULTS_I18N.en[occId]) return OCC_DEFAULTS_I18N.en[occId];
     return (DEFAULTS_I18N[l] && DEFAULTS_I18N[l][section]) || DEFAULTS_I18N.ta[section];
   }
 

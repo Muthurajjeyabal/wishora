@@ -432,8 +432,9 @@
   }
   function tr(key) { return window.WishoraI18n ? window.WishoraI18n.t(state.lang, key) : key; }
   function trLbl(group, id, fallback) { return window.WishoraI18n ? window.WishoraI18n.label(state.lang, group, id, fallback) : fallback; }
-  function currentDefaults(sec) {
-    return window.WishoraI18n ? window.WishoraI18n.defaultsFor(state.lang, sec) : DEFAULTS[sec];
+  function currentDefaults(sec, occId) {
+    var oid = occId || (state.occ && state.occ[sec]) || "";
+    return window.WishoraI18n ? window.WishoraI18n.defaultsFor(state.lang, sec, oid) : DEFAULTS[sec];
   }
   function currentOcc() {
     var list = OCCASIONS[state.section];
@@ -938,6 +939,9 @@
       ctx.lineTo(cx - rx, cy + ry - ch);
       ctx.lineTo(cx - rx, cy - ry + ch);
       ctx.closePath();
+    } else if (shape === "plaque") {
+      var rr = Math.min(rx, ry) * 0.18;
+      ctx.roundRect(cx - rx, cy - ry, rx * 2, ry * 2, rr);
     } else if (shape === "portal") {
       var pr = rx * 0.96;
       var topY = cy - ry, botY = cy + ry, archMid = topY + pr;
@@ -3730,11 +3734,14 @@
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
 
-    // Palette-tinted edge vignette so each template reads as its own scene
-    var vg = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.42, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, tpl.bg1);
-    ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    // Palette-tinted edge vignette (skipped on light/pastel templates so they stay bright & airy)
+    var prof = getTemplateProfile(tpl);
+    if (!prof.light) {
+      var vg = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.42, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      vg.addColorStop(0, "rgba(0,0,0,0)");
+      vg.addColorStop(1, tpl.bg1);
+      ctx.save(); ctx.globalAlpha = 0.36; ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
 
     // 3D bevelled double frame
     var m = u * 2.2;
@@ -4778,6 +4785,903 @@
     ctx.restore();
   }
 
+
+  /* =========================================================================
+   * BESPOKE SIGNATURE TEMPLATE ENGINE
+   * Gives every single one of the 26 templates its own unmistakable color world,
+   * procedural background art, photo frame architecture (6 distinct layouts),
+   * and typography styling — in both Template Gallery and Studio / HD Export.
+   * ========================================================================= */
+  var TEMPLATE_PROFILES = {
+    "royal-crimson":               { layout: "mughal-arch",      bg: "crimson-silk",       light: false, accent: "#fae19c", accent2: "#c28e32", ink: "#fff6e3", sub: "#f7d47c", plaqueBg: "rgba(62, 8, 18, 0.78)" },
+    "ivory-gold":                  { layout: "ivory-suite",      bg: "ivory-parchment",    light: true,  accent: "#b57b24", accent2: "#825210", ink: "#3a1e0e", sub: "#8c5716", plaqueBg: "rgba(255, 250, 238, 0.85)" },
+    "emerald-palace":              { layout: "mandala-halo",     bg: "emerald-palace",     light: false, accent: "#f6df98", accent2: "#be8f34", ink: "#f2fff8", sub: "#d8eb9e", plaqueBg: "rgba(6, 40, 29, 0.76)" },
+    "midnight-saffron":            { layout: "diamond-gem",      bg: "celestial-cosmos",   light: false, accent: "#ffe394", accent2: "#8eb8ff", ink: "#f8f4e8", sub: "#b8d6ff", plaqueBg: "rgba(10, 18, 48, 0.76)" },
+    "rose-velvet":                 { layout: "floral-wreath",    bg: "rose-blush",         light: false, accent: "#ffd6e6", accent2: "#e088a8", ink: "#fff2f7", sub: "#ffc0d8", plaqueBg: "rgba(64, 14, 38, 0.74)" },
+    "imperial-violet":             { layout: "editorial-plaque", bg: "imperial-violet",    light: false, accent: "#ffe596", accent2: "#c886ff", ink: "#ffffff", sub: "#e4c4ff", plaqueBg: "rgba(38, 14, 72, 0.82)" },
+    "crystal-palace":              { layout: "diamond-gem",      bg: "crystal-ruby",       light: false, accent: "#ffd8ec", accent2: "#e85aa8", ink: "#ffffff", sub: "#ffb8e0", plaqueBg: "rgba(60, 8, 36, 0.76)" },
+    "crystal-aurora":              { layout: "mandala-halo",     bg: "crystal-sapphire",   light: false, accent: "#c4f4ff", accent2: "#5cc8ff", ink: "#ffffff", sub: "#9ce6ff", plaqueBg: "rgba(8, 24, 62, 0.76)" },
+    "crystal-jade":                { layout: "mughal-arch",      bg: "crystal-jade",       light: false, accent: "#ffe99e", accent2: "#54e2b4", ink: "#f4fffb", sub: "#9ef8d8", plaqueBg: "rgba(6, 46, 36, 0.76)" },
+    "crystal-sakura":              { layout: "floral-wreath",    bg: "crystal-sakura",     light: true,  accent: "#b24c8a", accent2: "#7d2c60", ink: "#421238", sub: "#8c346d", plaqueBg: "rgba(255, 244, 250, 0.84)" },
+    "3d-royal-palace-wedding":     { layout: "mughal-arch",      bg: "crimson-silk",       light: false, accent: "#ffe39a", accent2: "#c8912f", ink: "#fff6e3", sub: "#fad77e", plaqueBg: "rgba(66, 8, 20, 0.80)" },
+    "3d-rosegold-reception":       { layout: "floral-wreath",    bg: "rose-champagne",     light: true,  accent: "#b86452", accent2: "#8c4234", ink: "#4a1624", sub: "#9c483c", plaqueBg: "rgba(255, 245, 240, 0.86)" },
+    "3d-diamond-starlight":        { layout: "diamond-gem",      bg: "diamond-starlight",  light: false, accent: "#dff2ff", accent2: "#8ab8eb", ink: "#ffffff", sub: "#c4e2ff", plaqueBg: "rgba(10, 22, 58, 0.78)" },
+    "3d-ring-ceremony":            { layout: "floral-wreath",    bg: "rose-blush",         light: false, accent: "#ffdcd0", accent2: "#dc907e", ink: "#fff4f0", sub: "#ffc6ba", plaqueBg: "rgba(68, 18, 38, 0.76)" },
+    "3d-neon-party-birthday":      { layout: "diamond-gem",      bg: "neon-party",         light: false, accent: "#7ff4ff", accent2: "#ff5fe0", ink: "#ffffff", sub: "#9df7ff", plaqueBg: "rgba(22, 6, 56, 0.80)" },
+    "3d-royal-crown-birthday":     { layout: "editorial-plaque", bg: "royal-crown",        light: false, accent: "#ffe39a", accent2: "#cc9633", ink: "#fff8e6", sub: "#ffd980", plaqueBg: "rgba(16, 24, 62, 0.82)" },
+    "3d-diamond-jubilee-anniv":    { layout: "diamond-gem",      bg: "diamond-jubilee",    light: false, accent: "#e8f4ff", accent2: "#a8c4e6", ink: "#ffffff", sub: "#cfe6ff", plaqueBg: "rgba(14, 24, 48, 0.78)" },
+    "3d-temple-brass-housewarming":{ layout: "mughal-arch",      bg: "temple-brass",       light: false, accent: "#ffd682", accent2: "#d0801e", ink: "#fff5df", sub: "#ffc262", plaqueBg: "rgba(58, 24, 6, 0.80)" },
+    "3d-dreamy-gold-babyshower":   { layout: "editorial-plaque", bg: "dreamy-pastel-baby", light: true,  accent: "#a87024", accent2: "#7d4b96", ink: "#3a1d54", sub: "#8a5220", plaqueBg: "rgba(255, 250, 246, 0.86)" },
+    "3d-grand-pongal-harvest":     { layout: "mandala-halo",     bg: "pongal-harvest",     light: false, accent: "#ffe078", accent2: "#d68a1c", ink: "#fff8e0", sub: "#cde878", plaqueBg: "rgba(64, 34, 4, 0.78)" },
+    "3d-royal-diwali-lights":      { layout: "mandala-halo",     bg: "diwali-lights",      light: false, accent: "#ffe08a", accent2: "#d6982e", ink: "#fff4dc", sub: "#ffc062", plaqueBg: "rgba(48, 8, 44, 0.78)" },
+    "3d-sparkling-newyear-2027":   { layout: "editorial-plaque", bg: "newyear-fireworks",  light: false, accent: "#ffe69c", accent2: "#9bc6ff", ink: "#ffffff", sub: "#ffe08a", plaqueBg: "rgba(10, 20, 56, 0.80)" }
+  };
+
+  function getTemplateProfile(tpl) {
+    if (!tpl) return TEMPLATE_PROFILES["royal-crimson"];
+    return TEMPLATE_PROFILES[tpl.id] || {
+      layout: tpl.arch === "celestial" ? "diamond-gem" : (tpl.arch === "temple" ? "mughal-arch" : "editorial-plaque"),
+      bg: "crimson-silk",
+      light: false,
+      accent: tpl.gold1 || "#fae19c",
+      accent2: tpl.gold2 || "#c28e32",
+      ink: tpl.ink || "#fff6e3",
+      sub: tpl.gold1 || "#fae19c",
+      plaqueBg: "rgba(24, 12, 22, 0.78)"
+    };
+  }
+
+  function drawPaintedRose(ctx, cx, cy, r, c1, c2, cCenter) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Outer petals
+    for (var i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i / 6) * Math.PI * 2 + 0.2);
+      var g = ctx.createRadialGradient(0, -r * 0.45, r * 0.06, 0, -r * 0.45, r * 0.65);
+      g.addColorStop(0, c1);
+      g.addColorStop(1, c2);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.48, r * 0.42, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Inner swirled petals
+    for (var j = 0; j < 5; j++) {
+      ctx.save();
+      ctx.rotate((j / 5) * Math.PI * 2 + 0.55);
+      ctx.fillStyle = c1;
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.22, r * 0.26, r * 0.30, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = cCenter || "#ffe5a8";
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSigStar(ctx, sx, sy, r, col, alpha) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.globalAlpha = alpha;
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.45);
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.35, col);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fffef8";
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.3); ctx.quadraticCurveTo(r * 0.14, -r * 0.14, r * 1.3, 0);
+    ctx.quadraticCurveTo(r * 0.14, r * 0.14, 0, r * 1.3);
+    ctx.quadraticCurveTo(-r * 0.14, r * 0.14, -r * 1.3, 0);
+    ctx.quadraticCurveTo(-r * 0.14, -r * 0.14, 0, -r * 1.3);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSignatureBackground(ctx, x, y, w, h, u, t, tpl, prof, isStatic) {
+    var cx = x + w * 0.5;
+    var bg = prof.bg;
+
+    if (bg === "ivory-parchment") {
+      // Warm luxury ivory/cream parchment with champagne radial silk sheen
+      var iv = ctx.createLinearGradient(x, y, x + w * 0.35, y + h);
+      iv.addColorStop(0, "#fffdf7");
+      iv.addColorStop(0.45, "#fbf1dc");
+      iv.addColorStop(1, "#edd8b0");
+      ctx.fillStyle = iv;
+      ctx.fillRect(x, y, w, h);
+      // Soft pearl center glow
+      var pg = ctx.createRadialGradient(cx, y + h * 0.34, u * 3, cx, y + h * 0.36, w * 0.65);
+      pg.addColorStop(0, "rgba(255, 255, 252, 0.85)");
+      pg.addColorStop(1, "rgba(235, 210, 162, 0)");
+      ctx.fillStyle = pg;
+      ctx.fillRect(x, y, w, h);
+      // Delicate diagonal gold silk watermark diamond lattice
+      ctx.save();
+      ctx.strokeStyle = "rgba(186, 134, 48, 0.11)";
+      ctx.lineWidth = Math.max(0.7, u * 0.12);
+      var step = u * 9.5;
+      for (var d = -h; d < w + h; d += step) {
+        ctx.beginPath(); ctx.moveTo(x + d, y); ctx.lineTo(x + d + h * 0.55, y + h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + d + h * 0.55, y); ctx.lineTo(x + d, y + h); ctx.stroke();
+      }
+      ctx.restore();
+      // Botanical gold corner scrolls
+      var foil = foilGradient(ctx, x, y, x + w, y + h, tpl);
+      drawCornerFiligree(ctx, x + u * 4.2, y + u * 4.2, 1, 1, u * 11, foil, u, true);
+      drawCornerFiligree(ctx, x + w - u * 4.2, y + u * 4.2, -1, 1, u * 11, foil, u, true);
+      drawCornerFiligree(ctx, x + u * 4.2, y + h - u * 4.2, 1, -1, u * 11, foil, u, true);
+      drawCornerFiligree(ctx, x + w - u * 4.2, y + h - u * 4.2, -1, -1, u * 11, foil, u, true);
+      return;
+    }
+
+    if (bg === "dreamy-pastel-baby") {
+      // Soft dreamy pastel lavender-cream & warm peach nursery sky
+      var db = ctx.createLinearGradient(x, y, x, y + h);
+      db.addColorStop(0, "#f3e8ff");
+      db.addColorStop(0.45, "#fdf2f5");
+      db.addColorStop(1, "#f7e0cb");
+      ctx.fillStyle = db;
+      ctx.fillRect(x, y, w, h);
+      // Warm champagne sun-halo behind portrait
+      var halo = ctx.createRadialGradient(cx, y + h * 0.34, u * 2, cx, y + h * 0.34, w * 0.55);
+      halo.addColorStop(0, "rgba(255, 232, 175, 0.72)");
+      halo.addColorStop(0.6, "rgba(255, 215, 230, 0.25)");
+      halo.addColorStop(1, "rgba(255, 240, 230, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(x, y, w, h);
+      // Fluffy pastel clouds along upper & lower edges
+      ctx.save();
+      var clouds = [
+        [0.14, 0.14, 14], [0.28, 0.11, 11], [0.82, 0.13, 15], [0.68, 0.10, 10],
+        [0.12, 0.92, 16], [0.32, 0.95, 13], [0.72, 0.94, 14], [0.90, 0.91, 16]
+      ];
+      for (var ci = 0; ci < clouds.length; ci++) {
+        var cl = clouds[ci];
+        var cg = ctx.createRadialGradient(x + w * cl[0], y + h * cl[1], 0, x + w * cl[0], y + h * cl[1], u * cl[2]);
+        cg.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        cg.addColorStop(0.7, "rgba(255, 245, 238, 0.45)");
+        cg.addColorStop(1, "rgba(255, 245, 238, 0)");
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(x + w * cl[0], y + h * cl[1], u * cl[2], 0, Math.PI * 2); ctx.fill();
+      }
+      // Hanging golden stars on fine threads + crescent moon
+      var threads = [[0.14, 0.18], [0.25, 0.13], [0.77, 0.14], [0.88, 0.20]];
+      ctx.strokeStyle = "rgba(180, 126, 40, 0.45)";
+      ctx.lineWidth = Math.max(0.8, u * 0.18);
+      for (var ti = 0; ti < threads.length; ti++) {
+        var txp = x + w * threads[ti][0], typ = y + h * threads[ti][1];
+        ctx.beginPath(); ctx.moveTo(txp, y); ctx.lineTo(txp, typ); ctx.stroke();
+        drawSigStar(ctx, txp, typ, u * 2.2, "#e0a238", 0.92);
+      }
+      // Soft gold crescent moon top-right
+      ctx.fillStyle = "#e0a63a";
+      ctx.beginPath(); ctx.arc(x + w * 0.85, y + h * 0.09, u * 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f4e9ff";
+      ctx.beginPath(); ctx.arc(x + w * 0.875, y + h * 0.082, u * 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "crystal-sakura" || bg === "rose-champagne") {
+      // Soft pastel blush-pearl light luxury background
+      var isSak = bg === "crystal-sakura";
+      var sb = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
+      sb.addColorStop(0, isSak ? "#fff2f9" : "#fff5f0");
+      sb.addColorStop(0.5, isSak ? "#f7e0f2" : "#fae3da");
+      sb.addColorStop(1, isSak ? "#e6c7ea" : "#efc6ba");
+      ctx.fillStyle = sb;
+      ctx.fillRect(x, y, w, h);
+      // Soft luminous center pearl halo
+      var sh = ctx.createRadialGradient(cx, y + h * 0.34, u * 2, cx, y + h * 0.36, w * 0.6);
+      sh.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+      sh.addColorStop(1, "rgba(255, 230, 240, 0)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(x, y, w, h);
+      // Painted corner blossoms
+      var rCol1 = isSak ? "#ffc4e6" : "#ffd4c8";
+      var rCol2 = isSak ? "#c45698" : "#c86c5c";
+      drawPaintedRose(ctx, x + u * 8, y + u * 8, u * 6.8, rCol1, rCol2, "#ffe59c");
+      drawPaintedRose(ctx, x + w - u * 8, y + u * 8, u * 6.8, rCol1, rCol2, "#ffe59c");
+      drawPaintedRose(ctx, x + u * 8, y + h - u * 8, u * 6.2, rCol1, rCol2, "#ffe59c");
+      drawPaintedRose(ctx, x + w - u * 8, y + h - u * 8, u * 6.2, rCol1, rCol2, "#ffe59c");
+      // Drifting soft petals
+      ctx.save();
+      for (var pp = 0; pp < 14; pp++) {
+        var px = x + ((pp * 67 + 13) % 90 + 5) * w / 100;
+        var py = y + ((pp * 43 + 9 + (isStatic ? 0 : t * 4)) % 92 + 4) * h / 100;
+        ctx.save(); ctx.translate(px, py); ctx.rotate(pp * 0.8);
+        ctx.fillStyle = rCol2; ctx.globalAlpha = 0.22;
+        ctx.beginPath(); ctx.ellipse(0, 0, u * 1.5, u * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "crimson-silk") {
+      // Deep royal crimson/maroon velvet with draped silk curtains & chandelier glow
+      var cs = ctx.createRadialGradient(cx, y + h * 0.28, u * 3, cx, y + h * 0.5, Math.max(w, h) * 0.85);
+      cs.addColorStop(0, "#8a162c");
+      cs.addColorStop(0.5, "#560a18");
+      cs.addColorStop(1, "#1e0308");
+      ctx.fillStyle = cs;
+      ctx.fillRect(x, y, w, h);
+      // Warm golden chandelier glow from top center
+      var ch = ctx.createRadialGradient(cx, y + h * 0.08, 0, cx, y + h * 0.14, w * 0.58);
+      ch.addColorStop(0, "rgba(255, 224, 140, 0.42)");
+      ch.addColorStop(0.5, "rgba(220, 150, 50, 0.14)");
+      ch.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = ch;
+      ctx.fillRect(x, y, w, h * 0.5);
+      // Draped crimson silk curtain folds on left & right edges
+      ctx.save();
+      for (var side = -1; side <= 1; side += 2) {
+        for (var f = 0; f < 4; f++) {
+          var sx = side < 0 ? x : x + w;
+          var cw = w * (0.24 - f * 0.045);
+          ctx.beginPath();
+          ctx.moveTo(sx, y);
+          ctx.quadraticCurveTo(sx - side * cw * 1.15, y + h * 0.28, sx - side * cw * 0.55, y + h * 0.52);
+          ctx.quadraticCurveTo(sx - side * cw * 0.95, y + h * 0.78, sx - side * cw * 0.25, y + h);
+          ctx.lineTo(sx, y + h);
+          ctx.closePath();
+          ctx.fillStyle = f % 2 === 0 ? "rgba(130, 18, 40, 0.42)" : "rgba(32, 3, 10, 0.46)";
+          ctx.fill();
+        }
+        // Golden silk brocade trim along inner curtain edge
+        ctx.strokeStyle = "rgba(248, 212, 128, 0.55)";
+        ctx.lineWidth = Math.max(1, u * 0.35);
+        ctx.beginPath();
+        var sx2 = side < 0 ? x : x + w;
+        ctx.moveTo(sx2 - side * w * 0.22, y);
+        ctx.quadraticCurveTo(sx2 - side * w * 0.16, y + h * 0.34, sx2 - side * w * 0.07, y + h * 0.54);
+        ctx.stroke();
+      }
+      // Subtle damask diamond brocade pattern in center
+      ctx.strokeStyle = "rgba(250, 218, 138, 0.09)";
+      ctx.lineWidth = Math.max(0.7, u * 0.14);
+      var ds = u * 11;
+      for (var gy = y; gy < y + h; gy += ds) {
+        for (var gx = x; gx < x + w; gx += ds) {
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - ds * 0.35); ctx.lineTo(gx + ds * 0.35, gy);
+          ctx.lineTo(gx, gy + ds * 0.35); ctx.lineTo(gx - ds * 0.35, gy);
+          ctx.closePath(); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "emerald-palace") {
+      // Rich Mughal emerald velvet + golden jaali lattice + warm lanterns
+      var ep = ctx.createRadialGradient(cx, y + h * 0.32, u * 3, cx, y + h * 0.5, Math.max(w, h) * 0.85);
+      ep.addColorStop(0, "#156e50");
+      ep.addColorStop(0.52, "#0a3f2d");
+      ep.addColorStop(1, "#031710");
+      ctx.fillStyle = ep;
+      ctx.fillRect(x, y, w, h);
+      // Golden jaali geometric lattice
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 220, 145, 0.13)";
+      ctx.lineWidth = Math.max(0.7, u * 0.16);
+      var js = u * 10;
+      for (var jy = y; jy < y + h + js; jy += js) {
+        for (var jx = x; jx < x + w + js; jx += js) {
+          ctx.beginPath(); ctx.arc(jx, jy, js * 0.42, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      // Hanging golden palace lanterns left & right
+      var lPos = [[0.14, 0.16], [0.86, 0.16]];
+      for (var li = 0; li < lPos.length; li++) {
+        var lx = x + w * lPos[li][0], ly = y + h * lPos[li][1];
+        ctx.strokeStyle = "rgba(245, 220, 145, 0.65)"; ctx.lineWidth = u * 0.25;
+        ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx, ly - u * 2.5); ctx.stroke();
+        var lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, u * 7.5);
+        lg.addColorStop(0, "rgba(255, 234, 150, 0.72)");
+        lg.addColorStop(0.45, "rgba(235, 175, 65, 0.22)");
+        lg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly, u * 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe596";
+        ctx.beginPath(); ctx.ellipse(lx, ly, u * 1.8, u * 2.7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "celestial-cosmos" || bg === "diamond-starlight" || bg === "diamond-jubilee" || bg === "newyear-fireworks") {
+      // Deep midnight cosmos / starlight / fireworks
+      var cc = ctx.createRadialGradient(cx, y + h * 0.30, u * 2, cx, y + h * 0.5, Math.max(w, h) * 0.88);
+      if (bg === "diamond-jubilee") {
+        cc.addColorStop(0, "#24345c"); cc.addColorStop(0.5, "#101930"); cc.addColorStop(1, "#04060d");
+      } else if (bg === "newyear-fireworks") {
+        cc.addColorStop(0, "#182c6e"); cc.addColorStop(0.5, "#0a1438"); cc.addColorStop(1, "#030510");
+      } else {
+        cc.addColorStop(0, "#192d6e"); cc.addColorStop(0.52, "#0a1336"); cc.addColorStop(1, "#030614");
+      }
+      ctx.fillStyle = cc;
+      ctx.fillRect(x, y, w, h);
+      // Purple-indigo nebula clouds
+      ctx.save();
+      var neb = ctx.createRadialGradient(x + w * 0.25, y + h * 0.24, 0, x + w * 0.25, y + h * 0.24, w * 0.55);
+      neb.addColorStop(0, bg === "diamond-jubilee" ? "rgba(180, 215, 255, 0.20)" : "rgba(128, 72, 220, 0.26)");
+      neb.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = neb; ctx.fillRect(x, y, w, h);
+      // Twinkling constellations
+      var pts = [[0.14, 0.14], [0.24, 0.19], [0.19, 0.28], [0.80, 0.16], [0.88, 0.24], [0.76, 0.30]];
+      ctx.strokeStyle = "rgba(190, 220, 255, 0.28)"; ctx.lineWidth = Math.max(0.6, u * 0.14);
+      ctx.beginPath(); ctx.moveTo(x + w * pts[0][0], y + h * pts[0][1]); ctx.lineTo(x + w * pts[1][0], y + h * pts[1][1]); ctx.lineTo(x + w * pts[2][0], y + h * pts[2][1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + w * pts[3][0], y + h * pts[3][1]); ctx.lineTo(x + w * pts[4][0], y + h * pts[4][1]); ctx.lineTo(x + w * pts[5][0], y + h * pts[5][1]); ctx.stroke();
+      for (var si = 0; si < 26; si++) {
+        var sx = x + ((si * 61.7 + 9) % 92 + 4) * w / 100;
+        var sy = y + ((si * 37.3 + 7) % 88 + 4) * h / 100;
+        var sa = isStatic ? 0.72 : (0.35 + 0.65 * Math.sin(t * 2.5 + si));
+        drawSigStar(ctx, sx, sy, u * (0.65 + (si % 3) * 0.4), si % 2 === 0 ? prof.accent : "#ffffff", sa);
+      }
+      // Glowing crescent moon for celestial-cosmos (tucked cleanly in upper-right sky)
+      if (bg === "celestial-cosmos") {
+        var mx = x + w * 0.87, my = y + h * 0.072;
+        var mg = ctx.createRadialGradient(mx, my, 0, mx, my, u * 7.5);
+        mg.addColorStop(0, "rgba(255, 228, 145, 0.42)"); mg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, u * 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffe596"; ctx.beginPath(); ctx.arc(mx, my, u * 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0e1a48"; ctx.beginPath(); ctx.arc(mx + u * 1.5, my - u * 0.7, u * 3.0, 0, Math.PI * 2); ctx.fill();
+      }
+      // Fireworks bursts for newyear-fireworks
+      if (bg === "newyear-fireworks") {
+        var bursts = [[0.18, 0.16, "#ffe08a"], [0.84, 0.18, "#9be0ff"], [0.16, 0.76, "#ffbe88"]];
+        for (var bi = 0; bi < bursts.length; bi++) {
+          var bx = x + w * bursts[bi][0], by = y + h * bursts[bi][1];
+          ctx.strokeStyle = bursts[bi][2]; ctx.lineWidth = u * 0.25; ctx.globalAlpha = 0.68;
+          for (var ray = 0; ray < 14; ray++) {
+            var ra = (ray / 14) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(bx + Math.cos(ra) * u * 1.5, by + Math.sin(ra) * u * 1.5);
+            ctx.lineTo(bx + Math.cos(ra) * u * 7.2, by + Math.sin(ra) * u * 7.2); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "rose-blush") {
+      // Romantic blush-rose & deep berry-plum velvet with painted roses
+      var rb = ctx.createRadialGradient(cx, y + h * 0.34, u * 2, cx, y + h * 0.5, Math.max(w, h) * 0.85);
+      rb.addColorStop(0, "#9e305f");
+      rb.addColorStop(0.48, "#5d1536");
+      rb.addColorStop(1, "#210613");
+      ctx.fillStyle = rb;
+      ctx.fillRect(x, y, w, h);
+      // Soft pastel rose mist behind portrait
+      var rm = ctx.createRadialGradient(cx, y + h * 0.34, u * 2, cx, y + h * 0.34, w * 0.48);
+      rm.addColorStop(0, "rgba(255, 200, 224, 0.38)");
+      rm.addColorStop(1, "rgba(255, 160, 200, 0)");
+      ctx.fillStyle = rm; ctx.fillRect(x, y, w, h);
+      // Lush corner painted roses
+      drawPaintedRose(ctx, x + u * 8.5, y + u * 8.5, u * 7.5, "#ffc6dc", "#b83268", "#ffe4a8");
+      drawPaintedRose(ctx, x + w - u * 8.5, y + u * 8.5, u * 7.5, "#ffc6dc", "#b83268", "#ffe4a8");
+      drawPaintedRose(ctx, x + u * 8.5, y + h - u * 8.5, u * 6.8, "#ffc6dc", "#b83268", "#ffe4a8");
+      drawPaintedRose(ctx, x + w - u * 8.5, y + h - u * 8.5, u * 6.8, "#ffc6dc", "#b83268", "#ffe4a8");
+      // Floating rose petals
+      ctx.save();
+      for (var rp = 0; rp < 16; rp++) {
+        var rpx = x + ((rp * 59 + 17) % 90 + 5) * w / 100;
+        var rpy = y + ((rp * 41 + 11 + (isStatic ? 0 : t * 4.5)) % 92 + 4) * h / 100;
+        ctx.save(); ctx.translate(rpx, rpy); ctx.rotate(rp * 0.9);
+        ctx.fillStyle = rp % 2 === 0 ? "#ffb4d0" : "#ffd6e6"; ctx.globalAlpha = 0.42;
+        ctx.beginPath(); ctx.ellipse(0, 0, u * 1.6, u * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "imperial-violet" || bg === "royal-crown") {
+      // Rich royal amethyst violet palace / royal crown navy with golden pillars & sunburst
+      var isV = bg === "imperial-violet";
+      var ivg = ctx.createRadialGradient(cx, y + h * 0.32, u * 3, cx, y + h * 0.5, Math.max(w, h) * 0.85);
+      ivg.addColorStop(0, isV ? "#5d24a8" : "#283682");
+      ivg.addColorStop(0.5, isV ? "#31105e" : "#151d4d");
+      ivg.addColorStop(1, isV ? "#120426" : "#06081a");
+      ctx.fillStyle = ivg;
+      ctx.fillRect(x, y, w, h);
+      // Radiant golden sunburst rays behind portrait
+      ctx.save();
+      ctx.translate(cx, y + h * 0.34);
+      ctx.globalAlpha = 0.14;
+      for (var sr = 0; sr < 18; sr++) {
+        ctx.rotate(Math.PI / 9);
+        ctx.fillStyle = "#ffe494";
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-u * 1.8, -h * 0.55); ctx.lineTo(u * 1.8, -h * 0.55); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      // Symmetrical golden Mughal palace pillars along left & right
+      ctx.save();
+      var pw = u * 4.4;
+      var pGrad = ctx.createLinearGradient(x, y, x + pw, y);
+      pGrad.addColorStop(0, "rgba(255, 226, 142, 0.35)");
+      pGrad.addColorStop(0.5, "rgba(255, 240, 188, 0.14)");
+      pGrad.addColorStop(1, "rgba(210, 150, 48, 0.32)");
+      ctx.fillStyle = pGrad;
+      ctx.fillRect(x + u * 3.5, y + u * 7, pw, h - u * 14);
+      ctx.fillRect(x + w - u * 3.5 - pw, y + u * 7, pw, h - u * 14);
+      ctx.strokeStyle = "rgba(255, 226, 142, 0.48)"; ctx.lineWidth = Math.max(0.8, u * 0.22);
+      ctx.strokeRect(x + u * 3.5, y + u * 7, pw, h - u * 14);
+      ctx.strokeRect(x + w - u * 3.5 - pw, y + u * 7, pw, h - u * 14);
+      // Warm violet-gold bokeh orbs
+      for (var bk = 0; bk < 12; bk++) {
+        var bkx = x + ((bk * 71 + 15) % 86 + 7) * w / 100;
+        var bky = y + ((bk * 53 + 12) % 84 + 8) * h / 100;
+        var br = u * (2.5 + (bk % 3) * 1.6);
+        var bgO = ctx.createRadialGradient(bkx, bky, 0, bkx, bky, br);
+        bgO.addColorStop(0, bk % 2 === 0 ? "rgba(255, 228, 148, 0.24)" : "rgba(206, 148, 255, 0.24)");
+        bgO.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bgO; ctx.beginPath(); ctx.arc(bkx, bky, br, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (bg === "crystal-ruby" || bg === "crystal-sapphire" || bg === "crystal-jade" || bg === "neon-party") {
+      // Prismatic crystal / neon laser worlds
+      var cMap = {
+        "crystal-ruby":     ["#8a124e", "#400828", "#14020f", "#ff8ad0", "#ffe4a0"],
+        "crystal-sapphire": ["#12429c", "#082058", "#03081c", "#74e8ff", "#d4f8ff"],
+        "crystal-jade":     ["#0f7458", "#063b2d", "#021610", "#68f2c2", "#ffe89e"],
+        "neon-party":       ["#3c108c", "#1a0646", "#070216", "#5ef4ff", "#ff4fd8"]
+      }[bg];
+      var cg = ctx.createRadialGradient(cx, y + h * 0.34, u * 3, cx, y + h * 0.5, Math.max(w, h) * 0.88);
+      cg.addColorStop(0, cMap[0]); cg.addColorStop(0.5, cMap[1]); cg.addColorStop(1, cMap[2]);
+      ctx.fillStyle = cg;
+      ctx.fillRect(x, y, w, h);
+      // Diagonal prism light beams / neon lasers
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (var lb = 0; lb < 5; lb++) {
+        var lx0 = x + w * (0.1 + lb * 0.2);
+        var beam = ctx.createLinearGradient(lx0, y, lx0 + w * 0.25, y + h);
+        beam.addColorStop(0, "rgba(0,0,0,0)");
+        beam.addColorStop(0.45, lb % 2 === 0 ? cMap[3] : cMap[4]);
+        beam.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = bg === "neon-party" ? 0.22 : 0.14;
+        ctx.fillStyle = beam;
+        ctx.beginPath();
+        ctx.moveTo(lx0 - u * 4, y); ctx.lineTo(lx0 + u * 5, y);
+        ctx.lineTo(lx0 + w * 0.32, y + h); ctx.lineTo(lx0 + w * 0.20, y + h);
+        ctx.closePath(); ctx.fill();
+      }
+      // Faceted crystal shards around borders
+      var shards = [[0.10, 0.15, 7], [0.90, 0.18, 8], [0.12, 0.82, 7.5], [0.88, 0.84, 7]];
+      for (var sh = 0; sh < shards.length; sh++) {
+        var sxp = x + w * shards[sh][0], syp = y + h * shards[sh][1], sr = u * shards[sh][2];
+        ctx.save(); ctx.translate(sxp, syp); ctx.rotate(sh * 0.7 + 0.3);
+        ctx.globalAlpha = 0.36; ctx.fillStyle = sh % 2 === 0 ? cMap[3] : cMap[4];
+        ctx.beginPath(); ctx.moveTo(0, -sr); ctx.lineTo(sr * 0.55, 0); ctx.lineTo(0, sr); ctx.lineTo(-sr * 0.55, 0); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.7; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = Math.max(0.8, u * 0.18); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Warm festive / temple brass / pongal harvest / diwali lights
+    var fMap = {
+      "temple-brass":   ["#823a0c", "#471c04", "#1b0902", "#ffd678"],
+      "pongal-harvest": ["#965008", "#522804", "#210e02", "#ffe680"],
+      "diwali-lights":  ["#6e1460", "#3a0836", "#140318", "#ffcf66"]
+    }[bg] || [tpl.card1, tpl.card2, tpl.bg2, tpl.gold1];
+    var fg = ctx.createRadialGradient(cx, y + h * 0.32, u * 3, cx, y + h * 0.5, Math.max(w, h) * 0.86);
+    fg.addColorStop(0, fMap[0]); fg.addColorStop(0.52, fMap[1]); fg.addColorStop(1, fMap[2]);
+    ctx.fillStyle = fg;
+    ctx.fillRect(x, y, w, h);
+    // Warm rising sunbeams / temple diya aura
+    ctx.save();
+    ctx.translate(cx, y + h * 0.34);
+    ctx.globalAlpha = 0.16;
+    for (var fr = 0; fr < 24; fr++) {
+      ctx.rotate(Math.PI / 12);
+      ctx.fillStyle = fMap[3];
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-u * 1.4, -h * 0.52); ctx.lineTo(u * 1.4, -h * 0.52); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    // Bottom warm diya/lamp glow
+    var dg = ctx.createRadialGradient(cx, y + h * 0.94, u * 2, cx, y + h * 0.94, w * 0.65);
+    dg.addColorStop(0, "rgba(255, 200, 90, 0.38)"); dg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = dg; ctx.fillRect(x, y + h * 0.65, w, h * 0.35);
+  }
+
+  function drawSignaturePhotoFrame(ctx, img, cx, cy, rx, ry, layout, tpl, prof, foil, u, t, isStatic) {
+    ctx.save();
+    var r = Math.min(rx, ry);
+
+    if (layout === "mandala-halo") {
+      // Radiant multi-ring vector mandala glowing behind circular portrait
+      draw3DMandala(ctx, cx, cy, r * 1.48, isStatic ? 1.8 : t, prof.accent, prof.accent2, prof.light ? 0.36 : 0.48);
+      drawCoverInShape(ctx, img, "circle", cx, cy, r, r);
+      // Beaded scalloped gold halo ring
+      ctx.beginPath(); ctx.arc(cx, cy, r + u * 0.5, 0, Math.PI * 2);
+      ctx.strokeStyle = foil; ctx.lineWidth = Math.max(2, u * 1.0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r + u * 1.8, 0, Math.PI * 2);
+      ctx.strokeStyle = prof.accent; ctx.lineWidth = Math.max(1, u * 0.25); ctx.stroke();
+      for (var b = 0; b < 20; b++) {
+        var ba = (b / 20) * Math.PI * 2;
+        ctx.fillStyle = prof.accent;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ba) * (r + u * 2.3), cy + Math.sin(ba) * (r + u * 2.3), u * 0.52, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (layout === "floral-wreath") {
+      // Soft floral halo + circular portrait + painted rose wreath
+      var fg = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r * 1.42);
+      fg.addColorStop(0, prof.light ? "rgba(210, 120, 150, 0.24)" : "rgba(255, 195, 220, 0.35)");
+      fg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(cx, cy, r * 1.42, 0, Math.PI * 2); ctx.fill();
+      drawCoverInShape(ctx, img, "circle", cx, cy, r, r);
+      // Intertwined thin rose-gold double rings
+      ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.8, u * 0.72);
+      ctx.beginPath(); ctx.arc(cx, cy, r + u * 0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = prof.accent; ctx.lineWidth = Math.max(1, u * 0.26);
+      ctx.beginPath(); ctx.ellipse(cx, cy, r + u * 1.8, r + u * 1.1, 0.25, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy, r + u * 1.1, r + u * 1.8, -0.25, 0, Math.PI * 2); ctx.stroke();
+      // Painted blossoms around wreath perimeter
+      var rc1 = prof.light ? "#ffd6e6" : "#ffc2da";
+      var rc2 = prof.light ? "#c4568e" : "#c83c72";
+      for (var wIdx = 0; wIdx < 8; wIdx++) {
+        var wa = (wIdx / 8) * Math.PI * 2 + 0.35;
+        var wr = r + u * 1.5;
+        // Small gold leaf beside each rose
+        ctx.save(); ctx.translate(cx + Math.cos(wa + 0.22) * wr, cy + Math.sin(wa + 0.22) * wr);
+        ctx.rotate(wa + 0.8); ctx.fillStyle = prof.accent; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.ellipse(0, 0, u * 1.5, u * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPaintedRose(ctx, cx + Math.cos(wa) * wr, cy + Math.sin(wa) * wr, u * (wIdx % 2 === 0 ? 2.7 : 2.1), rc1, rc2, "#ffe8a6");
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (layout === "diamond-gem") {
+      // Beveled octagonal diamond-cut frame with geometric rays & corner studs
+      var dg = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.42);
+      dg.addColorStop(0, "rgba(180, 224, 255, 0.32)"); dg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(cx, cy, r * 1.42, 0, Math.PI * 2); ctx.fill();
+      drawCoverInShape(ctx, img, "octagon", cx, cy, rx, ry);
+      traceHeroFramePath(ctx, "octagon", cx, cy, rx, ry);
+      ctx.strokeStyle = foil; ctx.lineWidth = Math.max(2, u * 1.0); ctx.stroke();
+      traceHeroFramePath(ctx, "octagon", cx, cy, rx + u * 1.6, ry + u * 1.6);
+      ctx.strokeStyle = prof.accent; ctx.lineWidth = Math.max(1, u * 0.28); ctx.stroke();
+      // Diamond star glints on 4 diagonal bevels
+      drawSigStar(ctx, cx - rx * 0.82, cy - ry * 0.82, u * 1.8, prof.accent, 0.92);
+      drawSigStar(ctx, cx + rx * 0.82, cy - ry * 0.82, u * 1.8, prof.accent, 0.92);
+      drawSigStar(ctx, cx - rx * 0.82, cy + ry * 0.82, u * 1.6, prof.accent, 0.85);
+      drawSigStar(ctx, cx + rx * 0.82, cy + ry * 0.82, u * 1.6, prof.accent, 0.85);
+      ctx.restore();
+      return;
+    }
+
+    if (layout === "editorial-plaque") {
+      // Tall rounded-corner double-gold editorial portrait frame
+      ctx.shadowColor = prof.light ? "rgba(80, 48, 20, 0.20)" : "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = u * 3.0; ctx.shadowOffsetY = u * 1.0;
+      traceHeroFramePath(ctx, "plaque", cx, cy, rx, ry);
+      ctx.fillStyle = prof.light ? "#fffaf2" : "#12081c"; ctx.fill();
+      ctx.shadowColor = "transparent";
+      drawCoverInShape(ctx, img, "plaque", cx, cy, rx, ry);
+      traceHeroFramePath(ctx, "plaque", cx, cy, rx, ry);
+      ctx.strokeStyle = foil; ctx.lineWidth = Math.max(2, u * 0.95); ctx.stroke();
+      traceHeroFramePath(ctx, "plaque", cx, cy, rx + u * 1.5, ry + u * 1.5);
+      ctx.strokeStyle = prof.accent; ctx.lineWidth = Math.max(1, u * 0.24); ctx.stroke();
+      // Royal crest jewel at top center
+      drawSigStar(ctx, cx, cy - ry - u * 1.5, u * 2.0, prof.accent, 0.95);
+      ctx.restore();
+      return;
+    }
+
+    if (layout === "ivory-suite") {
+      // Classic minimalist oval portrait with pearl halo & fine champagne gold ring
+      ctx.shadowColor = "rgba(110, 74, 24, 0.22)";
+      ctx.shadowBlur = u * 2.8; ctx.shadowOffsetY = u * 0.9;
+      traceHeroFramePath(ctx, "oval", cx, cy, rx, ry);
+      ctx.fillStyle = "#fffdf8"; ctx.fill();
+      ctx.shadowColor = "transparent";
+      drawCoverInShape(ctx, img, "oval", cx, cy, rx, ry);
+      traceHeroFramePath(ctx, "oval", cx, cy, rx, ry);
+      ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.8, u * 0.78); ctx.stroke();
+      traceHeroFramePath(ctx, "oval", cx, cy, rx + u * 1.4, ry + u * 1.4);
+      ctx.strokeStyle = "rgba(181, 123, 36, 0.58)"; ctx.lineWidth = Math.max(0.9, u * 0.22); ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Default: "mughal-arch" — Pointed Royal Mughal Arch with finial spire
+    var ag = ctx.createRadialGradient(cx, cy, r * 0.65, cx, cy, r * 1.45);
+    ag.addColorStop(0, "rgba(255, 218, 128, 0.36)"); ag.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2); ctx.fill();
+    drawCoverInShape(ctx, img, "arch", cx, cy, rx, ry);
+    traceHeroFramePath(ctx, "arch", cx, cy, rx, ry);
+    ctx.strokeStyle = foil; ctx.lineWidth = Math.max(2, u * 1.05); ctx.stroke();
+    traceHeroFramePath(ctx, "arch", cx, cy, rx + u * 1.7, ry + u * 1.7);
+    ctx.strokeStyle = prof.accent; ctx.lineWidth = Math.max(1, u * 0.28); ctx.stroke();
+    // Finial jewel at arch apex
+    drawSigStar(ctx, cx, cy - ry - u * 1.9, u * 2.1, prof.accent, 0.96);
+    ctx.restore();
+  }
+
+  function drawSignatureTemplateCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic, tpl, styleMode) {
+    var occ = currentOcc();
+    var isInvite = state.section === "invite";
+    var hasPhoto = !!photoImg;
+    var u = (wide ? Math.min(w, h * 1.45) : w) / 100;
+    var t = isStatic ? 2.6 : tSec;
+    var prof = getTemplateProfile(tpl);
+    var layout = prof.layout;
+    var cx = x + w * 0.5;
+    var foil = foilGradient(ctx, x, y, x + w, y + h, tpl);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+
+    // 1. Bespoke Template Procedural Background
+    drawSignatureBackground(ctx, x, y, w, h, u, t, tpl, prof, isStatic);
+
+    // 2. Subtle Style Mode Atmospheric Enhancement (never overwrites template palette/identity!)
+    if (styleMode === "cinematic-scenic") {
+      var sImg = getCachedSceneImg();
+      if (sImg) {
+        ctx.save();
+        ctx.globalAlpha = prof.light ? 0.10 : 0.20;
+        ctx.globalCompositeOperation = prof.light ? "multiply" : "screen";
+        drawCoverRect(ctx, sImg, x, y, w, h, 1.05, 0, 0);
+        ctx.restore();
+      }
+    } else if (styleMode === "dream-world" && !prof.light) {
+      // Subtle aurora ribbon tinted to this template's own accent colors
+      drawDreamAurora(ctx, x, y, w, h, u, t, prof.accent2, prof.accent, 0.34);
+    } else if (styleMode === "neon-pulse") {
+      ctx.save();
+      ctx.strokeStyle = prof.accent;
+      ctx.shadowColor = prof.accent;
+      ctx.shadowBlur = u * 3.2;
+      ctx.lineWidth = Math.max(1.5, u * 0.45);
+      ctx.strokeRect(x + u * 2.4, y + u * 2.4, w - u * 4.8, h - u * 4.8);
+      ctx.restore();
+    } else if (styleMode === "crystal-asian") {
+      // Subtle faceted corner prism glints
+      drawSigStar(ctx, x + w * 0.12, y + h * 0.22, u * 2.2, prof.accent, 0.72);
+      drawSigStar(ctx, x + w * 0.88, y + h * 0.24, u * 2.2, prof.accent, 0.72);
+      drawSigStar(ctx, x + w * 0.14, y + h * 0.78, u * 1.9, prof.accent2, 0.65);
+      drawSigStar(ctx, x + w * 0.86, y + h * 0.76, u * 1.9, prof.accent2, 0.65);
+    }
+
+    // 3. Outer Architectural Card Border (tailored to layout)
+    var bm = u * 2.4;
+    ctx.save();
+    ctx.strokeStyle = foil;
+    ctx.lineWidth = Math.max(1.5, u * (styleMode === "premium-foil" ? 0.85 : 0.48));
+    if (layout === "ivory-suite") {
+      ctx.strokeRect(x + bm, y + bm, w - 2 * bm, h - 2 * bm);
+      ctx.strokeStyle = "rgba(181, 123, 36, 0.48)";
+      ctx.lineWidth = Math.max(0.8, u * 0.16);
+      ctx.strokeRect(x + bm + u * 1.3, y + bm + u * 1.3, w - 2 * (bm + u * 1.3), h - 2 * (bm + u * 1.3));
+    } else if (layout === "diamond-gem") {
+      var cut = u * 4.2;
+      ctx.beginPath();
+      ctx.moveTo(x + bm + cut, y + bm); ctx.lineTo(x + w - bm - cut, y + bm);
+      ctx.lineTo(x + w - bm, y + bm + cut); ctx.lineTo(x + w - bm, y + h - bm - cut);
+      ctx.lineTo(x + w - bm - cut, y + h - bm); ctx.lineTo(x + bm + cut, y + h - bm);
+      ctx.lineTo(x + bm, y + h - bm - cut); ctx.lineTo(x + bm, y + bm + cut);
+      ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.roundRect(x + bm, y + bm, w - 2 * bm, h - 2 * bm, u * 2.2); ctx.stroke();
+      ctx.strokeStyle = prof.accent; ctx.globalAlpha = 0.45; ctx.lineWidth = Math.max(0.8, u * 0.16);
+      ctx.beginPath(); ctx.roundRect(x + bm + u * 1.2, y + bm + u * 1.2, w - 2 * (bm + u * 1.2), h - 2 * (bm + u * 1.2), u * 1.6); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4. Typography Blocks
+    var tx = state.text || {};
+    var fScale = Math.max(0.78, Math.min(1.3, tx.scale || 1));
+    var fSerif = tx.font === "sans" ? FONT_SANS : FONT_SERIF;
+    var fSans  = tx.font === "serif" ? FONT_SERIF : FONT_SANS;
+
+    var titleCol = tx.title || (prof.light ? prof.ink : prof.accent);
+    var nameCol  = tx.names || prof.ink;
+    var msgCol   = tx.message || (prof.light ? prof.ink : prof.ink);
+    var subCol   = prof.sub;
+
+    var blocks = [];
+    if (occ.subtitle) {
+      blocks.push({ role: "subtitle", text: "✦  " + occ.subtitle + "  ✦", size: (wide ? 2.45 : 2.75) * u * fScale, weight: "700", color: subCol, font: fSans, gap: 0.85 * u });
+    }
+    blocks.push({ role: "title", text: occ.title, size: (wide ? 5.1 : 5.75) * u * fScale, weight: "700", color: titleCol, font: fSerif, heroTitle: true, gap: 1.2 * u });
+    if (state.to.trim()) {
+      blocks.push({ role: "names", text: state.to, size: (isInvite ? 5.35 : 4.85) * u * fScale, weight: "700", color: nameCol, font: fSerif, gap: 1.1 * u });
+    }
+    if (isInvite && (state.when.trim() || state.place.trim())) {
+      var wl = state.when.trim() && state.place.trim() ? state.when + "  ·  " + state.place : state.when + state.place;
+      blocks.push({ role: "when", text: wl, size: 2.95 * u * fScale, weight: "600", color: prof.light ? prof.ink : prof.accent, font: fSans, pill: true, gap: 1.1 * u });
+    }
+    var msg = currentMessage().trim();
+    if (msg) {
+      blocks.push({ role: "message", text: msg, size: (wide ? 2.95 : 3.25) * u * fScale, weight: "500", color: msgCol, font: fSans, gap: 1.1 * u });
+    }
+    if (state.from.trim()) {
+      blocks.push({ role: "from", text: state.from, size: (wide ? 2.9 : 3.15) * u * fScale, weight: "600", color: subCol, font: fSerif, gap: 0 });
+    }
+    applyDesignerType(blocks);
+
+    function measureSig(list, maxW) {
+      var total = 0;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        ctx.font = (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font;
+        var lines = wrapText(ctx, b.text, maxW);
+        total += lines.length * b.size * 1.32 + b.gap + (b.pill ? u * 1.5 : 0);
+      }
+      return total;
+    }
+    function shrinkSig(list, maxH, maxW) {
+      var tries = 0;
+      while (measureSig(list, maxW) > maxH && tries < 10) {
+        for (var i = 0; i < list.length; i++) { list[i].size *= 0.91; list[i].gap *= 0.91; }
+        tries++;
+      }
+    }
+    function drawSigBlocks(list, tcx, startY, maxW, baseSec) {
+      var cy = startY;
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        var fStr = (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font;
+        ctx.font = fStr;
+        var lines = wrapText(ctx, b.text, maxW);
+        var bStart = baseSec + i * 0.2;
+        if (b.pill) {
+          var pw = Math.min(maxW, ctx.measureText(lines[0] || "").width + u * 5.6);
+          var ph = lines.length * b.size * 1.32 + u * 1.2;
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(tcx - pw / 2, cy - u * 0.3, pw, ph, ph * 0.5);
+          ctx.fillStyle = prof.light ? "rgba(181, 123, 36, 0.12)" : "rgba(0, 0, 0, 0.34)";
+          ctx.fill();
+          ctx.strokeStyle = prof.accent; ctx.globalAlpha = 0.72;
+          ctx.lineWidth = Math.max(0.9, u * 0.22); ctx.stroke();
+          ctx.restore();
+          cy += u * 0.28;
+        }
+        for (var j = 0; j < lines.length; j++) {
+          var l3Here = active3DForRole(b.role);
+          // Avoid white diamond-3d on light cards where contrast would drop
+          if (l3Here && !(prof.light && l3Here === "diamond-3d")) {
+            draw3DLineEntry(ctx, lines[j], tcx, cy, b.size, l3Here, u, tSec, bStart + j * 0.14, isStatic);
+          } else {
+            ctx.save();
+            ctx.font = fStr;
+            ctx.textAlign = "center"; ctx.textBaseline = "top";
+            if (prof.light) {
+              ctx.shadowColor = "rgba(255, 252, 244, 0.75)";
+              ctx.shadowBlur = u * 0.6;
+              ctx.shadowOffsetY = u * 0.12;
+            } else {
+              ctx.shadowColor = "rgba(0, 0, 0, 0.78)";
+              ctx.shadowBlur = u * 1.2;
+              ctx.shadowOffsetY = u * 0.28;
+            }
+            ctx.fillStyle = b.color;
+            ctx.fillText(lines[j], tcx, cy);
+            ctx.restore();
+          }
+          cy += b.size * 1.32;
+        }
+        cy += b.gap + (b.pill ? u * 0.55 : 0);
+        if ((b.heroTitle || b.role === "names") && i < list.length - 1) {
+          drawOrnamentDivider(ctx, tcx, cy - b.gap * 0.48, u * 0.85, prof.accent, prof.accent2);
+        }
+      }
+      return cy;
+    }
+
+    var headCount = occ.subtitle ? 2 : 1;
+    var headBlocks = blocks.slice(0, headCount);
+    var bodyBlocks = blocks.slice(headCount);
+
+    if (wide) {
+      var left = x + w * 0.08, right = x + w * 0.92, textLeft = left;
+      if (hasPhoto) {
+        var prW = Math.min(w * 0.20, h * 0.35);
+        var pcxW = left + prW + w * 0.03;
+        drawSignaturePhotoFrame(ctx, photoImg, pcxW, y + h * 0.50, prW * 0.94, prW * 1.06, layout, tpl, prof, foil, u, t, isStatic);
+        textLeft = pcxW + prW + w * 0.05;
+      }
+      var twW = right - textLeft;
+      shrinkSig(blocks, h * 0.72, twW * 0.90);
+      var thW = measureSig(blocks, twW * 0.90);
+      drawSigBlocks(blocks, textLeft + twW / 2, y + (h - thW) / 2, twW * 0.90, 0.35);
+    } else {
+      var maxTextW = w * 0.82;
+      var topPad = tpl.is3d ? h * 0.075 : h * 0.062;
+      shrinkSig(headBlocks, h * 0.145, maxTextW);
+      var headEndY = drawSigBlocks(headBlocks, cx, y + topPad, maxTextW, 0.2);
+
+      var bodyTop = y + h * 0.575;
+      if (hasPhoto) {
+        var rx = Math.min(w * 0.268, h * 0.158);
+        var ry = (layout === "mughal-arch" || layout === "editorial-plaque" || layout === "ivory-suite") ? rx * 1.12 : rx;
+        var minPhotoCy = headEndY + ry + h * 0.022;
+        var photoCy = Math.max(y + h * 0.365, Math.min(y + h * 0.405, minPhotoCy));
+        drawSignaturePhotoFrame(ctx, photoImg, cx, photoCy, rx, ry, layout, tpl, prof, foil, u, t, isStatic);
+        bodyTop = photoCy + ry + h * 0.038;
+      } else {
+        bodyTop = Math.max(y + h * 0.30, headEndY + h * 0.03);
+      }
+
+      var availH = (y + h * 0.935) - bodyTop;
+      shrinkSig(bodyBlocks, availH * 0.88, maxTextW * 0.94);
+      var bodyH = measureSig(bodyBlocks, maxTextW * 0.94);
+
+      // Layout-specific lower text stage (distinct per architecture — NEVER one generic navy box!)
+      if (layout === "editorial-plaque") {
+        var pqW = w * 0.86;
+        var pqH = Math.min(availH, bodyH + u * 6.5);
+        var pqY = bodyTop + Math.max(0, (availH - pqH) * 0.42);
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(cx - pqW / 2, pqY, pqW, pqH, u * 2.2);
+        ctx.fillStyle = prof.plaqueBg; ctx.fill();
+        ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.2, u * 0.42); ctx.stroke();
+        ctx.strokeStyle = prof.accent; ctx.globalAlpha = 0.42; ctx.lineWidth = Math.max(0.8, u * 0.16);
+        ctx.beginPath(); ctx.roundRect(cx - pqW / 2 + u * 1.1, pqY + u * 1.1, pqW - u * 2.2, pqH - u * 2.2, u * 1.6); ctx.stroke();
+        ctx.restore();
+        drawSigBlocks(bodyBlocks, cx, pqY + (pqH - bodyH) * 0.52, maxTextW * 0.88, 0.55);
+      } else if (layout === "mughal-arch") {
+        // Full-width regal ribbon band (gold top & bottom borders, open sides)
+        var rbH = Math.min(availH, bodyH + u * 6.0);
+        var rbY = bodyTop + Math.max(0, (availH - rbH) * 0.40);
+        ctx.save();
+        ctx.fillStyle = prof.plaqueBg;
+        ctx.fillRect(x + bm + u * 1.4, rbY, w - 2 * (bm + u * 1.4), rbH);
+        ctx.strokeStyle = foil; ctx.lineWidth = Math.max(1.3, u * 0.42);
+        ctx.beginPath(); ctx.moveTo(x + bm + u * 1.4, rbY); ctx.lineTo(x + w - bm - u * 1.4, rbY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + bm + u * 1.4, rbY + rbH); ctx.lineTo(x + w - bm - u * 1.4, rbY + rbH); ctx.stroke();
+        ctx.restore();
+        drawSigBlocks(bodyBlocks, cx, rbY + (rbH - bodyH) * 0.52, maxTextW * 0.90, 0.55);
+      } else {
+        // Open floating luxury typography (ivory-suite, floral-wreath, diamond-gem, mandala-halo)
+        // Soft natural gradient veil behind text on dark cards only — no box!
+        if (!prof.light) {
+          var veil = ctx.createRadialGradient(cx, bodyTop + availH * 0.45, u * 3, cx, bodyTop + availH * 0.45, w * 0.58);
+          veil.addColorStop(0, "rgba(0, 0, 0, 0.36)");
+          veil.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = veil;
+          ctx.fillRect(x, bodyTop - u * 2, w, availH + u * 4);
+        }
+        drawSigBlocks(bodyBlocks, cx, bodyTop + Math.max(0, (availH - bodyH) * 0.36), maxTextW * 0.92, 0.55);
+      }
+    }
+
+    // Subtle watermark on unpaid Pro templates
+    if (hasWatermark()) {
+      ctx.save();
+      ctx.font = "600 " + (2.0 * u) + "px " + FONT_SANS;
+      ctx.fillStyle = prof.light ? "rgba(90, 54, 16, 0.35)" : "rgba(255, 240, 200, 0.35)";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("Wishora · JMR Apps", cx, y + h - u * 3.2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
     var dtpl = currentTpl();
@@ -4794,9 +5698,33 @@
 
     var csId = state.cardStyle || (t.crystal ? "crystal-asian" : "cinematic-scenic");
 
-    // 0) Full-Screen Living Dream World ("🌌 கனவு உலகம்")
-    if (csId === "dream-world") {
-      drawDreamWorldCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed);
+    // 0) Signature Template Engine for Dream World, Crystal, Neon, Scenic, Foil & Legacy styles
+    //    Each template renders its own bespoke color world, procedural background & frame architecture,
+    //    enhanced by the selected Card Style (never overwritten by a single generic blue orb/scene!).
+    if (csId === "dream-world" || csId === "crystal-asian" || csId === "neon-pulse" || csId === "cinematic-scenic" || csId === "premium-foil" || csId === "wishora-v2" || csId === "luxury-3d-v1" || csId === "classic-simple") {
+      var sigProf = getTemplateProfile(t);
+      ctx.fillStyle = sigProf.light ? "#fbf1dc" : (t.bg2 || "#0a0612");
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+      if (!forceRevealed && csId !== "classic-simple") {
+        // Gentle edge-safe overscan so camera sweep never shows an edge gap
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(1.04, 1.04);
+        ctx.translate(-W / 2, -H / 2);
+        applyCameraSweep(ctx, W, H, tSec, forceRevealed);
+      }
+      drawSignatureTemplateCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t, csId);
+      if (!forceRevealed && csId !== "classic-simple") {
+        var sigEng = getActiveEngine();
+        if (csId === "wishora-v2" && sigEng && sigEng.drawOverlay) sigEng.drawOverlay(ctx, W, H, tSec, t, state);
+        if (csId === "dream-world" || csId === "crystal-asian" || csId === "cinematic-scenic") {
+          draw3DPetals(ctx, W, H, tSec, t);
+        }
+        if (fx === "mega" || fx === "fireworks") {
+          drawFireworks(ctx, W, H, tSec + 0.85, fx === "fireworks" ? 4 : 2);
+        }
+      }
+      ctx.restore();
       return;
     }
 
@@ -5595,7 +6523,7 @@
 
   function setLanguage(lang) {
     var prevLang = state.lang;
-    var prevDef = window.WishoraI18n ? window.WishoraI18n.defaultsFor(prevLang, state.section) : DEFAULTS[state.section];
+    var prevDef = window.WishoraI18n ? window.WishoraI18n.defaultsFor(prevLang, state.section, state.occ && state.occ[state.section]) : DEFAULTS[state.section];
     state.lang = lang;
     state.aiLang = lang;
     try { localStorage.setItem("wishora_lang", lang); } catch (_) {}
@@ -5834,7 +6762,7 @@
   function chooseOccasion(sec, occId, photo) {
     state.section = sec;
     state.occ[sec] = occId;
-    var df = currentDefaults(sec); state.to = df.to; state.from = df.from; state.when = df.when; state.place = df.place;
+    var df = currentDefaults(sec, occId); state.to = df.to; state.from = df.from; state.when = df.when; state.place = df.place;
     if (photo && state.upload === null) state.photo = photo;
     state.track = sec === "invite" ? "wedding" : sec === "festival" ? "festive" : "celebration";
     stageStart = performance.now();
@@ -5898,7 +6826,7 @@
       try {
         state.section = group.section;
         state.occ[group.section] = group.occ;
-        var gdf = currentDefaults(group.section); state.to = gdf.to; state.from = gdf.from;
+        var gdf = currentDefaults(group.section, group.occ); state.to = gdf.to; state.from = gdf.from;
         state.when = gdf.when; state.place = gdf.place;
         state.messages = {};
         state.upload = null;
@@ -6781,7 +7709,7 @@
       if (pp) state.photo = pp;
       state.track = ps === "invite" ? "wedding" : ps === "festival" ? "festive" : "celebration";
     }
-    $("occasion").addEventListener("change", function (e) { state.occ[state.section] = e.target.value; stageStart = performance.now(); update(); if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(state.section, state.occ[state.section]); });
+    $("occasion").addEventListener("change", function (e) { var prevO = state.occ[state.section]; var prevD = currentDefaults(state.section, prevO); state.occ[state.section] = e.target.value; var nextD = currentDefaults(state.section, state.occ[state.section]); if (!state.to || state.to === prevD.to) { state.to = nextD.to; state.from = nextD.from; state.when = nextD.when; state.place = nextD.place; } stageStart = performance.now(); update(); if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(state.section, state.occ[state.section]); });
     $("to").addEventListener("input", function (e) { state.to = e.target.value; });
     $("from").addEventListener("input", function (e) { state.from = e.target.value; });
     $("when").addEventListener("input", function (e) { state.when = e.target.value; });
