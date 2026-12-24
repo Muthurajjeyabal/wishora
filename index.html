@@ -92,10 +92,10 @@
 <meta name="theme-color" content="#0b0910">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Great+Vibes&family=Kavivanar&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261224b">
+<link rel="stylesheet" href="assets/style.css?v=20261224c">
 <meta name="google-site-verification" content="-FvBQKww2NYHZzs-v4TEtNN_1NWX-6X82czIjgwaW94" />
 <script>
 /* Wishora language boot: ?lang= > saved choice > English. Hides body briefly so the first paint is already in the chosen language. */
@@ -261,30 +261,39 @@
 
       <div class="step-section" id="step-photo">
         <div class="lbl" data-i18n="lblStep4">புகைப்படம்</div>
-        <div class="photo-grid" id="photos"></div>
-        <div class="btn-row" style="margin-top:8px">
-          <label class="file-btn" for="photo-file" data-i18n="btnUploadPhoto">புகைப்படம் சேர்</label>
+        <div class="photo-upload-row">
+          <label class="photo-upload-cta" for="photo-file" id="photo-upload-cta" tabindex="0" role="button">
+            <svg class="photo-upload-ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.2a4.3 4.3 0 1 1 0 8.6 4.3 4.3 0 0 1 0-8.6zm0 1.8a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/><path fill="currentColor" d="M18.2 8.2h1.8v1.8h-1.8z"/></svg>
+            <span id="photo-upload-text" data-i18n="btnUploadYourPhoto">Upload Your Photo</span>
+          </label>
           <input type="file" id="photo-file" accept="image/*" hidden>
+          <button type="button" class="photo-none-btn" id="photo-none-btn" aria-pressed="false"><span aria-hidden="true">✕</span> <span id="photo-none-text" data-i18n="btnNoPhoto">No Photo</span></button>
+        </div>
+        <div class="photo-upload-help" id="photo-upload-help" data-i18n="photoUploadHelp">Choose from gallery or camera</div>
+        <div class="btn-row photo-crop-row">
           <button type="button" class="btn" id="crop-photo-btn" data-i18n="btnCropPhoto">✂ வெட்டு / நகர்த்து</button>
         </div>
         <div class="hint" id="photo-note"></div>
-        <div class="bg-box" id="bg-remove-box" hidden>
-          <div class="ai-head">
-            <span class="ai-title" data-i18n="bgBoxTitle">🪄 பின்னணி நீக்கம்</span>
-            <span class="ai-tag">100% On-Device</span>
+        <div class="bg-box bg-auto-box" id="bg-remove-box">
+          <div class="bg-seg" id="bg-seg" role="group" aria-label="Background">
+            <button type="button" class="bg-seg-btn active" id="bg-seg-auto" aria-pressed="true" data-i18n="bgSegAuto">✨ No Background (Auto)</button>
+            <button type="button" class="bg-seg-btn" id="bg-seg-orig" aria-pressed="false" data-i18n="bgSegOriginal">🖼️ Original Photo</button>
           </div>
-          <div class="btn-row">
-            <button type="button" class="btn primary" id="bg-remove-ai-btn" data-i18n="bgBtnAi">✨ AI பின்னணி நீக்கு (நபர்)</button>
-            <button type="button" class="btn" id="bg-remove-color-btn" data-i18n="bgBtnColor">🎯 நிறம்/பொருள் பின்னணி நீக்கு</button>
-            <button type="button" class="btn" id="bg-restore-btn" data-i18n="bgBtnRestore" hidden>↩ அசல் புகைப்படம்</button>
+          <div class="bg-auto-status" id="bg-auto-status" role="status" aria-live="polite" hidden></div>
+          <div class="bg-auto-extra">
+            <button type="button" class="bg-mini-link" id="bg-remove-color-btn" data-i18n="bgColorChip">🎯 Color/Object BG</button>
+            <label class="switch bg-mini-switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம்</span></label>
           </div>
-          <div class="bg-slider-row">
+          <div class="bg-slider-row bg-mini-slider">
             <label class="lbl" for="bg-sens" style="margin:0"><span data-i18n="bgSensLbl">விளிம்பு நுட்பம்</span> <span id="bg-sens-val">50%</span></label>
             <input type="range" id="bg-sens" min="15" max="85" step="5" value="50">
           </div>
-          <label class="switch"><input type="checkbox" id="bg-halo" checked> <span data-i18n="bgHaloLbl">தங்க ஒளி வளையம்</span></label>
-          <div class="hint" id="bg-status" data-i18n="bgIdle"></div>
+          <div class="hint" id="bg-status" hidden></div>
+          <button type="button" id="bg-remove-ai-btn" hidden aria-hidden="true" tabindex="-1"></button>
+          <button type="button" id="bg-restore-btn" hidden aria-hidden="true" tabindex="-1"></button>
         </div>
+        <div class="photo-sample-sep"><span data-i18n="photoSampleTitle">Or try a sample preview</span></div>
+        <div class="photo-grid photo-samples" id="photos"></div>
       </div>
 
       <div class="step-section" id="step-name">
@@ -517,10 +526,10 @@
 <footer class="site"><div class="wrap">
   <div data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
-<script src="assets/i18n.js?v=20261224a" defer></script>
+<script src="assets/i18n.js?v=20261224c" defer></script>
 <script src="assets/menu.js?v=20261224a" defer></script>
 <script src="assets/bg-remover.js" defer></script>
-<script src="assets/app.js?v=20261224a" defer></script>
+<script src="assets/app.js?v=20261224c" defer></script>
 <script src="assets/share.js" defer></script>
 </body>
 </html>

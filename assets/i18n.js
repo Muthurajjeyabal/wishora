@@ -2154,6 +2154,44 @@
     EXTRA_UI.kn.stageAria = "3D ಶುಭಾಶಯ ಮತ್ತು ಆಮಂತ್ರಣ ಪ್ರಿವ್ಯೂ";
     EXTRA_UI.kn.cropAria = "ಫೋಟೋ ಕ್ರಾಪ್ ಪ್ರಿವ್ಯೂ";
     EXTRA_UI.kn.miniAria = "ಲೈವ್ ಪ್ರಿವ್ಯೂ – ದೊಡ್ಡದಾಗಿ ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ";
+  var PHOTO_UI = {
+    en: { btnUploadYourPhoto: "Upload Your Photo", btnChangePhoto: "Change Photo", btnNoPhoto: "No Photo", btnRemovePhoto: "Remove Photo",
+      photoUploadHelp: "Choose from gallery or camera", photoSampleTitle: "Or try a sample preview",
+      photoShort_couple: "Couple", photoShort_family: "Family", photoShort_child: "Child", photoShort_pot: "Pongal" },
+    ta: { btnUploadYourPhoto: "உங்கள் புகைப்படத்தைப் பதிவேற்றுங்கள்", btnChangePhoto: "புகைப்படத்தை மாற்று", btnNoPhoto: "புகைப்படம் வேண்டாம்", btnRemovePhoto: "புகைப்படத்தை நீக்கு",
+      photoUploadHelp: "கேலரி அல்லது கேமராவிலிருந்து தேர்ந்தெடுக்கவும்", photoSampleTitle: "அல்லது மாதிரிப் புகைப்படத்தை முயற்சிக்கவும்",
+      photoShort_couple: "மணமக்கள்", photoShort_family: "குடும்பம்", photoShort_child: "குழந்தை", photoShort_pot: "பொங்கல்" },
+    hi: { btnUploadYourPhoto: "अपनी फ़ोटो अपलोड करें", btnChangePhoto: "फ़ोटो बदलें", btnNoPhoto: "फ़ोटो नहीं", btnRemovePhoto: "फ़ोटो हटाएँ",
+      photoUploadHelp: "गैलरी या कैमरे से चुनें", photoSampleTitle: "या सैंपल प्रीव्यू आज़माएँ",
+      photoShort_couple: "जोड़ी", photoShort_family: "परिवार", photoShort_child: "बच्चा", photoShort_pot: "पोंगल" },
+    te: { btnUploadYourPhoto: "మీ ఫోటోను అప్‌లోడ్ చేయండి", btnChangePhoto: "ఫోటో మార్చండి", btnNoPhoto: "ఫోటో వద్దు", btnRemovePhoto: "ఫోటో తీసివేయండి",
+      photoUploadHelp: "గ్యాలరీ లేదా కెమెరా నుండి ఎంచుకోండి", photoSampleTitle: "లేదా నమూనా ప్రివ్యూ ప్రయత్నించండి",
+      photoShort_couple: "జంట", photoShort_family: "కుటుంబం", photoShort_child: "చిన్నారి", photoShort_pot: "పొంగల్" },
+    ml: { btnUploadYourPhoto: "നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക", btnChangePhoto: "ഫോട്ടോ മാറ്റുക", btnNoPhoto: "ഫോട്ടോ വേണ്ട", btnRemovePhoto: "ഫോട്ടോ നീക്കം ചെയ്യുക",
+      photoUploadHelp: "ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ തിരഞ്ഞെടുക്കുക", photoSampleTitle: "അല്ലെങ്കിൽ ഒരു സാംപിൾ പ്രിവ്യൂ പരീക്ഷിക്കുക",
+      photoShort_couple: "ദമ്പതികൾ", photoShort_family: "കുടുംബം", photoShort_child: "കുഞ്ഞ്", photoShort_pot: "പൊങ്കൽ" },
+    kn: { btnUploadYourPhoto: "ನಿಮ್ಮ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", btnChangePhoto: "ಫೋಟೋ ಬದಲಿಸಿ", btnNoPhoto: "ಫೋಟೋ ಬೇಡ", btnRemovePhoto: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
+      photoUploadHelp: "ಗ್ಯಾಲರಿ ಅಥವಾ ಕ್ಯಾಮೆರಾದಿಂದ ಆಯ್ಕೆಮಾಡಿ", photoSampleTitle: "ಅಥವಾ ಮಾದರಿ ಪ್ರಿವ್ಯೂ ಪ್ರಯತ್ನಿಸಿ",
+      photoShort_couple: "ಜೋಡಿ", photoShort_family: "ಕುಟುಂಬ", photoShort_child: "ಮಗು", photoShort_pot: "ಪೊಂಗಲ್" }
+  };
+  var BG_AUTO_UI = {
+    en: { bgSegAuto: "✨ No Background (Auto)", bgSegOriginal: "🖼️ Original Photo", bgColorChip: "🎯 Color/Object BG", bgAutoWorking: "✨ Removing background...", bgAutoDone: "✓ Background removed", bgAutoKept: "Original photo kept" },
+    ta: { bgSegAuto: "✨ பின்னணி இல்லை (தானியங்கி)", bgSegOriginal: "🖼️ அசல் புகைப்படம்", bgColorChip: "🎯 நிறம்/பொருள் பின்னணி", bgAutoWorking: "✨ பின்னணி நீக்கப்படுகிறது...", bgAutoDone: "✓ பின்னணி நீக்கப்பட்டது", bgAutoKept: "அசல் புகைப்படம் வைக்கப்பட்டது" },
+    hi: { bgSegAuto: "✨ बिना बैकग्राउंड (ऑटो)", bgSegOriginal: "🖼️ असली फ़ोटो", bgColorChip: "🎯 रंग/वस्तु बैकग्राउंड", bgAutoWorking: "✨ बैकग्राउंड हटाया जा रहा है...", bgAutoDone: "✓ बैकग्राउंड हटाया गया", bgAutoKept: "असली फ़ोटो रखी गई" },
+    te: { bgSegAuto: "✨ బ్యాక్‌గ్రౌండ్ లేదు (ఆటో)", bgSegOriginal: "🖼️ అసలు ఫోటో", bgColorChip: "🎯 రంగు/వస్తువు బ్యాక్‌గ్రౌండ్", bgAutoWorking: "✨ బ్యాక్‌గ్రౌండ్ తొలగిస్తోంది...", bgAutoDone: "✓ బ్యాక్‌గ్రౌండ్ తొలగించబడింది", bgAutoKept: "అసలు ఫోటో ఉంచబడింది" },
+    ml: { bgSegAuto: "✨ പശ്ചാത്തലമില്ല (ഓട്ടോ)", bgSegOriginal: "🖼️ യഥാർത്ഥ ഫോട്ടോ", bgColorChip: "🎯 നിറം/വസ്തു പശ്ചാത്തലം", bgAutoWorking: "✨ പശ്ചാത്തലം നീക്കുന്നു...", bgAutoDone: "✓ പശ്ചാത്തലം നീക്കി", bgAutoKept: "യഥാർത്ഥ ഫോട്ടോ നിലനിർത്തി" },
+    kn: { bgSegAuto: "✨ ಹಿನ್ನೆಲೆ ಇಲ್ಲ (ಆಟೋ)", bgSegOriginal: "🖼️ ಮೂಲ ಫೋಟೋ", bgColorChip: "🎯 ಬಣ್ಣ/ವಸ್ತು ಹಿನ್ನೆಲೆ", bgAutoWorking: "✨ ಹಿನ್ನೆಲೆ ತೆಗೆಯಲಾಗುತ್ತಿದೆ...", bgAutoDone: "✓ ಹಿನ್ನೆಲೆ ತೆಗೆಯಲಾಗಿದೆ", bgAutoKept: "ಮೂಲ ಫೋಟೋ ಉಳಿಸಲಾಗಿದೆ" }
+  };
+  Object.keys(BG_AUTO_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(BG_AUTO_UI[lg]).forEach(function (k) { UI[lg][k] = BG_AUTO_UI[lg][k]; });
+  });
+
+  Object.keys(PHOTO_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(PHOTO_UI[lg]).forEach(function (k) { UI[lg][k] = PHOTO_UI[lg][k]; });
+  });
+
   Object.keys(EXTRA_UI).forEach(function (lg) {
     if (!UI[lg]) UI[lg] = {};
     Object.keys(EXTRA_UI[lg]).forEach(function (k) { UI[lg][k] = EXTRA_UI[lg][k]; });

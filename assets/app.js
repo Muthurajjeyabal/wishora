@@ -146,6 +146,78 @@
   var FONT_SERIF = '"Noto Serif Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", "Noto Sans Tamil", "Catamaran", Georgia, serif';
   var FONT_SANS = '"Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", "Catamaran", "Hind Madurai", system-ui, sans-serif';
 
+  /* Designer invitation typography (luxury upgrade) */
+  var FONT_DESIGN_LATIN_TITLE = "'Playfair Display', 'Cinzel Decorative', 'Noto Serif Tamil', Georgia, serif";
+  var FONT_DESIGN_CINZEL_TITLE = "'Cinzel Decorative', 'Playfair Display', 'Noto Serif Tamil', Georgia, serif";
+  var FONT_DESIGN_LATIN_NAMES = '"Playfair Display", "Noto Serif Tamil", Georgia, serif';
+  var FONT_DESIGN_LATIN_BODY = '"Playfair Display", "Noto Serif Tamil", Georgia, serif';
+  var FONT_DESIGN_SCRIPT = '"Great Vibes", "Playfair Display", "Noto Serif Tamil", cursive';
+  var FONT_DESIGN_INDIC_TITLE = '"Noto Serif Tamil", "Kavivanar", "Catamaran", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", serif';
+  var FONT_DESIGN_INDIC_BODY = '"Catamaran", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", "Hind Madurai", sans-serif';
+  function isLatinText(str) { return !/[\u0900-\u0DFF]/.test(String(str || "")); }
+  function designerFontFor(role, text) {
+    var latin = isLatinText(text);
+    if (role === "title") return latin ? FONT_DESIGN_LATIN_TITLE : FONT_DESIGN_INDIC_TITLE;
+    if (role === "names") return latin ? FONT_DESIGN_LATIN_NAMES : FONT_DESIGN_INDIC_TITLE;
+    if (role === "from") return latin ? FONT_DESIGN_SCRIPT : FONT_DESIGN_INDIC_TITLE;
+    return latin ? FONT_DESIGN_LATIN_BODY : FONT_DESIGN_INDIC_BODY;
+  }
+  /* Enlarges & restyles the text blocks unless the user picked a custom font in the text editor */
+  function applyDesignerType(blocks, boost) {
+    var custom = state.text && state.text.font && state.text.font !== "default";
+    var k = boost || {};
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var latin = isLatinText(b.text);
+      var mult = b.role === "title" ? (k.title || 1.26) : b.role === "names" ? (k.names || 1.26) : b.role === "when" ? (k.when || 1.22) : b.role === "message" ? (k.msg || 1.18) : b.role === "from" ? (k.from || 1.2) : (k.sub || 1.12);
+      b.size *= mult;
+      if (!custom) {
+        b.font = designerFontFor(b.role, b.text);
+        if (b.role === "from" && latin) { b.italic = false; b.size *= 1.22; b.script = true; }
+        if (b.role === "names" && latin) b.weight = "800";
+        if (b.role === "message") b.weight = latin ? "600" : "600";
+      }
+      b.designer = true;
+    }
+    return blocks;
+  }
+  function drawOrnamentDivider(ctx, cx, cy, u, color, glow) {
+    ctx.save();
+    var half = u * 13;
+    var g1 = ctx.createLinearGradient(cx - half, cy, cx, cy);
+    g1.addColorStop(0, "rgba(255, 226, 150, 0)"); g1.addColorStop(1, color);
+    var g2 = ctx.createLinearGradient(cx, cy, cx + half, cy);
+    g2.addColorStop(0, color); g2.addColorStop(1, "rgba(255, 226, 150, 0)");
+    ctx.lineWidth = Math.max(1, u * 0.22);
+    ctx.shadowColor = glow || color; ctx.shadowBlur = u * 1.2;
+    ctx.strokeStyle = g1; ctx.beginPath(); ctx.moveTo(cx - half, cy); ctx.lineTo(cx - u * 2.2, cy); ctx.stroke();
+    ctx.strokeStyle = g2; ctx.beginPath(); ctx.moveTo(cx + u * 2.2, cy); ctx.lineTo(cx + half, cy); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(cx, cy - u * 0.95); ctx.lineTo(cx + u * 1.25, cy); ctx.lineTo(cx, cy + u * 0.95); ctx.lineTo(cx - u * 1.25, cy); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - u * 2.0, cy, u * 0.32, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + u * 2.0, cy, u * 0.32, 0, Math.PI * 2); ctx.fill();
+    // small side curls
+    ctx.lineWidth = Math.max(0.8, u * 0.16);
+    ctx.strokeStyle = color;
+    ctx.beginPath(); ctx.arc(cx - half * 0.62, cy - u * 0.55, u * 0.55, Math.PI * 0.15, Math.PI * 1.25); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + half * 0.62, cy - u * 0.55, u * 0.55, Math.PI * 1.75, Math.PI * 0.85, true); ctx.stroke();
+    ctx.restore();
+  }
+  function metallicGold(ctx, cx, top, height, light) {
+    var g = ctx.createLinearGradient(cx, top, cx, top + Math.max(1, height));
+    if (light) {
+      g.addColorStop(0, "#7a4a0a"); g.addColorStop(0.45, "#b8791a"); g.addColorStop(0.6, "#8a5410"); g.addColorStop(1, "#5e3606");
+    } else {
+      g.addColorStop(0, "#fffbe8");
+      g.addColorStop(0.28, "#fbe7a6");
+      g.addColorStop(0.5, "#e9b94f");
+      g.addColorStop(0.62, "#fff4cc");
+      g.addColorStop(0.82, "#d9a13a");
+      g.addColorStop(1, "#f8dc8e");
+    }
+    return g;
+  }
+
   var state = {
     section: "invite",
     occ: { festival: "pongal", invite: "wedding", birthday: "bday", anniversary: "anniv" },
@@ -175,6 +247,10 @@
     aiLang: "en",
     uploadOriginal: null,
     bgRemoved: false,
+    uploadCutout: null,
+    bgAutoState: "",
+    bgPref: "auto",
+    bgJob: 0,
     bgMethod: "",
     bgSensitivity: 50,
     bgHalo: true,
@@ -1193,6 +1269,7 @@
       return cy;
     }
 
+    applyDesignerType(blocks);
     var headCount = occ.subtitle ? 2 : 1;
     var headBlocks = blocks.slice(0, headCount);
     var bodyBlocks = blocks.slice(headCount);
@@ -1220,10 +1297,10 @@
       // Large Hero Photo with sculpted occasion-specific gold frame
       var bodyStartY = afterHeadY + (hasPhoto ? u * 2.0 : u * 5.0);
       if (hasPhoto) {
-        var prxP = w * comp.rx;
-        var pryP = comp.shape === "circle" ? prxP : w * comp.ry;
+        var prxP = w * comp.rx * 1.2;
+        var pryP = (comp.shape === "circle" ? prxP : w * comp.ry * 1.2);
         // Clamp hero photo nicely in vertical space between header and lower typography
-        var maxPry = h * 0.175;
+        var maxPry = h * 0.215;
         if (pryP > maxPry) {
           var rScale = maxPry / pryP;
           pryP *= rScale;
@@ -1975,6 +2052,7 @@
       return cy;
     }
 
+    applyDesignerType(blocks);
     var headCount = occ.subtitle ? 2 : 1;
     var headBlocks = blocks.slice(0, headCount);
     var bodyBlocks = blocks.slice(headCount);
@@ -2001,9 +2079,9 @@
 
       var bodyStartY = afterHeadY + (hasPhoto ? u * 2.2 : u * 5.0);
       if (hasPhoto) {
-        var prxP = w * comp.rx;
-        var pryP = comp.shape === "circle" ? prxP : w * comp.ry;
-        var maxPry = h * 0.185;
+        var prxP = w * comp.rx * 1.2;
+        var pryP = (comp.shape === "circle" ? prxP : w * comp.ry * 1.2);
+        var maxPry = h * 0.222;
         if (pryP > maxPry) {
           var rScale = maxPry / pryP;
           pryP *= rScale;
@@ -2544,8 +2622,8 @@
 
       // Subtle moonlight glow on hero lines
       if (isHero) {
-        ctx.shadowColor = "rgba(170, 238, 255, 0.42)";
-        ctx.shadowBlur = u * 1.8;
+        ctx.shadowColor = "rgba(255, 206, 110, 0.62)";
+        ctx.shadowBlur = u * 2.6;
         ctx.shadowOffsetY = 0;
         ctx.fillText(ch, 0, 0);
       }
@@ -2786,17 +2864,11 @@
 
         var fillStyle = b.color;
         if (b.heroTitle && !tx.title) {
-          var tg = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
-          tg.addColorStop(0, "#ffffff");
-          tg.addColorStop(0.55, "#e6f8ff");
-          tg.addColorStop(1, "#ffe39f");
-          fillStyle = tg;
+          fillStyle = metallicGold(ctx, cx, cy, b.size * lines.length * 1.3, false);
         } else if (b.role === "names" && !tx.names) {
-          var ng = ctx.createLinearGradient(cx, cy, cx, cy + b.size * lines.length * 1.3);
-          ng.addColorStop(0, "#fff8e0");
-          ng.addColorStop(0.55, pal.amber);
-          ng.addColorStop(1, "#fff1c6");
-          fillStyle = ng;
+          fillStyle = metallicGold(ctx, cx, cy, b.size * lines.length * 1.3, false);
+        } else if (b.role === "from" && b.script) {
+          fillStyle = "#ffe6a6";
         }
 
         var isHero = !!b.heroTitle || b.role === "names";
@@ -2805,10 +2877,14 @@
           cy += b.size * 1.34;
         }
         cy += b.gap + (b.pill ? u * 0.75 : 0);
+        if ((b.heroTitle || b.role === "names") && i < list.length - 1) {
+          drawOrnamentDivider(ctx, cx, cy - b.gap * 0.5 - (b.pill ? u * 0.3 : 0), u * 0.92, "#f3cf78", pal.amber);
+        }
       }
       return cy;
     }
 
+    applyDesignerType(blocks);
     var headCount = occ.subtitle ? 2 : 1;
     var headBlocks = blocks.slice(0, headCount);
     var bodyBlocks = blocks.slice(headCount);
@@ -2817,7 +2893,7 @@
     if (wide) {
       var left = x + w * 0.055, right = x + w * 0.945, textLeft = left;
       if (hasPhoto) {
-        var orbR = Math.min(w * 0.18, h * 0.34);
+        var orbR = Math.min(w * 0.225, h * 0.40);
         var orbCx = left + orbR + w * 0.03, orbCy = y + h * 0.50;
         drawDreamWovenRibbon(ctx, orbCx, orbCy, orbR * 1.48, orbR * 0.52, u, tSec, isStatic, "back", pal.teal, pal.amber);
         drawDreamMoonPearlOrb(ctx, photoImg, orbCx, orbCy, orbR, u, tSec, isStatic, orbP, pal.teal, pal.amber);
@@ -2835,20 +2911,21 @@
       var headY = hasPhoto ? (y + h * 0.048) : (y + h * 0.20);
       shrinkDreamList(headBlocks, h * 0.16, maxW);
       var afterHeadY = drawDreamBlockList(headBlocks, x + w / 2, headY, maxW, 1.10);
+      if (hasPhoto) drawOrnamentDivider(ctx, x + w / 2, afterHeadY + u * 0.2, u * 0.8, "#f3cf78", pal.amber);
 
       var bodyStartY = afterHeadY + (hasPhoto ? u * 2.4 : u * 5.0);
       if (hasPhoto) {
-        var orbRP = Math.min(w * 0.235, h * 0.165);
+        var orbRP = Math.min(w * 0.30, h * 0.212);
         var orbCyP = Math.max(afterHeadY + orbRP + u * 2.8, y + h * 0.345);
         var orbCxP = x + w / 2;
         // Woven light ribbon circles gracefully behind and in front of the floating orb
         drawDreamWovenRibbon(ctx, orbCxP, orbCyP + orbRP * 0.12, orbRP * 1.62, orbRP * 0.44, u, tSec, isStatic, "back", pal.teal, pal.amber);
         drawDreamMoonPearlOrb(ctx, photoImg, orbCxP, orbCyP, orbRP, u, tSec, isStatic, orbP, pal.teal, pal.amber);
         drawDreamWovenRibbon(ctx, orbCxP, orbCyP + orbRP * 0.12, orbRP * 1.62, orbRP * 0.44, u, tSec, isStatic, "front", pal.teal, pal.amber);
-        bodyStartY = orbCyP + orbRP + u * 6.4;
+        bodyStartY = orbCyP + orbRP + u * 5.2;
       }
 
-      var availH = (y + h - u * 8.5) - bodyStartY;
+      var availH = (y + h - u * 4.5) - bodyStartY;
       shrinkDreamList(bodyBlocks, Math.max(h * 0.22, availH), maxW * 0.92);
       var bodyH = measureDreamList(bodyBlocks, maxW * 0.92);
       var padT = u * 3.1, padB = u * 3.1;
@@ -3062,6 +3139,7 @@
       return cy;
     }
 
+    applyDesignerType(blocks);
     var headCount = occ.subtitle ? 2 : 1;
     var headBlocks = blocks.slice(0, headCount);
     var bodyBlocks = blocks.slice(headCount);
@@ -3072,7 +3150,7 @@
 
     var bodyStartY = afterHeadY + (hasPhoto ? u * 2.5 : u * 5.0);
     if (hasPhoto) {
-      var pr = Math.min(w * 0.235, h * 0.165);
+      var pr = Math.min(w * 0.295, h * 0.208);
       var pcy = Math.max(afterHeadY + pr + u * 3.0, y + h * 0.355);
       drawNeonPhoto(x + w / 2, pcy, pr);
       bodyStartY = pcy + pr + u * 5.2;
@@ -3253,6 +3331,7 @@
     }
 
     var maxW = w * 0.78;
+    applyDesignerType(blocks);
     var headCount = occ.subtitle ? 2 : 1;
     var headBlocks = blocks.slice(0, headCount);
     var bodyBlocks = blocks.slice(headCount);
@@ -3261,7 +3340,7 @@
 
     var bodyY = afterH + u * 2.5;
     if (hasPhoto) {
-      var pr = Math.min(w * 0.21, h * 0.155);
+      var pr = Math.min(w * 0.265, h * 0.195);
       var pcy = Math.max(afterH + pr + u * 2.2, y + h * 0.35);
       if (styleId === "premium-foil") {
         drawJewelPhoto(ctx, photoImg, x + w / 2, pcy, pr, pr, "circle", t, gg, u, tSec, premLight);
@@ -4358,6 +4437,60 @@
     update();
   }
 
+  /* ---------- Auto background removal on upload ---------- */
+  function syncBgToggle() {
+    var box = $("bg-remove-box");
+    if (!box) return;
+    var has = state.upload !== null && state.uploadOriginal !== null;
+    var auto = $("bg-seg-auto"), orig = $("bg-seg-orig");
+    var showCutout = has && state.bgRemoved;
+    if (auto) { auto.classList.toggle("active", has ? showCutout || (state.bgPref === "auto" && state.bgAutoState === "working") : true); auto.setAttribute("aria-pressed", auto.classList.contains("active") ? "true" : "false"); }
+    if (orig) { orig.classList.toggle("active", has && !(showCutout || (state.bgPref === "auto" && state.bgAutoState === "working"))); orig.setAttribute("aria-pressed", orig.classList.contains("active") ? "true" : "false"); }
+    var st = $("bg-auto-status");
+    if (st) {
+      var txt = "", cls = "";
+      if (has && state.bgAutoState === "working") { txt = tr("bgAutoWorking"); cls = "working"; }
+      else if (has && state.bgRemoved) { txt = tr("bgAutoDone"); cls = "done"; }
+      else if (has && state.bgAutoState === "failed" && state.bgPref === "auto") { txt = tr("bgAutoKept"); cls = "kept"; }
+      st.textContent = txt;
+      st.hidden = !txt;
+      st.className = "bg-auto-status" + (cls ? " " + cls : "");
+    }
+    var extra = box.querySelector(".bg-auto-extra"), slider = box.querySelector(".bg-mini-slider");
+    if (extra) extra.hidden = !has;
+    if (slider) slider.hidden = !has || !state.bgRemoved;
+    var halo = box.querySelector(".bg-mini-switch");
+    if (halo) halo.hidden = !state.bgRemoved;
+  }
+
+  function autoRemoveBg(mode) {
+    if (!state.uploadOriginal) return;
+    var src = state.uploadOriginal;
+    var job = ++state.bgJob;
+    if (!window.WishoraBgRemover) { state.bgAutoState = "failed"; update(); return; }
+    state.bgAutoState = "working";
+    update();
+    var timeout = new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 60000); });
+    Promise.race([window.WishoraBgRemover.removeBackground(src, { mode: mode || "ai", sensitivity: state.bgSensitivity }), timeout]).then(function (res) {
+      if (job !== state.bgJob || state.uploadOriginal !== src) return;
+      if (!res || !res.dataUrl) throw new Error("no result");
+      state.uploadCutout = res.dataUrl;
+      state.bgMethod = res.method || mode || "ai";
+      state.bgAutoState = "done";
+      window.__wishoraLastBg = res;
+      if (state.bgPref === "auto") { state.upload = res.dataUrl; state.bgRemoved = true; }
+      ensurePhotoLoaded().then(function () { update(); });
+    }).catch(function () {
+      if (job !== state.bgJob || state.uploadOriginal !== src) return;
+      /* Graceful fallback: keep the original photo, no alert */
+      state.bgAutoState = "failed";
+      state.uploadCutout = null;
+      state.upload = state.uploadOriginal;
+      state.bgRemoved = false;
+      ensurePhotoLoaded().then(function () { update(); });
+    });
+  }
+
   function runBgRemove(mode) {
     if (!state.uploadOriginal || !window.WishoraBgRemover) return;
     var status = $("bg-status");
@@ -4507,20 +4640,20 @@
 
     var ph = $("photos");
     ph.innerHTML = "";
-    ph.className = "photo-grid";
+    ph.className = "photo-grid photo-samples";
     PHOTOS.forEach(function (p) {
+      if (p.id === "none") return; /* "No Photo" is now the outlined button beside the upload CTA */
       var tile = document.createElement("button");
       tile.type = "button";
       var active = state.upload === null && state.photo === p.id;
-      tile.className = "photo-tile" + (active ? " active" : "");
+      tile.className = "photo-tile photo-chip" + (active ? " active" : "");
       tile.setAttribute("aria-pressed", active ? "true" : "false");
-      if (p.id === "none") {
-        tile.innerHTML = '<span class="photo-none-icon" aria-hidden="true">✕</span><span>' + trLbl("photos", p.id, p.label) + '</span>';
-      } else {
-        tile.innerHTML = '<img src="' + samplePhotoSrc(p.id) + '" alt="' + trLbl("photos", p.id, p.label) + '" loading="lazy"><span>' + trLbl("photos", p.id, p.label) + '</span>';
-      }
+      var fullLbl = trLbl("photos", p.id, p.label);
+      tile.setAttribute("aria-label", fullLbl);
+      tile.title = fullLbl;
+      tile.innerHTML = '<img src="' + samplePhotoSrc(p.id) + '" alt="" loading="lazy"><span>' + tr("photoShort_" + p.id) + '</span>';
       tile.addEventListener("click", function () {
-        state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = "";
+        state.photo = p.id; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgJob++;
         ensurePhotoLoaded(); update();
       });
       ph.appendChild(tile);
@@ -4528,7 +4661,17 @@
     $("photo-note").textContent = state.upload !== null
       ? tr("photoNoteUpload")
       : (state.photo === "none" ? tr("photoNoteNone") : tr("photoNoteSample"));
-    if ($("bg-remove-box")) $("bg-remove-box").hidden = state.upload === null;
+    if ($("bg-remove-box")) $("bg-remove-box").hidden = false;
+    syncBgToggle();
+    var hasUp = state.upload !== null;
+    if ($("photo-upload-text")) $("photo-upload-text").textContent = hasUp ? tr("btnChangePhoto") : tr("btnUploadYourPhoto");
+    var nb = $("photo-none-btn");
+    if (nb) {
+      var noneActive = !hasUp && state.photo === "none";
+      $("photo-none-text").textContent = hasUp ? tr("btnRemovePhoto") : tr("btnNoPhoto");
+      nb.classList.toggle("active", noneActive);
+      nb.setAttribute("aria-pressed", noneActive ? "true" : "false");
+    }
     if ($("bg-restore-btn")) $("bg-restore-btn").hidden = !state.bgRemoved;
 
     var tb = $("templates");
@@ -5287,12 +5430,20 @@
     $("place").addEventListener("input", function (e) { state.place = e.target.value; });
     $("message").addEventListener("input", function (e) { state.messages[msgKey()] = e.target.value; });
     $("reset-message").addEventListener("click", function () { delete state.messages[msgKey()]; update(); });
+    if ($("photo-none-btn")) $("photo-none-btn").addEventListener("click", function () {
+      /* Same behaviour as the former "No Photo" tile */
+      state.photo = "none"; state.upload = null; state.uploadOriginal = null; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgJob++;
+      ensurePhotoLoaded(); update();
+    });
+    if ($("photo-upload-cta")) $("photo-upload-cta").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("photo-file").click(); }
+    });
     $("photo-file").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = tr("photoNotImage"); return; }
       var reader = new FileReader();
-      reader.onload = function () { if (typeof reader.result === "string") { state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); }); } };
+      reader.onload = function () { if (typeof reader.result === "string") { state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.uploadCutout = null; state.bgAutoState = ""; state.bgPref = "auto"; state.bgJob++; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); autoRemoveBg(); }); } };
       e.target.value = "";
       reader.onerror = function () { $("photo-note").textContent = tr("photoOpenErr"); };
       reader.readAsDataURL(f);
@@ -5307,7 +5458,28 @@
     if ($("ai-design-btn")) $("ai-design-btn").addEventListener("click", generateAiDesign);
     if ($("ai-design-undo")) $("ai-design-undo").addEventListener("click", undoAiDesign);
     if ($("bg-remove-ai-btn")) $("bg-remove-ai-btn").addEventListener("click", function () { runBgRemove("ai"); });
-    if ($("bg-remove-color-btn")) $("bg-remove-color-btn").addEventListener("click", function () { runBgRemove("color"); });
+    if ($("bg-remove-color-btn")) $("bg-remove-color-btn").addEventListener("click", function () {
+      if (!state.uploadOriginal) return;
+      state.bgPref = "auto";
+      state.uploadCutout = null;
+      autoRemoveBg("color");
+    });
+    if ($("bg-seg-auto")) $("bg-seg-auto").addEventListener("click", function () {
+      if (state.uploadOriginal === null) return;
+      state.bgPref = "auto";
+      if (state.uploadCutout) {
+        state.upload = state.uploadCutout; state.bgRemoved = true;
+        ensurePhotoLoaded().then(function () { update(); });
+      } else if (state.bgAutoState !== "working") {
+        autoRemoveBg();
+      } else { update(); }
+    });
+    if ($("bg-seg-orig")) $("bg-seg-orig").addEventListener("click", function () {
+      if (state.uploadOriginal === null) return;
+      state.bgPref = "original";
+      state.upload = state.uploadOriginal; state.bgRemoved = false;
+      ensurePhotoLoaded().then(function () { update(); });
+    });
     if ($("bg-restore-btn")) $("bg-restore-btn").addEventListener("click", restoreOriginalPhoto);
     if ($("bg-sens")) $("bg-sens").addEventListener("input", function (e) {
       state.bgSensitivity = Number(e.target.value) || 50;
