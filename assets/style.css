@@ -2594,3 +2594,51 @@ footer.site .footer-sub-line {
   padding-top: 0;
   border-top: none;
 }
+
+/* Hide legacy 7-step bar & step nav completely in Simple 3-Tap Creator */
+.simple-creator-section #flow-steps,
+.simple-creator-section #step-nav,
+#flow-steps[hidden],
+#step-nav[hidden] {
+  display: none !important;
+}
+/* Prevent duplicate 1-TAP 3D badge in 2-column gallery cards */
+.gallery-grid-2col .gallery-card {
+  position: relative;
+}
+.gallery-grid-2col .gallery-card::before,
+.gallery-grid-2col .gallery-card::after {
+  display: none !important;
+}
+.gallery-grid-2col .gallery-card .gallery-magic-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  margin: 0 !important;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff1b8, #e8b648);
+  color: #1a1004;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+/* Keep preview compact on mobile so Preview + Upload Photo + Download/WhatsApp fit cleanly */
+@media (max-width: 879px) {
+  .simple-preview-col .stage-3d {
+    max-width: 205px;
+  }
+  .simple-preview-col {
+    padding: 10px !important;
+    gap: 8px;
+  }
+  .simple-controls {
+    padding: 12px !important;
+    gap: 10px;
+  }
+  .simple-upload-gold {
+    padding: 13px 14px !important;
+    font-size: 15px !important;
+  }
+}
