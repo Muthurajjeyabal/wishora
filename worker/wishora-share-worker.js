@@ -34,6 +34,23 @@ function makeId(len = 8) {
   return out;
 }
 
+// 4. Lightweight privacy-friendly visit counter (no cookies, no IP/personal data stored)
+function utcDay(d = new Date()) {
+  return d.toISOString().slice(0, 10);
+}
+
+async function readCount(env, key) {
+  const v = await env.WISHORA_SHARES.get(key);
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+async function bumpCount(env, key, ttl) {
+  const next = (await readCount(env, key)) + 1;
+  await env.WISHORA_SHARES.put(key, String(next), ttl ? { expirationTtl: ttl } : undefined);
+  return next;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -115,6 +132,36 @@ export default {
           ...CORS,
         },
       });
+    }
+
+    // 4. Visit counter
+    if (request.method === "POST" && path === "/api/visit") {
+      try {
+        const day = utcDay();
+        // Keep daily keys ~400 days so history stays small.
+        const [today, total] = await Promise.all([
+          bumpCount(env, "stats:visits:" + day, 60 * 60 * 24 * 400),
+          bumpCount(env, "stats:visits:total"),
+        ]);
+        return json({ ok: true, day, today, total }, 200, { "Cache-Control": "no-store" });
+      } catch (_) {
+        return json({ ok: false, error: "visit_error" }, 200, { "Cache-Control": "no-store" });
+      }
+    }
+
+    if (request.method === "GET" && path === "/api/stats") {
+      try {
+        const day = utcDay();
+        const y = new Date(Date.now() - 86400000);
+        const [today, yesterday, total] = await Promise.all([
+          readCount(env, "stats:visits:" + day),
+          readCount(env, "stats:visits:" + utcDay(y)),
+          readCount(env, "stats:visits:total"),
+        ]);
+        return json({ ok: true, day, timezone: "UTC", today, yesterday, total }, 200, { "Cache-Control": "no-store" });
+      } catch (_) {
+        return json({ ok: false, error: "stats_error" }, 500, { "Cache-Control": "no-store" });
+      }
     }
 
     // 2. Razorpay Create Order

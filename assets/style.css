@@ -3264,3 +3264,39 @@ footer.site .footer-sub-line {
   height: 30px;
   border-radius: 8px;
 }
+
+
+/* AdSense: collapse the bottom ad slot until an ad is actually filled (no empty box before approval) */
+.wishora-ad-wrap {
+  min-height: 0;
+  height: auto;
+}
+.wishora-ad-wrap:not(.is-filled),
+.wishora-ad-wrap:not(.is-filled) ins.adsbygoogle,
+.wishora-ad-wrap ins.adsbygoogle[data-ad-status="unfilled"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+}
+.wishora-ad-wrap.is-collapsed { display: none !important; }
+
+/* Keep footer links clear of the floating viral CTA bar on phones */
+@media (max-width: 860px) {
+  footer.site { padding-bottom: 96px; }
+}
+
+/* Mobile: dock the floating "Live preview" thumbnail under the header (top-right)
+   so it can never cover the footer links at the bottom of the page. */
+@media (max-width: 860px) {
+  .mini-preview {
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    right: 8px;
+  }
+}

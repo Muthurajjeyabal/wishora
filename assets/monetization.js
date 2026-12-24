@@ -370,7 +370,54 @@
         ' data-ad-format="auto" data-full-width-responsive="true"></ins>';
       footer.parentNode.insertBefore(box, footer);
       try { (global.adsbygoogle = global.adsbygoogle || []).push({}); } catch (_) {}
+      watchAdFill(box);
     }
+  }
+
+  /* Reveal the ad slot only once AdSense reports a filled ad; otherwise keep it collapsed. */
+  function watchAdFill(box) {
+    var ins = box.querySelector("ins.adsbygoogle");
+    if (!ins) return;
+    var check = function () {
+      var st = ins.getAttribute("data-ad-status");
+      if (st === "filled") {
+        box.classList.add("is-filled");
+        box.classList.remove("is-collapsed");
+        return true;
+      }
+      box.classList.remove("is-filled");
+      if (st === "unfilled") box.classList.add("is-collapsed");
+      return false;
+    };
+    check();
+    try {
+      var mo = new MutationObserver(function () { check(); });
+      mo.observe(ins, { attributes: true, attributeFilter: ["data-ad-status", "style"] });
+    } catch (_) {}
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (check() || tries > 40) clearInterval(timer);
+    }, 500);
+  }
+
+  /* ---------- 5b. Lightweight privacy-friendly visit ping (no cookies, no personal data) ---------- */
+  function pingVisit() {
+    try {
+      if (/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) || location.protocol === "file:") return;
+      var url = cfg().workerBase + "/api/visit";
+      var shared = "";
+      try { shared = new URLSearchParams(location.search).get("s") ? "share" : ""; } catch (_) {}
+      var body = JSON.stringify({ p: location.pathname.slice(0, 120), src: shared });
+      if (navigator.sendBeacon) {
+        try {
+          if (navigator.sendBeacon(url, new Blob([body], { type: "text/plain;charset=UTF-8" }))) return;
+        } catch (_) {}
+      }
+      if (global.fetch) {
+        fetch(url, { method: "POST", body: body, keepalive: true, mode: "cors", headers: { "Content-Type": "text/plain;charset=UTF-8" } }).catch(function () {});
+      }
+    } catch (_) {}
   }
 
   /* ---------- 6. Sync UI & Auto-Init ---------- */
@@ -413,6 +460,7 @@
 
     syncUI();
     initAdSense();
+    pingVisit();
   }
 
   global.WishoraDrawWatermark = drawWatermark;

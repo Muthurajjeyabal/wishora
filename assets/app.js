@@ -10963,6 +10963,28 @@
     });
   }
 
+  function scrollToSharedWish() {
+    var target = $("preview-panel") || $("stage-canvas");
+    if (!target) return;
+    var go = function () {
+      try {
+        var hdr = document.querySelector("header.site");
+        var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 10;
+        var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+        window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: "smooth" });
+      } catch (_) {
+        try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (__) { target.scrollIntoView(); }
+      }
+    };
+    // Repeat shortly after so late layout shifts (fonts, 3D stage, images) don't leave the wish off-screen.
+    setTimeout(go, 120);
+    setTimeout(go, 900);
+    setTimeout(function () {
+      var r = target.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > window.innerHeight - 80) go();
+    }, 2200);
+  }
+
   function loadSharedGreetingFromUrl(shareId, qp) {
     if (!shareId || !/^[a-z0-9]{6,16}$/i.test(shareId)) return Promise.resolve(false);
     return fetch(SHARE_API_BASE + "/api/share/" + encodeURIComponent(shareId))
@@ -11011,6 +11033,8 @@
           if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
           if (window.WishoraViralCta && typeof window.WishoraViralCta.show === "function") window.WishoraViralCta.show();
           var rev = (qp && qp.get("reveal")) || data.reveal || "";
+          // Shared WhatsApp link (?s=<id>): bring the restored wish into view so friends see it instantly.
+          scrollToSharedWish();
           if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
             var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
             setTimeout(function () { open3DTiltModal(m); }, 120);
