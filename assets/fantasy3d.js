@@ -680,6 +680,7 @@
 
     // Shared references updated live when photo/name change
     var portraitMesh = null;
+    var portraitMeshes = [];
     var neonPortraitGroup = null;
     var portraitRingHex = "#ffd875";
     var nameplateMesh = null;
@@ -715,14 +716,24 @@
       var g = new THREE.Group();
       var tex = makePortraitCanvasTexture(data.photoImg, portraitRingHex);
 
+      // Shared FrontSide material on both front (+Z) and back (-Z, rotated PI) faces
+      // so the user photo renders upright and un-mirrored from BOTH front and back!
       var discGeo = new THREE.CircleGeometry(radius, 48);
-      var discMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
-      var disc = new THREE.Mesh(discGeo, discMat);
-      disc.position.z = 0.03;
-      g.add(disc);
-      portraitMesh = disc;
+      var discMat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide });
 
-      // Sculpted 3D metallic gold bezel ring
+      var frontDisc = new THREE.Mesh(discGeo, discMat);
+      frontDisc.position.z = 0.032;
+      g.add(frontDisc);
+
+      var backDisc = new THREE.Mesh(discGeo, discMat);
+      backDisc.rotation.y = Math.PI;
+      backDisc.position.z = -0.032;
+      g.add(backDisc);
+
+      portraitMesh = frontDisc;
+      portraitMeshes = [frontDisc, backDisc];
+
+      // Sculpted 3D metallic gold bezel ring (visible from both front & back)
       var bezelGeo = new THREE.TorusGeometry(radius + 0.04, 0.075, 18, 56);
       var bezelMat = new THREE.MeshStandardMaterial({
         color: 0xffd166,
@@ -741,19 +752,6 @@
       });
       g.add(new THREE.Mesh(haloGeo, haloMat));
 
-      // Back golden seal plate so rotating 360° looks finished from behind too!
-      var backGeo = new THREE.CircleGeometry(radius, 36);
-      var backMat = new THREE.MeshStandardMaterial({
-        color: 0x261442,
-        emissive: 0x160a2a,
-        metalness: 0.7,
-        roughness: 0.35
-      });
-      var back = new THREE.Mesh(backGeo, backMat);
-      back.rotation.y = Math.PI;
-      back.position.z = -0.03;
-      g.add(back);
-
       return g;
     }
 
@@ -762,18 +760,26 @@
       var g = new THREE.Group();
       var tex = makeMetallicNameplateTexture(data.title, data.name, data.wish, nameplateAccent);
 
-      // Front metallic typography plane
+      // Paired front & back FrontSide planes so text reads forward from BOTH 0° and 180°!
       var planeGeo = new THREE.PlaneGeometry(width, height);
       var planeMat = new THREE.MeshBasicMaterial({
         map: tex,
         transparent: true,
         depthWrite: false,
-        side: THREE.DoubleSide
+        side: THREE.FrontSide
       });
-      var mesh = new THREE.Mesh(planeGeo, planeMat);
-      mesh.renderOrder = 10;
-      g.add(mesh);
-      nameplateMesh = mesh;
+      var meshFront = new THREE.Mesh(planeGeo, planeMat);
+      meshFront.position.z = 0.018;
+      meshFront.renderOrder = 10;
+      g.add(meshFront);
+
+      var meshBack = new THREE.Mesh(planeGeo, planeMat);
+      meshBack.position.z = -0.018;
+      meshBack.rotation.y = Math.PI;
+      meshBack.renderOrder = 10;
+      g.add(meshBack);
+
+      nameplateMesh = meshFront;
 
       // Subtle 3D golden rail bar underneath for physical depth when rotating
       var barGeo = new THREE.BoxGeometry(width * 0.62, 0.045, 0.08);
@@ -785,7 +791,7 @@
       });
       var bar = new THREE.Mesh(barGeo, barMat);
       bar.position.y = -height * 0.44;
-      bar.position.z = -0.05;
+      bar.position.z = 0;
       g.add(bar);
 
       return g;
@@ -1674,18 +1680,28 @@
       starGroup.add(starCoreSprite);
 
       // --- 4. ARCHED BOLD METALLIC-GOLD TITLE POP-IN (5.5 -> 6.5s) ---
+      // Paired FrontSide planes so the title reads forward & crisp even when rotated 180° to the back!
       var titleTex = makeArchedTitleTexture(mode);
       var titleMat = new THREE.MeshBasicMaterial({
         map: titleTex,
         transparent: true,
         opacity: 0,
         depthWrite: false,
-        side: THREE.DoubleSide
+        side: THREE.FrontSide
       });
-      var titleMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.35, 1.96), titleMat);
-      titleMesh.position.set(0, 2.74, 0.18);
+      var titleGeo = new THREE.PlaneGeometry(3.98, 1.79);
+      var titleMesh = new THREE.Group();
+      var titleFront = new THREE.Mesh(titleGeo, titleMat);
+      titleFront.position.z = 0.02;
+      titleFront.renderOrder = 12;
+      var titleBack = new THREE.Mesh(titleGeo, titleMat);
+      titleBack.position.z = -0.02;
+      titleBack.rotation.y = Math.PI;
+      titleBack.renderOrder = 12;
+      titleMesh.add(titleFront);
+      titleMesh.add(titleBack);
+      titleMesh.position.set(0, 2.56, 0.18);
       titleMesh.scale.setScalar(0.001);
-      titleMesh.renderOrder = 12;
       g.add(titleMesh);
 
       // --- 5. USER NAMEPLATE BELOW TREE (5.7 -> 6.5s) ---
@@ -1695,14 +1711,23 @@
         transparent: true,
         opacity: 0,
         depthWrite: false,
-        side: THREE.DoubleSide
+        side: THREE.FrontSide
       });
-      var nameMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 1.12), nameMat);
-      nameMesh.position.set(0, -2.78, 0.22);
+      var nameGeo = new THREE.PlaneGeometry(4.1, 1.12);
+      var nameMesh = new THREE.Group();
+      var nameFront = new THREE.Mesh(nameGeo, nameMat);
+      nameFront.position.z = 0.02;
+      nameFront.renderOrder = 12;
+      var nameBack = new THREE.Mesh(nameGeo, nameMat);
+      nameBack.position.z = -0.02;
+      nameBack.rotation.y = Math.PI;
+      nameBack.renderOrder = 12;
+      nameMesh.add(nameFront);
+      nameMesh.add(nameBack);
+      nameMesh.position.set(0, -2.76, 0.22);
       nameMesh.scale.setScalar(0.001);
-      nameMesh.renderOrder = 12;
       g.add(nameMesh);
-      nameplateMesh = nameMesh;
+      nameplateMesh = nameFront;
 
       // --- 6. OPTIONAL FLOATING 3D PORTRAIT MEDALLION (Only shown when user uploads a photo) ---
       var optPortrait = createPortraitMedallion(0.56, isNY ? "#38e8ff" : "#ffd866");
@@ -1714,7 +1739,7 @@
       // Default camera framing for full 9:16 vertical composition
       orbit.tAz = 0.0;
       orbit.tEl = 0.05;
-      orbit.tDist = 9.05;
+      orbit.tDist = 9.35;
 
       var totalIndices = tubularSegs * radialSegs * 6;
 
@@ -1811,7 +1836,7 @@
         if (titleP > 0) {
           titleMesh.scale.setScalar(elasticPop(titleP));
           titleMat.opacity = Math.min(1, titleP * 2.2);
-          titleMesh.position.y = 2.74 + Math.sin(t * 2.0) * 0.025;
+          titleMesh.position.y = 2.56 + Math.sin(t * 2.0) * 0.025;
         } else {
           titleMesh.scale.setScalar(0.001);
           titleMat.opacity = 0;
@@ -1822,7 +1847,7 @@
         if (nameP > 0) {
           nameMesh.scale.setScalar(elasticPop(nameP));
           nameMat.opacity = Math.min(1, nameP * 2.2);
-          nameMesh.position.y = -2.78 + Math.sin(t * 1.8) * 0.02;
+          nameMesh.position.y = -2.76 + Math.sin(t * 1.8) * 0.02;
         } else {
           nameMesh.scale.setScalar(0.001);
           nameMat.opacity = 0;
@@ -1861,6 +1886,8 @@
         orbit.tAz -= dx * 0.011;
         orbit.tEl = Math.max(-0.42, Math.min(0.72, orbit.tEl + dy * 0.0085));
         orbit.lastInteract = performance.now();
+        var hintEl = document.getElementById("f3d-drag-hint");
+        if (hintEl && (Math.abs(dx) > 1 || Math.abs(dy) > 1)) hintEl.classList.add("is-hidden");
       });
       function endDrag(e) {
         orbit.dragging = false;
@@ -1950,7 +1977,10 @@
         worldGroup = null;
       }
       portraitMesh = null;
+      portraitMeshes = [];
       neonPortraitGroup = null;
+      var hintReset = document.getElementById("f3d-drag-hint");
+      if (hintReset) hintReset.classList.remove("is-hidden");
       nameplateMesh = null;
       currentSceneId = sceneId;
 
@@ -1997,35 +2027,34 @@
         if (oldM) try { oldM.dispose(); } catch (_) {}
       }
 
+      function applyPortraitTex(imgOrNull) {
+        if (!portraitMesh && !portraitMeshes.length) return;
+        var oldTex = portraitMesh && portraitMesh.material ? portraitMesh.material.map : null;
+        var newTex = makePortraitCanvasTexture(imgOrNull, portraitRingHex);
+        var targets = portraitMeshes.length ? portraitMeshes : (portraitMesh ? [portraitMesh] : []);
+        for (var pi = 0; pi < targets.length; pi++) {
+          if (targets[pi] && targets[pi].material) {
+            targets[pi].material.map = newTex;
+            targets[pi].material.needsUpdate = true;
+          }
+        }
+        if (oldTex && oldTex !== newTex) try { oldTex.dispose(); } catch (_) {}
+      }
+
       if (next.photoImg && next.photoImg !== data.photoImg) {
         data.photoImg = next.photoImg;
-        if (!skipTexRefresh && portraitMesh) {
-          var oldP = portraitMesh.material.map;
-          portraitMesh.material.map = makePortraitCanvasTexture(data.photoImg, portraitRingHex);
-          portraitMesh.material.needsUpdate = true;
-          if (oldP) try { oldP.dispose(); } catch (_) {}
-        }
+        if (!skipTexRefresh) applyPortraitTex(data.photoImg);
       } else if (typeof next.photoSrc === "string" && next.photoSrc !== data.photoSrc) {
         data.photoSrc = next.photoSrc;
         if (!next.photoSrc) {
           data.photoImg = null;
-          if (!skipTexRefresh && portraitMesh) {
-            var oldE = portraitMesh.material.map;
-            portraitMesh.material.map = makePortraitCanvasTexture(null, portraitRingHex);
-            portraitMesh.material.needsUpdate = true;
-            if (oldE) try { oldE.dispose(); } catch (_) {}
-          }
+          if (!skipTexRefresh) applyPortraitTex(null);
         } else {
           var im = new Image();
           im.crossOrigin = "anonymous";
           im.onload = function () {
             data.photoImg = im;
-            if (portraitMesh) {
-              var oldI = portraitMesh.material.map;
-              portraitMesh.material.map = makePortraitCanvasTexture(im, portraitRingHex);
-              portraitMesh.material.needsUpdate = true;
-              if (oldI) try { oldI.dispose(); } catch (_) {}
-            }
+            applyPortraitTex(im);
           };
           im.src = next.photoSrc;
         }

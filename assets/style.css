@@ -2240,9 +2240,38 @@ footer.site .footer-sub-line {
   justify-content: center;
   gap: 8px;
 }
+.tilt-actions-primary {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 2px;
+}
 .tilt-actions .btn {
   padding: 9px 13px;
   font-size: 13px;
+}
+.tilt-dl-video-btn {
+  background: linear-gradient(135deg, #ffe799 0%, #f5b942 55%, #d98c1c 100%) !important;
+  color: #1c1104 !important;
+  border: 1px solid rgba(255, 240, 185, 0.85) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(245, 185, 66, 0.38);
+}
+.tilt-dl-video-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+.tilt-wa-btn {
+  background: linear-gradient(135deg, #2ee673 0%, #25d366 55%, #128c7e 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(180, 255, 210, 0.55) !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+}
+.tilt-wa-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
 }
 
 @media (max-width: 480px) {
@@ -2693,7 +2722,7 @@ footer.site .footer-sub-line {
 }
 .f3d-top-bar {
   position: absolute;
-  top: 10px;
+  top: 4px;
   left: 10px;
   right: 10px;
   display: flex;
@@ -2702,17 +2731,22 @@ footer.site .footer-sub-line {
   z-index: 4;
 }
 .f3d-hint-pill {
-  background: rgba(12, 8, 28, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(12, 8, 28, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: #ffe9a8;
-  border: 1px solid rgba(255, 218, 128, 0.42);
+  border: 1px solid rgba(255, 218, 128, 0.38);
   border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 12px;
+  padding: 3px 10px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.38);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.f3d-hint-pill.is-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 .f3d-ctrl-bar {
   position: absolute;

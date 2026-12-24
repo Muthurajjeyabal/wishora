@@ -2525,7 +2525,11 @@
         tiltHint: "Tilt your phone or drag to experience live 3D depth",
         tiltFlipHint: "Tap card or Flip Card to reveal photo & birthday wish",
         tiltFrontCue: "TAP TO FLIP ↻",
-        tiltBackLabel: "WITH LOVE"
+        tiltBackLabel: "WITH LOVE",
+        tiltDownloadVideoBtn: "🎬 Download 3D Tilt Video",
+        tiltShareWaBtn: "💬 Share on WhatsApp",
+        tiltRecording: "Recording 3D Tilt...",
+        tiltVideoReady: "✓ 3D Tilt video downloaded!"
       },
       ta: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2547,7 +2551,11 @@
         tiltHint: "மொபைலைச் சாய்த்தோ விரலால் நகர்த்தியோ 3D ஆழத்தை உணருங்கள்",
         tiltFlipHint: "பின்பக்கப் புகைப்படத்தையும் வாழ்த்தையும் பார்க்க அட்டையைத் தொடவும்",
         tiltFrontCue: "திருப்பத் தொடவும் ↻",
-        tiltBackLabel: "அன்புடன்"
+        tiltBackLabel: "அன்புடன்",
+        tiltDownloadVideoBtn: "🎬 3D சாய்வு வீடியோ பதிவிறக்கு",
+        tiltShareWaBtn: "💬 வாட்ஸ்அப்பில் பகிர்",
+        tiltRecording: "3D சாய்வு பதிவு செய்கிறது...",
+        tiltVideoReady: "✓ 3D சாய்வு வீடியோ பதிவிறக்கப்பட்டது!"
       },
       hi: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2569,7 +2577,11 @@
         tiltHint: "लाइव 3D गहराई देखने के लिए फ़ोन झुकाएं या स्वाइप करें",
         tiltFlipHint: "पीछे फ़ोटो और शुभकामना देखने के लिए कार्ड पर टैप करें",
         tiltFrontCue: "पलटने के लिए टैप करें ↻",
-        tiltBackLabel: "सप्रेम"
+        tiltBackLabel: "सप्रेम",
+        tiltDownloadVideoBtn: "🎬 3D टिल्ट वीडियो डाउनलोड",
+        tiltShareWaBtn: "💬 व्हाट्सऐप पर शेयर करें",
+        tiltRecording: "3D टिल्ट रिकॉर्ड हो रहा है...",
+        tiltVideoReady: "✓ 3D टिल्ट वीडियो डाउनलोड हो गया!"
       },
       te: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2591,7 +2603,11 @@
         tiltHint: "లైవ్ 3D డెప్త్ కోసం ఫోన్ వంచండి లేదా వేలితో కదపండి",
         tiltFlipHint: "వెనుక ఫోటో మరియు శుభాకాంక్ష కోసం కార్డ్‌ను తాకండి",
         tiltFrontCue: "తిప్పడానికి తాకండి ↻",
-        tiltBackLabel: "ప్రేమతో"
+        tiltBackLabel: "ప్రేమతో",
+        tiltDownloadVideoBtn: "🎬 3D టిల్ట్ వీడియో డౌన్‌లోడ్",
+        tiltShareWaBtn: "💬 వాట్సాప్‌లో షేర్ చేయండి",
+        tiltRecording: "3D టిల్ట్ రికార్డ్ అవుతోంది...",
+        tiltVideoReady: "✓ 3D టిల్ట్ వీడియో డౌన్‌లోడ్ అయింది!"
       },
       ml: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2613,7 +2629,11 @@
         tiltHint: "ലൈവ് 3D ആഴം കാണാൻ ഫോൺ ചരിക്കുകയോ ഡ്രാഗ് ചെയ്യുകയോ ചെയ്യുക",
         tiltFlipHint: "പിൻവശത്തെ ഫോട്ടോയും ആശംസയും കാണാൻ കാർഡിൽ തൊടുക",
         tiltFrontCue: "മറിക്കാൻ തൊടുക ↻",
-        tiltBackLabel: "സ്നേഹത്തോടെ"
+        tiltBackLabel: "സ്നേഹത്തോടെ",
+        tiltDownloadVideoBtn: "🎬 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ്",
+        tiltShareWaBtn: "💬 വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ",
+        tiltRecording: "3D ടിൽറ്റ് റെക്കോർഡ് ചെയ്യുന്നു...",
+        tiltVideoReady: "✓ 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ് ആയി!"
       },
       kn: {
         magic1TapBadge: "✨ 1-TAP 3D",
@@ -2635,7 +2655,11 @@
         tiltHint: "ಲೈವ್ 3D ಆಳಕ್ಕಾಗಿ ಫೋನ್ ಓರೆಯಾಗಿಸಿ ಅಥವಾ ಬೆರಳಿನಿಂದ ಎಳೆಯಿರಿ",
         tiltFlipHint: "ಹಿಂಭಾಗದ ಫೋಟೋ ಮತ್ತು ಶುಭಾಶಯ ನೋಡಲು ಕಾರ್ಡ್ ಒತ್ತಿರಿ",
         tiltFrontCue: "ತಿರುಗಿಸಲು ಒತ್ತಿರಿ ↻",
-        tiltBackLabel: "ಪ್ರೀತಿಯಿಂದ"
+        tiltBackLabel: "ಪ್ರೀತಿಯಿಂದ",
+        tiltDownloadVideoBtn: "🎬 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್",
+        tiltShareWaBtn: "💬 ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+        tiltRecording: "3D ಟಿಲ್ಟ್ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ...",
+        tiltVideoReady: "✓ 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!"
       }
     };
     Object.keys(MAGIC_UI).forEach(function (lg) {

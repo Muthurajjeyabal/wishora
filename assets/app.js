@@ -9467,8 +9467,12 @@
         + '</div>'
         + '<div class="tilt-hint" id="tilt-hint" data-i18n="tiltHint">' + tr("tiltHint") + '</div>'
         + '<div class="tilt-actions">'
+        +   '<div class="tilt-actions-primary">'
+        +     '<button type="button" class="btn primary tilt-dl-video-btn" id="tilt-dl-video-btn" data-i18n="tiltDownloadVideoBtn">' + tr("tiltDownloadVideoBtn") + '</button>'
+        +     '<button type="button" class="btn tilt-wa-btn" id="tilt-wa-btn" data-i18n="tiltShareWaBtn">' + tr("tiltShareWaBtn") + '</button>'
+        +   '</div>'
         +   '<button type="button" class="btn primary" id="tilt-flip-btn" data-i18n="tiltFlipBtn" hidden>' + tr("tiltFlipBtn") + '</button>'
-        +   '<button type="button" class="btn primary" id="tilt-gyro-btn" data-i18n="tiltEnableGyro">' + tr("tiltEnableGyro") + '</button>'
+        +   '<button type="button" class="btn" id="tilt-gyro-btn" data-i18n="tiltEnableGyro">' + tr("tiltEnableGyro") + '</button>'
         +   '<button type="button" class="btn" id="tilt-share-btn" data-i18n="tiltShareBtn">' + tr("tiltShareBtn") + '</button>'
         +   '<button type="button" class="btn" id="tilt-close-btn" data-i18n="envCloseBtn">' + tr("envCloseBtn") + '</button>'
         + '</div>'
@@ -9605,6 +9609,8 @@
     if ($("tilt-mode-flip")) $("tilt-mode-flip").textContent = tr("tiltModeFlipCard");
     if ($("tilt-flip-btn")) $("tilt-flip-btn").textContent = tr("tiltFlipBtn");
     if ($("tilt-front-cue")) $("tilt-front-cue").textContent = tr("tiltFrontCue");
+    if ($("tilt-dl-video-btn") && !$("tilt-dl-video-btn").disabled) $("tilt-dl-video-btn").textContent = tr("tiltDownloadVideoBtn");
+    if ($("tilt-wa-btn") && !$("tilt-wa-btn").disabled) $("tilt-wa-btn").textContent = tr("tiltShareWaBtn");
     if ($("tilt-share-btn")) $("tilt-share-btn").textContent = tr("tiltShareBtn");
     if ($("tilt-close-btn")) $("tilt-close-btn").textContent = tr("envCloseBtn");
     if ($("tilt-gyro-btn")) $("tilt-gyro-btn").textContent = tiltState.gyroOn ? tr("tiltGyroActive") : tr("tiltEnableGyro");
@@ -9691,6 +9697,483 @@
       tiltState.flipped = !tiltState.flipped;
       if ($("tilt-stage")) $("tilt-stage").classList.toggle("is-flipped", tiltState.flipped);
     });
+  function loadTiltImg(src) {
+    return new Promise(function (resolve) {
+      if (!src) return resolve(null);
+      var im = new Image();
+      if (src.indexOf("data:") !== 0 && src.indexOf("blob:") !== 0) im.crossOrigin = "anonymous";
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { resolve(null); };
+      im.src = src;
+    });
+  }
+
+  function buildFeatheredPortraitCanvas(img, boxW, boxH) {
+    var c = document.createElement("canvas");
+    c.width = boxW; c.height = boxH;
+    var ctx = c.getContext("2d");
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var scale = Math.max(boxW / iw, boxH / ih);
+    var dw = iw * scale, dh = ih * scale;
+    var dx = (boxW - dw) / 2;
+    var dy = (boxH - dh) * 0.18;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    // Soft radial + bottom feather so portrait blends cleanly with zero hard cut line
+    ctx.globalCompositeOperation = "destination-in";
+    var rg = ctx.createRadialGradient(boxW * 0.5, boxH * 0.40, boxW * 0.18, boxW * 0.5, boxH * 0.46, boxW * 0.54);
+    rg.addColorStop(0, "rgba(0,0,0,1)");
+    rg.addColorStop(0.68, "rgba(0,0,0,0.96)");
+    rg.addColorStop(0.88, "rgba(0,0,0,0.45)");
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, boxW, boxH);
+    ctx.globalCompositeOperation = "source-over";
+    return c;
+  }
+
+  function getTiltShareUrl() {
+    var u = new URL(location.href);
+    u.searchParams.set("view", "3dtilt");
+    u.searchParams.set("tpl", state.template);
+    u.searchParams.set("mode", tiltState.mode);
+    return u.toString();
+  }
+
+  function render3DTiltVideoBlob(onProgress) {
+    return new Promise(function (resolve, reject) {
+      if (typeof MediaRecorder === "undefined") {
+        return reject(new Error("Video recording not supported in this browser"));
+      }
+      var tpl = currentTpl();
+      var occ = currentOcc();
+      var mode = tiltState.mode || "text-front";
+      var isHolo = !!(tpl && tpl.magicStyle === "holographic");
+      var bgSrc = ($("tilt-bg-img") && $("tilt-bg-img").src) || renderTiltBackdropDataUrl(tpl);
+      var photoSrc = state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+      var titleTxt = (occ && occ.title) || "Happy Birthday";
+      var nameTxt = (state.to || "").trim();
+      var msgTxt = (currentMessage() || "").trim();
+      var fromTxt = (state.from || "").trim();
+      var fromLine = fromTxt
+        ? (/^(with love|அன்புடன்|सप्रेम|ప్రేమతో|സ്നേഹത്തോടെ|ಪ್ರೀತಿಯಿಂದ)/i.test(fromTxt) ? fromTxt : (tr("tiltBackLabel") + " · " + fromTxt))
+        : tr("tiltBackLabel");
+
+      Promise.all([loadTiltImg(bgSrc), loadTiltImg(photoSrc)]).then(function (imgs) {
+        var bgImg = imgs[0];
+        var photoImg = imgs[1];
+        var W = 720, H = 1280;
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        if (typeof canvas.captureStream !== "function") {
+          return reject(new Error("Canvas video capture not supported"));
+        }
+        var ctx = canvas.getContext("2d");
+        var featheredPhoto = photoImg ? buildFeatheredPortraitCanvas(photoImg, 470, 540) : null;
+
+        function roundRectPath(c2, x, y, w, h, r) {
+          c2.beginPath();
+          c2.moveTo(x + r, y);
+          c2.arcTo(x + w, y, x + w, y + h, r);
+          c2.arcTo(x + w, y + h, x, y + h, r);
+          c2.arcTo(x, y + h, x, y, r);
+          c2.arcTo(x, y, x + w, y, r);
+          c2.closePath();
+        }
+
+        function drawCover(c2, img, x, y, w, h) {
+          if (!img) return;
+          var iw = img.naturalWidth || img.width || 1;
+          var ih = img.naturalHeight || img.height || 1;
+          var sc = Math.max(w / iw, h / ih);
+          var dw = iw * sc, dh = ih * sc;
+          c2.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        }
+
+        function drawWrapped(c2, text, cx, y, maxW, lineH, maxLines) {
+          if (!text) return y;
+          var words = text.split(/\s+/);
+          var line = "", lines = [];
+          for (var wi = 0; wi < words.length; wi++) {
+            var test = line ? (line + " " + words[wi]) : words[wi];
+            if (c2.measureText(test).width > maxW && line) {
+              lines.push(line);
+              line = words[wi];
+              if (lines.length >= maxLines - 1) break;
+            } else {
+              line = test;
+            }
+          }
+          if (line && lines.length < maxLines) lines.push(line);
+          for (var li = 0; li < lines.length; li++) {
+            c2.fillText(lines[li], cx, y + li * lineH);
+          }
+          return y + lines.length * lineH;
+        }
+
+        function drawMetallicTextBlock(c2, offX, offY, baseY) {
+          c2.save();
+          c2.textAlign = "center";
+          c2.textBaseline = "middle";
+          var tx = W / 2 + offX;
+          var ty = baseY + offY;
+
+          // Subtle dark readability veil behind text
+          var vg = c2.createRadialGradient(tx, ty + 30, 30, tx, ty + 30, 310);
+          vg.addColorStop(0, "rgba(10, 6, 22, 0.56)");
+          vg.addColorStop(1, "rgba(10, 6, 22, 0)");
+          c2.fillStyle = vg;
+          c2.fillRect(40, ty - 95, W - 80, 290);
+
+          // 3D metallic / holographic title
+          c2.font = "900 62px 'Playfair Display', Georgia, serif";
+          c2.shadowColor = isHolo ? "rgba(255, 86, 212, 0.72)" : "rgba(0, 0, 0, 0.85)";
+          c2.shadowBlur = 18;
+          c2.shadowOffsetY = 8;
+          // Extrusion pass
+          c2.fillStyle = isHolo ? "#481874" : "#5b3305";
+          c2.fillText(titleTxt, tx, ty + 5, W - 110);
+          // Metallic gradient pass
+          var tg = c2.createLinearGradient(tx, ty - 38, tx, ty + 38);
+          if (isHolo) {
+            tg.addColorStop(0, "#ffffff");
+            tg.addColorStop(0.32, "#ffb6f0");
+            tg.addColorStop(0.66, "#9cf2ff");
+            tg.addColorStop(1, "#e59cff");
+          } else {
+            tg.addColorStop(0, "#fff8d6");
+            tg.addColorStop(0.35, "#ffd977");
+            tg.addColorStop(0.68, "#f0a932");
+            tg.addColorStop(1, "#ffe9a3");
+          }
+          c2.fillStyle = tg;
+          c2.shadowOffsetY = 3;
+          c2.fillText(titleTxt, tx, ty, W - 110);
+
+          if (nameTxt) {
+            c2.font = "800 44px 'Outfit', system-ui, sans-serif";
+            c2.shadowColor = "rgba(0, 0, 0, 0.85)";
+            c2.shadowBlur = 14;
+            c2.shadowOffsetY = 4;
+            c2.fillStyle = "#fff8e8";
+            c2.fillText(nameTxt, tx, ty + 74, W - 130);
+          }
+          if (msgTxt) {
+            c2.font = "600 24px 'Outfit', system-ui, sans-serif";
+            c2.fillStyle = "rgba(255, 245, 225, 0.92)";
+            c2.shadowBlur = 10;
+            drawWrapped(c2, msgTxt, tx, ty + 132, W - 150, 32, 2);
+          }
+          c2.restore();
+        }
+
+        function drawGlossSheen(c2, cx, cy, w, h, sweep) {
+          c2.save();
+          var gx = cx + sweep * w * 0.65;
+          var gy = cy - sweep * h * 0.22;
+          var sg = c2.createLinearGradient(gx - 260, gy - 260, gx + 260, gy + 260);
+          sg.addColorStop(0, "rgba(255,255,255,0)");
+          sg.addColorStop(0.42, "rgba(255,255,255,0.03)");
+          sg.addColorStop(0.5, "rgba(255,252,235,0.28)");
+          sg.addColorStop(0.58, "rgba(255,255,255,0.03)");
+          sg.addColorStop(1, "rgba(255,255,255,0)");
+          c2.fillStyle = sg;
+          c2.fillRect(cx - w / 2, cy - h / 2, w, h);
+          c2.restore();
+        }
+
+        function drawFrame(p) {
+          // Deep studio backdrop
+          var amb = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.78);
+          amb.addColorStop(0, "#241345");
+          amb.addColorStop(1, "#090513");
+          ctx.fillStyle = amb;
+          ctx.fillRect(0, 0, W, H);
+
+          var padX = 34, padY = 44;
+          var cardW = W - padX * 2, cardH = H - padY * 2;
+          var cx = W / 2, cy = H / 2;
+
+          if (mode === "flip-card") {
+            // 0.0 -> 0.16 front hover, 0.16 -> 0.40 flip 0->180, 0.40 -> 0.68 back showcase, 0.68 -> 0.92 flip 180->360, 0.92 -> 1.0 front settle
+            var deg = 0;
+            if (p < 0.16) {
+              deg = Math.sin((p / 0.16) * Math.PI) * 10;
+            } else if (p < 0.40) {
+              var k1 = (p - 0.16) / 0.24;
+              var e1 = 0.5 - 0.5 * Math.cos(k1 * Math.PI);
+              deg = e1 * 180;
+            } else if (p < 0.68) {
+              deg = 180 + Math.sin(((p - 0.40) / 0.28) * Math.PI * 2) * 8;
+            } else if (p < 0.92) {
+              var k2 = (p - 0.68) / 0.24;
+              var e2 = 0.5 - 0.5 * Math.cos(k2 * Math.PI);
+              deg = 180 + e2 * 180;
+            } else {
+              deg = 360;
+            }
+            var rad = (deg * Math.PI) / 180;
+            var cosA = Math.cos(rad);
+            var sinA = Math.sin(rad);
+            var showBack = cosA < 0;
+            var scaleX = Math.max(0.03, Math.abs(cosA));
+            var scaleY = 1 - Math.abs(sinA) * 0.055;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scaleX, scaleY);
+            ctx.translate(-cx, -cy);
+
+            roundRectPath(ctx, padX, padY, cardW, cardH, 42);
+            ctx.save();
+            ctx.clip();
+
+            if (!showBack) {
+              if (bgImg) drawCover(ctx, bgImg, padX, padY, cardW, cardH);
+              else { ctx.fillStyle = "#1d1035"; ctx.fillRect(padX, padY, cardW, cardH); }
+              drawMetallicTextBlock(ctx, 0, 0, H * 0.66);
+              // Subtle bottom cue
+              ctx.font = "700 20px 'Outfit', system-ui, sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillStyle = "rgba(255, 232, 165, 0.85)";
+              ctx.fillText("WISHORA · 3D FLIP CARD", cx, padY + cardH - 46);
+            } else {
+              var backBg = ctx.createLinearGradient(padX, padY, padX + cardW, padY + cardH);
+              backBg.addColorStop(0, "#2b124d");
+              backBg.addColorStop(0.5, "#190c33");
+              backBg.addColorStop(1, "#0d061c");
+              ctx.fillStyle = backBg;
+              ctx.fillRect(padX, padY, cardW, cardH);
+
+              // Circular gold-framed portrait on back
+              var pr = 175, pcy = padY + 340;
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(cx, pcy, pr, 0, Math.PI * 2);
+              ctx.clip();
+              if (photoImg) drawCover(ctx, photoImg, cx - pr, pcy - pr, pr * 2, pr * 2);
+              else if (bgImg) drawCover(ctx, bgImg, cx - pr, pcy - pr, pr * 2, pr * 2);
+              ctx.restore();
+              ctx.beginPath();
+              ctx.arc(cx, pcy, pr + 5, 0, Math.PI * 2);
+              ctx.lineWidth = 10;
+              ctx.strokeStyle = "#ffd977";
+              ctx.stroke();
+
+              // Back text
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.font = "900 50px 'Playfair Display', Georgia, serif";
+              ctx.fillStyle = "#ffe59e";
+              ctx.fillText(nameTxt || titleTxt, cx, pcy + pr + 92, cardW - 90);
+
+              if (msgTxt) {
+                ctx.font = "600 28px 'Outfit', system-ui, sans-serif";
+                ctx.fillStyle = "#f5ebff";
+                drawWrapped(ctx, msgTxt, cx, pcy + pr + 168, cardW - 110, 40, 4);
+              }
+              ctx.font = "700 24px 'Outfit', system-ui, sans-serif";
+              ctx.fillStyle = "#ffd166";
+              ctx.fillText(fromLine, cx, padY + cardH - 86, cardW - 100);
+            }
+
+            // Perspective lighting shadow near 90° edge-on
+            var edgeDark = Math.pow(Math.abs(sinA), 1.6) * 0.45;
+            if (edgeDark > 0.01) {
+              ctx.fillStyle = "rgba(0,0,0," + edgeDark.toFixed(3) + ")";
+              ctx.fillRect(padX, padY, cardW, cardH);
+            }
+            drawGlossSheen(ctx, cx, cy, cardW, cardH, Math.sin(p * Math.PI * 4));
+            ctx.restore();
+
+            // Golden luxury frame border
+            roundRectPath(ctx, padX, padY, cardW, cardH, 42);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(255, 218, 128, 0.72)";
+            ctx.stroke();
+            ctx.restore();
+            return;
+          }
+
+          // Parallax 3D Tilt modes: text-front & photo-front
+          var px = Math.sin(p * Math.PI * 2);       // smooth left-right cycle
+          var py = Math.sin(p * Math.PI * 4) * 0.58; // figure-8 vertical depth
+
+          ctx.save();
+          // Subtle 3D perspective card tilt transform
+          ctx.translate(cx, cy);
+          ctx.transform(1 - Math.abs(px) * 0.025, py * 0.018, px * 0.018, 1 - Math.abs(py) * 0.02, 0, 0);
+          ctx.translate(-cx, -cy);
+
+          roundRectPath(ctx, padX, padY, cardW, cardH, 42);
+          ctx.save();
+          ctx.clip();
+
+          // Layer 1: Background artwork (deepest, moves opposite to tilt)
+          if (bgImg) {
+            drawCover(ctx, bgImg, padX - 38 - px * 22, padY - 38 - py * 16, cardW + 76, cardH + 76);
+          } else {
+            ctx.fillStyle = "#1a0f33";
+            ctx.fillRect(padX, padY, cardW, cardH);
+          }
+
+          function drawPhotoLayer(shiftX, shiftY) {
+            if (!featheredPhoto) return;
+            var pw = featheredPhoto.width;
+            var ph = featheredPhoto.height;
+            ctx.drawImage(featheredPhoto, cx - pw / 2 + shiftX, padY + 135 + shiftY);
+          }
+
+          if (mode === "photo-front") {
+            // Text mid-depth, Photo pops forward!
+            drawMetallicTextBlock(ctx, px * 14, py * 10, H * 0.71);
+            drawPhotoLayer(px * 40, py * 26);
+          } else {
+            // Photo mid-depth, Text pops forward!
+            drawPhotoLayer(px * 16, py * 12);
+            drawMetallicTextBlock(ctx, px * 38, py * 24, H * 0.71);
+          }
+
+          // Glossy diagonal specular sheen sweeping smoothly across card
+          drawGlossSheen(ctx, cx, cy, cardW, cardH, px * 0.85 + py * 0.3);
+
+          // Subtle floating gold dust sparkles
+          ctx.fillStyle = "rgba(255, 240, 185, 0.75)";
+          for (var si = 0; si < 14; si++) {
+            var sx = padX + 50 + ((si * 137) % (cardW - 100)) + px * (10 + (si % 4) * 7);
+            var sy = padY + 60 + ((si * 211 + p * 90) % (cardH - 120)) + py * 10;
+            var sr = 1.8 + (si % 3) * 1.1;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+
+          // Luxury golden card rim
+          roundRectPath(ctx, padX, padY, cardW, cardH, 42);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = isHolo ? "rgba(180, 235, 255, 0.75)" : "rgba(255, 218, 128, 0.72)";
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Choose best supported MIME (prefer mp4 if browser supports it, else webm)
+        var mimes = [
+          "video/mp4;codecs=avc1",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        var mime = "";
+        for (var mi = 0; mi < mimes.length; mi++) {
+          if (MediaRecorder.isTypeSupported(mimes[mi])) { mime = mimes[mi]; break; }
+        }
+
+        drawFrame(0);
+        var stream = canvas.captureStream(30);
+        var rec;
+        try {
+          rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3600000 }) : new MediaRecorder(stream);
+        } catch (err) {
+          return reject(err);
+        }
+
+        var chunks = [];
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        rec.onerror = function (ev) { reject(ev.error || new Error("Recorder error")); };
+        rec.onstop = function () {
+          var ext = (mime && mime.indexOf("mp4") !== -1) ? "mp4" : "webm";
+          var blob = new Blob(chunks, { type: mime || "video/webm" });
+          resolve({ blob: blob, ext: ext, mime: mime || "video/webm" });
+        };
+
+        var durationMs = 5000;
+        var startTs = performance.now();
+        var lastSec = -1;
+        rec.start(200);
+
+        function step(now) {
+          var elapsed = (now || performance.now()) - startTs;
+          var p = Math.min(1, elapsed / durationMs);
+          drawFrame(p);
+          var remSec = Math.max(1, Math.ceil((durationMs - elapsed) / 1000));
+          if (remSec !== lastSec) {
+            lastSec = remSec;
+            if (typeof onProgress === "function") onProgress(remSec);
+          }
+          if (elapsed < durationMs) {
+            requestAnimationFrame(step);
+          } else {
+            if (rec.state !== "inactive") rec.stop();
+          }
+        }
+        requestAnimationFrame(step);
+      }).catch(reject);
+    });
+  }
+
+    if ($("tilt-dl-video-btn")) $("tilt-dl-video-btn").addEventListener("click", function () {
+      var btn = $("tilt-dl-video-btn");
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = tr("tiltRecording") + " 5s";
+      render3DTiltVideoBlob(function (remSec) {
+        btn.textContent = tr("tiltRecording") + " " + remSec + "s";
+      }).then(function (res) {
+        var url = URL.createObjectURL(res.blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "wishora-3d-tilt." + res.ext;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          try { document.body.removeChild(a); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 1200);
+        if ($("tilt-hint")) $("tilt-hint").textContent = tr("tiltVideoReady");
+      }).catch(function () {
+        if ($("tilt-hint")) $("tilt-hint").textContent = "Video export unsupported on this browser — use Copy 3D Link!";
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = tr("tiltDownloadVideoBtn");
+      });
+    });
+
+    if ($("tilt-wa-btn")) $("tilt-wa-btn").addEventListener("click", function () {
+      var btn = $("tilt-wa-btn");
+      if (btn.disabled) return;
+      var shareUrl = getTiltShareUrl();
+      var occ = currentOcc();
+      var titleTxt = (occ && occ.title) || "Wishora 3D Greeting";
+      var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
+      var canFileShare = !!(navigator.share && navigator.canShare && typeof File !== "undefined");
+
+      if (!canFileShare) {
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = tr("tiltRecording") + " 5s";
+      render3DTiltVideoBlob(function (remSec) {
+        btn.textContent = tr("tiltRecording") + " " + remSec + "s";
+      }).then(function (res) {
+        var file = new File([res.blob], "wishora-3d-tilt." + res.ext, { type: res.mime });
+        if (navigator.canShare({ files: [file] })) {
+          return navigator.share({ files: [file], title: titleTxt, text: shareText });
+        }
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = tr("tiltShareWaBtn");
+      });
+    });
+
     if ($("tilt-gyro-btn")) $("tilt-gyro-btn").addEventListener("click", enablePhoneTiltGyro);
     if ($("tilt-share-btn")) $("tilt-share-btn").addEventListener("click", function () {
       var u = new URL(location.href);
