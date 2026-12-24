@@ -6,7 +6,7 @@
 (function (global) {
   "use strict";
   global.WISHORA_MONETIZATION = {
-    razorpayKeyId: "",
+    razorpayKeyId: "rzp_live_UFrtuufZX4r3Wy",
     adsenseClientId: "ca-pub-6916825655958115",
     adsenseSlotId: "",
     workerBase: "https://wishora-share.muthurajjeyabal.workers.dev",

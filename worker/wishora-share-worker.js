@@ -1,23 +1,9 @@
-/**
- * Wishora Share & Razorpay Payment Cloudflare Worker
- * Endpoints:
- *   POST /api/share                  -> Store 30-day shared greeting in env.WISHORA_SHARES KV
- *   GET  /api/share/:id              -> Fetch shared greeting JSON
- *   POST /api/payment/create-order   -> Create Razorpay Order (requires env.RAZORPAY_KEY_ID & env.RAZORPAY_KEY_SECRET)
- *   POST /api/payment/verify         -> Verify Razorpay HMAC-SHA256 signature & issue 30-day Pro Pass token
- */
-const CORS_HEADERS = {
+
+const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
-  });
-}
 
 async function hmacSha256Hex(secret, message) {
   const enc = new TextEncoder();
@@ -32,33 +18,107 @@ async function hmacSha256Hex(secret, message) {
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", ...CORS, ...extraHeaders },
+  });
+}
+
+function makeId(len = 8) {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  let out = "";
+  for (let i = 0; i < len; i++) out += chars[buf[i] % chars.length];
+  return out;
+}
+
 export default {
   async fetch(request, env) {
-    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS_HEADERS });
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
 
-    // 1. Share Link Endpoints (Cloudflare KV, 30-day TTL)
-    if (request.method === "POST" && url.pathname === "/api/share") {
-      try {
-        const body = await request.json();
-        const id = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
-        await env.WISHORA_SHARES.put(id, JSON.stringify(body), { expirationTtl: 30 * 86400 });
-        return json({ id }, 200);
-      } catch (err) {
-        return json({ error: "share_store_failed" }, 400);
-      }
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Max-Age": "86400" } });
     }
 
-    if (request.method === "GET" && url.pathname.startsWith("/api/share/")) {
-      const id = url.pathname.slice("/api/share/".length).trim();
-      if (!/^[a-z0-9]{6,16}$/i.test(id)) return json({ error: "invalid_id" }, 400);
-      const raw = await env.WISHORA_SHARES.get(id);
-      if (!raw) return json({ error: "not_found" }, 404);
-      return new Response(raw, { status: 200, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
+    if (request.method === "GET" && (path === "/" || path === "/health")) {
+      return json({ ok: true, service: "wishora-share" });
+    }
+
+    if (request.method === "POST" && path === "/api/share") {
+      const len = Number(request.headers.get("content-length") || 0);
+      if (len > 450000) {
+        return json({ error: "payload_too_large" }, 413);
+      }
+      const raw = await request.text();
+      if (raw.length > 450000) {
+        return json({ error: "payload_too_large" }, 413);
+      }
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch (_) {
+        return json({ error: "invalid_json" }, 400);
+      }
+      if (!body || typeof body !== "object") {
+        return json({ error: "invalid_payload" }, 400);
+      }
+
+      const photoDataUrl = typeof body.photoDataUrl === "string" && body.photoDataUrl.startsWith("data:image/") && body.photoDataUrl.length <= 360000
+        ? body.photoDataUrl
+        : null;
+
+      const record = {
+        v: 1,
+        createdAt: Date.now(),
+        template: typeof body.template === "string" ? body.template.slice(0, 80) : "",
+        occasion: typeof body.occasion === "string" ? body.occasion.slice(0, 40) : "",
+        name: typeof body.name === "string" ? body.name.slice(0, 120) : "",
+        message: typeof body.message === "string" ? body.message.slice(0, 400) : "",
+        date: typeof body.date === "string" ? body.date.slice(0, 80) : "",
+        venue: typeof body.venue === "string" ? body.venue.slice(0, 160) : "",
+        from: typeof body.from === "string" ? body.from.slice(0, 120) : "",
+        lang: typeof body.lang === "string" ? body.lang.slice(0, 12) : "en",
+        style: typeof body.style === "string" ? body.style.slice(0, 40) : "",
+        font3d: typeof body.font3d === "string" ? body.font3d.slice(0, 40) : "",
+        tiltMode: typeof body.tiltMode === "string" ? body.tiltMode.slice(0, 24) : "",
+        reveal: typeof body.reveal === "string" ? body.reveal.slice(0, 24) : "",
+        fantasyId: typeof body.fantasyId === "string" ? body.fantasyId.slice(0, 60) : "",
+        photoDataUrl,
+      };
+
+      const id = makeId(8);
+      await env.WISHORA_SHARES.put(id, JSON.stringify(record), {
+        expirationTtl: 60 * 60 * 24 * 30,
+      });
+
+      const shareUrl = "https://wishora.jmrapps.com/?s=" + id + (record.reveal ? "&reveal=" + encodeURIComponent(record.reveal) : "");
+      return json({ id, url: shareUrl });
+    }
+
+    if (request.method === "GET" && path.startsWith("/api/share/")) {
+      const id = path.slice("/api/share/".length);
+      if (!/^[a-z0-9]{6,16}$/i.test(id)) {
+        return json({ error: "invalid_id" }, 400);
+      }
+      const val = await env.WISHORA_SHARES.get(id);
+      if (!val) {
+        return json({ error: "not_found" }, 404);
+      }
+      return new Response(val, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "public, max-age=3600",
+          ...CORS,
+        },
+      });
     }
 
     // 2. Razorpay Create Order
-    if (request.method === "POST" && url.pathname === "/api/payment/create-order") {
+    if (request.method === "POST" && path === "/api/payment/create-order") {
       if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
         return json({ error: "not_configured", message: "Razorpay keys not set yet." }, 503);
       }
@@ -88,7 +148,7 @@ export default {
     }
 
     // 3. Razorpay Signature Verification
-    if (request.method === "POST" && url.pathname === "/api/payment/verify") {
+    if (request.method === "POST" && path === "/api/payment/verify") {
       if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
         return json({ error: "not_configured", message: "Razorpay keys not set yet." }, 503);
       }
@@ -111,7 +171,6 @@ export default {
         return json({ verified: false, error: "verify_error" }, 500);
       }
     }
-
     return json({ error: "not_found" }, 404);
   },
 };
