@@ -10645,7 +10645,7 @@
   }
 
   function render3DTiltGifBlob(onProgress) {
-    return Promise.all([loadGifEnc(), createTiltCanvasRenderer()]).then(function (res) {
+    return Promise.all([loadGifEncoder(), createTiltCanvasRenderer()]).then(function (res) {
       var G = res[0];
       var r = res[1];
       var gw = 360, gh = 640;
