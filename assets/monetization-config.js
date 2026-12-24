@@ -7,7 +7,7 @@
   "use strict";
   global.WISHORA_MONETIZATION = {
     razorpayKeyId: "",
-    adsenseClientId: "",
+    adsenseClientId: "ca-pub-6916825655958115",
     adsenseSlotId: "",
     workerBase: "https://wishora-share.muthurajjeyabal.workers.dev",
     proPriceInr: 29,
