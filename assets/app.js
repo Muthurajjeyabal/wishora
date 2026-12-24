@@ -53,6 +53,23 @@
     { id: "crystal-sakura", name: "💎 கிறிஸ்டல் நிலா", paid: false, crystal: true, crystalTint: "sakura", bg1: "#381244", bg2: "#10051e", card1: "#6e2468", card2: "#220a30", ink: "#ffffff", gold1: "#ffd6f0", gold2: "#d892e8", petal: "#ffc2ec", env1: "#4a1a56", env2: "#1a0828", arch: "crystal" }
   ];
 
+  /* ===== New premium 3D templates (added alongside the 10 existing templates) ===== */
+  var NEW_3D_TEMPLATES = [
+    { id: "3d-royal-palace-wedding", name: "👑 அரச மாளிகை 3D தங்க திருமணம்", paid: false, is3d: true, l3d: "gold-3d", forOcc: ["wedding"], decor: "palace", bg1: "#5a0b1c", bg1: "#5a0b1c", bg2: "#180309", card1: "#7a1228", card2: "#330812", ink: "#fff6e3", gold1: "#ffe39a", gold2: "#c8912f", petal: "#f6cf78", env1: "#681121", env2: "#380710", arch: "royal", words: { en: { title: "Royal Wedding Invitation", subtitle: "The Royal Celebration", message: "With joy in our hearts, we invite you and your family to bless our wedding and share this royal celebration." }, ta: { title: "அரச திருமண அழைப்பிதழ்", subtitle: "மங்களத் திருநாள்", message: "மகிழ்ச்சியுடன் உங்களையும் உங்கள் குடும்பத்தாரையும் எங்கள் திருமண விழாவிற்கு அன்புடன் அழைக்கிறோம்." }, hi: { title: "शाही विवाह निमंत्रण", subtitle: "राजसी उत्सव", message: "हर्ष के साथ हम आपको और आपके परिवार को हमारे विवाह समारोह में सादर आमंत्रित करते हैं।" }, te: { title: "రాజ వివాహ ఆహ్వానం", subtitle: "రాజ వేడుక", message: "మా వివాహ వేడుకకు మిమ్మల్ని, మీ కుటుంబాన్ని సాదరంగా ఆహ్వానిస్తున్నాము." }, ml: { title: "രാജകീയ വിവാഹ ക്ഷണം", subtitle: "രാജകീയ ആഘോഷം", message: "ഞങ്ങളുടെ വിവാഹ ആഘോഷത്തിലേക്ക് നിങ്ങളെയും കുടുംബത്തെയും സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." }, kn: { title: "ರಾಜ ವಿವಾಹ ಆಹ್ವಾನ", subtitle: "ರಾಜ ವೈಭವ", message: "ನಮ್ಮ ವಿವಾಹ ಸಮಾರಂಭಕ್ಕೆ ನಿಮ್ಮನ್ನು ಮತ್ತು ನಿಮ್ಮ ಕುಟುಂಬವನ್ನು ಪ್ರೀತಿಯಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-rosegold-reception", name: "🌹 ரோஸ் கோல்ட் மலர் வரவேற்பு", paid: false, is3d: true, l3d: "rosegold-3d", forOcc: ["wedding"], decor: "floral", bg1: "#4a1a28", bg1: "#4a1a28", bg2: "#180810", card1: "#6a2a3a", card2: "#2c0e1a", ink: "#fff3ee", gold1: "#ffd9cc", gold2: "#d98a78", petal: "#ffc2b4", env1: "#5a2230", env2: "#2a0e18", arch: "royal", words: { en: { title: "Wedding Reception", subtitle: "An Evening of Love", message: "Join us for an elegant rose-gold reception to celebrate the newlyweds. Your presence will make it unforgettable." }, ta: { title: "திருமண வரவேற்பு", subtitle: "அன்பின் மாலை", message: "புதுமணத் தம்பதியை வாழ்த்தும் வரவேற்பு விழாவிற்கு தங்களை அன்புடன் அழைக்கிறோம்." }, hi: { title: "विवाह स्वागत समारोह", subtitle: "प्रेम की शाम", message: "नवविवाहित जोड़े के स्वागत समारोह में आप सादर आमंत्रित हैं।" }, te: { title: "వివాహ రిసెప్షన్", subtitle: "ప్రేమ సాయంత్రం", message: "నూతన వధూవరుల రిసెప్షన్‌కు మిమ్మల్ని ఆహ్వానిస్తున్నాము." }, ml: { title: "വിവാഹ സ്വീകരണം", subtitle: "സ്നേഹത്തിന്റെ സായാഹ്നം", message: "നവദമ്പതികളുടെ സ്വീകരണത്തിലേക്ക് നിങ്ങളെ ക്ഷണിക്കുന്നു." }, kn: { title: "ವಿವಾಹ ಆರತಕ್ಷತೆ", subtitle: "ಪ್ರೀತಿಯ ಸಂಜೆ", message: "ನವ ದಂಪತಿಗಳ ಆರತಕ್ಷತೆಗೆ ನಿಮ್ಮನ್ನು ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-diamond-starlight", name: "💎 வைர நட்சத்திர நிக்காஹ் / கிறிஸ்தவ திருமணம்", paid: false, is3d: true, l3d: "diamond-3d", forOcc: ["wedding"], decor: "stars", bg1: "#0e1c4a", bg1: "#0e1c4a", bg2: "#030614", card1: "#162a66", card2: "#08102e", ink: "#ffffff", gold1: "#d8f0ff", gold2: "#8fb8e8", petal: "#cfe8ff", env1: "#14245a", env2: "#070e2a", arch: "royal", words: { en: { title: "Wedding Invitation", subtitle: "A Starlight Union", message: "Under a sky of stars, two hearts become one. We joyfully invite you to witness and bless our wedding." }, ta: { title: "திருமண அழைப்பிதழ்", subtitle: "நட்சத்திர இணைவு", message: "நட்சத்திர வானின் கீழ் இரு இதயங்கள் ஒன்றாகும் நன்னாளில் தங்களை அன்புடன் அழைக்கிறோம்." }, hi: { title: "विवाह निमंत्रण", subtitle: "सितारों का मिलन", message: "सितारों भरे आसमान के नीचे दो दिल एक हो रहे हैं। हमारे विवाह में आप सादर आमंत्रित हैं।" }, te: { title: "వివాహ ఆహ్వానం", subtitle: "నక్షత్ర కలయిక", message: "మా వివాహ వేడుకకు మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము." }, ml: { title: "വിവാഹ ക്ഷണം", subtitle: "നക്ഷത്ര സംഗമം", message: "ഞങ്ങളുടെ വിവാഹത്തിലേക്ക് നിങ്ങളെ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." }, kn: { title: "ವಿವಾಹ ಆಹ್ವಾನ", subtitle: "ನಕ್ಷತ್ರ ಮಿಲನ", message: "ನಮ್ಮ ವಿವಾಹಕ್ಕೆ ನಿಮ್ಮನ್ನು ಪ್ರೀತಿಯಿಂದ ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-ring-ceremony", name: "💍 நிச்சயதார்த்த 3D ரோஸ் கோல்ட்", paid: false, is3d: true, l3d: "rosegold-3d", forOcc: ["engagement"], decor: "rings", bg1: "#4a1c30", bg1: "#4a1c30", bg2: "#160810", card1: "#6a2c46", card2: "#2c0f1e", ink: "#fff3f0", gold1: "#ffdcd0", gold2: "#dc907e", petal: "#ffc6ba", env1: "#5a2438", env2: "#2a101c", arch: "royal", words: { en: { title: "Engagement Ceremony", subtitle: "The Ring Ceremony", message: "Two families, one beautiful promise. Please join us as we celebrate our engagement." }, ta: { title: "நிச்சயதார்த்த அழைப்பிதழ்", subtitle: "மோதிர மாற்று விழா", message: "இரு குடும்பங்கள் இணையும் நிச்சயதார்த்த விழாவிற்கு தங்களை அன்புடன் அழைக்கிறோம்." }, hi: { title: "सगाई समारोह", subtitle: "अंगूठी समारोह", message: "हमारी सगाई के शुभ अवसर पर आप सादर आमंत्रित हैं।" }, te: { title: "నిశ్చితార్థ ఆహ్వానం", subtitle: "ఉంగరాల వేడుక", message: "మా నిశ్చితార్థ వేడుకకు మిమ్మల్ని ఆహ్వానిస్తున్నాము." }, ml: { title: "വിവാഹ നിശ്ചയ ക്ഷണം", subtitle: "മോതിരം മാറ്റം", message: "ഞങ്ങളുടെ വിവാഹ നിശ്ചയത്തിലേക്ക് നിങ്ങളെ ക്ഷണിക്കുന്നു." }, kn: { title: "ನಿಶ್ಚಿತಾರ್ಥ ಆಹ್ವಾನ", subtitle: "ಉಂಗುರ ಬದಲಾವಣೆ", message: "ನಮ್ಮ ನಿಶ್ಚಿತಾರ್ಥಕ್ಕೆ ನಿಮ್ಮನ್ನು ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-neon-party-birthday", name: "⚡ 3D நியான் பார்ட்டி பிறந்தநாள்", paid: false, is3d: true, l3d: "neon-3d", forOcc: ["bday","bdayparty"], decor: "neon", bg1: "#2a0a5a", bg1: "#2a0a5a", bg2: "#07021a", card1: "#3a1280", card2: "#140532", ink: "#ffffff", gold1: "#7ff4ff", gold2: "#ff5fe0", petal: "#ff7be8", env1: "#32107a", env2: "#10042e", arch: "royal", words: { en: { title: "Happy Birthday", subtitle: "Let's Glow & Celebrate", message: "Wishing you a birthday full of neon lights, music, laughter and unforgettable moments!" }, ta: { title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", subtitle: "கொண்டாட்ட நேரம்", message: "உங்கள் பிறந்தநாள் ஒளி, இசை, சிரிப்பு நிறைந்த மகிழ்ச்சியான நாளாக அமையட்டும்!" }, hi: { title: "जन्मदिन मुबारक", subtitle: "जश्न का समय", message: "आपका जन्मदिन रोशनी, संगीत और खुशियों से भरा हो!" }, te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "వేడుక సమయం", message: "మీ పుట్టినరోజు ఆనందంతో నిండాలని కోరుకుంటున్నాము!" }, ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "ആഘോഷ നേരം", message: "നിങ്ങളുടെ ജന്മദിനം സന്തോഷം നിറഞ്ഞതാകട്ടെ!" }, kn: { title: "ಜನ್ಮದಿನದ ಶುಭಾಶಯಗಳು", subtitle: "ಸಂಭ್ರಮದ ಸಮಯ", message: "ನಿಮ್ಮ ಜನ್ಮದಿನ ಸಂತೋಷದಿಂದ ತುಂಬಿರಲಿ!" } } },
+    { id: "3d-royal-crown-birthday", name: "👑 அரச கிரீட பிறந்தநாள்", paid: false, is3d: true, l3d: "gold-3d", forOcc: ["bday","bdayparty"], decor: "crown", bg1: "#1c2456", bg1: "#1c2456", bg2: "#06081c", card1: "#26306e", card2: "#0d1236", ink: "#fff8e6", gold1: "#ffe39a", gold2: "#cc9633", petal: "#ffd980", env1: "#202a62", env2: "#0b1030", arch: "royal", words: { en: { title: "Happy Birthday", subtitle: "Our Little Prince & Princess", message: "May your special day be filled with crowns of joy, magical wishes and endless smiles!" }, ta: { title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", subtitle: "எங்கள் செல்லக் குழந்தை", message: "உங்கள் சிறப்பு நாள் மகிழ்ச்சி, அழகான கனவுகள், புன்னகையால் நிறையட்டும்!" }, hi: { title: "जन्मदिन मुबारक", subtitle: "हमारा नन्हा राजकुमार", message: "आपका खास दिन खुशियों और मुस्कान से भरा हो!" }, te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "మా చిన్నారి", message: "మీ ప్రత్యేక రోజు ఆనందంతో నిండాలి!" }, ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "ഞങ്ങളുടെ കുഞ്ഞ്", message: "നിങ്ങളുടെ പ്രത്യേക ദിവസം സന്തോഷം നിറയട്ടെ!" }, kn: { title: "ಜನ್ಮದಿನದ ಶುಭಾಶಯಗಳು", subtitle: "ನಮ್ಮ ಪುಟ್ಟ ರಾಜಕುಮಾರ", message: "ನಿಮ್ಮ ವಿಶೇಷ ದಿನ ಸಂತೋಷದಿಂದ ತುಂಬಿರಲಿ!" } } },
+    { id: "3d-diamond-jubilee-anniv", name: "💎 3D வைர வெள்ளி / தங்க விழா", paid: false, is3d: true, l3d: "diamond-3d", forOcc: ["anniv"], decor: "diamond", bg1: "#14203e", bg1: "#14203e", bg2: "#04060f", card1: "#1e2e58", card2: "#0a1126", ink: "#ffffff", gold1: "#e4f2ff", gold2: "#a8c4e6", petal: "#d6e8ff", env1: "#1a284e", env2: "#080e22", arch: "royal", words: { en: { title: "Happy Anniversary", subtitle: "A Love That Shines Forever", message: "Celebrating years of love, trust and togetherness. May your bond shine brighter than diamonds!" }, ta: { title: "திருமண நாள் நல்வாழ்த்துக்கள்", subtitle: "என்றும் ஒளிரும் அன்பு", message: "அன்பு, நம்பிக்கை, ஒற்றுமையுடன் கடந்த ஆண்டுகளைக் கொண்டாடும் இந்நாளில் வைரம் போல் உங்கள் உறவு ஒளிரட்டும்!" }, hi: { title: "सालगिरह मुबारक", subtitle: "सदा चमकता प्रेम", message: "आपका रिश्ता हीरे की तरह हमेशा चमकता रहे!" }, te: { title: "వివాహ వార్షికోత్సవ శుభాకాంక్షలు", subtitle: "ఎప్పటికీ మెరిసే ప్రేమ", message: "మీ బంధం వజ్రంలా మెరవాలని కోరుకుంటున్నాము!" }, ml: { title: "വിവാഹ വാർഷികാശംസകൾ", subtitle: "എന്നും തിളങ്ങുന്ന സ്നേഹം", message: "നിങ്ങളുടെ ബന്ധം വജ്രം പോലെ തിളങ്ങട്ടെ!" }, kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು", subtitle: "ಎಂದಿಗೂ ಹೊಳೆಯುವ ಪ್ರೀತಿ", message: "ನಿಮ್ಮ ಬಾಂಧವ್ಯ ವಜ್ರದಂತೆ ಹೊಳೆಯಲಿ!" } } },
+    { id: "3d-temple-brass-housewarming", name: "🔥 3D கோவில் பித்தளை வீடு புகுவிழா", paid: false, is3d: true, l3d: "brass-3d", forOcc: ["housewarming"], decor: "brass", bg1: "#4a2208", bg1: "#4a2208", bg2: "#160a03", card1: "#6a3410", card2: "#2c1506", ink: "#fff4dc", gold1: "#ffd27a", gold2: "#d0801e", petal: "#ffbf5a", env1: "#5a2a0c", env2: "#261204", arch: "royal", words: { en: { title: "Housewarming Invitation", subtitle: "Griha Pravesh", message: "With the blessings of the divine, we invite you and your family to grace our new home and share our joy." }, ta: { title: "வீடு புகுவிழா அழைப்பிதழ்", subtitle: "கிரகப்பிரவேசம்", message: "இறைவன் அருளால் எங்கள் புதிய இல்லத்தின் வீடு புகுவிழாவிற்கு தங்களை குடும்பத்துடன் அன்புடன் அழைக்கிறோம்." }, hi: { title: "गृह प्रवेश निमंत्रण", subtitle: "नया घर", message: "हमारे नए घर के गृह प्रवेश समारोह में आप सपरिवार सादर आमंत्रित हैं।" }, te: { title: "గృహప్రవేశ ఆహ్వానం", subtitle: "నూతన గృహం", message: "మా నూతన గృహప్రవేశానికి మిమ్మల్ని ఆహ్వానిస్తున్నాము." }, ml: { title: "ഗൃഹപ്രവേശ ക്ഷണം", subtitle: "പുതിയ ഭവനം", message: "ഞങ്ങളുടെ ഗൃഹപ്രവേശത്തിലേക്ക് നിങ്ങളെ ക്ഷണിക്കുന്നു." }, kn: { title: "ಗೃಹಪ್ರವೇಶ ಆಹ್ವಾನ", subtitle: "ಹೊಸ ಮನೆ", message: "ನಮ್ಮ ಗೃಹಪ್ರವೇಶಕ್ಕೆ ನಿಮ್ಮನ್ನು ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-dreamy-gold-babyshower", name: "🍼 கனவு 3D தங்க வளைகாப்பு / பெயர்சூட்டு", paid: false, is3d: true, l3d: "gold-3d", forOcc: ["naming"], decor: "baby", bg1: "#3a2450", bg1: "#3a2450", bg2: "#120a1e", card1: "#523468", card2: "#221434", ink: "#fff6ea", gold1: "#ffe0a8", gold2: "#d6a050", petal: "#ffd2e2", env1: "#462c5c", env2: "#1c1030", arch: "royal", words: { en: { title: "Baby Shower & Naming Ceremony", subtitle: "A Little Miracle", message: "A tiny bundle of joy is on the way! Join us to bless the mother-to-be and celebrate our little miracle." }, ta: { title: "வளைகாப்பு / பெயர்சூட்டு விழா", subtitle: "சின்னஞ்சிறு அற்புதம்", message: "எங்கள் குடும்பத்தில் மலரப்போகும் சின்னஞ்சிறு அற்புதத்தை வாழ்த்த தங்களை அன்புடன் அழைக்கிறோம்." }, hi: { title: "गोद भराई / नामकरण", subtitle: "नन्हा चमत्कार", message: "हमारे नन्हे चमत्कार के स्वागत में आप सादर आमंत्रित हैं।" }, te: { title: "సీమంతం / నామకరణం", subtitle: "చిన్న అద్భుతం", message: "మా చిన్నారి వేడుకకు మిమ్మల్ని ఆహ్వానిస్తున్నాము." }, ml: { title: "സീമന്തം / നാമകരണം", subtitle: "കുഞ്ഞു അത്ഭുതം", message: "ഞങ്ങളുടെ കുഞ്ഞിന്റെ ആഘോഷത്തിലേക്ക് ക്ഷണിക്കുന്നു." }, kn: { title: "ಸೀಮಂತ / ನಾಮಕರಣ", subtitle: "ಪುಟ್ಟ ಅದ್ಭುತ", message: "ನಮ್ಮ ಪುಟ್ಟ ಮಗುವಿನ ಸಮಾರಂಭಕ್ಕೆ ಆಹ್ವಾನಿಸುತ್ತೇವೆ." } } },
+    { id: "3d-grand-pongal-harvest", name: "🔥 மகத்தான 3D பொங்கல் திருநாள்", paid: false, is3d: true, l3d: "brass-3d", forOcc: ["pongal","tamilnewyear"], decor: "pongal", bg1: "#4a2a06", bg1: "#4a2a06", bg2: "#160c02", card1: "#6a3e0c", card2: "#2e1a05", ink: "#fff6dc", gold1: "#ffd870", gold2: "#d68a1c", petal: "#c8e070", env1: "#5a3408", env2: "#281604", arch: "royal", words: { en: { title: "Happy Pongal", subtitle: "Harvest Festival", message: "May the sweet Pongal fill your home with prosperity, happiness and a bountiful harvest!" }, ta: { title: "இனிய பொங்கல் நல்வாழ்த்துக்கள்", subtitle: "தைத் திருநாள்", message: "பொங்கலோ பொங்கல்! உங்கள் இல்லத்தில் செல்வமும் மகிழ்ச்சியும் பொங்கிப் பெருகட்டும்!" }, hi: { title: "पोंगल की शुभकामनाएं", subtitle: "फसल का त्योहार", message: "पोंगल आपके घर में समृद्धि और खुशियां लाए!" }, te: { title: "పొంగల్ శుభాకాంక్షలు", subtitle: "సంక్రాంతి", message: "పొంగల్ మీ ఇంటికి సిరిసంపదలు తీసుకురావాలి!" }, ml: { title: "പൊങ്കൽ ആശംസകൾ", subtitle: "വിളവെടുപ്പ് ഉത്സവം", message: "പൊങ്കൽ നിങ്ങളുടെ വീട്ടിൽ സമൃദ്ധി നൽകട്ടെ!" }, kn: { title: "ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು", subtitle: "ಸುಗ್ಗಿಯ ಹಬ್ಬ", message: "ಪೊಂಗಲ್ ನಿಮ್ಮ ಮನೆಗೆ ಸಮೃದ್ಧಿ ತರಲಿ!" } } },
+    { id: "3d-royal-diwali-lights", name: "🪔 அரச 3D தீபாவளி தீபங்கள்", paid: false, is3d: true, l3d: "gold-3d", forOcc: ["diwali"], decor: "diyas", bg1: "#3a0c3a", bg1: "#3a0c3a", bg2: "#100414", card1: "#54145a", card2: "#220826", ink: "#fff4dc", gold1: "#ffe08a", gold2: "#d6982e", petal: "#ffb85a", env1: "#48124e", env2: "#1c0620", arch: "royal", words: { en: { title: "Happy Diwali", subtitle: "Festival of Lights", message: "May the glowing diyas light up your life with happiness, prosperity and success. Happy Diwali!" }, ta: { title: "இனிய தீபாவளி நல்வாழ்த்துக்கள்", subtitle: "ஒளித் திருநாள்", message: "தீபங்கள் போல் உங்கள் வாழ்க்கை மகிழ்ச்சி, செல்வம், வெற்றியால் என்றும் ஒளிரட்டும்!" }, hi: { title: "शुभ दीपावली", subtitle: "रोशनी का त्योहार", message: "दीपों की रोशनी आपके जीवन को खुशियों से भर दे। शुभ दीपावली!" }, te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "దీపాల పండుగ", message: "దీపాల వెలుగు మీ జీవితాన్ని ఆనందంతో నింపాలి!" }, ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "വിളക്കുകളുടെ ഉത്സവം", message: "ദീപങ്ങളുടെ വെളിച്ചം നിങ്ങളുടെ ജീവിതം നിറയ്ക്കട്ടെ!" }, kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "ದೀಪಗಳ ಹಬ್ಬ", message: "ದೀಪಗಳ ಬೆಳಕು ನಿಮ್ಮ ಜೀವನವನ್ನು ಬೆಳಗಲಿ!" } } },
+    { id: "3d-sparkling-newyear-2027", name: "🎆 பிரகாசமான 3D புத்தாண்டு 2027", paid: false, is3d: true, l3d: "diamond-3d", forOcc: ["newyear"], decor: "fireworks", bg1: "#0c1840", bg1: "#0c1840", bg2: "#02030c", card1: "#14265e", card2: "#070d28", ink: "#ffffff", gold1: "#e8f4ff", gold2: "#c8a64a", petal: "#ffe08a", env1: "#122258", env2: "#060c24", arch: "royal", words: { en: { title: "Happy New Year 2027", subtitle: "A Sparkling New Beginning", message: "May 2027 sparkle with new hopes, good health, happiness and success for you and your family!" }, ta: { title: "இனிய புத்தாண்டு 2027 நல்வாழ்த்துக்கள்", subtitle: "புதிய தொடக்கம்", message: "2027 புத்தாண்டு உங்களுக்கும் குடும்பத்தாருக்கும் புதிய நம்பிக்கை, ஆரோக்கியம், வெற்றி தரட்டும்!" }, hi: { title: "नव वर्ष 2027 की शुभकामनाएं", subtitle: "नई शुरुआत", message: "2027 आपके लिए नई उम्मीदें और सफलता लाए!" }, te: { title: "నూతన సంవత్సర 2027 శుభాకాంక్షలు", subtitle: "కొత్త ఆరంభం", message: "2027 మీకు కొత్త ఆశలు, విజయాలు తీసుకురావాలి!" }, ml: { title: "പുതുവത്സര 2027 ആശംസകൾ", subtitle: "പുതിയ തുടക്കം", message: "2027 നിങ്ങൾക്ക് പുതിയ പ്രതീക്ഷകൾ നൽകട്ടെ!" }, kn: { title: "ಹೊಸ ವರ್ಷ 2027 ಶುಭಾಶಯಗಳು", subtitle: "ಹೊಸ ಆರಂಭ", message: "2027 ನಿಮಗೆ ಹೊಸ ಭರವಸೆ ತರಲಿ!" } } },
+  ];
+  NEW_3D_TEMPLATES.forEach(function (nt) { TEMPLATES.push(nt); });
+
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
 
   var ENGINES = [
@@ -242,6 +259,7 @@
     videoFormat: "auto",
     duration: 10,
     text: { font: "default", scale: 1, title: "", names: "", message: "" },
+    letter3d: "auto",
     crop: { zoom: 1, x: 0, y: 0 },
     lang: "en",
     aiLang: "en",
@@ -349,7 +367,19 @@
     var list = OCCASIONS[state.section];
     var found = list[0];
     for (var i = 0; i < list.length; i++) if (list[i].id === state.occ[state.section]) { found = list[i]; break; }
-    return window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, found) : found;
+    var base = window.WishoraI18n ? window.WishoraI18n.occasionInfo(state.lang, found) : found;
+    var tp = null;
+    for (var ti = 0; ti < TEMPLATES.length; ti++) if (TEMPLATES[ti].id === state.template) tp = TEMPLATES[ti];
+    if (tp && tp.words && tp.forOcc && tp.forOcc.indexOf(found.id) >= 0) {
+      var wd = tp.words[state.lang] || tp.words.en;
+      if (wd) return { id: base.id, label: base.label, title: wd.title || base.title, subtitle: wd.subtitle || base.subtitle, message: wd.message || base.message, motif: base.motif, _tplWords: true };
+    }
+    return base;
+  }
+  function templatesForOccasion(occId) {
+    var mine = TEMPLATES.filter(function (x) { return x.is3d && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var rest = TEMPLATES.filter(function (x) { return !x.is3d; });
+    return mine.concat(rest);
   }
   function currentTpl() {
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === state.template) return TEMPLATES[i];
@@ -1261,7 +1291,9 @@
         var isHero = b.goldTitle || b.role === "names";
         for (var j = 0; j < lines.length; j++) {
           var lineStart = blockStart + j * 0.20;
-          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, premLight);
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) draw3DLineEntry(ctx, lines[j], cx, cy, b.size, l3Here, u, tSec, lineStart, isStaticMode);
+          else drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, premLight);
           cy += b.size * 1.35;
         }
         cy += b.gap + (b.pill ? u * 0.85 : 0);
@@ -2044,7 +2076,9 @@
         var isHero = b.goldTitle || b.role === "names";
         for (var j = 0; j < lines.length; j++) {
           var lineStart = blockStart + j * 0.20;
-          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, false);
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) draw3DLineEntry(ctx, lines[j], cx, cy, b.size, l3Here, u, tSec, lineStart, isStaticMode);
+          else drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, fillStyle, t, u, tSec, lineStart, isHero, isStaticMode, fx, bIdx * 17 + j * 7, false);
           cy += b.size * 1.35;
         }
         cy += b.gap + (b.pill ? u * 0.85 : 0);
@@ -2873,7 +2907,9 @@
 
         var isHero = !!b.heroTitle || b.role === "names";
         for (var j = 0; j < lines.length; j++) {
-          drawDreamFireflyLine(ctx, lines[j], cx, cy, b.size, fillStyle, u, tSec, bStart + j * 0.16, isHero, isStatic, i * 19 + j * 7, pal.teal, pal.amber);
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) draw3DLineEntry(ctx, lines[j], cx, cy, b.size, l3Here, u, tSec, bStart + j * 0.16, isStatic);
+          else drawDreamFireflyLine(ctx, lines[j], cx, cy, b.size, fillStyle, u, tSec, bStart + j * 0.16, isHero, isStatic, i * 19 + j * 7, pal.teal, pal.amber);
           cy += b.size * 1.34;
         }
         cy += b.gap + (b.pill ? u * 0.75 : 0);
@@ -3130,7 +3166,9 @@
           ctx.save();
           ctx.shadowColor = b.goldTitle ? neonB : (b.role === "names" ? neonA : neonB);
           ctx.shadowBlur = u * (isHero ? 3.2 : 1.4);
-          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, col, t, u, tSec, blockStart + j * 0.18, isHero, isStaticMode, fx, bIdx * 13 + j * 5, false);
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) draw3DLineEntry(ctx, lines[j], cx, cy, b.size, l3Here, u, tSec, blockStart + j * 0.18, isStaticMode);
+          else drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, col, t, u, tSec, blockStart + j * 0.18, isHero, isStaticMode, fx, bIdx * 13 + j * 5, false);
           ctx.restore();
           cy += b.size * 1.35;
         }
@@ -3322,7 +3360,9 @@
         ctx.font = fontStr(b);
         var lines = wrapText(ctx, b.text, maxW);
         for (var j = 0; j < lines.length; j++) {
-          drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, b.color, t, u, tSec, 0.2 + bi * 0.4 + j * 0.18, b.goldTitle || b.role === "names", staticTxt, state.letterFx || "mega", bi * 11 + j * 5, premLight);
+          var l3Here = active3DForRole(b.role);
+          if (l3Here) draw3DLineEntry(ctx, lines[j], cx, cy, b.size, l3Here, u, tSec, 0.2 + bi * 0.4 + j * 0.18, staticTxt);
+          else drawKineticTamilLine(ctx, lines[j], cx, cy, b.size, b.color, t, u, tSec, 0.2 + bi * 0.4 + j * 0.18, b.goldTitle || b.role === "names", staticTxt, state.letterFx || "mega", bi * 11 + j * 5, premLight);
           cy += b.size * 1.35;
         }
         cy += b.gap;
@@ -3411,6 +3451,395 @@
   var tamilSegmenter = (typeof Intl !== "undefined" && Intl.Segmenter)
     ? new Intl.Segmenter("ta", { granularity: "grapheme" })
     : null;
+
+  /* ========== TRUE 3D BEVELED / EXTRUDED DESIGNER TYPOGRAPHY ENGINE ========== */
+  var LETTER3D = {
+    "gold-3d":     { extTop: "#8a5a12", extBot: "#3a2104", rim: "#fff1b8", rimW: 0.034, face: [[0, "#fffbe6"], [0.22, "#ffe28a"], [0.46, "#f2b93c"], [0.62, "#fff0b0"], [0.84, "#d8931f"], [1, "#a8640c"]], spec: "rgba(255,255,246,0.80)", glint: "rgba(255,255,255,0.92)", shadow: "rgba(0,0,0,0.62)", glow: null },
+    "diamond-3d":  { extTop: "#2b4a86", extBot: "#0b1530", rim: "#ffffff", rimW: 0.036, face: [[0, "#ffffff"], [0.2, "#e6f4ff"], [0.42, "#a9d4f5"], [0.56, "#ffffff"], [0.78, "#c9dcf0"], [1, "#7fa6d6"]], spec: "rgba(255,255,255,0.95)", glint: "rgba(255,255,255,1)", shadow: "rgba(0,0,12,0.66)", glow: "rgba(170,220,255,0.55)", stars: true },
+    "rosegold-3d": { extTop: "#7a2f3c", extBot: "#34101a", rim: "#ffe3d6", rimW: 0.034, face: [[0, "#fff4ee"], [0.24, "#ffd0c0"], [0.48, "#e79a86"], [0.64, "#ffe2d4"], [0.86, "#c9746a"], [1, "#9c4a4a"]], spec: "rgba(255,246,232,0.85)", glint: "rgba(255,250,244,0.95)", shadow: "rgba(20,0,6,0.62)", glow: null },
+    "neon-3d":     { extTop: "#3a1a7a", extBot: "#12063a", rim: "#e8ffff", rimW: 0.05, face: [[0, "#ffffff"], [0.25, "#8ff6ff"], [0.5, "#22d8ff"], [0.72, "#ff6fe0"], [1, "#c02ad8"]], spec: "rgba(255,255,255,0.9)", glint: "rgba(255,255,255,0.95)", shadow: "rgba(0,0,0,0.7)", glow: "#35e6ff", glow2: "#ff4fd8", tube: true },
+    "brass-3d":    { extTop: "#7a2a10", extBot: "#330e06", rim: "#ffd98a", rimW: 0.036, face: [[0, "#fff4c8"], [0.22, "#ffc95a"], [0.46, "#f29a1e"], [0.62, "#ffe08a"], [0.84, "#d0701a"], [1, "#8e3c0a"]], spec: "rgba(255,250,226,0.82)", glint: "rgba(255,255,240,0.95)", shadow: "rgba(10,0,0,0.66)", glow: "rgba(255,140,40,0.55)" }
+  };
+  var LETTER3D_LIST = [
+    { id: "auto", ta: "✨ தானியங்கி" },
+    { id: "gold-3d", ta: "👑 அரச 3D தங்கம்" },
+    { id: "diamond-3d", ta: "💎 3D வைர கிறிஸ்டல்" },
+    { id: "rosegold-3d", ta: "🌹 3D ரோஸ் கோல்ட்" },
+    { id: "neon-3d", ta: "⚡ 3D நியான் கிளாஸ்" },
+    { id: "brass-3d", ta: "🔥 3D கோவில் பித்தளை" },
+    { id: "flat", ta: "◻ கிளாசிக் (தட்டையான)" }
+  ];
+  function active3DStyle() {
+    var sel = state.letter3d || "auto";
+    if (sel === "flat") return null;
+    if (LETTER3D[sel]) return sel;
+    var tp = currentTpl();
+    return tp && tp.l3d && LETTER3D[tp.l3d] ? tp.l3d : null;
+  }
+  function active3DForRole(role) {
+    if (role !== "title" && role !== "names") return null;
+    return active3DStyle();
+  }
+
+  /* Draws one centred text line with real 3D depth.
+     cx = centre x, topY = top of the line (textBaseline "top" convention), size = font px.
+     o: { font, alpha, scale, t, static, u, weight } */
+  function draw3DText(ctx, text, cx, topY, size, styleId, o) {
+    o = o || {};
+    var S = LETTER3D[styleId] || LETTER3D["gold-3d"];
+    text = String(text || "");
+    if (!text.trim()) return;
+    var alpha = o.alpha == null ? 1 : Math.max(0, Math.min(1, o.alpha));
+    if (alpha <= 0.01) return;
+    var u = o.u || size / 6;
+    ctx.save();
+    if (o.font) ctx.font = o.font;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var sc = o.scale == null ? 1 : o.scale;
+    var midY = topY + size * 0.54;
+    ctx.translate(cx, midY);
+    if (sc !== 1) ctx.scale(sc, sc);
+    ctx.globalAlpha = alpha;
+    var tw = ctx.measureText(text).width;
+
+    // 1. Deep grounded ambient drop shadow
+    ctx.save();
+    ctx.shadowColor = S.shadow;
+    ctx.shadowBlur = size * 0.2;
+    ctx.shadowOffsetX = size * 0.05;
+    ctx.shadowOffsetY = size * 0.16;
+    ctx.fillStyle = S.extBot;
+    ctx.fillText(text, size * 0.02, size * 0.1);
+    ctx.restore();
+
+    // Outer neon bloom / ember glow behind the letters
+    if (S.glow) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowColor = S.glow;
+      ctx.shadowBlur = size * (S.tube ? 0.42 : 0.26) * (o.static ? 1 : 0.9 + 0.1 * Math.sin((o.t || 0) * 3));
+      ctx.strokeStyle = S.glow;
+      ctx.lineWidth = Math.max(1, size * 0.03);
+      ctx.lineJoin = "round";
+      ctx.strokeText(text, 0, 0);
+      if (S.glow2) { ctx.shadowColor = S.glow2; ctx.shadowOffsetX = size * 0.05; ctx.shadowOffsetY = size * 0.05; ctx.strokeText(text, 0, 0); }
+      ctx.restore();
+    }
+
+    // 2. Multi-step extrusion stack (scaled with font size -> same depth at HD and 4K)
+    var steps = size > 90 ? 12 : 9;
+    var depth = size * 0.16;
+    var eg = ctx.createLinearGradient(0, -size * 0.5, 0, size * 0.62);
+    eg.addColorStop(0, S.extTop); eg.addColorStop(1, S.extBot);
+    ctx.lineJoin = "round";
+    for (var i = steps; i >= 1; i--) {
+      var k = i / steps;
+      var dx = depth * 0.62 * k, dy = depth * k;
+      ctx.fillStyle = k > 0.7 ? S.extBot : eg;
+      ctx.fillText(text, dx, dy);
+      ctx.strokeStyle = k > 0.55 ? S.extBot : eg;
+      ctx.lineWidth = Math.max(0.6, size * 0.012);
+      ctx.strokeText(text, dx, dy);
+    }
+
+    // 3. Crisp metallic / crystal outer rim (bevel edge)
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = S.extBot;
+    ctx.lineWidth = Math.max(1, size * (S.rimW + 0.03));
+    ctx.strokeText(text, size * 0.012, size * 0.02);
+    ctx.strokeStyle = S.rim;
+    ctx.lineWidth = Math.max(1, size * S.rimW);
+    ctx.strokeText(text, 0, 0);
+
+    // 4. Rich multi-stop vertical metallic / crystal face gradient + diagonal sheen band
+    var fg = ctx.createLinearGradient(0, -size * 0.5, 0, size * 0.5);
+    for (var f = 0; f < S.face.length; f++) fg.addColorStop(S.face[f][0], S.face[f][1]);
+    ctx.fillStyle = fg;
+    ctx.fillText(text, 0, 0);
+    var dg = ctx.createLinearGradient(-tw / 2, -size * 0.5, tw / 2, size * 0.5);
+    dg.addColorStop(0, "rgba(255,255,255,0.0)");
+    dg.addColorStop(0.35, "rgba(255,255,255,0.0)");
+    dg.addColorStop(0.5, "rgba(255,255,255,0.22)");
+    dg.addColorStop(0.65, "rgba(255,255,255,0.0)");
+    dg.addColorStop(1, "rgba(255,255,255,0.0)");
+    ctx.fillStyle = dg;
+    ctx.fillText(text, 0, 0);
+
+    // 5a. Top-edge bright specular highlight (thin copy shifted up, masked to glyph via lighter blend is too strong;
+    //     instead draw a light stroke clipped by re-filling the face on top offset down)
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.fillStyle = S.spec;
+    ctx.fillText(text, 0, -Math.max(0.6, size * 0.028));
+    ctx.fillStyle = fg;
+    ctx.globalAlpha = alpha;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+
+    // 5b. Animated moving diagonal light glint (masked to the glyphs on an offscreen canvas)
+    var t = o.static ? 1.2 : (o.t || 0);
+    var pad = Math.ceil(size * 0.45);
+    var ow = Math.ceil(tw + pad * 2), oh = Math.ceil(size * 1.7 + pad * 2);
+    if (ow > 2 && oh > 2 && ow < 9000) {
+      if (!draw3DText._c) draw3DText._c = document.createElement("canvas");
+      var oc = draw3DText._c;
+      if (oc.width !== ow || oc.height !== oh) { oc.width = ow; oc.height = oh; }
+      var octx = oc.getContext("2d");
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.clearRect(0, 0, ow, oh);
+      octx.font = ctx.font;
+      octx.textAlign = "center";
+      octx.textBaseline = "middle";
+      octx.fillStyle = "#fff";
+      octx.fillText(text, ow / 2, oh / 2);
+      octx.globalCompositeOperation = "source-in";
+      var cyc = ((t * 0.28) % 1.4) / 1.4; // sweeps, then pauses
+      var gp = -0.25 + cyc * 1.5;
+      var gx = gp * ow;
+      var bw = Math.max(size * 0.55, ow * 0.09);
+      var lg = octx.createLinearGradient(gx - bw, 0, gx + bw, oh * 0.6);
+      lg.addColorStop(0, "rgba(255,255,255,0)");
+      lg.addColorStop(0.42, "rgba(255,255,255,0)");
+      lg.addColorStop(0.5, S.glint);
+      lg.addColorStop(0.58, "rgba(255,255,255,0)");
+      lg.addColorStop(1, "rgba(255,255,255,0)");
+      octx.fillStyle = lg;
+      octx.fillRect(0, 0, ow, oh);
+      octx.globalCompositeOperation = "source-over";
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.drawImage(oc, -ow / 2, -oh / 2);
+      ctx.restore();
+    }
+
+    // Diamond sparkle stars on the lettering
+    if (S.stars) {
+      for (var s = 0; s < 3; s++) {
+        var sx = -tw / 2 + tw * (0.12 + s * 0.37) + Math.sin(t * 0.7 + s) * size * 0.05;
+        var sy = -size * (0.36 - (s % 2) * 0.1);
+        var tw2 = o.static ? 0.8 : 0.35 + 0.65 * Math.abs(Math.sin(t * 2.1 + s * 1.9));
+        var rr = size * 0.13 * tw2;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = alpha * tw2;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - rr * 1.8); ctx.quadraticCurveTo(sx, sy, sx + rr * 1.8, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + rr * 1.8); ctx.quadraticCurveTo(sx, sy, sx - rr * 1.8, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - rr * 1.8);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* Line-level wrapper with a gentle entrance (fade + rise) that keeps whole-line shaping (no ligature breaks). */
+  function draw3DLineEntry(ctx, line, cx, topY, size, styleId, u, tSec, startSec, isStatic) {
+    var alpha = 1, scale = 1, dy = 0;
+    if (!isStatic) {
+      var p = Math.max(0, Math.min(1, (tSec - startSec) / 0.75));
+      if (p <= 0) return;
+      var e = easeOutCubic(p);
+      alpha = Math.min(1, p * 1.8);
+      scale = 0.82 + 0.18 * e;
+      dy = (1 - e) * size * 0.35;
+    }
+    draw3DText(ctx, line, cx, topY + dy, size, styleId, { alpha: alpha, scale: scale, t: tSec, static: isStatic, u: u });
+  }
+
+  /* Occasion-matched 3D decor for the new premium 3D templates (drawn over the card edges, never over text) */
+  function draw3DTemplateDecor(ctx, W, H, tSec, tpl, isStatic) {
+    if (!tpl || !tpl.is3d) return;
+    var u = Math.min(W, H) / 100;
+    var t = isStatic ? 2.5 : tSec;
+    var g1 = tpl.gold1, g2 = tpl.gold2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+
+    // Palette-tinted edge vignette so each template reads as its own scene
+    var vg = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.42, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, tpl.bg1);
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+
+    // 3D bevelled double frame
+    var m = u * 2.2;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = u * 1.1;
+    ctx.strokeRect(m + u * 0.35, m + u * 0.5, W - 2 * m, H - 2 * m);
+    var fg = ctx.createLinearGradient(0, 0, W, H);
+    fg.addColorStop(0, "#fff6d8"); fg.addColorStop(0.25, g1); fg.addColorStop(0.5, g2); fg.addColorStop(0.75, g1); fg.addColorStop(1, "#fff2c4");
+    ctx.strokeStyle = fg; ctx.lineWidth = u * 0.75;
+    ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
+    ctx.strokeStyle = g1; ctx.lineWidth = u * 0.22; ctx.globalAlpha = 0.8;
+    ctx.strokeRect(m + u * 1.5, m + u * 1.5, W - 2 * (m + u * 1.5), H - 2 * (m + u * 1.5));
+    ctx.globalAlpha = 1;
+
+    function ball(cx, cy, r, c1, c2) {
+      var bg = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+      bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.25, c1); bg.addColorStop(1, c2);
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+    function gem(cx, cy, r, c1, c2) {
+      ctx.save(); ctx.translate(cx, cy);
+      var gg = ctx.createLinearGradient(-r, -r, r, r);
+      gg.addColorStop(0, "#ffffff"); gg.addColorStop(0.4, c1); gg.addColorStop(1, c2);
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.8, -r * 0.25); ctx.lineTo(r * 0.5, r); ctx.lineTo(-r * 0.5, r); ctx.lineTo(-r * 0.8, -r * 0.25); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = Math.max(1, r * 0.08); ctx.stroke();
+      ctx.restore();
+    }
+    function sparkle(cx, cy, r, col) {
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx, cy, cx + r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy + r); ctx.quadraticCurveTo(cx, cy, cx - r, cy); ctx.quadraticCurveTo(cx, cy, cx, cy - r); ctx.fill();
+      ctx.restore();
+    }
+    function flower(cx, cy, r, col) {
+      ctx.save(); ctx.translate(cx, cy);
+      for (var p = 0; p < 6; p++) {
+        ctx.rotate(Math.PI / 3);
+        var pg = ctx.createRadialGradient(0, -r * 0.6, 0, 0, -r * 0.6, r * 0.7);
+        pg.addColorStop(0, "#fff0ea"); pg.addColorStop(1, col);
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(0, -r * 0.62, r * 0.36, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ball(0, 0, r * 0.28, "#ffe9a8", "#c8902e");
+      ctx.restore();
+    }
+    var d = tpl.decor;
+    var corners = [[m, m], [W - m, m], [m, H - m], [W - m, H - m]];
+
+    if (d === "palace" || d === "crown") {
+      // hanging pearl-gold garlands along the top edge
+      for (var i = 0; i <= 18; i++) {
+        var gx = m + (W - 2 * m) * i / 18;
+        var gy = m + u * 1.8 + Math.sin(i / 18 * Math.PI * 6) * u * 0.0 + (i % 3 === 1 ? u * 2.2 : i % 3 === 2 ? u * 1.0 : 0);
+        ball(gx, gy, u * (i % 3 === 1 ? 0.95 : 0.65), g1, g2);
+      }
+      corners.forEach(function (c, ci) {
+        gem(c[0], c[1], u * 3.2, g1, g2);
+      });
+      if (d === "crown") {
+        // 3D crown at top centre
+        var kx = W / 2, ky = m + u * 7.5, kw = u * 11;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = u * 1.5; ctx.shadowOffsetY = u * 0.6;
+        var cg = ctx.createLinearGradient(0, ky - kw * 0.6, 0, ky + kw * 0.3);
+        cg.addColorStop(0, "#fff4c0"); cg.addColorStop(0.5, g1); cg.addColorStop(1, g2);
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.moveTo(kx - kw / 2, ky + kw * 0.28); ctx.lineTo(kx - kw / 2, ky - kw * 0.25); ctx.lineTo(kx - kw * 0.25, ky); ctx.lineTo(kx, ky - kw * 0.55); ctx.lineTo(kx + kw * 0.25, ky); ctx.lineTo(kx + kw / 2, ky - kw * 0.25); ctx.lineTo(kx + kw / 2, ky + kw * 0.28); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ball(kx, ky - kw * 0.55, u * 0.9, "#ff9ad0", "#b0206a");
+        ball(kx - kw / 2, ky - kw * 0.25, u * 0.7, "#9ad8ff", "#2050b0");
+        ball(kx + kw / 2, ky - kw * 0.25, u * 0.7, "#9affc8", "#208050");
+      }
+    } else if (d === "floral" || d === "rings") {
+      corners.forEach(function (c) {
+        flower(c[0], c[1], u * 5.2, "#e79a9a");
+        flower(c[0] + (c[0] < W / 2 ? u * 6 : -u * 6), c[1] + (c[1] < H / 2 ? u * 2.5 : -u * 2.5), u * 2.6, "#f2b8b0");
+      });
+      if (d === "rings") {
+        var rx = W / 2, ry = m + u * 7;
+        ctx.save(); ctx.strokeStyle = fg; ctx.lineWidth = u * 0.9;
+        ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = u; ctx.shadowOffsetY = u * 0.4;
+        ctx.beginPath(); ctx.arc(rx - u * 2.6, ry, u * 3.4, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(rx + u * 2.6, ry, u * 3.4, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        gem(rx - u * 2.6, ry - u * 3.6, u * 1.5, "#ffffff", "#9fd0ff");
+      }
+      // drifting rose petals
+      for (var rp = 0; rp < 10; rp++) {
+        var px = ((Math.sin(rp * 12.9) * 0.5 + 0.5) * 0.9 + 0.05) * W;
+        var py = (((rp * 0.1) + t * 0.03) % 1) * H;
+        var side = rp % 2 ? W * 0.06 : W * 0.94;
+        ctx.save(); ctx.globalAlpha = 0.75; ctx.translate(rp % 3 ? side : px, py); ctx.rotate(t * 0.6 + rp);
+        ctx.fillStyle = rp % 2 ? "#f4a8b0" : "#ffd0c8";
+        ctx.beginPath(); ctx.ellipse(0, 0, u * 1.6, u * 0.9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    } else if (d === "stars" || d === "diamond" || d === "fireworks") {
+      for (var s = 0; s < 26; s++) {
+        var sx = (Math.sin(s * 37.1) * 0.5 + 0.5) * W;
+        var sy = (Math.cos(s * 19.7) * 0.5 + 0.5) * H;
+        if (sx > W * 0.16 && sx < W * 0.84 && sy > H * 0.12 && sy < H * 0.9) continue;
+        var tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.8 + s));
+        sparkle(sx, sy, u * (0.8 + (s % 3) * 0.5) * tw, s % 4 === 0 ? "#ffe9a8" : "#e8f6ff");
+      }
+      corners.forEach(function (c) { gem(c[0], c[1], u * 3.4, d === "fireworks" ? "#ffe08a" : "#dff2ff", d === "fireworks" ? "#b8862a" : "#5a86c8"); });
+      if (d === "fireworks") {
+        [[0.16, 0.2, "#ffd76a"], [0.84, 0.24, "#8fd8ff"], [0.12, 0.8, "#ff9ad8"], [0.88, 0.78, "#ffe9a8"]].forEach(function (f, fi) {
+          var ph = (t * 0.45 + fi * 0.27) % 1;
+          var rad = u * (3 + ph * 9);
+          ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = (1 - ph) * 0.9;
+          for (var k = 0; k < 14; k++) {
+            var a = k / 14 * Math.PI * 2;
+            ball(f[0] * W + Math.cos(a) * rad, f[1] * H + Math.sin(a) * rad, u * 0.45, "#ffffff", f[2]);
+          }
+          ctx.restore();
+        });
+      }
+    } else if (d === "neon") {
+      var cols = ["#35e6ff", "#ff4fd8", "#ffe14f", "#7dff9a"];
+      for (var n = 0; n < 22; n++) {
+        var nx = (Math.sin(n * 29.3) * 0.5 + 0.5) * W;
+        var ny = (((n * 0.07) + t * 0.05) % 1) * H;
+        if (nx > W * 0.14 && nx < W * 0.86) nx = n % 2 ? W * 0.07 : W * 0.93;
+        ctx.save(); ctx.globalAlpha = 0.85; ctx.shadowColor = cols[n % 4]; ctx.shadowBlur = u * 2;
+        if (n % 3 === 0) { ball(nx, ny, u * 2.6, cols[n % 4], "#200840"); ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = u * 0.2; ctx.beginPath(); ctx.moveTo(nx, ny + u * 2.6); ctx.lineTo(nx + u * 0.6, ny + u * 6); ctx.stroke(); }
+        else sparkle(nx, ny, u * 2.2, cols[n % 4]);
+        ctx.restore();
+      }
+    } else if (d === "brass" || d === "diyas" || d === "pongal") {
+      // brass kalasam / diya lamps along the bottom edge, mango-leaf toran on top
+      for (var ml = 0; ml <= 14; ml++) {
+        var mx = m + (W - 2 * m) * ml / 14;
+        ctx.save(); ctx.translate(mx, m + u * 1.2);
+        var lg2 = ctx.createLinearGradient(0, 0, 0, u * 5);
+        lg2.addColorStop(0, ml % 2 ? "#7ccf4a" : "#4fae36"); lg2.addColorStop(1, "#1f5e1a");
+        ctx.fillStyle = lg2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(u * 1.8, u * 2.4, 0, u * 5.2); ctx.quadraticCurveTo(-u * 1.8, u * 2.4, 0, 0); ctx.fill();
+        ctx.restore();
+        if (ml < 14) ball(mx + (W - 2 * m) / 28, m + u * 1.0, u * 0.6, "#ffd36a", "#b8741a");
+      }
+      var lamps = d === "pongal" ? 3 : 5;
+      for (var lp = 0; lp < lamps; lp++) {
+        var lx = W * (0.5 + (lp - (lamps - 1) / 2) * 0.17), ly = H - m - u * 3.2;
+        if (d === "pongal" && lp === 1) {
+          // 3D pongal pot
+          var pot = ctx.createLinearGradient(lx - u * 5, 0, lx + u * 5, 0);
+          pot.addColorStop(0, "#8a3e12"); pot.addColorStop(0.4, "#d8762a"); pot.addColorStop(1, "#5a2408");
+          ctx.fillStyle = pot; ctx.beginPath(); ctx.ellipse(lx, ly, u * 5.2, u * 3.6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff8e6"; ctx.beginPath(); ctx.ellipse(lx, ly - u * 2.6, u * 4.6, u * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+          continue;
+        }
+        var br = ctx.createLinearGradient(lx - u * 3, 0, lx + u * 3, 0);
+        br.addColorStop(0, "#7a4a10"); br.addColorStop(0.45, "#f0b84a"); br.addColorStop(1, "#6a3a08");
+        ctx.fillStyle = br; ctx.beginPath(); ctx.moveTo(lx - u * 3.2, ly); ctx.quadraticCurveTo(lx, ly + u * 3.2, lx + u * 3.2, ly); ctx.closePath(); ctx.fill();
+        var fl = 1 + 0.12 * Math.sin(t * 9 + lp);
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        var flg = ctx.createRadialGradient(lx, ly - u * 1.6, 0, lx, ly - u * 1.6, u * 3.2 * fl);
+        flg.addColorStop(0, "rgba(255,250,210,0.95)"); flg.addColorStop(0.4, "rgba(255,170,50,0.6)"); flg.addColorStop(1, "rgba(255,90,0,0)");
+        ctx.fillStyle = flg; ctx.beginPath(); ctx.arc(lx, ly - u * 1.6, u * 3.2 * fl, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      corners.forEach(function (c) { if (c[1] > H / 2) return; ball(c[0], c[1], u * 2.2, "#ffd27a", "#8a4a10"); });
+    } else if (d === "baby") {
+      corners.forEach(function (c) { ball(c[0], c[1], u * 3.0, "#ffe6b8", "#d6a050"); });
+      for (var bb = 0; bb < 12; bb++) {
+        var bx = (Math.sin(bb * 21.3) * 0.5 + 0.5) * W;
+        var byy = (Math.cos(bb * 13.1) * 0.5 + 0.5) * H;
+        if (bx > W * 0.15 && bx < W * 0.85) bx = bb % 2 ? W * 0.08 : W * 0.92;
+        ctx.save(); ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = u * 0.18;
+        ctx.beginPath(); ctx.arc(bx, byy + Math.sin(t + bb) * u, u * (1.4 + (bb % 3) * 0.8), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      // crescent moon top centre
+      ctx.save(); ctx.fillStyle = "#ffe9b0"; ctx.shadowColor = "#ffd98a"; ctx.shadowBlur = u * 2;
+      ctx.beginPath(); ctx.arc(W / 2, m + u * 6.5, u * 3.2, Math.PI * 0.42, Math.PI * 1.58);
+      ctx.quadraticCurveTo(W / 2 - u * 0.6, m + u * 6.5, W / 2 + Math.cos(Math.PI * 0.42) * u * 3.2, m + u * 6.5 + Math.sin(Math.PI * 0.42) * u * 3.2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
   function splitTamilGraphemes(text) {
     var str = String(text || "");
@@ -3727,6 +4156,11 @@
 
   /* Master Frame Renderer (shared by Live Preview, HD/4K PNG, GIF, and HD/4K Video!) */
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
+    renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
+    var dtpl = currentTpl();
+    if (dtpl && dtpl.is3d) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
+  }
+  function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
     var fx = state.letterFx || "mega";
     var isNeon = (fx === "mega" || fx === "neon-zoom");
@@ -4700,9 +5134,9 @@
       });
     }
     tb.innerHTML = "";
-    TEMPLATES.forEach(function (t) {
+    templatesForOccasion(currentOcc().id).forEach(function (t) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "tpl";
+      b.type = "button"; b.className = "tpl" + (t.is3d ? " tpl-3d" : "");
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
       b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
@@ -4919,10 +5353,10 @@
     grp.hidden = true;
     var row = document.createElement("div");
     row.className = "gallery-row";
-    TEMPLATES.forEach(function (t) {
+    templatesForOccasion(g.occ).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "gallery-card";
+      b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "");
       b.setAttribute("data-gallery-template", t.id);
       b.setAttribute("data-gallery-occ", g.occ);
       var c = document.createElement("canvas");
@@ -5018,7 +5452,26 @@
     });
   }
 
+  function buildLetter3DPicker() {
+    var box = $("letter3d-styles");
+    if (!box) return;
+    box.innerHTML = "";
+    var lbl = $("letter3d-lbl");
+    if (lbl) lbl.textContent = tr("letter3dLbl");
+    var cur = state.letter3d || "auto";
+    var autoId = currentTpl().l3d;
+    LETTER3D_LIST.forEach(function (o) {
+      var txt = state.lang === "ta" ? o.ta : trLbl("letter3d", o.id, o.ta);
+      if (o.id === "auto" && autoId) txt += " · " + (state.lang === "ta" ? (LETTER3D_LIST.filter(function (q) { return q.id === autoId; })[0] || {}).ta : trLbl("letter3d", autoId, autoId)).replace(/^\S+\s/, "");
+      var b = chipButton(txt, cur === o.id, function () { state.letter3d = o.id; update(); });
+      b.className += " l3d-chip l3d-" + o.id;
+      b.setAttribute("data-letter3d", o.id);
+      box.appendChild(b);
+    });
+  }
+
   function buildTextEditor() {
+    buildLetter3DPicker();
     var fonts = $("text-fonts");
     if (fonts) {
       fonts.innerHTML = "";

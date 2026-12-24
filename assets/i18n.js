@@ -2291,6 +2291,36 @@
     return "en";
   }
 
+
+  /* ===== 3D lettering styles + new premium 3D templates (6 languages) ===== */
+  (function () {
+    var L3D_UI = {
+      ta: "✨ 3D எழுத்து பாணி", en: "✨ 3D Lettering Style", hi: "✨ 3D अक्षर शैली",
+      te: "✨ 3D అక్షర శైలి", ml: "✨ 3D അക്ഷര ശൈലി", kn: "✨ 3D ಅಕ್ಷರ ಶೈಲಿ"
+    };
+    Object.keys(L3D_UI).forEach(function (lg) { if (UI[lg]) UI[lg].letter3dLbl = L3D_UI[lg]; });
+    var L3D_LABELS = {
+      en: { "auto": "✨ Auto", "gold-3d": "👑 Royal 3D Gold", "diamond-3d": "💎 3D Diamond Crystal", "rosegold-3d": "🌹 3D Rose Gold", "neon-3d": "⚡ 3D Neon Glass", "brass-3d": "🔥 3D Temple Brass", "flat": "◻ Classic (Flat)" },
+      hi: { "auto": "✨ ऑटो", "gold-3d": "👑 रॉयल 3D गोल्ड", "diamond-3d": "💎 3D डायमंड क्रिस्टल", "rosegold-3d": "🌹 3D रोज़ गोल्ड", "neon-3d": "⚡ 3D नियॉन ग्लास", "brass-3d": "🔥 3D मंदिर पीतल", "flat": "◻ क्लासिक (सपाट)" },
+      te: { "auto": "✨ ఆటో", "gold-3d": "👑 రాయల్ 3D గోల్డ్", "diamond-3d": "💎 3D డైమండ్ క్రిస్టల్", "rosegold-3d": "🌹 3D రోజ్ గోల్డ్", "neon-3d": "⚡ 3D నియాన్ గ్లాస్", "brass-3d": "🔥 3D ఆలయ ఇత్తడి", "flat": "◻ క్లాసిక్ (ఫ్లాట్)" },
+      ml: { "auto": "✨ ഓട്ടോ", "gold-3d": "👑 റോയൽ 3D ഗോൾഡ്", "diamond-3d": "💎 3D ഡയമണ്ട് ക്രിസ്റ്റൽ", "rosegold-3d": "🌹 3D റോസ് ഗോൾഡ്", "neon-3d": "⚡ 3D നിയോൺ ഗ്ലാസ്", "brass-3d": "🔥 3D ക്ഷേത്ര പിച്ചള", "flat": "◻ ക്ലാസിക് (ഫ്ലാറ്റ്)" },
+      kn: { "auto": "✨ ಆಟೋ", "gold-3d": "👑 ರಾಯಲ್ 3D ಗೋಲ್ಡ್", "diamond-3d": "💎 3D ಡೈಮಂಡ್ ಕ್ರಿಸ್ಟಲ್", "rosegold-3d": "🌹 3D ರೋಸ್ ಗೋಲ್ಡ್", "neon-3d": "⚡ 3D ನಿಯಾನ್ ಗ್ಲಾಸ್", "brass-3d": "🔥 3D ದೇವಾಲಯ ಹಿತ್ತಾಳೆ", "flat": "◻ ಕ್ಲಾಸಿಕ್ (ಫ್ಲಾಟ್)" }
+    };
+    var TPL = {
+      en: { "3d-royal-palace-wedding": "👑 Royal Palace 3D Gold Wedding", "3d-rosegold-reception": "🌹 Rose-Gold Floral Reception", "3d-diamond-starlight": "💎 Diamond Starlight Nikah / Christian Wedding", "3d-ring-ceremony": "💍 Ring Ceremony 3D Rose Gold", "3d-neon-party-birthday": "⚡ 3D Neon Party Birthday", "3d-royal-crown-birthday": "👑 Royal Crown Kids Birthday", "3d-diamond-jubilee-anniv": "💎 3D Diamond Silver / Golden Jubilee", "3d-temple-brass-housewarming": "🔥 3D Temple Brass Housewarming", "3d-dreamy-gold-babyshower": "🍼 Dreamy 3D Gold Baby Shower / Naming", "3d-grand-pongal-harvest": "🔥 Grand 3D Pongal Harvest", "3d-royal-diwali-lights": "🪔 Royal 3D Diwali Lights", "3d-sparkling-newyear-2027": "🎆 Sparkling 3D New Year 2027" },
+      hi: { "3d-royal-palace-wedding": "👑 रॉयल पैलेस 3D गोल्ड विवाह", "3d-rosegold-reception": "🌹 रोज़ गोल्ड पुष्प स्वागत", "3d-diamond-starlight": "💎 डायमंड स्टारलाइट निकाह / विवाह", "3d-ring-ceremony": "💍 सगाई 3D रोज़ गोल्ड", "3d-neon-party-birthday": "⚡ 3D नियॉन पार्टी जन्मदिन", "3d-royal-crown-birthday": "👑 रॉयल क्राउन जन्मदिन", "3d-diamond-jubilee-anniv": "💎 3D डायमंड वर्षगांठ", "3d-temple-brass-housewarming": "🔥 3D मंदिर पीतल गृह प्रवेश", "3d-dreamy-gold-babyshower": "🍼 3D गोल्ड गोद भराई / नामकरण", "3d-grand-pongal-harvest": "🔥 भव्य 3D पोंगल", "3d-royal-diwali-lights": "🪔 रॉयल 3D दीपावली", "3d-sparkling-newyear-2027": "🎆 3D नव वर्ष 2027" },
+      te: { "3d-royal-palace-wedding": "👑 రాయల్ ప్యాలెస్ 3D గోల్డ్ వివాహం", "3d-rosegold-reception": "🌹 రోజ్ గోల్డ్ పూల రిసెప్షన్", "3d-diamond-starlight": "💎 డైమండ్ స్టార్‌లైట్ నికాహ్ / వివాహం", "3d-ring-ceremony": "💍 నిశ్చితార్థం 3D రోజ్ గోల్డ్", "3d-neon-party-birthday": "⚡ 3D నియాన్ పార్టీ పుట్టినరోజు", "3d-royal-crown-birthday": "👑 రాయల్ క్రౌన్ పుట్టినరోజు", "3d-diamond-jubilee-anniv": "💎 3D డైమండ్ వార్షికోత్సవం", "3d-temple-brass-housewarming": "🔥 3D ఆలయ ఇత్తడి గృహప్రవేశం", "3d-dreamy-gold-babyshower": "🍼 3D గోల్డ్ సీమంతం / నామకరణం", "3d-grand-pongal-harvest": "🔥 ఘనమైన 3D పొంగల్", "3d-royal-diwali-lights": "🪔 రాయల్ 3D దీపావళి", "3d-sparkling-newyear-2027": "🎆 3D నూతన సంవత్సరం 2027" },
+      ml: { "3d-royal-palace-wedding": "👑 റോയൽ പാലസ് 3D ഗോൾഡ് വിവാഹം", "3d-rosegold-reception": "🌹 റോസ് ഗോൾഡ് പുഷ്പ സ്വീകരണം", "3d-diamond-starlight": "💎 ഡയമണ്ട് സ്റ്റാർലൈറ്റ് നിക്കാഹ് / വിവാഹം", "3d-ring-ceremony": "💍 വിവാഹ നിശ്ചയം 3D റോസ് ഗോൾഡ്", "3d-neon-party-birthday": "⚡ 3D നിയോൺ പാർട്ടി ജന്മദിനം", "3d-royal-crown-birthday": "👑 റോയൽ ക്രൗൺ ജന്മദിനം", "3d-diamond-jubilee-anniv": "💎 3D ഡയമണ്ട് വാർഷികം", "3d-temple-brass-housewarming": "🔥 3D ക്ഷേത്ര പിച്ചള ഗൃഹപ്രവേശം", "3d-dreamy-gold-babyshower": "🍼 3D ഗോൾഡ് സീമന്തം / നാമകരണം", "3d-grand-pongal-harvest": "🔥 ഗംഭീര 3D പൊങ്കൽ", "3d-royal-diwali-lights": "🪔 റോയൽ 3D ദീപാവലി", "3d-sparkling-newyear-2027": "🎆 3D പുതുവത്സരം 2027" },
+      kn: { "3d-royal-palace-wedding": "👑 ರಾಯಲ್ ಪ್ಯಾಲೇಸ್ 3D ಗೋಲ್ಡ್ ವಿವಾಹ", "3d-rosegold-reception": "🌹 ರೋಸ್ ಗೋಲ್ಡ್ ಹೂವಿನ ಆರತಕ್ಷತೆ", "3d-diamond-starlight": "💎 ಡೈಮಂಡ್ ಸ್ಟಾರ್‌ಲೈಟ್ ನಿಕಾಹ್ / ವಿವಾಹ", "3d-ring-ceremony": "💍 ನಿಶ್ಚಿತಾರ್ಥ 3D ರೋಸ್ ಗೋಲ್ಡ್", "3d-neon-party-birthday": "⚡ 3D ನಿಯಾನ್ ಪಾರ್ಟಿ ಜನ್ಮದಿನ", "3d-royal-crown-birthday": "👑 ರಾಯಲ್ ಕ್ರೌನ್ ಜನ್ಮದಿನ", "3d-diamond-jubilee-anniv": "💎 3D ಡೈಮಂಡ್ ವಾರ್ಷಿಕೋತ್ಸವ", "3d-temple-brass-housewarming": "🔥 3D ದೇವಾಲಯ ಹಿತ್ತಾಳೆ ಗೃಹಪ್ರವೇಶ", "3d-dreamy-gold-babyshower": "🍼 3D ಗೋಲ್ಡ್ ಸೀಮಂತ / ನಾಮಕರಣ", "3d-grand-pongal-harvest": "🔥 ಭವ್ಯ 3D ಪೊಂಗಲ್", "3d-royal-diwali-lights": "🪔 ರಾಯಲ್ 3D ದೀಪಾವಳಿ", "3d-sparkling-newyear-2027": "🎆 3D ಹೊಸ ವರ್ಷ 2027" }
+    };
+    ["en", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      LABELS_I18N[lg].letter3d = L3D_LABELS[lg];
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = TPL[lg][k]; });
+    });
+  })();
+
   window.WishoraI18n = {
     t: t,
     label: label,

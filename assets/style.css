@@ -1135,3 +1135,16 @@ html.i18n-pending body { visibility: hidden; }
 }
 .bg-mini-switch { font-size: 12px; margin: 0; }
 .bg-mini-slider { margin-top: 6px; font-size: 12px; }
+
+/* 3D Lettering Style picker + new 3D template badges */
+.letter3d-box { margin: 14px 0 10px; }
+.letter3d-chips .chip { font-weight: 700; border-width: 1.5px; }
+.l3d-chip.l3d-gold-3d { border-color: #d8a43a; }
+.l3d-chip.l3d-diamond-3d { border-color: #9cc8f0; }
+.l3d-chip.l3d-rosegold-3d { border-color: #e0a090; }
+.l3d-chip.l3d-neon-3d { border-color: #4fe0ff; }
+.l3d-chip.l3d-brass-3d { border-color: #e0902a; }
+.l3d-chip[aria-pressed=true] { box-shadow: 0 0 0 2px rgba(250, 214, 120, .55), 0 4px 14px rgba(0,0,0,.35); }
+.gallery-card.gallery-3d { position: relative; }
+.gallery-card.gallery-3d::before { content: "3D"; position: absolute; top: 6px; left: 6px; z-index: 2; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 2px 6px; border-radius: 999px; color: #2a1506; background: linear-gradient(135deg, #fff1b8, #e0a83a); box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+.tpl.tpl-3d .sw { box-shadow: inset 0 0 0 2px rgba(255, 226, 150, .75), 0 3px 10px rgba(0,0,0,.35); }
