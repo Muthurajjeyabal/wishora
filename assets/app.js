@@ -7956,6 +7956,7 @@
       canvas.width = dims.w; canvas.height = dims.h;
       var ctx = canvas.getContext("2d");
       renderFrame(ctx, dims.w, dims.h, 3.8, photoImg, dims.wide, true);
+      if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
       return new Promise(function (resolve, reject) {
         canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("toBlob failed")); }, "image/png");
       });
@@ -8042,6 +8043,7 @@
       for (var si = 0; si < sampleCount; si++) {
         var ts = (frames > 1 ? (si / (sampleCount - 1)) : 0) * (durSec - 1 / fps);
         renderFrame(ctx, dims.w, dims.h, ts, photoImg, dims.wide, false);
+        if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
         samples.push(ctx.getImageData(0, 0, dims.w, dims.h).data);
       }
       var merged = new Uint8Array(samples.length * dims.w * dims.h * 4);
@@ -8057,6 +8059,7 @@
             while (i < frames && performance.now() < budget) {
               var t = i / fps;
               renderFrame(ctx, dims.w, dims.h, t, photoImg, dims.wide, false);
+              if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
               var data = ctx.getImageData(0, 0, dims.w, dims.h).data;
               var index = G.applyPalette(data, palette, "rgb565");
               gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
@@ -8118,6 +8121,7 @@
       document.body.appendChild(canvas);
       var ctx = canvas.getContext("2d");
       renderFrame(ctx, dims.w, dims.h, 0, photoImg, dims.wide, false);
+      if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
 
       var fps = state.quality === "4k" ? (durSec >= 30 ? 15 : 20) : 24;
       var stream = canvas.captureStream(0);
@@ -8208,6 +8212,7 @@
         var pct = Math.min(100, Math.round((tClamped / durSec) * 100));
         note.textContent = tr("vidBusy") + " " + durSec + " " + tr("sec") + " · " + dims.w + "×" + dims.h + " · " + pct + "%";
         renderFrame(ctx, dims.w, dims.h, tClamped, photoImg, dims.wide, false);
+        if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
         if (vTrack && typeof vTrack.requestFrame === "function") vTrack.requestFrame();
         if (elapsed >= durSec) {
           clearInterval(timer);
@@ -9977,7 +9982,7 @@
         +   '<button type="button" class="btn primary" id="tilt-flip-btn" data-i18n="tiltFlipBtn" hidden>' + tr("tiltFlipBtn") + '</button>'
         +   '<button type="button" class="btn" id="tilt-gyro-btn" data-i18n="tiltEnableGyro">' + tr("tiltEnableGyro") + '</button>'
         +   '<button type="button" class="btn" id="tilt-share-btn" data-i18n="tiltShareBtn">' + tr("tiltShareBtn") + '</button>'
-        +   '<button type="button" class="btn" id="tilt-close-btn" data-i18n="envCloseBtn">' + tr("envCloseBtn") + '</button>'
+        +   '<button type="button" class="btn btn-pro-mini wishora-pro-trigger" id="tilt-pro-btn" data-i18n="proBtn">' + tr("proBtn") + '</button>' + '<button type="button" class="btn" id="tilt-close-btn" data-i18n="envCloseBtn">' + tr("envCloseBtn") + '</button>'
         + '</div>'
         + '</div>';
       document.body.appendChild(m);
@@ -10560,6 +10565,7 @@
           ctx.strokeStyle = isHolo ? "rgba(180, 235, 255, 0.75)" : "rgba(255, 218, 128, 0.72)";
           ctx.stroke();
           ctx.restore();
+          if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, W, H);
         }
 
         // Choose best supported MIME (prefer mp4 if browser supports it, else webm)
@@ -11003,6 +11009,7 @@
         return Promise.all([ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function () {
           update();
           if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+          if (window.WishoraViralCta && typeof window.WishoraViralCta.show === "function") window.WishoraViralCta.show();
           var rev = (qp && qp.get("reveal")) || data.reveal || "";
           if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
             var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
@@ -11270,9 +11277,18 @@
         var tplParam = qp.get("tpl");
         if (tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; })) {
           var tpObj = TEMPLATES.filter(function (x) { return x.id === tplParam; })[0];
-          if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
+          if (tplParam.indexOf("christmas") >= 0) chooseOccasion("festival", "christmas", "family");
+          else if (tplParam.indexOf("newyear") >= 0) chooseOccasion("festival", "newyear", "family");
+          else if (tplParam.indexOf("pongal") >= 0) chooseOccasion("festival", "pongal", "family");
+          else if (tplParam.indexOf("diwali") >= 0) chooseOccasion("festival", "diwali", "family");
+          else if (tplParam.indexOf("wedding") >= 0) chooseOccasion("invite", "wedding", "couple");
+          else if (tplParam.indexOf("anniv") >= 0) chooseOccasion("wish", "anniv", "couple");
+          else if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
           state.template = tplParam;
-          ensureMagicBgLoaded(tpObj).then(function () { update(); });
+          ensureMagicBgLoaded(tpObj).then(function () {
+            update();
+            if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+          });
         }
         if (qp.get("view") === "3dtilt" || qp.get("reveal") === "tilt" || location.hash === "#3dtilt") {
           var modeParam = qp.get("mode") || "text-front";
@@ -11309,6 +11325,7 @@
         canvas.width = dims.w; canvas.height = dims.h;
         var ctx = canvas.getContext("2d");
         renderFrame(ctx, dims.w, dims.h, 3.8, res[1], dims.wide, true);
+        if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
         return new Promise(function (resolve, reject) {
           canvas.toBlob(function (b) {
             if (!b) { reject(new Error("toBlob failed")); return; }

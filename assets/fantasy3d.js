@@ -2168,7 +2168,22 @@
       return new Promise(function (resolve, reject) {
         if (!renderer || !scene || !camera) return reject(new Error("3D viewer not active"));
         renderer.render(scene, camera);
-        renderer.domElement.toBlob(function (b) {
+        var src = renderer.domElement;
+        var needWm = !!(global.WishoraDrawWatermark && !(global.WishoraPro && global.WishoraPro.isUnlocked()));
+        if (needWm && src.width > 0 && src.height > 0) {
+          try {
+            var c2 = document.createElement("canvas");
+            c2.width = src.width; c2.height = src.height;
+            var ctx2 = c2.getContext("2d");
+            ctx2.drawImage(src, 0, 0, c2.width, c2.height);
+            global.WishoraDrawWatermark(ctx2, c2.width, c2.height);
+            c2.toBlob(function (b) {
+              b ? resolve(b) : reject(new Error("3D snapshot failed"));
+            }, "image/png");
+            return;
+          } catch (_) {}
+        }
+        src.toBlob(function (b) {
           b ? resolve(b) : reject(new Error("3D snapshot failed"));
         }, "image/png");
       });
@@ -2180,7 +2195,30 @@
         if (!renderer || !renderer.domElement || typeof renderer.domElement.captureStream !== "function" || typeof global.MediaRecorder === "undefined") {
           return reject(new Error("Video recording not supported in this browser"));
         }
-        var vStream = renderer.domElement.captureStream(30);
+        var needWm = !!(global.WishoraDrawWatermark && !(global.WishoraPro && global.WishoraPro.isUnlocked()));
+        var wmCanvas = null, wmCtx = null, wmRaf = 0;
+        var streamSource = renderer.domElement;
+        if (needWm && renderer.domElement.width > 0 && renderer.domElement.height > 0) {
+          wmCanvas = document.createElement("canvas");
+          wmCanvas.width = renderer.domElement.width;
+          wmCanvas.height = renderer.domElement.height;
+          wmCtx = wmCanvas.getContext("2d");
+          if (typeof wmCanvas.captureStream === "function") {
+            streamSource = wmCanvas;
+            var drawWmFrame = function () {
+              if (!recordingMode || !wmCtx || !renderer) return;
+              try {
+                wmCtx.drawImage(renderer.domElement, 0, 0, wmCanvas.width, wmCanvas.height);
+                global.WishoraDrawWatermark(wmCtx, wmCanvas.width, wmCanvas.height);
+              } catch (_) {}
+              wmRaf = requestAnimationFrame(drawWmFrame);
+            };
+            wmCtx.drawImage(renderer.domElement, 0, 0, wmCanvas.width, wmCanvas.height);
+            global.WishoraDrawWatermark(wmCtx, wmCanvas.width, wmCanvas.height);
+            wmRaf = requestAnimationFrame(drawWmFrame);
+          }
+        }
+        var vStream = streamSource.captureStream(30);
         var tracks = vStream.getVideoTracks().slice();
         var aStream = audio.ensureForRecord(currentSceneId);
         if (aStream) {
@@ -2209,11 +2247,13 @@
         var chunks = [];
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         rec.onerror = function (ev) {
+          if (wmRaf) { cancelAnimationFrame(wmRaf); wmRaf = 0; }
           recordingMode = false;
           audio.restoreAfterRecord();
           reject(ev.error || new Error("Recorder error"));
         };
         rec.onstop = function () {
+          if (wmRaf) { cancelAnimationFrame(wmRaf); wmRaf = 0; }
           recordingMode = false;
           audio.restoreAfterRecord();
           var ext = (mime && mime.indexOf("mp4") !== -1) ? "mp4" : "webm";
