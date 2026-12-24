@@ -7743,7 +7743,7 @@
     }
     var sp = document.createElement("span");
     sp.className = "gallery-card-name";
-    sp.textContent = tplLabel(t);
+    sp.textContent = lbl("templates", t.id, t.name);
     b.appendChild(sp);
     b.addEventListener("click", function () {
       chooseOccasion(g.section, g.occ, g.photo);
