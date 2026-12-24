@@ -11232,10 +11232,16 @@
           if (note) note.textContent = tr("f3dVideoReady") + " (" + Math.round(res.blob.size / 1024) + " KB)";
           btn.disabled = false;
           btn.textContent = tr("simpleExport3dVideo");
+          if ($("f3d-music-btn") && window.WishoraFantasy3D) {
+            $("f3d-music-btn").textContent = window.WishoraFantasy3D.isMusicOn() ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
+          }
         }).catch(function (err) {
           if (note) note.textContent = tr("f3dVideoFail") + (err && err.message ? " (" + err.message + ")" : "");
           btn.disabled = false;
           btn.textContent = tr("simpleExport3dVideo");
+          if ($("f3d-music-btn") && window.WishoraFantasy3D) {
+            $("f3d-music-btn").textContent = window.WishoraFantasy3D.isMusicOn() ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
+          }
         });
       });
     }

@@ -499,8 +499,8 @@
   }
 
   function createAudioEngine() {
-    var ctx = null, master = null, recDest = null, timer = null;
-    var muted = false, activeScene = null, step = 0;
+    var ctx = null, master = null, speakerGain = null, recGain = null, recDest = null, timer = null;
+    var muted = false, recordingAudio = false, activeScene = null, step = 0, activeOscs = [];
 
     var PATTERNS = {
       "fantasy-magical-portal": {
@@ -556,17 +556,33 @@
       if (!ctx) {
         ctx = new AC();
         master = ctx.createGain();
-        master.gain.value = muted ? 0 : 0.24;
-        master.connect(ctx.destination);
+        master.gain.value = 1.0;
+        speakerGain = ctx.createGain();
+        speakerGain.gain.value = muted ? 0 : 0.24;
+        master.connect(speakerGain);
+        speakerGain.connect(ctx.destination);
         try {
+          recGain = ctx.createGain();
+          recGain.gain.value = 0;
           recDest = ctx.createMediaStreamDestination();
-          master.connect(recDest);
-        } catch (_) { recDest = null; }
+          master.connect(recGain);
+          recGain.connect(recDest);
+        } catch (_) { recGain = null; recDest = null; }
       }
       if (ctx.state === "suspended") {
         try { ctx.resume(); } catch (_) {}
       }
       return ctx;
+    }
+
+    function killOscillators() {
+      if (!activeOscs.length) return;
+      var list = activeOscs.slice();
+      activeOscs.length = 0;
+      for (var oi = 0; oi < list.length; oi++) {
+        try { list[oi].stop(); } catch (_) {}
+        try { list[oi].disconnect(); } catch (_) {}
+      }
     }
 
     function playNote(freq, dur, wave, gainVal, delay) {
@@ -581,6 +597,11 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(g);
       g.connect(master);
+      activeOscs.push(osc);
+      osc.onended = function () {
+        var idx = activeOscs.indexOf(osc);
+        if (idx >= 0) activeOscs.splice(idx, 1);
+      };
       osc.start(t0);
       osc.stop(t0 + dur + 0.04);
     }
@@ -590,22 +611,27 @@
       activeScene = sceneId;
       step = 0;
       if (!ensureCtx()) return;
+      if (speakerGain && ctx) {
+        speakerGain.gain.cancelScheduledValues(ctx.currentTime);
+        speakerGain.gain.setTargetAtTime(muted ? 0 : 0.24, ctx.currentTime, 0.03);
+      }
+      if (recGain && ctx) {
+        recGain.gain.cancelScheduledValues(ctx.currentTime);
+        recGain.gain.setTargetAtTime(recordingAudio ? 0.24 : 0, ctx.currentTime, 0.02);
+      }
       var pat = PATTERNS[sceneId] || PATTERNS["fantasy-magical-portal"];
       function tick() {
         if (!ctx || activeScene !== sceneId) return;
         var idx = step % pat.notes.length;
         playNote(pat.notes[idx], pat.tempo / 1000 * 1.9, pat.wave, 0.28, 0);
-        // Shimmering octave chime
         if (step % 2 === 0) {
           playNote(pat.notes[idx] * 2, pat.tempo / 1000 * 1.4, "sine", 0.09, 0.08);
         }
-        // Warm bass pad
         if (step % 2 === 0) {
           playNote(pat.bass[idx % pat.bass.length], pat.tempo / 1000 * 3.4, pat.padWave, 0.18, 0);
         }
         step++;
       }
-      // Magical sparkling spiral glissando + bright golden star-bell ping at 4.5s for Neon Spiral scenes
       if (pat.sparkleIntro) {
         var gliss = sceneId === "fantasy-neon-newyear"
           ? [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98, 2093.0]
@@ -613,7 +639,6 @@
         for (var gi = 0; gi < gliss.length; gi++) {
           playNote(gliss[gi], 0.85, "sine", 0.09, 0.15 + gi * 0.42);
         }
-        // Star peak bloom bell ping at ~4.45s
         playNote(1318.51, 1.8, "sine", 0.22, 4.45);
         playNote(1975.53, 1.6, "sine", 0.14, 4.48);
         playNote(2637.02, 1.4, "sine", 0.09, 4.52);
@@ -625,13 +650,61 @@
     function stop() {
       if (timer) { clearInterval(timer); timer = null; }
       activeScene = null;
+      if (ctx) {
+        var now = ctx.currentTime;
+        if (speakerGain) {
+          speakerGain.gain.cancelScheduledValues(now);
+          speakerGain.gain.setTargetAtTime(0, now, 0.015);
+        }
+        if (recGain) {
+          recGain.gain.cancelScheduledValues(now);
+          recGain.gain.setTargetAtTime(0, now, 0.015);
+        }
+      }
+      killOscillators();
+      if (ctx && !recordingAudio && muted && ctx.state === "running") {
+        try { ctx.suspend(); } catch (_) {}
+      }
     }
 
     function setMuted(m) {
       muted = !!m;
-      if (master && ctx) {
-        master.gain.setTargetAtTime(muted ? 0 : 0.24, ctx.currentTime, 0.04);
+      if (ctx && speakerGain) {
+        var now = ctx.currentTime;
+        speakerGain.gain.cancelScheduledValues(now);
+        speakerGain.gain.setTargetAtTime(muted ? 0 : 0.24, now, 0.02);
       }
+      if (muted && !recordingAudio) {
+        if (timer) { clearInterval(timer); timer = null; }
+        killOscillators();
+        if (ctx && ctx.state === "running") {
+          setTimeout(function () {
+            if (muted && !recordingAudio && ctx && ctx.state === "running") {
+              try { ctx.suspend(); } catch (_) {}
+            }
+          }, 60);
+        }
+      } else if (!muted && ctx && ctx.state === "suspended") {
+        try { ctx.resume(); } catch (_) {}
+      }
+    }
+
+    function silenceImmediately() {
+      recordingAudio = false;
+      muted = true;
+      stop();
+      if (ctx && ctx.state === "running") {
+        try { ctx.suspend(); } catch (_) {}
+      }
+    }
+
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) silenceImmediately();
+      });
+    }
+    if (typeof global !== "undefined" && global.addEventListener) {
+      global.addEventListener("pagehide", silenceImmediately);
     }
 
     return {
@@ -640,14 +713,23 @@
       setMuted: setMuted,
       isMuted: function () { return muted; },
       ensureForRecord: function (sceneId) {
+        recordingAudio = true;
         ensureCtx();
-        if (!timer) start(sceneId);
-        // Ensure recording stream gets audio even if speakers were muted
-        if (master && ctx && muted) master.gain.setValueAtTime(0.22, ctx.currentTime);
+        // Keep speakers silent if user muted; always feed recGain for crisp video audio
+        if (speakerGain && ctx) {
+          speakerGain.gain.cancelScheduledValues(ctx.currentTime);
+          speakerGain.gain.setValueAtTime(muted ? 0 : 0.24, ctx.currentTime);
+        }
+        if (recGain && ctx) {
+          recGain.gain.cancelScheduledValues(ctx.currentTime);
+          recGain.gain.setValueAtTime(0.24, ctx.currentTime);
+        }
+        start(sceneId);
         return recDest ? recDest.stream : null;
       },
       restoreAfterRecord: function () {
-        if (master && ctx) master.gain.setValueAtTime(muted ? 0 : 0.24, ctx.currentTime);
+        // Always cut music cleanly the moment Export 3D Video finishes or errors
+        silenceImmediately();
       }
     };
   }
