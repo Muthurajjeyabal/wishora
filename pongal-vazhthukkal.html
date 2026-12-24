@@ -75,7 +75,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=20261223c">
+<link rel="stylesheet" href="assets/style.css?v=20261224a">
+<script>
+/* Wishora language boot: ?lang= > saved choice > English. Hides body briefly so the first paint is already in the chosen language. */
+(function () {
+  var L = ["en", "ta", "hi", "te", "ml", "kn"], u = "", s = "";
+  try { u = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+  try { s = localStorage.getItem("wishora_lang") || ""; } catch (e) {}
+  var l = L.indexOf(u) !== -1 ? u : (L.indexOf(s) !== -1 ? s : "en");
+  document.documentElement.lang = l;
+  document.documentElement.classList.add("i18n-pending");
+  setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 2500);
+})();
+</script>
+<noscript><style>html.i18n-pending body { visibility: visible !important; }</style></noscript>
 </head>
 <body data-section="festival" data-occasion="pongal" data-photo="pot">
 <header class="site"><div class="wrap">
@@ -84,13 +97,18 @@
     <span class="brand-text"><strong>Wishora</strong><small>by JMR Apps · 3D Invitations</small></span>
   </a>
   <div class="head-actions">
-    <div class="lang-bar lang-compact" role="group" aria-label="Language">
-      <button type="button" class="lang-pill" data-lang-btn="ta" aria-pressed="true">தமிழ்</button>
-      <button type="button" class="lang-pill" data-lang-btn="en" aria-pressed="false">EN</button>
-      <button type="button" class="lang-pill" data-lang-btn="hi" aria-pressed="false">हिन्दी</button>
-      <button type="button" class="lang-pill" data-lang-btn="te" aria-pressed="false">తెలుగు</button>
-      <button type="button" class="lang-pill" data-lang-btn="ml" aria-pressed="false">മലയാളം</button>
-      <button type="button" class="lang-pill" data-lang-btn="kn" aria-pressed="false">ಕನ್ನಡ</button>
+    <div class="lang-dd" id="lang-dd">
+      <button type="button" class="lang-dd-btn" id="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-dd-list" aria-label="Language / மொழி">
+        <span class="lang-dd-globe" aria-hidden="true">🌐</span><span class="lang-dd-code" id="lang-dd-code">EN</span><span class="lang-dd-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="lang-dd-list" id="lang-dd-list" role="listbox" aria-label="Language" hidden>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="en" aria-pressed="false" lang="en"><span class="lang-dd-native">English</span><span class="lang-dd-en">EN</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="ta" aria-pressed="false" lang="ta"><span class="lang-dd-native">தமிழ்</span><span class="lang-dd-en">Tamil</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="hi" aria-pressed="false" lang="hi"><span class="lang-dd-native">हिन्दी</span><span class="lang-dd-en">Hindi</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="te" aria-pressed="false" lang="te"><span class="lang-dd-native">తెలుగు</span><span class="lang-dd-en">Telugu</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="ml" aria-pressed="false" lang="ml"><span class="lang-dd-native">മലയാളം</span><span class="lang-dd-en">Malayalam</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="lang-dd-opt" role="option" data-lang-btn="kn" aria-pressed="false" lang="kn"><span class="lang-dd-native">ಕನ್ನಡ</span><span class="lang-dd-en">Kannada</span><span class="lang-dd-check" aria-hidden="true">✓</span></button>
+      </div>
     </div>
     <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-menu">
       <span class="menu-ico" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -157,8 +175,8 @@
     <summary data-i18n="navPlans">கட்டணம் / இலவசம்</summary>
     <div class="menu-extra-body">
       <label class="switch"><input type="checkbox" id="premium"> <span data-i18n="plansPremium">கட்டண முன்னோட்டம் (பணம் இல்லை)</span></label>
-      <div class="plan-row"><span data-i18n="planFree">இலவசம்</span><span>₹0 · 3 டெம்ப்ளேட் · வாட்டர்மார்க்</span></div>
-      <div class="plan-row"><span data-i18n="planPro">கட்டணம்</span><span>₹49 · எல்லா டெம்ப்ளேட் · வாட்டர்மார்க் இல்லை</span></div>
+      <div class="plan-row"><span data-i18n="planFree">இலவசம்</span><span data-i18n="planFreeDesc">₹0 · 3 டெம்ப்ளேட் · வாட்டர்மார்க்</span></div>
+      <div class="plan-row"><span data-i18n="planPro">கட்டணம்</span><span data-i18n="planProDesc">₹49 · எல்லா டெம்ப்ளேட் · வாட்டர்மார்க் இல்லை</span></div>
       <p class="hint" data-i18n="plansNote">விலை உதாரணம் மட்டும். பணம் வசூலிக்கப்படாது.</p>
       <p class="hint plan-status-line"><span id="plan-status"></span></p>
     </div>
@@ -376,7 +394,7 @@
     <div class="card-panel preview-col" id="preview-panel">
       <div class="stage-3d" id="stage-3d">
         <div class="stage-card" id="stage-card">
-          <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்"></canvas>
+          <canvas id="stage-canvas" width="480" height="853" role="img" aria-label="3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்" data-i18n-aria="stageAria"></canvas>
         </div>
       </div>
       <div class="stage-bar">
@@ -438,8 +456,8 @@
 <div class="modal-backdrop" id="crop-modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
     <h3 id="crop-title" data-i18n="cropTitle">புகைப்படத்தை வெட்டு / நகர்த்து</h3>
-    <canvas id="crop-canvas" width="280" height="280" aria-label="புகைப்பட வெட்டு முன்னோட்டம்"></canvas>
-    <label class="lbl" for="crop-zoom">ஜூம்</label>
+    <canvas id="crop-canvas" width="280" height="280" aria-label="புகைப்பட வெட்டு முன்னோட்டம்" data-i18n-aria="cropAria"></canvas>
+    <label class="lbl" for="crop-zoom" data-i18n="cropZoom">ஜூம்</label>
     <input type="range" id="crop-zoom" min="100" max="300" step="2" value="100">
     <div class="btn-row" style="justify-content:center; margin-top:12px">
       <button type="button" class="btn primary" id="crop-apply" data-i18n="cropApply">✓ பயன்படுத்து</button>
@@ -470,17 +488,17 @@
   </div>
 </div>
 
-<div class="mini-preview" id="mini-preview" hidden role="button" aria-label="நேரடி முன்னோட்டம் – பெரிதாகப் பார்க்கத் தொடவும்">
+<div class="mini-preview" id="mini-preview" hidden role="button" aria-label="நேரடி முன்னோட்டம் – பெரிதாகப் பார்க்கத் தொடவும்" data-i18n-aria="miniAria">
   <canvas id="mini-canvas" width="90" height="160"></canvas>
-  <span>நேரடி<br>முன்னோட்டம்</span>
+  <span data-i18n-html="miniPreviewLabel">நேரடி<br>முன்னோட்டம்</span>
 </div>
 <footer class="site"><div class="wrap">
   <div data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
-<script src="assets/i18n.js?v=20261223c" defer></script>
-<script src="assets/menu.js?v=20261223c" defer></script>
+<script src="assets/i18n.js?v=20261224a" defer></script>
+<script src="assets/menu.js?v=20261224a" defer></script>
 <script src="assets/bg-remover.js" defer></script>
-<script src="assets/app.js?v=20261223c" defer></script>
+<script src="assets/app.js?v=20261224a" defer></script>
 <script src="assets/share.js" defer></script>
 </body>
 </html>

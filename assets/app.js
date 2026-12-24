@@ -63,14 +63,14 @@
   ];
 
   var CARD_STYLES = [
-    { id: "dream-world",      name: "🌌 கனவு உலகம்" },
-    { id: "crystal-asian",    name: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
-    { id: "neon-pulse",       name: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
-    { id: "cinematic-scenic", name: "🎬 சினிமா காட்சி கார்டு" },
-    { id: "premium-foil",     name: "✨ தங்க வேலைப்பாடு கார்டு" },
-    { id: "wishora-v2",       name: "🌟 விஷோரா 2.0 சினிமா" },
-    { id: "luxury-3d-v1",     name: "👑 3D ஆடம்பர கார்டு" },
-    { id: "classic-simple",   name: "📜 எளிய கிளாசிக் கார்டு" }
+    { id: "dream-world", key: "csDream",      name: "🌌 கனவு உலகம்" },
+    { id: "crystal-asian", key: "csCrystal",    name: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
+    { id: "neon-pulse", key: "csNeon",       name: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
+    { id: "cinematic-scenic", key: "csCinematic", name: "🎬 சினிமா காட்சி கார்டு" },
+    { id: "premium-foil", key: "csFoil",     name: "✨ தங்க வேலைப்பாடு கார்டு" },
+    { id: "wishora-v2", key: "csV2",       name: "🌟 விஷோரா 2.0 சினிமா" },
+    { id: "luxury-3d-v1", key: "csLuxury",     name: "👑 3D ஆடம்பர கார்டு" },
+    { id: "classic-simple", key: "csClassic",   name: "📜 எளிய கிளாசிக் கார்டு" }
   ];
 
   var SAMPLE_ART = {
@@ -171,8 +171,8 @@
     duration: 10,
     text: { font: "default", scale: 1, title: "", names: "", message: "" },
     crop: { zoom: 1, x: 0, y: 0 },
-    lang: "ta",
-    aiLang: "ta",
+    lang: "en",
+    aiLang: "en",
     uploadOriginal: null,
     bgRemoved: false,
     bgMethod: "",
@@ -253,6 +253,17 @@
   }
 
   function $(id) { return document.getElementById(id); }
+  function withLovePrefix() {
+    var f = String(state.from || "").trim().toLowerCase();
+    var starts = ["அன்புடன்", "with love", "with wishes", "सप्रेम", "स्नेह", "ప్రేమతో", "సప్రేమ", "സ്നേഹ", "ಪ್ರೀತಿ"];
+    for (var i = 0; i < starts.length; i++) if (f.indexOf(starts[i].toLowerCase()) === 0) return "";
+    return tr("withLove");
+  }
+  function fill(key, vars) {
+    var s = tr(key);
+    Object.keys(vars || {}).forEach(function (k) { s = s.split("{" + k + "}").join(vars[k]); });
+    return s;
+  }
   function tr(key) { return window.WishoraI18n ? window.WishoraI18n.t(state.lang, key) : key; }
   function trLbl(group, id, fallback) { return window.WishoraI18n ? window.WishoraI18n.label(state.lang, group, id, fallback) : fallback; }
   function currentDefaults(sec) {
@@ -1087,7 +1098,7 @@
       blocks.push({ role: "message", text: msg, size: 3.3 * u, weight: "500", color: inkMain, font: FONT_SANS, gap: 1.6 * u });
     }
     if (state.from.trim()) {
-      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.25 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
+      blocks.push({ role: "from", text: isInvite ? state.from : withLovePrefix() + state.from, size: 3.25 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
     }
 
     var tx = state.text || {};
@@ -1860,7 +1871,7 @@
       blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "500", color: "#f6f8ff", font: FONT_SANS, gap: 1.5 * u });
     }
     if (state.from.trim()) {
-      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: "#d8f6ff", font: FONT_SERIF, italic: true, gap: 0 });
+      blocks.push({ role: "from", text: isInvite ? state.from : withLovePrefix() + state.from, size: 3.3 * u, weight: "600", color: "#d8f6ff", font: FONT_SERIF, italic: true, gap: 0 });
     }
 
     var tx = state.text || {};
@@ -2966,7 +2977,7 @@
       blocks.push({ role: "message", text: msg, size: 3.35 * u, weight: "500", color: "#f2f8ff", font: FONT_SANS, gap: 1.5 * u });
     }
     if (state.from.trim()) {
-      blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.3 * u, weight: "600", color: neonA, font: FONT_SERIF, italic: true, gap: 0 });
+      blocks.push({ role: "from", text: isInvite ? state.from : withLovePrefix() + state.from, size: 3.3 * u, weight: "600", color: neonA, font: FONT_SERIF, italic: true, gap: 0 });
     }
 
     function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
@@ -3209,7 +3220,7 @@
     }
     var msg = currentMessage();
     if (msg.trim()) blocks.push({ role: "message", text: msg, size: 3.25 * u, weight: "500", color: inkMain, font: FONT_SANS, gap: 1.5 * u });
-    if (state.from.trim()) blocks.push({ role: "from", text: isInvite ? state.from : "அன்புடன், " + state.from, size: 3.2 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
+    if (state.from.trim()) blocks.push({ role: "from", text: isInvite ? state.from : withLovePrefix() + state.from, size: 3.2 * u, weight: "600", color: inkGold, font: FONT_SERIF, italic: true, gap: 0 });
 
     function fontStr(b) { return (b.italic ? "italic " : "") + b.weight + " " + b.size + "px " + b.font; }
     function measureList(list, maxW) {
@@ -3897,7 +3908,7 @@
   function downloadPng() {
     var dims = currentDims();
     var note = $("download-note");
-    note.textContent = "படம் (" + dims.w + "×" + dims.h + ") தயாராகிறது...";
+    note.textContent = fill("pngBusy", { d: dims.w + "×" + dims.h });
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
       var photoImg = res[1];
@@ -3920,12 +3931,12 @@
       img.src = url; img.hidden = false;
       var link = $("download-link");
       link.href = url; link.download = name; link.hidden = false;
-      link.textContent = "PNG மீண்டும் பதிவிறக்கு: " + name;
-      note.textContent = "படம் தயார்: " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
+      link.textContent = tr("pngAgain") + ": " + name;
+      note.textContent = tr("pngReady") + ": " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB).";
       window.__wishoraLastPng = { name: name, w: dims.w, h: dims.h, bytes: blob.size };
       lastPngBlob = blob; lastPngName = name; lastKind = "png";
     }).catch(function () {
-      note.textContent = "படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.";
+      note.textContent = tr("pngFail");
     });
   }
 
@@ -4047,7 +4058,7 @@
   function downloadVideo() {
     if (recording || gifBusy) return;
     if (typeof MediaRecorder === "undefined") {
-      $("download-note").textContent = "இந்த உலாவியில் வீடியோ பதிவு வசதி இல்லை. PNG படத்தைப் பதிவிறக்கலாம்.";
+      $("download-note").textContent = tr("vidNoSupport");
       return;
     }
     recording = true;
@@ -4141,9 +4152,9 @@
         vid.src = url; vid.hidden = false;
         var vlink = $("download-video-link");
         vlink.href = url; vlink.download = name; vlink.hidden = false;
-        vlink.textContent = "⬇ " + (ext === "mp4" ? "MP4" : "WebM") + " வீடியோவை மீண்டும் பதிவிறக்கு: " + name;
+        vlink.textContent = "⬇ " + fill("vidAgain", { f: ext === "mp4" ? "MP4" : "WebM" }) + ": " + name;
         var fmtLabel = ext === "mp4" ? "MP4" : "WebM";
-        note.textContent = tr("vidReady") + " · " + durSec + " " + tr("sec") + " (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.";
+        note.textContent = tr("vidReady") + " · " + durSec + " " + tr("sec") + " (" + fmtLabel + "): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(blob.size / 1024) + " KB). " + tr("vidReadyHint");
         window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: blob.size, mime: blobType, seconds: durSec };
         lastVidBlob = blob; lastVidName = name; lastKind = "video";
       };
@@ -4164,7 +4175,7 @@
         }
       }, frameMs);
     }).catch(function () {
-      note.textContent = "வீடியோவை உருவாக்க முடியவில்லை. HD அளவில் மீண்டும் முயற்சிக்கவும்.";
+      note.textContent = tr("vidFail");
       recording = false;
       setExportBusy(false);
     });
@@ -4483,7 +4494,7 @@
         var loaded = !!(window.WishoraEngines && window.WishoraEngines[en.id]);
         card.innerHTML = '<div class="engine-card-head"><span class="engine-icon">' + en.icon + '</span><span class="engine-pill">' + en.pill + (loaded ? " ✓" : "") + '</span></div>'
           + '<div class="engine-title">' + trLbl("engines", en.id, en.name) + '</div>'
-          + '<div class="engine-desc">' + en.desc + '</div>';
+          + '<div class="engine-desc">' + trLbl("engines", en.id + "-desc", en.desc) + '</div>';
         card.addEventListener("click", function () {
           state.engine = en.id;
           stageStart = performance.now();
@@ -4525,7 +4536,8 @@
     if (!csBox && tb && tb.parentNode) {
       var csLbl = document.createElement("div");
       csLbl.className = "lbl";
-      csLbl.textContent = "கார்டு வகை (Card Design)";
+      csLbl.id = "card-style-lbl";
+      csLbl.textContent = tr("cardStyleLbl");
       csBox = document.createElement("div");
       csBox.id = "card-styles";
       csBox.className = "chips";
@@ -4533,10 +4545,11 @@
       tb.parentNode.insertBefore(csLbl, tb);
       tb.parentNode.insertBefore(csBox, tb);
     }
+    if ($("card-style-lbl")) $("card-style-lbl").textContent = tr("cardStyleLbl");
     if (csBox) {
       csBox.innerHTML = "";
       CARD_STYLES.forEach(function (cs) {
-        csBox.appendChild(chipButton(cs.name, state.cardStyle === cs.id, function () {
+        csBox.appendChild(chipButton(tr(cs.key), state.cardStyle === cs.id, function () {
           state.cardStyle = cs.id;
           stageStart = performance.now();
           update();
@@ -4629,14 +4642,14 @@
   function update() {
     buildControls();
     var t = currentTpl(), dims = currentDims();
-    $("preview-caption").textContent = "நேரடி 3D முன்னோட்டம் · " + t.name + " · " + dims.w + "×" + dims.h + " · " + (hasWatermark() ? "வாட்டர்மார்க் உள்ளது" : "வாட்டர்மார்க் இல்லை");
+    $("preview-caption").textContent = fill("previewCaption", { t: trLbl("templates", t.id, t.name), d: dims.w + "×" + dims.h, w: hasWatermark() ? tr("wmYes") : tr("wmNo") });
     buildTextEditor();
     buildDownloadChoices();
     highlightGallery();
     var cb = $("crop-photo-btn");
     if (cb) cb.hidden = state.upload === null;
     var st = $("plan-status");
-    if (st) st.textContent = t.paid ? (state.premium ? "கட்டண 3D டெம்ப்ளேட், வாட்டர்மார்க் இல்லை" : "கட்டண 3D டெம்ப்ளேட்டின் மாதிரி, வாட்டர்மார்க்குடன்") : "இலவச 3D டெம்ப்ளேட், வாட்டர்மார்க்குடன்";
+    if (st) st.textContent = t.paid ? (state.premium ? tr("planPaidClean") : tr("planPaidSample")) : tr("planFreeStatus");
   }
 
   function init3DTilt() {
@@ -4841,8 +4854,8 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "swatch" + (c.id ? "" : " auto");
-      b.title = c.label;
-      b.setAttribute("aria-label", c.label);
+      b.title = trLbl("colors", c.id || "default", c.label);
+      b.setAttribute("aria-label", trLbl("colors", c.id || "default", c.label));
       if (c.id) b.style.background = c.id; else b.textContent = "A";
       b.setAttribute("aria-pressed", (state.text[key] || "") === c.id ? "true" : "false");
       b.addEventListener("click", function () { state.text[key] = c.id; update(); });
@@ -4851,7 +4864,7 @@
     var custom = document.createElement("input");
     custom.type = "color";
     custom.className = "swatch-custom";
-    custom.setAttribute("aria-label", "வேறு நிறம் தேர்ந்தெடுக்க");
+    custom.setAttribute("aria-label", tr("customColor"));
     custom.value = state.text[key] || "#fae19c";
     custom.addEventListener("input", function (e) { state.text[key] = e.target.value; highlightSwatches(container, key); });
     container.appendChild(custom);
@@ -5002,8 +5015,8 @@
     if (vf) {
       vf.innerHTML = "";
       var opts = [
-        { id: "auto", label: mp4ok ? "தானியங்கி (MP4)" : "தானியங்கி (WebM)" },
-        { id: "mp4", label: mp4ok ? "MP4 · மொபைலில் எளிதாக இயங்கும்" : "MP4 (இந்த உலாவியில் இல்லை)", disabled: !mp4ok },
+        { id: "auto", label: mp4ok ? tr("dlAutoMp4") : tr("dlAutoWebm") },
+        { id: "mp4", label: mp4ok ? tr("dlMp4Ok") : tr("dlMp4No"), disabled: !mp4ok },
         { id: "webm", label: "WebM" }
       ];
       opts.forEach(function (o) {
@@ -5013,11 +5026,11 @@
       });
     }
     var pb = $("download-png-btn");
-    if (pb) pb.textContent = "🖼 படம் PNG · " + q + " " + dims.w + "×" + dims.h;
+    if (pb) pb.textContent = tr("dlPngBtn") + " · " + q + " " + dims.w + "×" + dims.h;
     var vb = $("download-video-btn");
     if (vb) {
       var fmt = state.videoFormat === "webm" ? "WebM" : (mp4ok && state.videoFormat !== "webm" ? "MP4" : "WebM");
-      vb.textContent = "🎬 வீடியோ + இசை · " + exportDuration() + " " + tr("sec") + " · " + fmt + " · " + q + " " + dims.w + "×" + dims.h;
+      vb.textContent = tr("dlVidBtn") + " · " + exportDuration() + " " + tr("sec") + " · " + fmt + " · " + q + " " + dims.w + "×" + dims.h;
     }
     var dz = $("durations");
     if (dz) {
@@ -5031,7 +5044,7 @@
     var gb = $("download-gif-btn");
     if (gb) { var gd = gifDims(); gb.textContent = tr("gifBtn") + " · " + exportDuration() + " " + tr("sec") + " · " + gd.w + "×" + gd.h; }
     var sum = $("download-summary");
-    if (sum) sum.textContent = "தேர்வு: " + q + " · " + dims.w + "×" + dims.h + " · " + (state.track === "none" ? "இசை இல்லை" : "சொந்த இசையுடன்");
+    if (sum) sum.textContent = fill("dlSummary", { q: q, d: dims.w + "×" + dims.h, m: state.track === "none" ? tr("dlNoMusic") : tr("dlOwnMusic") });
     var ppMain = $("preview-panel"); if (ppMain) ppMain.classList.toggle("crystal-mode", state.cardStyle === "dream-world" || state.cardStyle === "crystal-asian" || state.cardStyle === "neon-pulse");
   }
 
@@ -5277,11 +5290,11 @@
     $("photo-file").addEventListener("change", function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
-      if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = "படக் கோப்பை மட்டும் தேர்ந்தெடுக்கவும்."; return; }
+      if (f.type.indexOf("image/") !== 0) { $("photo-note").textContent = tr("photoNotImage"); return; }
       var reader = new FileReader();
       reader.onload = function () { if (typeof reader.result === "string") { state.uploadOriginal = reader.result; state.upload = reader.result; state.bgRemoved = false; state.bgMethod = ""; state.crop = { zoom: 1, x: 0, y: 0 }; if ($("bg-status")) $("bg-status").textContent = tr("bgIdle"); ensurePhotoLoaded().then(function () { update(); openCrop(); }); } };
       e.target.value = "";
-      reader.onerror = function () { $("photo-note").textContent = "புகைப்படத்தைத் திறக்க முடியவில்லை. மாதிரி புகைப்படத்தைத் தேர்வு செய்யலாம்."; };
+      reader.onerror = function () { $("photo-note").textContent = tr("photoOpenErr"); };
       reader.readAsDataURL(f);
     });
     $("premium").addEventListener("change", function (e) { state.premium = e.target.checked; update(); });
@@ -5308,20 +5321,16 @@
       });
     });
 
-    var urlLang = "";
-    try { urlLang = (new URLSearchParams(window.location.search)).get("lang") || ""; } catch (_) {}
-    var savedLang = "";
-    try { savedLang = localStorage.getItem("wishora_lang") || ""; } catch (_) {}
-    var initialLang = urlLang || savedLang || "ta";
-    if (["ta", "en", "hi", "te", "ml", "kn"].indexOf(initialLang) !== -1 && initialLang !== "ta") {
-      state.lang = initialLang;
-      state.aiLang = initialLang;
+    /* ?lang= URL override, then saved wishora_lang, then English by default */
+    var initialLang = window.WishoraI18n && window.WishoraI18n.initialLang ? window.WishoraI18n.initialLang() : "en";
+    state.lang = initialLang;
+    state.aiLang = initialLang;
+    if (initialLang !== "ta") {
       var idf = currentDefaults(state.section);
       state.to = idf.to; state.from = idf.from; state.when = idf.when; state.place = idf.place;
-      if (window.WishoraI18n) window.WishoraI18n.applyDom(initialLang);
-    } else if (window.WishoraI18n) {
-      window.WishoraI18n.applyDom("ta");
     }
+    if (window.WishoraI18n) window.WishoraI18n.applyDom(initialLang);
+    else document.documentElement.classList.remove("i18n-pending");
 
     Array.prototype.forEach.call(document.querySelectorAll("[data-choose-section]"), function (btn) {
       btn.addEventListener("click", function () {

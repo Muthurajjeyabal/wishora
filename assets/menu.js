@@ -60,21 +60,21 @@
     var nav = menu.querySelector(".menu-nav");
     if (!nav || nav.querySelector("[data-card-styles-group]")) return;
     var styles = [
-      { id: "dream-world",      label: "🌌 கனவு உலகம்" },
-      { id: "crystal-asian",    label: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
-      { id: "neon-pulse",       label: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
-      { id: "cinematic-scenic", label: "🎬 சினிமா காட்சி கார்டு" },
-      { id: "premium-foil",     label: "✨ தங்க வேலைப்பாடு கார்டு" },
-      { id: "wishora-v2",       label: "🌟 விஷோரா 2.0 சினிமா" },
-      { id: "luxury-3d-v1",     label: "👑 3D ஆடம்பர கார்டு" },
-      { id: "classic-simple",   label: "📜 எளிய கிளாசிக் கார்டு" }
+      { id: "dream-world",      key: "csDream",     label: "🌌 கனவு உலகம்" },
+      { id: "crystal-asian",    key: "csCrystal",   label: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)" },
+      { id: "neon-pulse",       key: "csNeon",      label: "⚡ நியான் எபெக்ட் அனிமேஷன்" },
+      { id: "cinematic-scenic", key: "csCinematic", label: "🎬 சினிமா காட்சி கார்டு" },
+      { id: "premium-foil",     key: "csFoil",      label: "✨ தங்க வேலைப்பாடு கார்டு" },
+      { id: "wishora-v2",       key: "csV2",        label: "🌟 விஷோரா 2.0 சினிமா" },
+      { id: "luxury-3d-v1",     key: "csLuxury",    label: "👑 3D ஆடம்பர கார்டு" },
+      { id: "classic-simple",   key: "csClassic",   label: "📜 எளிய கிளாசிக் கார்டு" }
     ];
     var grp = document.createElement("div");
     grp.className = "menu-group";
     grp.setAttribute("data-card-styles-group", "1");
-    var html = '<div class="menu-group-title">கார்டு வகைகள்</div><div class="menu-grid">';
+    var html = '<div class="menu-group-title" data-card-styles-title="1">கார்டு வகைகள்</div><div class="menu-grid">';
     for (var i = 0; i < styles.length; i++) {
-      html += '<a class="menu-link" href="index.html?style=' + styles[i].id + '#preview-panel" data-pick-card-style="' + styles[i].id + '">' + styles[i].label + '</a>';
+      html += '<a class="menu-link" href="index.html?style=' + styles[i].id + '#preview-panel" data-pick-card-style="' + styles[i].id + '" data-card-style-label="' + styles[i].key + '">' + styles[i].label + '</a>';
     }
     html += '</div>';
     grp.innerHTML = html;
@@ -133,10 +133,60 @@
         apply(l);
       });
     });
-    var saved = "";
-    try { saved = localStorage.getItem("wishora_lang") || ""; } catch (_) {}
-    if (LANGS.indexOf(saved) !== -1) apply(saved);
+    /* ?lang= URL override, then saved wishora_lang, then English by default */
+    apply(window.WishoraI18n && window.WishoraI18n.initialLang ? window.WishoraI18n.initialLang() : "en");
   }
+
+  /* Header language dropdown (🌐 EN ▾). Its options carry data-lang-btn, so the
+     studio (app.js) or this file (pages without the studio) switch the language. */
+  (function headerLangDropdown() {
+    var dd = document.getElementById("lang-dd");
+    var ddBtn = document.getElementById("lang-dd-btn");
+    var list = document.getElementById("lang-dd-list");
+    if (!dd || !ddBtn || !list) return;
+    function isDdOpen() { return ddBtn.getAttribute("aria-expanded") === "true"; }
+    function openDd(focusActive) {
+      list.hidden = false;
+      ddBtn.setAttribute("aria-expanded", "true");
+      if (focusActive) {
+        var a = list.querySelector('[aria-pressed="true"]') || list.querySelector(".lang-dd-opt");
+        if (a) a.focus({ preventScroll: true });
+      }
+    }
+    function closeDd(restoreFocus) {
+      if (!isDdOpen()) return;
+      list.hidden = true;
+      ddBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) ddBtn.focus({ preventScroll: true });
+    }
+    ddBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (isDdOpen()) closeDd(false); else openDd(false);
+    });
+    ddBtn.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openDd(true); }
+    });
+    list.addEventListener("keydown", function (e) {
+      var opts = Array.prototype.slice.call(list.querySelectorAll(".lang-dd-opt"));
+      var i = opts.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); opts[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); opts[opts.length - 1].focus(); }
+    });
+    list.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-lang-btn]")) {
+        setTimeout(function () { closeDd(true); applyAria(currentLang()); }, 0);
+      }
+    });
+    document.addEventListener("click", function (e) {
+      if (isDdOpen() && !dd.contains(e.target)) closeDd(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isDdOpen()) closeDd(true);
+    });
+    btn.addEventListener("click", function () { closeDd(false); });
+  })();
 
   function applyAria(lang) {
     if (!window.WishoraI18n) return;
@@ -152,9 +202,10 @@
 
   function currentLang() {
     var p = document.querySelector('[data-lang-btn][aria-pressed="true"]');
-    return p ? p.getAttribute("data-lang-btn") : "ta";
+    return p ? p.getAttribute("data-lang-btn") : (document.documentElement.lang || "en");
   }
   applyAria(currentLang());
+  if (!window.WishoraI18n) document.documentElement.classList.remove("i18n-pending");
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("[data-lang-btn]")) setTimeout(function () { applyAria(currentLang()); }, 0);
   });

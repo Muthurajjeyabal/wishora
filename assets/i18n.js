@@ -1793,6 +1793,466 @@
     Object.keys(MENU_UI[lg]).forEach(function (k) { UI[lg][k] = MENU_UI[lg][k]; });
   });
 
+
+  /* ===== Default English + header language menu (24 Dec 2026) ===== */
+  var EXTRA_UI = {
+    en: {
+      planFreeDesc: "₹0 · 3 templates · watermark",
+      planProDesc: "₹49 · all templates · no watermark",
+      cropZoom: "Zoom",
+      miniPreviewLabel: "Live<br>preview",
+      cardStylesTitle: "Card styles",
+      cardStyleLbl: "Card style (Card Design)",
+      csDream: "🌌 Dream World",
+      csCrystal: "💎 Asian Crystal (Full Screen)",
+      csNeon: "⚡ Neon Effect Animation",
+      csCinematic: "🎬 Cinematic Scene Card",
+      csFoil: "✨ Gold Foil Card",
+      csV2: "🌟 Wishora 2.0 Cinema",
+      csLuxury: "👑 3D Luxury Card",
+      csClassic: "📜 Classic Simple Card",
+      pngBusy: "Preparing image ({d})...",
+      pngAgain: "Download PNG again",
+      pngReady: "Image ready",
+      pngFail: "Could not create the image. Please try again.",
+      vidNoSupport: "This browser cannot record video. You can download the PNG image instead.",
+      vidAgain: "Download {f} video again",
+      vidReadyHint: "Watch it in the video below, or tap the download link again.",
+      vidFail: "Could not create the video. Please try again in HD.",
+      dlAutoMp4: "Auto (MP4)",
+      dlAutoWebm: "Auto (WebM)",
+      dlMp4Ok: "MP4 · plays easily on mobile",
+      dlMp4No: "MP4 (not available in this browser)",
+      dlPngBtn: "🖼 Image PNG",
+      dlVidBtn: "🎬 Video + music",
+      dlNoMusic: "no music",
+      dlOwnMusic: "with original music",
+      dlSummary: "Selected: {q} · {d} · {m}",
+      previewCaption: "Live 3D preview · {t} · {d} · {w}",
+      wmYes: "watermark on",
+      wmNo: "no watermark",
+      planPaidClean: "Premium 3D template, no watermark",
+      planPaidSample: "Premium 3D template preview, with watermark",
+      planFreeStatus: "Free 3D template, with watermark",
+      customColor: "Choose a custom colour",
+      photoNotImage: "Please choose an image file.",
+      photoOpenErr: "Could not open the photo. You can choose a sample photo instead.",
+      withLove: "With love, ",
+      langMenu: "Language",
+      h1Pongal: "3D Pongal Wishes",
+      h1Diwali: "3D Diwali Wishes",
+      h1Birthday: "3D Birthday Wishes",
+      h1Newyear: "3D New Year Wishes",
+      h1Wedding: "3D Wedding Invitation",
+      h1Anniv: "3D Wedding Anniversary Wishes",
+      h1House: "3D Housewarming Invitation",
+      h1NotFound: "Page not found",
+      backStudio: "Back to Wishora 3D Studio",
+      titleIndex: "Wishora – 3D Greetings & Invitation Videos | JMR Apps",
+      titlePongal: "Pongal Wishes 3D Video & Card | Wishora",
+      titleDiwali: "Diwali Wishes 3D Video & Card | Wishora",
+      titleBirthday: "Birthday Wishes 3D Video & Card | Wishora",
+      titleNewyear: "New Year Wishes 3D Video & Card | Wishora",
+      titleWedding: "3D Wedding Invitation Video & Card with Music | Wishora",
+      titleAnniv: "Wedding Anniversary Wishes 3D Video & Card | Wishora",
+      titleHouse: "Housewarming Invitation 3D Video & Card | Wishora",
+      titleNotFound: "Page not found | Wishora",
+      engDescLuxury: "Gold, diamonds, 3D spinning shapes",
+      engDescHollywood: "Movie intro, camera moves, light effects",
+      engDescMagical: "Flowers, firefly particles, magical glow",
+      engDescPro: "Typography animation, video graphics"
+    },
+    ta: {
+      planFreeDesc: "₹0 · 3 டெம்ப்ளேட் · வாட்டர்மார்க்",
+      planProDesc: "₹49 · எல்லா டெம்ப்ளேட் · வாட்டர்மார்க் இல்லை",
+      cropZoom: "ஜூம்",
+      miniPreviewLabel: "நேரடி<br>முன்னோட்டம்",
+      cardStylesTitle: "கார்டு வகைகள்",
+      cardStyleLbl: "கார்டு வகை (Card Design)",
+      csDream: "🌌 கனவு உலகம்",
+      csCrystal: "💎 ஆசிய கிறிஸ்டல் (புல் ஸ்க்ரீன்)",
+      csNeon: "⚡ நியான் எபெக்ட் அனிமேஷன்",
+      csCinematic: "🎬 சினிமா காட்சி கார்டு",
+      csFoil: "✨ தங்க வேலைப்பாடு கார்டு",
+      csV2: "🌟 விஷோரா 2.0 சினிமா",
+      csLuxury: "👑 3D ஆடம்பர கார்டு",
+      csClassic: "📜 எளிய கிளாசிக் கார்டு",
+      withLove: "அன்புடன், ",
+      langMenu: "மொழி",
+      pngBusy: "படம் ({d}) தயாராகிறது...",
+      pngAgain: "PNG மீண்டும் பதிவிறக்கு",
+      pngReady: "படம் தயார்",
+      pngFail: "படத்தை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      vidNoSupport: "இந்த உலாவியில் வீடியோ பதிவு வசதி இல்லை. PNG படத்தைப் பதிவிறக்கலாம்.",
+      vidAgain: "{f} வீடியோவை மீண்டும் பதிவிறக்கு",
+      vidReadyHint: "கீழே உள்ள வீடியோவில் பார்த்து, மீண்டும் பதிவிறக்கு இணைப்பை அழுத்தலாம்.",
+      vidFail: "வீடியோவை உருவாக்க முடியவில்லை. HD அளவில் மீண்டும் முயற்சிக்கவும்.",
+      dlAutoMp4: "தானியங்கி (MP4)",
+      dlAutoWebm: "தானியங்கி (WebM)",
+      dlMp4Ok: "MP4 · மொபைலில் எளிதாக இயங்கும்",
+      dlMp4No: "MP4 (இந்த உலாவியில் இல்லை)",
+      dlPngBtn: "🖼 படம் PNG",
+      dlVidBtn: "🎬 வீடியோ + இசை",
+      dlNoMusic: "இசை இல்லை",
+      dlOwnMusic: "சொந்த இசையுடன்",
+      dlSummary: "தேர்வு: {q} · {d} · {m}",
+      previewCaption: "நேரடி 3D முன்னோட்டம் · {t} · {d} · {w}",
+      wmYes: "வாட்டர்மார்க் உள்ளது",
+      wmNo: "வாட்டர்மார்க் இல்லை",
+      planPaidClean: "கட்டண 3D டெம்ப்ளேட், வாட்டர்மார்க் இல்லை",
+      planPaidSample: "கட்டண 3D டெம்ப்ளேட்டின் மாதிரி, வாட்டர்மார்க்குடன்",
+      planFreeStatus: "இலவச 3D டெம்ப்ளேட், வாட்டர்மார்க்குடன்",
+      customColor: "வேறு நிறம் தேர்ந்தெடுக்க",
+      photoNotImage: "படக் கோப்பை மட்டும் தேர்ந்தெடுக்கவும்.",
+      photoOpenErr: "புகைப்படத்தைத் திறக்க முடியவில்லை. மாதிரி புகைப்படத்தைத் தேர்வு செய்யலாம்."
+    },
+    hi: {
+      planFreeDesc: "₹0 · 3 टेम्पलेट · वॉटरमार्क",
+      planProDesc: "₹49 · सभी टेम्पलेट · वॉटरमार्क नहीं",
+      cropZoom: "ज़ूम",
+      miniPreviewLabel: "लाइव<br>प्रीव्यू",
+      cardStylesTitle: "कार्ड शैलियाँ",
+      cardStyleLbl: "कार्ड शैली (Card Design)",
+      csDream: "🌌 ड्रीम वर्ल्ड",
+      csCrystal: "💎 एशियन क्रिस्टल (फुल स्क्रीन)",
+      csNeon: "⚡ नियॉन इफ़ेक्ट एनिमेशन",
+      csCinematic: "🎬 सिनेमैटिक सीन कार्ड",
+      csFoil: "✨ गोल्ड फ़ॉइल कार्ड",
+      csV2: "🌟 Wishora 2.0 सिनेमा",
+      csLuxury: "👑 3D लक्ज़री कार्ड",
+      csClassic: "📜 क्लासिक सिंपल कार्ड",
+      pngBusy: "चित्र ({d}) तैयार हो रहा है...",
+      pngAgain: "PNG फिर से डाउनलोड करें",
+      pngReady: "चित्र तैयार है",
+      pngFail: "चित्र नहीं बन सका। कृपया फिर से कोशिश करें।",
+      vidNoSupport: "यह ब्राउज़र वीडियो रिकॉर्ड नहीं कर सकता। आप PNG चित्र डाउनलोड कर सकते हैं।",
+      vidAgain: "{f} वीडियो फिर से डाउनलोड करें",
+      vidReadyHint: "नीचे वीडियो में देखें, या डाउनलोड लिंक फिर से दबाएँ।",
+      vidFail: "वीडियो नहीं बन सका। कृपया HD में फिर से कोशिश करें।",
+      dlAutoMp4: "स्वचालित (MP4)",
+      dlAutoWebm: "स्वचालित (WebM)",
+      dlMp4Ok: "MP4 · मोबाइल पर आसानी से चलता है",
+      dlMp4No: "MP4 (इस ब्राउज़र में उपलब्ध नहीं)",
+      dlPngBtn: "🖼 चित्र PNG",
+      dlVidBtn: "🎬 वीडियो + संगीत",
+      dlNoMusic: "संगीत नहीं",
+      dlOwnMusic: "मूल संगीत के साथ",
+      dlSummary: "चयन: {q} · {d} · {m}",
+      previewCaption: "लाइव 3D प्रीव्यू · {t} · {d} · {w}",
+      wmYes: "वॉटरमार्क है",
+      wmNo: "वॉटरमार्क नहीं",
+      planPaidClean: "प्रीमियम 3D टेम्पलेट, वॉटरमार्क नहीं",
+      planPaidSample: "प्रीमियम 3D टेम्पलेट का नमूना, वॉटरमार्क के साथ",
+      planFreeStatus: "मुफ़्त 3D टेम्पलेट, वॉटरमार्क के साथ",
+      customColor: "अपना रंग चुनें",
+      photoNotImage: "कृपया कोई चित्र फ़ाइल चुनें।",
+      photoOpenErr: "फ़ोटो नहीं खुल सकी। आप सैंपल फ़ोटो चुन सकते हैं।",
+      withLove: "सप्रेम, ",
+      langMenu: "भाषा",
+      h1Pongal: "3D पोंगल शुभकामनाएँ",
+      h1Diwali: "3D दिवाली शुभकामनाएँ",
+      h1Birthday: "3D जन्मदिन शुभकामनाएँ",
+      h1Newyear: "3D नव वर्ष शुभकामनाएँ",
+      h1Wedding: "3D विवाह निमंत्रण",
+      h1Anniv: "3D विवाह वर्षगाँठ शुभकामनाएँ",
+      h1House: "3D गृह प्रवेश निमंत्रण",
+      h1NotFound: "पृष्ठ नहीं मिला",
+      backStudio: "Wishora 3D स्टूडियो पर वापस जाएँ",
+      engDescLuxury: "सोना, हीरे, 3D घूमते आकार",
+      engDescHollywood: "फ़िल्म इंट्रो, कैमरा मूवमेंट, प्रकाश प्रभाव",
+      engDescMagical: "फूल, जुगनू कण, जादुई चमक",
+      engDescPro: "टाइपोग्राफ़ी एनिमेशन, वीडियो ग्राफ़िक्स"
+    },
+    te: {
+      planFreeDesc: "₹0 · 3 టెంప్లేట్‌లు · వాటర్‌మార్క్",
+      planProDesc: "₹49 · అన్ని టెంప్లేట్‌లు · వాటర్‌మార్క్ లేదు",
+      cropZoom: "జూమ్",
+      miniPreviewLabel: "లైవ్<br>ప్రివ్యూ",
+      cardStylesTitle: "కార్డ్ శైలులు",
+      cardStyleLbl: "కార్డ్ శైలి (Card Design)",
+      csDream: "🌌 డ్రీమ్ వరల్డ్",
+      csCrystal: "💎 ఆసియా క్రిస్టల్ (ఫుల్ స్క్రీన్)",
+      csNeon: "⚡ నియాన్ ఎఫెక్ట్ యానిమేషన్",
+      csCinematic: "🎬 సినిమాటిక్ సీన్ కార్డ్",
+      csFoil: "✨ గోల్డ్ ఫాయిల్ కార్డ్",
+      csV2: "🌟 Wishora 2.0 సినిమా",
+      csLuxury: "👑 3D లగ్జరీ కార్డ్",
+      csClassic: "📜 క్లాసిక్ సింపుల్ కార్డ్",
+      pngBusy: "చిత్రం ({d}) సిద్ధమవుతోంది...",
+      pngAgain: "PNG మళ్లీ డౌన్‌లోడ్ చేయండి",
+      pngReady: "చిత్రం సిద్ధం",
+      pngFail: "చిత్రాన్ని రూపొందించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
+      vidNoSupport: "ఈ బ్రౌజర్ వీడియో రికార్డ్ చేయలేదు. మీరు PNG చిత్రాన్ని డౌన్‌లోడ్ చేయవచ్చు.",
+      vidAgain: "{f} వీడియో మళ్లీ డౌన్‌లోడ్ చేయండి",
+      vidReadyHint: "కింది వీడియోలో చూడండి, లేదా డౌన్‌లోడ్ లింక్‌ను మళ్లీ నొక్కండి.",
+      vidFail: "వీడియోను రూపొందించలేకపోయాము. దయచేసి HDలో మళ్లీ ప్రయత్నించండి.",
+      dlAutoMp4: "ఆటో (MP4)",
+      dlAutoWebm: "ఆటో (WebM)",
+      dlMp4Ok: "MP4 · మొబైల్‌లో సులభంగా ప్లే అవుతుంది",
+      dlMp4No: "MP4 (ఈ బ్రౌజర్‌లో అందుబాటులో లేదు)",
+      dlPngBtn: "🖼 చిత్రం PNG",
+      dlVidBtn: "🎬 వీడియో + సంగీతం",
+      dlNoMusic: "సంగీతం లేదు",
+      dlOwnMusic: "సొంత సంగీతంతో",
+      dlSummary: "ఎంపిక: {q} · {d} · {m}",
+      previewCaption: "లైవ్ 3D ప్రివ్యూ · {t} · {d} · {w}",
+      wmYes: "వాటర్‌మార్క్ ఉంది",
+      wmNo: "వాటర్‌మార్క్ లేదు",
+      planPaidClean: "ప్రీమియం 3D టెంప్లేట్, వాటర్‌మార్క్ లేదు",
+      planPaidSample: "ప్రీమియం 3D టెంప్లేట్ నమూనా, వాటర్‌మార్క్‌తో",
+      planFreeStatus: "ఉచిత 3D టెంప్లేట్, వాటర్‌మార్క్‌తో",
+      customColor: "మీ రంగును ఎంచుకోండి",
+      photoNotImage: "దయచేసి చిత్ర ఫైల్‌ను ఎంచుకోండి.",
+      photoOpenErr: "ఫోటోను తెరవలేకపోయాము. నమూనా ఫోటోను ఎంచుకోవచ్చు.",
+      withLove: "ప్రేమతో, ",
+      langMenu: "భాష",
+      h1Pongal: "3D పొంగల్ శుభాకాంక్షలు",
+      h1Diwali: "3D దీపావళి శుభాకాంక్షలు",
+      h1Birthday: "3D పుట్టినరోజు శుభాకాంక్షలు",
+      h1Newyear: "3D నూతన సంవత్సర శుభాకాంక్షలు",
+      h1Wedding: "3D వివాహ ఆహ్వానం",
+      h1Anniv: "3D వివాహ వార్షికోత్సవ శుభాకాంక్షలు",
+      h1House: "3D గృహప్రవేశ ఆహ్వానం",
+      h1NotFound: "పేజీ కనుగొనబడలేదు",
+      backStudio: "Wishora 3D స్టూడియోకు తిరిగి వెళ్లండి",
+      engDescLuxury: "బంగారం, వజ్రాలు, 3D తిరిగే ఆకారాలు",
+      engDescHollywood: "సినిమా పరిచయం, కెమెరా కదలిక, కాంతి ప్రభావాలు",
+      engDescMagical: "పూలు, మిణుగురు కణాలు, మాయా కాంతి",
+      engDescPro: "టైపోగ్రఫీ యానిమేషన్, వీడియో గ్రాఫిక్స్"
+    },
+    ml: {
+      planFreeDesc: "₹0 · 3 ടെംപ്ലേറ്റുകൾ · വാട്ടർമാർക്ക്",
+      planProDesc: "₹49 · എല്ലാ ടെംപ്ലേറ്റുകളും · വാട്ടർമാർക്ക് ഇല്ല",
+      cropZoom: "സൂം",
+      miniPreviewLabel: "ലൈവ്<br>പ്രിവ്യൂ",
+      cardStylesTitle: "കാർഡ് ശൈലികൾ",
+      cardStyleLbl: "കാർഡ് ശൈലി (Card Design)",
+      csDream: "🌌 ഡ്രീം വേൾഡ്",
+      csCrystal: "💎 ഏഷ്യൻ ക്രിസ്റ്റൽ (ഫുൾ സ്ക്രീൻ)",
+      csNeon: "⚡ നിയോൺ ഇഫക്റ്റ് ആനിമേഷൻ",
+      csCinematic: "🎬 സിനിമാറ്റിക് സീൻ കാർഡ്",
+      csFoil: "✨ ഗോൾഡ് ഫോയിൽ കാർഡ്",
+      csV2: "🌟 Wishora 2.0 സിനിമ",
+      csLuxury: "👑 3D ലക്ഷ്വറി കാർഡ്",
+      csClassic: "📜 ക്ലാസിക് സിമ്പിൾ കാർഡ്",
+      pngBusy: "ചിത്രം ({d}) തയ്യാറാക്കുന്നു...",
+      pngAgain: "PNG വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക",
+      pngReady: "ചിത്രം തയ്യാർ",
+      pngFail: "ചിത്രം ഉണ്ടാക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+      vidNoSupport: "ഈ ബ്രൗസറിന് വീഡിയോ റെക്കോർഡ് ചെയ്യാനാകില്ല. PNG ചിത്രം ഡൗൺലോഡ് ചെയ്യാം.",
+      vidAgain: "{f} വീഡിയോ വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക",
+      vidReadyHint: "താഴെയുള്ള വീഡിയോയിൽ കാണുക, അല്ലെങ്കിൽ ഡൗൺലോഡ് ലിങ്ക് വീണ്ടും അമർത്തുക.",
+      vidFail: "വീഡിയോ ഉണ്ടാക്കാനായില്ല. ദയവായി HD-യിൽ വീണ്ടും ശ്രമിക്കുക.",
+      dlAutoMp4: "ഓട്ടോ (MP4)",
+      dlAutoWebm: "ഓട്ടോ (WebM)",
+      dlMp4Ok: "MP4 · മൊബൈലിൽ എളുപ്പത്തിൽ പ്ലേ ചെയ്യാം",
+      dlMp4No: "MP4 (ഈ ബ്രൗസറിൽ ലഭ്യമല്ല)",
+      dlPngBtn: "🖼 ചിത്രം PNG",
+      dlVidBtn: "🎬 വീഡിയോ + സംഗീതം",
+      dlNoMusic: "സംഗീതമില്ല",
+      dlOwnMusic: "സ്വന്തം സംഗീതത്തോടെ",
+      dlSummary: "തിരഞ്ഞെടുത്തത്: {q} · {d} · {m}",
+      previewCaption: "ലൈവ് 3D പ്രിവ്യൂ · {t} · {d} · {w}",
+      wmYes: "വാട്ടർമാർക്ക് ഉണ്ട്",
+      wmNo: "വാട്ടർമാർക്ക് ഇല്ല",
+      planPaidClean: "പ്രീമിയം 3D ടെംപ്ലേറ്റ്, വാട്ടർമാർക്ക് ഇല്ല",
+      planPaidSample: "പ്രീമിയം 3D ടെംപ്ലേറ്റ് സാമ്പിൾ, വാട്ടർമാർക്കോടെ",
+      planFreeStatus: "സൗജന്യ 3D ടെംപ്ലേറ്റ്, വാട്ടർമാർക്കോടെ",
+      customColor: "മറ്റൊരു നിറം തിരഞ്ഞെടുക്കുക",
+      photoNotImage: "ദയവായി ഒരു ചിത്ര ഫയൽ തിരഞ്ഞെടുക്കുക.",
+      photoOpenErr: "ഫോട്ടോ തുറക്കാനായില്ല. സാമ്പിൾ ഫോട്ടോ തിരഞ്ഞെടുക്കാം.",
+      withLove: "സ്നേഹത്തോടെ, ",
+      langMenu: "ഭാഷ",
+      h1Pongal: "3D പൊങ്കൽ ആശംസകൾ",
+      h1Diwali: "3D ദീപാവലി ആശംസകൾ",
+      h1Birthday: "3D പിറന്നാൾ ആശംസകൾ",
+      h1Newyear: "3D പുതുവത്സര ആശംസകൾ",
+      h1Wedding: "3D വിവാഹ ക്ഷണക്കത്ത്",
+      h1Anniv: "3D വിവാഹ വാർഷിക ആശംസകൾ",
+      h1House: "3D ഗൃഹപ്രവേശ ക്ഷണക്കത്ത്",
+      h1NotFound: "പേജ് കണ്ടെത്തിയില്ല",
+      backStudio: "Wishora 3D സ്റ്റുഡിയോയിലേക്ക് മടങ്ങുക",
+      engDescLuxury: "സ്വർണം, വജ്രങ്ങൾ, 3D കറങ്ങുന്ന രൂപങ്ങൾ",
+      engDescHollywood: "സിനിമാ ഇൻട്രോ, ക്യാമറ ചലനം, പ്രകാശ ഇഫക്റ്റുകൾ",
+      engDescMagical: "പൂക്കൾ, മിന്നാമിനുങ്ങ് കണങ്ങൾ, മാന്ത്രിക പ്രഭ",
+      engDescPro: "ടൈപ്പോഗ്രഫി ആനിമേഷൻ, വീഡിയോ ഗ്രാഫിക്സ്"
+    },
+    kn: {
+      planFreeDesc: "₹0 · 3 ಟೆಂಪ್ಲೇಟ್‌ಗಳು · ವಾಟರ್‌ಮಾರ್ಕ್",
+      planProDesc: "₹49 · ಎಲ್ಲಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು · ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      cropZoom: "ಝೂಮ್",
+      miniPreviewLabel: "ಲೈವ್<br>ಪ್ರಿವ್ಯೂ",
+      cardStylesTitle: "ಕಾರ್ಡ್ ಶೈಲಿಗಳು",
+      cardStyleLbl: "ಕಾರ್ಡ್ ಶೈಲಿ (Card Design)",
+      csDream: "🌌 ಡ್ರೀಮ್ ವರ್ಲ್ಡ್",
+      csCrystal: "💎 ಏಷ್ಯನ್ ಕ್ರಿಸ್ಟಲ್ (ಫುಲ್ ಸ್ಕ್ರೀನ್)",
+      csNeon: "⚡ ನಿಯಾನ್ ಎಫೆಕ್ಟ್ ಅನಿಮೇಷನ್",
+      csCinematic: "🎬 ಸಿನಿಮ್ಯಾಟಿಕ್ ಸೀನ್ ಕಾರ್ಡ್",
+      csFoil: "✨ ಗೋಲ್ಡ್ ಫಾಯಿಲ್ ಕಾರ್ಡ್",
+      csV2: "🌟 Wishora 2.0 ಸಿನಿಮಾ",
+      csLuxury: "👑 3D ಲಕ್ಸುರಿ ಕಾರ್ಡ್",
+      csClassic: "📜 ಕ್ಲಾಸಿಕ್ ಸಿಂಪಲ್ ಕಾರ್ಡ್",
+      pngBusy: "ಚಿತ್ರ ({d}) ಸಿದ್ಧವಾಗುತ್ತಿದೆ...",
+      pngAgain: "PNG ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+      pngReady: "ಚಿತ್ರ ಸಿದ್ಧವಾಗಿದೆ",
+      pngFail: "ಚಿತ್ರವನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      vidNoSupport: "ಈ ಬ್ರೌಸರ್ ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. PNG ಚಿತ್ರವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.",
+      vidAgain: "{f} ವೀಡಿಯೊ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+      vidReadyHint: "ಕೆಳಗಿನ ವೀಡಿಯೊದಲ್ಲಿ ನೋಡಿ, ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಅನ್ನು ಮತ್ತೆ ಒತ್ತಿ.",
+      vidFail: "ವೀಡಿಯೊವನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು HD ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      dlAutoMp4: "ಸ್ವಯಂ (MP4)",
+      dlAutoWebm: "ಸ್ವಯಂ (WebM)",
+      dlMp4Ok: "MP4 · ಮೊಬೈಲ್‌ನಲ್ಲಿ ಸುಲಭವಾಗಿ ಪ್ಲೇ ಆಗುತ್ತದೆ",
+      dlMp4No: "MP4 (ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ)",
+      dlPngBtn: "🖼 ಚಿತ್ರ PNG",
+      dlVidBtn: "🎬 ವೀಡಿಯೊ + ಸಂಗೀತ",
+      dlNoMusic: "ಸಂಗೀತ ಇಲ್ಲ",
+      dlOwnMusic: "ಸ್ವಂತ ಸಂಗೀತದೊಂದಿಗೆ",
+      dlSummary: "ಆಯ್ಕೆ: {q} · {d} · {m}",
+      previewCaption: "ಲೈವ್ 3D ಪ್ರಿವ್ಯೂ · {t} · {d} · {w}",
+      wmYes: "ವಾಟರ್‌ಮಾರ್ಕ್ ಇದೆ",
+      wmNo: "ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      planPaidClean: "ಪ್ರೀಮಿಯಂ 3D ಟೆಂಪ್ಲೇಟ್, ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      planPaidSample: "ಪ್ರೀಮಿಯಂ 3D ಟೆಂಪ್ಲೇಟ್ ಮಾದರಿ, ವಾಟರ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ",
+      planFreeStatus: "ಉಚಿತ 3D ಟೆಂಪ್ಲೇಟ್, ವಾಟರ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ",
+      customColor: "ಬೇರೆ ಬಣ್ಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+      photoNotImage: "ದಯವಿಟ್ಟು ಚಿತ್ರ ಫೈಲ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+      photoOpenErr: "ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಮಾದರಿ ಫೋಟೋವನ್ನು ಆಯ್ಕೆಮಾಡಬಹುದು.",
+      withLove: "ಪ್ರೀತಿಯಿಂದ, ",
+      langMenu: "ಭಾಷೆ",
+      h1Pongal: "3D ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು",
+      h1Diwali: "3D ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು",
+      h1Birthday: "3D ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು",
+      h1Newyear: "3D ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು",
+      h1Wedding: "3D ವಿವಾಹ ಆಮಂತ್ರಣ",
+      h1Anniv: "3D ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ ಶುಭಾಶಯಗಳು",
+      h1House: "3D ಗೃಹಪ್ರವೇಶ ಆಮಂತ್ರಣ",
+      h1NotFound: "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
+      backStudio: "Wishora 3D ಸ್ಟುಡಿಯೋಗೆ ಹಿಂತಿರುಗಿ",
+      engDescLuxury: "ಚಿನ್ನ, ವಜ್ರಗಳು, 3D ತಿರುಗುವ ಆಕಾರಗಳು",
+      engDescHollywood: "ಚಲನಚಿತ್ರ ಪರಿಚಯ, ಕ್ಯಾಮೆರಾ ಚಲನೆ, ಬೆಳಕಿನ ಪರಿಣಾಮಗಳು",
+      engDescMagical: "ಹೂವುಗಳು, ಮಿಂಚುಹುಳು ಕಣಗಳು, ಮಾಯಾ ಹೊಳಪು",
+      engDescPro: "ಟೈಪೋಗ್ರಫಿ ಅನಿಮೇಷನ್, ವೀಡಿಯೊ ಗ್ರಾಫಿಕ್ಸ್"
+    }
+  };
+
+    EXTRA_UI.en.stageAria = "3D greeting and invitation preview";
+    EXTRA_UI.en.cropAria = "Photo crop preview";
+    EXTRA_UI.en.miniAria = "Live preview – tap to view larger";
+    EXTRA_UI.ta.stageAria = "3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்";
+    EXTRA_UI.ta.cropAria = "புகைப்பட வெட்டு முன்னோட்டம்";
+    EXTRA_UI.ta.miniAria = "நேரடி முன்னோட்டம் – பெரிதாகப் பார்க்கத் தொடவும்";
+    EXTRA_UI.hi.stageAria = "3D शुभकामना और निमंत्रण प्रीव्यू";
+    EXTRA_UI.hi.cropAria = "फ़ोटो क्रॉप प्रीव्यू";
+    EXTRA_UI.hi.miniAria = "लाइव प्रीव्यू – बड़ा देखने के लिए टैप करें";
+    EXTRA_UI.te.stageAria = "3D శుభాకాంక్ష మరియు ఆహ్వాన ప్రివ్యూ";
+    EXTRA_UI.te.cropAria = "ఫోటో క్రాప్ ప్రివ్యూ";
+    EXTRA_UI.te.miniAria = "లైవ్ ప్రివ్యూ – పెద్దగా చూడటానికి నొక్కండి";
+    EXTRA_UI.ml.stageAria = "3D ആശംസ, ക്ഷണക്കത്ത് പ്രിവ്യൂ";
+    EXTRA_UI.ml.cropAria = "ഫോട്ടോ ക്രോപ്പ് പ്രിവ്യൂ";
+    EXTRA_UI.ml.miniAria = "ലൈവ് പ്രിവ്യൂ – വലുതായി കാണാൻ ടാപ്പ് ചെയ്യുക";
+    EXTRA_UI.kn.stageAria = "3D ಶುಭಾಶಯ ಮತ್ತು ಆಮಂತ್ರಣ ಪ್ರಿವ್ಯೂ";
+    EXTRA_UI.kn.cropAria = "ಫೋಟೋ ಕ್ರಾಪ್ ಪ್ರಿವ್ಯೂ";
+    EXTRA_UI.kn.miniAria = "ಲೈವ್ ಪ್ರಿವ್ಯೂ – ದೊಡ್ಡದಾಗಿ ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ";
+  Object.keys(EXTRA_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(EXTRA_UI[lg]).forEach(function (k) { UI[lg][k] = EXTRA_UI[lg][k]; });
+  });
+
+  Object.keys(EXTRA_UI).forEach(function (lg) {
+    var e = EXTRA_UI[lg];
+    if (!e.engDescLuxury || !LABELS_I18N[lg] || !LABELS_I18N[lg].engines) return;
+    LABELS_I18N[lg].engines["luxury-3d-desc"] = e.engDescLuxury;
+    LABELS_I18N[lg].engines["hollywood-desc"] = e.engDescHollywood;
+    LABELS_I18N[lg].engines["magical-desc"] = e.engDescMagical;
+    LABELS_I18N[lg].engines["pro-motion-desc"] = e.engDescPro;
+  });
+
+  /* Page-specific headings and browser-tab titles (static HTML keeps Tamil for search engines) */
+  var PAGE_KEYS = {
+    "pongal-vazhthukkal.html": { h1: "h1Pongal", title: "titlePongal" },
+    "deepavali-vazhthukkal.html": { h1: "h1Diwali", title: "titleDiwali" },
+    "pirandhanaal-vazhthukkal.html": { h1: "h1Birthday", title: "titleBirthday" },
+    "puthandu-vazhthukkal.html": { h1: "h1Newyear", title: "titleNewyear" },
+    "thirumana-azhaippithazh.html": { h1: "h1Wedding", title: "titleWedding" },
+    "thirumana-naal-vazhthukkal.html": { h1: "h1Anniv", title: "titleAnniv" },
+    "veedu-puguvizha-azhaippithazh.html": { h1: "h1House", title: "titleHouse" },
+    "404.html": { h1: "h1NotFound", title: "titleNotFound" },
+    "index.html": { title: "titleIndex" },
+    "": { title: "titleIndex" }
+  };
+  var ORIGINAL = null;
+  function pageKey() {
+    var p = (location.pathname.split("/").pop() || "").toLowerCase();
+    return PAGE_KEYS[p] || null;
+  }
+  function rememberOriginal() {
+    if (ORIGINAL) return;
+    ORIGINAL = { title: document.title, h1: null, back: null };
+    var pk = pageKey();
+    var h1 = document.querySelector("main h1");
+    if (pk && pk.h1 && h1 && !h1.hasAttribute("data-i18n")) ORIGINAL.h1 = h1.textContent;
+    var back = document.querySelector("main .lead a[href='index.html']");
+    if (back) ORIGINAL.back = back.textContent;
+  }
+  function applyPageCopy(l) {
+    rememberOriginal();
+    var pk = pageKey();
+    if (!pk) return;
+    if (pk.title) document.title = l === "ta" ? ORIGINAL.title : (EXTRA_UI[l] && EXTRA_UI[l][pk.title]) || EXTRA_UI.en[pk.title] || ORIGINAL.title;
+    var h1 = document.querySelector("main h1");
+    if (pk.h1 && h1 && !h1.hasAttribute("data-i18n") && ORIGINAL.h1 !== null) {
+      h1.textContent = l === "ta" ? ORIGINAL.h1 : (EXTRA_UI[l] && EXTRA_UI[l][pk.h1]) || EXTRA_UI.en[pk.h1] || ORIGINAL.h1;
+    }
+    var back = document.querySelector("main .lead a[href='index.html']");
+    if (back && ORIGINAL.back !== null) back.textContent = l === "ta" ? ORIGINAL.back : t(l, "backStudio");
+  }
+
+  var LANG_CODES = { en: "EN", ta: "தமிழ்", hi: "हिन्दी", te: "తెలుగు", ml: "മലയാളം", kn: "ಕನ್ನಡ" };
+
+  var baseApplyDom = applyDom;
+  applyDom = function (lang) {
+    var l = norm(lang);
+    baseApplyDom(l);
+    var htmlNodes = document.querySelectorAll("[data-i18n-html]");
+    for (var h = 0; h < htmlNodes.length; h++) {
+      var hv = t(l, htmlNodes[h].getAttribute("data-i18n-html"));
+      if (hv) htmlNodes[h].innerHTML = hv;
+    }
+    var code = document.getElementById("lang-dd-code");
+    if (code) code.textContent = LANG_CODES[l] || l.toUpperCase();
+    var ddBtn = document.getElementById("lang-dd-btn");
+    if (ddBtn) ddBtn.setAttribute("aria-label", t(l, "langMenu") + " / Language: " + (LANG_CODES[l] || l));
+    var opts = document.querySelectorAll(".lang-dd-opt");
+    for (var o = 0; o < opts.length; o++) {
+      opts[o].setAttribute("aria-selected", opts[o].getAttribute("data-lang-btn") === l ? "true" : "false");
+    }
+    var grp = document.querySelector("[data-card-styles-group] .menu-group-title");
+    if (grp) grp.textContent = t(l, "cardStylesTitle");
+    var links = document.querySelectorAll("[data-card-style-label]");
+    for (var c = 0; c < links.length; c++) links[c].textContent = t(l, links[c].getAttribute("data-card-style-label"));
+    var ariaNodes = document.querySelectorAll("[data-i18n-aria]");
+    for (var a = 0; a < ariaNodes.length; a++) {
+      var av = t(l, ariaNodes[a].getAttribute("data-i18n-aria"));
+      if (av) ariaNodes[a].setAttribute("aria-label", av);
+    }
+    var mb = document.getElementById("menu-btn");
+    var mbTxt = mb && mb.querySelector(".menu-btn-text");
+    if (mb && mbTxt) mb.setAttribute("aria-label", mbTxt.textContent);
+    applyPageCopy(l);
+    document.documentElement.classList.remove("i18n-pending");
+  };
+
+  /* Language choice: ?lang= in the URL, then the saved choice, then English */
+  function initialLang() {
+    var u = "", s = "";
+    try { u = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+    try { s = localStorage.getItem("wishora_lang") || ""; } catch (e) {}
+    if (ALL_LANGS.indexOf(u) !== -1) return u;
+    if (ALL_LANGS.indexOf(s) !== -1) return s;
+    return "en";
+  }
+
   window.WishoraI18n = {
     t: t,
     label: label,
@@ -1800,6 +2260,7 @@
     occasionInfo: occasionInfo,
     defaultsFor: defaultsFor,
     applyDom: applyDom,
+    initialLang: initialLang,
     DEFAULTS: DEFAULTS_I18N
   };
 })();
