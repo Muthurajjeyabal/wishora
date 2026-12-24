@@ -311,7 +311,7 @@
     },
     {
       id: "fantasy-magical-portal",
-      name: "01. Magical Portal",
+      name: "Magical Portal",
       paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
       cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "child",
       bgImg: "assets/templates/fantasy/fantasy-magical-portal.jpg",
@@ -330,7 +330,7 @@
     },
     {
       id: "fantasy-floating-universe",
-      name: "02. Floating Universe",
+      name: "Floating Universe",
       paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
       cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "child",
       bgImg: "assets/templates/fantasy/fantasy-floating-universe.jpg",
@@ -349,7 +349,7 @@
     },
     {
       id: "fantasy-crystal-lotus",
-      name: "03. Crystal Lotus",
+      name: "Crystal Lotus",
       paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
       cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "couple",
       bgImg: "assets/templates/fantasy/fantasy-crystal-lotus.jpg",
@@ -368,7 +368,7 @@
     },
     {
       id: "fantasy-crystal-universe",
-      name: "04. Crystal Universe",
+      name: "Crystal Universe",
       paid: false, is3d: true, isMagic: true, isArt3D: true, isFantasy3D: true, hasBaked3DTitle: true,
       cat: "fantasy3d", defSec: "birthday", defOcc: "bday", defPhoto: "couple",
       bgImg: "assets/templates/fantasy/fantasy-crystal-universe.jpg",
@@ -3080,8 +3080,8 @@
 
     if (img) {
       var cZoom = (state.crop ? state.crop.zoom : 1) * (isStatic ? 1.04 : (1.04 + 0.025 * Math.sin(tSec * 0.9)));
-      var cOffX = state.crop ? (state.crop.x / 100) * rad * 0.8 : 0;
-      var cOffY = state.crop ? (state.crop.y / 100) * rad * 0.8 : 0;
+      var cOffX = state.crop ? state.crop.x * rad * 2 : 0;
+      var cOffY = state.crop ? state.crop.y * rad * 2 : 0;
       drawCoverRect(ctx, img, cx - rad, oy - rad, rad * 2, rad * 2, cZoom, cOffX, cOffY);
     }
 
@@ -7661,6 +7661,15 @@
   }
 
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
+    var trackBox = !!(ctx && ctx.canvas && ctx.canvas.id === "stage-canvas");
+    if (trackBox) { stagePhotoBox = null; photoBoxTracking = true; }
+    try {
+      renderFrameCoreAndDecor(ctx, W, H, tSec, photoImg, wide, forceRevealed);
+    } finally {
+      if (trackBox) photoBoxTracking = false;
+    }
+  }
+  function renderFrameCoreAndDecor(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
     var dtpl = currentTpl();
     if (dtpl && dtpl.is3d && !dtpl.isLuxury && !dtpl.isMagic) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
@@ -8944,6 +8953,265 @@
     }
   }
 
+
+  /* ---------- Photo drag / pan + pinch-to-zoom directly on the live card preview ---------- */
+  var stagePhotoBox = null;
+  var photoBoxTracking = false;
+  (function installPhotoBoxTracker() {
+    try {
+      var proto = CanvasRenderingContext2D.prototype;
+      if (proto.__wishoraPhotoTrack) return;
+      proto.__wishoraPhotoTrack = true;
+      var orig = proto.drawImage;
+      proto.drawImage = function () {
+        var ret = orig.apply(this, arguments);
+        try {
+          var src = arguments[0];
+          var isPhoto = !!src && (src === cachedPhotoImg || src._wishoraPhotoSource === true);
+          if (isPhoto) {
+            var cv = this.canvas;
+            var a = arguments, dx, dy, dw, dh;
+            if (a.length >= 9) { dx = a[5]; dy = a[6]; dw = a[7]; dh = a[8]; }
+            else if (a.length >= 5) { dx = a[1]; dy = a[2]; dw = a[3]; dh = a[4]; }
+            else { dx = a[1]; dy = a[2]; dw = src.width; dh = src.height; }
+            if (cv && cv.id === "stage-canvas") {
+              if (photoBoxTracking) {
+                var m = this.getTransform();
+                var pts = [[dx, dy], [dx + dw, dy], [dx, dy + dh], [dx + dw, dy + dh]].map(function (p) {
+                  return { x: m.a * p[0] + m.c * p[1] + m.e, y: m.b * p[0] + m.d * p[1] + m.f };
+                });
+                var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+                var bx = { x1: Math.min.apply(null, xs), y1: Math.min.apply(null, ys), x2: Math.max.apply(null, xs), y2: Math.max.apply(null, ys) };
+                if (!stagePhotoBox) stagePhotoBox = bx;
+                else stagePhotoBox = { x1: Math.min(stagePhotoBox.x1, bx.x1), y1: Math.min(stagePhotoBox.y1, bx.y1), x2: Math.max(stagePhotoBox.x2, bx.x2), y2: Math.max(stagePhotoBox.y2, bx.y2) };
+              }
+            } else if (cv && typeof HTMLCanvasElement !== "undefined" && cv instanceof HTMLCanvasElement) {
+              // Offscreen portrait canvas (feathered / harmonized photo) that is later drawn onto the stage.
+              if (src === cachedPhotoImg) cv._wishoraPhotoSource = true;
+            }
+          }
+        } catch (_) {}
+        return ret;
+      };
+    } catch (_) {}
+  })();
+
+  function photoAdjustActive() {
+    var t = currentTpl();
+    if (t && t.isFantasy3D) return false;
+    return !state.hidePhoto && state.photo !== "none" && (state.upload !== null || !!state.photo);
+  }
+
+  function resetPhotoAdjust() {
+    state.crop = { zoom: 1, x: 0, y: 0 };
+    syncPhotoZoomUi();
+    update();
+  }
+
+  function initPhotoDragOnCard() {
+    var canvas = $("stage-canvas");
+    if (!canvas || canvas.__wishoraDragInit) return;
+    canvas.__wishoraDragInit = true;
+    var pointers = {};
+    var gesture = null; // { mode: "drag"|"pinch", ... }
+
+    function toCanvas(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / (r.width || 1)), y: (e.clientY - r.top) * (canvas.height / (r.height || 1)) };
+    }
+    function insidePhoto(p) {
+      var b = stagePhotoBox;
+      if (!b) return false;
+      var w = b.x2 - b.x1, h = b.y2 - b.y1;
+      if (w < 4 || h < 4) return false;
+      var mx = Math.max(10, w * 0.08), my = Math.max(10, h * 0.08);
+      return p.x >= b.x1 - mx && p.x <= b.x2 + mx && p.y >= b.y1 - my && p.y <= b.y2 + my;
+    }
+    function frameSize() {
+      var b = stagePhotoBox;
+      if (!b) return { w: canvas.width * 0.4, h: canvas.width * 0.4 };
+      return { w: Math.max(20, b.x2 - b.x1), h: Math.max(20, b.y2 - b.y1) };
+    }
+    function ids() { return Object.keys(pointers); }
+    function dist() {
+      var k = ids(); var a = pointers[k[0]], b = pointers[k[1]];
+      return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    }
+    function ensureCrop() { if (!state.crop) state.crop = { zoom: 1, x: 0, y: 0 }; }
+    function clampPan(v) { return Math.max(-0.9, Math.min(0.9, v)); }
+    function beginGesture() {
+      ensureCrop();
+      var k = ids();
+      if (k.length >= 2) {
+        gesture = { mode: "pinch", d0: dist(), z0: state.crop.zoom || 1 };
+      } else if (k.length === 1) {
+        var p = pointers[k[0]];
+        gesture = { mode: "drag", sx: p.x, sy: p.y, cx: state.crop.x || 0, cy: state.crop.y || 0, moved: false };
+      }
+      canvas.style.touchAction = "none";
+      canvas.classList.add("photo-dragging");
+    }
+    function endAll() {
+      gesture = null;
+      canvas.style.touchAction = "";
+      canvas.classList.remove("photo-dragging");
+    }
+
+    canvas.addEventListener("pointerdown", function (e) {
+      if (!photoAdjustActive()) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      var p = toCanvas(e);
+      var active = ids().length > 0;
+      if (!active && !insidePhoto(p)) return; // outside the photo frame: normal page behaviour
+      pointers[e.pointerId] = p;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      beginGesture();
+      if (e.cancelable) e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!gesture || !(e.pointerId in pointers)) {
+        if (!gesture && e.pointerType === "mouse") {
+          canvas.classList.toggle("photo-drag-ready", photoAdjustActive() && insidePhoto(toCanvas(e)));
+        }
+        return;
+      }
+      pointers[e.pointerId] = toCanvas(e);
+      ensureCrop();
+      var k = ids();
+      if (gesture.mode === "pinch" && k.length >= 2) {
+        state.crop.zoom = Math.max(0.5, Math.min(3, gesture.z0 * dist() / gesture.d0));
+      } else if (gesture.mode === "drag" && k.length === 1) {
+        var p = pointers[k[0]], fs = frameSize();
+        var ddx = p.x - gesture.sx, ddy = p.y - gesture.sy;
+        if (!gesture.moved && Math.hypot(ddx, ddy) < 3) return;
+        gesture.moved = true;
+        // At ~100% zoom a cover-fitted photo has no spare room to pan: add a little headroom so the drag is visible.
+        var z = state.crop.zoom || 1;
+        if (z >= 0.98 && z < 1.2) state.crop.zoom = 1.2;
+        state.crop.x = clampPan(gesture.cx + ddx / fs.w);
+        state.crop.y = clampPan(gesture.cy + ddy / fs.h);
+      }
+      syncPhotoZoomUi();
+      if (e.cancelable) e.preventDefault();
+    });
+    function up(e) {
+      if (!(e.pointerId in pointers)) return;
+      delete pointers[e.pointerId];
+      try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (ids().length === 0) endAll();
+      else beginGesture();
+    }
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("lostpointercapture", function (e) { if (e.pointerId in pointers && ids().length === 1) { delete pointers[e.pointerId]; endAll(); } });
+    canvas.addEventListener("wheel", function (e) {
+      if (!photoAdjustActive() || !insidePhoto(toCanvas(e))) return;
+      e.preventDefault();
+      ensureCrop();
+      setPhotoZoom((state.crop.zoom || 1) * (e.deltaY < 0 ? 1.06 : 0.94));
+    }, { passive: false });
+
+    var rb = $("photo-zoom-reset");
+    if (rb) rb.addEventListener("click", resetPhotoAdjust);
+  }
+
+  /* ---------- Quick Wish Chips (1-tap ready-made short wishes) ---------- */
+  var QUICK_WISHES = {
+    christmas: { en: ["Wishing you joy, peace & love!", "May your Christmas sparkle with warmth!", "Merry Christmas & Happy Holidays!"], ta: ["இனிய கிறிஸ்துமஸ் நல்வாழ்த்துக்கள்!", "அன்பும் அமைதியும் நிறைந்த கிறிஸ்துமஸ்!", "மகிழ்ச்சி பொங்கும் கிறிஸ்துமஸ் வாழ்த்துக்கள்!"] },
+    newyear: { en: ["Cheers to a magical 2027!", "May 2027 bring joy & success!", "Happy New Year 2027!"], ta: ["இனிய புத்தாண்டு 2027 நல்வாழ்த்துக்கள்!", "புத்தாண்டு மகிழ்ச்சியும் வெற்றியும் தரட்டும்!", "2027 உங்கள் வாழ்வில் ஒளி வீசட்டும்!"] },
+    bday: { en: ["May your day be as magical as you!", "Wishing you happiness always!", "Happy Birthday! Many more happy years!"], ta: ["இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்!", "உங்கள் வாழ்வில் மகிழ்ச்சி என்றும் நிலைக்கட்டும்!", "பல்லாண்டு வாழ்க வளமுடன்!"] },
+    wedding: { en: ["Congratulations on your wedding!", "Wishing you a lifetime of love & happiness!", "Two hearts, one beautiful journey!"], ta: ["திருமண நாள் நல்வாழ்த்துக்கள்!", "மணமக்கள் வாழ்க வளமுடன்!", "அன்பும் இன்பமும் என்றும் பெருகட்டும்!"] },
+    anniv: { en: ["Happy Anniversary to a wonderful couple!", "Years of love, more to come!", "Celebrating your beautiful journey together!"], ta: ["இனிய திருமண நாள் நல்வாழ்த்துக்கள்!", "உங்கள் அன்பு என்றும் நிலைக்கட்டும்!", "இல்லறம் இனிதே தொடரட்டும்!"] },
+    pongal: { en: ["Happy Pongal! Joy & prosperity to your home!", "May your harvest be sweet & plentiful!", "Pongalo Pongal!"], ta: ["இனிய பொங்கல் நல்வாழ்த்துக்கள்!", "பொங்கலோ பொங்கல்! வளம் பெருகட்டும்!", "தை பிறந்தால் வழி பிறக்கும்!"] },
+    diwali: { en: ["Happy Diwali! Light & joy to you!", "May your life shine bright like diyas!", "Wishing you a sparkling Deepavali!"], ta: ["இனிய தீபாவளி நல்வாழ்த்துக்கள்!", "தீபங்கள் போல் உங்கள் வாழ்வு ஒளிரட்டும்!", "ஒளியும் மகிழ்ச்சியும் நிறைந்த தீபாவளி!"] },
+    eid: { en: ["Eid Mubarak! Peace & happiness!", "May this Eid bring joy to your home!"], ta: ["ரம்ஜான் நல்வாழ்த்துக்கள்!", "ஈத் முபாரக்!"] },
+    tamilnewyear: { en: ["Happy Tamil New Year!", "May the new year bring health & prosperity!"], ta: ["இனிய தமிழ்ப் புத்தாண்டு நல்வாழ்த்துக்கள்!", "நலம், வளம், மகிழ்ச்சி பெருகட்டும்!"] },
+    onam: { en: ["Happy Onam! Joy & abundance!", "Wishing you a colourful Onam!"], ta: ["ஓணம் நல்வாழ்த்துக்கள்!", "மகிழ்ச்சியான ஓணம் அமையட்டும்!"] },
+    housewarming: { en: ["Congratulations on your new home!", "May your new home be filled with happiness!"], ta: ["வீடு புகுவிழா நல்வாழ்த்துக்கள்!", "புதிய இல்லம் மகிழ்ச்சியால் நிறையட்டும்!"] },
+    naming: { en: ["Blessings to the little one!", "Welcome to the world, little star!"], ta: ["குழந்தைக்கு நல்வாழ்த்துக்கள்!", "குழந்தையின் வாழ்வு ஒளிமயமாகட்டும்!"] },
+    _default: { en: ["Best wishes to you & your family!", "Wishing you joy, health & happiness!", "Warm wishes on this special day!"], ta: ["உங்களுக்கும் குடும்பத்தினருக்கும் நல்வாழ்த்துக்கள்!", "மகிழ்ச்சியும் ஆரோக்கியமும் பெருகட்டும்!", "இனிய நாள் வாழ்த்துக்கள்!"] }
+  };
+  function quickWishList() {
+    var occ = "";
+    try { occ = currentOcc().id || ""; } catch (_) {}
+    if (occ === "bdayparty") occ = "bday";
+    if (occ === "engagement") occ = "wedding";
+    var set = QUICK_WISHES[occ] || QUICK_WISHES._default;
+    var lang = state.lang || "en";
+    if (lang === "ta") return set.ta.concat(set.en.slice(0, 1));
+    return set.en.concat(set.ta.slice(0, 1));
+  }
+  var quickWishSig = "";
+  function renderQuickWishChips() {
+    var box = $("quick-wish-chips");
+    if (!box) return;
+    var list = quickWishList();
+    var cur = "";
+    try { cur = Object.prototype.hasOwnProperty.call(state.messages, msgKey()) ? String(state.messages[msgKey()] || "") : ""; } catch (_) {}
+    var sig = (state.lang || "") + "|" + list.join("|");
+    if (sig !== quickWishSig) {
+      quickWishSig = sig;
+      box.innerHTML = "";
+      list.forEach(function (txt) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "quick-wish-chip";
+        b.textContent = txt;
+        b.addEventListener("click", function () {
+          state.messages[msgKey()] = txt;
+          var m = $("message");
+          if (m) m.value = txt;
+          if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+          renderQuickWishChips();
+        });
+        box.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle("active", c.textContent === cur); });
+  }
+
+  /* ---------- Prominent "Share Interactive 3D Link" (WhatsApp) ---------- */
+  function cropQuerySuffix() {
+    var c = state.crop;
+    if (!c) return "";
+    var z = c.zoom || 1, x = c.x || 0, y = c.y || 0;
+    if (Math.abs(z - 1) < 0.005 && !x && !y) return "";
+    return "&pz=" + Math.round(z * 100) + "&px=" + Math.round(x * 1000) + "&py=" + Math.round(y * 1000);
+  }
+  function applyCropFromQuery(qp) {
+    if (!qp) return;
+    var z = parseFloat(qp.get("pz")), x = parseFloat(qp.get("px")), y = parseFloat(qp.get("py"));
+    if (isNaN(z) && isNaN(x) && isNaN(y)) return;
+    state.crop = {
+      zoom: isNaN(z) ? 1 : Math.max(0.5, Math.min(3, z / 100)),
+      x: isNaN(x) ? 0 : Math.max(-0.9, Math.min(0.9, x / 1000)),
+      y: isNaN(y) ? 0 : Math.max(-0.9, Math.min(0.9, y / 1000))
+    };
+  }
+  function shareInteractive3DLink() {
+    var btn = $("simple-share-wa");
+    if (btn && btn.disabled) return;
+    var label = tr("simpleShareWa");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ …"; }
+    var occ = currentOcc();
+    var titleTxt = (occ && occ.title) || "Wishora 3D Greeting";
+    createShortShareLink({ reveal: "tilt" }).then(function (shareUrl) {
+      shareUrl = shareUrl + cropQuerySuffix();
+      window.__wishoraLastInteractiveShareUrl = shareUrl;
+      var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
+      var note = $("whatsapp-share-note");
+      if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(shareUrl).catch(function () {}); } catch (_) {} }
+      window.__wishoraLastShare = { mode: "interactive-3d-link", url: shareUrl };
+      if (note) { note.hidden = false; note.textContent = "🔗 " + shareUrl; }
+      var a = document.createElement("a");
+      a.href = "https://wa.me/?text=" + encodeURIComponent(shareText);
+      a.target = "_blank"; a.rel = "noopener noreferrer";
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function () {}).finally(function () {
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+    });
+  }
+
   /* ---------- Photo Size / Zoom slider under "Change Photo" (shares state.crop with the crop dialog) ---------- */
   function syncPhotoZoomUi() {
     var npb = $("no-photo-toggle");
@@ -8957,6 +9225,13 @@
     if (!row) return;
     var active = !state.hidePhoto && state.photo !== "none" && (state.upload !== null || !!state.photo);
     row.hidden = !active;
+    var dh = $("photo-drag-hint");
+    if (dh) {
+      var tt = currentTpl();
+      dh.hidden = !active || !!(tt && tt.isFantasy3D);
+      var hints = { en: "👆 Drag photo on card to adjust · Pinch or slide to zoom", ta: "👆 கார்டில் போட்டோவை விரலால் நகர்த்தலாம் · Pinch அல்லது slider-ஆல் zoom", hi: "👆 कार्ड पर फोटो खींचकर सेट करें · Pinch या slider से zoom", te: "👆 కార్డుపై ఫోటోను లాగి సర్దండి · Pinch లేదా slider తో zoom", ml: "👆 കാർഡിൽ ഫോട്ടോ വലിച്ച് ക്രമീകരിക്കാം · Pinch അല്ലെങ്കിൽ slider ഉപയോഗിച്ച് zoom", kn: "👆 ಕಾರ್ಡ್‌ನಲ್ಲಿ ಫೋಟೋ ಎಳೆದು ಸರಿಹೊಂದಿಸಿ · Pinch ಅಥವಾ slider ನಿಂದ zoom" };
+      dh.textContent = hints[state.lang] || hints.en;
+    }
     if (!state.crop) state.crop = { zoom: 1, x: 0, y: 0 };
     var z = state.crop.zoom || 1;
     var sl = $("photo-zoom-slider");
@@ -8979,6 +9254,7 @@
 
   function update() {
     syncPhotoZoomUi();
+    renderQuickWishChips();
     buildControls();
     var t = currentTpl(), dims = currentDims();
     $("preview-caption").textContent = fill("previewCaption", { t: trLbl("templates", t.id, t.name), d: dims.w + "×" + dims.h, w: hasWatermark() ? tr("wmYes") : tr("wmNo") });
@@ -9599,6 +9875,7 @@
     buildGallery();
     initCrop();
     initPhotoZoomSlider();
+    initPhotoDragOnCard();
     initMobilePreview();
     var size = $("text-size");
     if (size) size.addEventListener("input", function (e) {
@@ -11425,6 +11702,7 @@
           cachedPhotoKey = "";
           cachedPhotoImg = null;
         }
+        applyCropFromQuery(qp);
         if ($("to")) $("to").value = state.to || "";
         if ($("from")) $("from").value = state.from || "";
         if ($("when")) $("when").value = state.when || "";
@@ -11651,7 +11929,7 @@
     }
     if ($("simple-share-wa")) {
       $("simple-share-wa").addEventListener("click", function () {
-        if ($("whatsapp-share-btn")) $("whatsapp-share-btn").click();
+        shareInteractive3DLink();
       });
     }
     if ($("simple-change-tpl")) {

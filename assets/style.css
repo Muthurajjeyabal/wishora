@@ -3446,3 +3446,60 @@ body.wishora-share-viewer .mobile-preview-dock { display: none !important; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(242, 190, 77, 0.3);
   cursor: pointer;
 }
+
+/* ===== Polish v=20261224y: header one line, festive badge above thumbnail, photo drag hint, quick wish chips, prominent 3D link share ===== */
+.brand-text small { white-space: nowrap; }
+.gallery-card.gallery-festive > .gallery-festive-badge {
+  position: static; order: -1; align-self: center;
+  top: auto; left: auto;
+  font-size: 9.5px; padding: 3px 9px; margin: 0 0 1px;
+  max-width: 100%; letter-spacing: 0.02em;
+}
+@media (max-width: 480px) {
+  .gallery-card.gallery-festive > .gallery-festive-badge { font-size: 9px; padding: 3px 8px; }
+}
+.photo-zoom-reset {
+  flex: 0 0 auto; appearance: none; cursor: pointer;
+  padding: 6px 9px; border-radius: 999px;
+  border: 1px solid rgba(255, 224, 150, 0.6);
+  background: rgba(30, 20, 8, 0.85);
+  color: #ffe9b0; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.photo-drag-hint {
+  margin: 4px 2px 2px; font-size: 12px; line-height: 1.35;
+  color: #f3d99a; opacity: 0.92; text-align: center;
+}
+.photo-drag-hint[hidden] { display: none; }
+#stage-canvas.photo-drag-ready { cursor: grab; }
+#stage-canvas.photo-dragging { cursor: grabbing; }
+.quick-wish-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+}
+.quick-wish-chip {
+  appearance: none; cursor: pointer;
+  padding: 6px 11px; border-radius: 999px;
+  border: 1px solid rgba(232, 182, 72, 0.45);
+  background: rgba(255, 214, 120, 0.08);
+  color: #ffe6a6; font: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  text-align: left; max-width: 100%;
+}
+.quick-wish-chip:hover, .quick-wish-chip.active {
+  background: linear-gradient(135deg, rgba(255, 226, 150, 0.28), rgba(232, 182, 72, 0.18));
+  border-color: rgba(255, 226, 150, 0.85);
+}
+.simple-actions-row > .btn-simple-dl { grid-column: 1 / -1; }
+.simple-actions-row > .btn-simple-wa {
+  grid-column: 1 / -1;
+  padding: 15px 12px; font-size: 16.5px; line-height: 1.25;
+  border: 2px solid rgba(255, 236, 170, 0.85);
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.38), 0 0 0 3px rgba(255, 214, 120, 0.14);
+}
+.btn-simple-wa small { display: block; font-size: 12px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+/* Keep the mobile editor within the screen width (grid 1fr defaults to min-content, which let rows overflow) */
+@media (max-width: 879px) {
+  .simple-maker { grid-template-columns: minmax(0, 1fr) !important; }
+  .simple-maker > * { min-width: 0; max-width: 100%; }
+}
+.simple-controls, .simple-photo-block, .simple-inputs-block { min-width: 0; }
+.photo-zoom-row { flex-wrap: wrap; }
+.btn-simple-wa { white-space: normal; }

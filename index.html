@@ -95,7 +95,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Great+Vibes&family=Kavivanar&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261224x">
+<link rel="stylesheet" href="assets/style.css?v=20261224y">
 <meta name="google-site-verification" content="-FvBQKww2NYHZzs-v4TEtNN_1NWX-6X82czIjgwaW94" />
 <script>
 /* Wishora language boot: ?lang= > saved choice > English. Hides body briefly so the first paint is already in the chosen language. */
@@ -116,7 +116,7 @@
 <header class="site"><div class="wrap">
   <a class="brand" href="index.html">
     <img class="brand-mark" src="assets/wishora-logo-badge.png" alt="" width="40" height="40" decoding="async">
-    <span class="brand-text"><strong>Wishora</strong><small>by JMR Apps · 3D Invitations</small></span>
+    <span class="brand-text"><strong>Wishora</strong><small>by JMR Apps</small></span>
   </a>
   <div class="head-actions">
     <div class="lang-dd" id="lang-dd">
@@ -327,7 +327,9 @@
             <input type="range" id="photo-zoom-slider" min="50" max="300" step="2" value="100" aria-label="Photo Size / Zoom">
             <button type="button" class="photo-zoom-step" id="photo-zoom-plus" aria-label="Bigger photo">+</button>
             <span class="photo-zoom-val" id="photo-zoom-val">100%</span>
+            <button type="button" class="photo-zoom-reset" id="photo-zoom-reset" aria-label="Reset photo size and position">↺ Reset</button>
           </div>
+          <div class="photo-drag-hint" id="photo-drag-hint" hidden>👆 Drag photo on card to adjust · Pinch or slide to zoom</div>
           <details class="sample-photos-drawer">
             <summary data-i18n="simpleSampleToggle">Or try a sample photo</summary>
             <div class="photo-grid photo-samples" id="photos"></div>
@@ -343,6 +345,7 @@
           <div class="field">
             <label for="message" data-i18n="simpleWishLbl">Short Wish (Optional)</label>
             <textarea id="message" rows="2" maxlength="220"></textarea>
+            <div class="quick-wish-chips" id="quick-wish-chips" role="group" aria-label="Quick wishes"></div>
           </div>
         </div>
 
@@ -350,7 +353,7 @@
         <div class="simple-actions-row">
           <button type="button" class="btn-simple-video" id="simple-export-3d-video" data-i18n="simpleExport3dVideo" hidden>🎬 Export 3D Video</button>
           <button type="button" class="btn-simple-dl" id="simple-download-hd" data-i18n="simpleDownloadHd">⬇ Download HD</button>
-          <button type="button" class="btn-simple-wa" id="simple-share-wa" data-i18n="simpleShareWa">💬 Share on WhatsApp</button>
+          <button type="button" class="btn-simple-wa" id="simple-share-wa" data-i18n="simpleShareWa">✨ Share Interactive 3D Link (WhatsApp)</button>
           <button type="button" class="btn-simple-gif" id="simple-download-gif">🎞 Download Animated GIF <small>(Loop · WhatsApp &amp; Status)</small></button>
         </div>
         <div class="pro-unlock-row">
@@ -617,15 +620,15 @@
   </div>
   <div class="footer-sub-line" data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
-<script src="assets/i18n.js?v=20261224x" defer></script>
+<script src="assets/i18n.js?v=20261224y" defer></script>
 <script src="assets/menu.js?v=20261224r" defer></script>
 <script src="assets/bg-remover.js" defer></script>
 <script src="assets/vendor/three.min.js?v=20261224r" defer></script>
 <script src="assets/fantasy3d.js?v=20261224r" defer></script>
 <script src="assets/monetization-config.js?v=20261224t" defer></script>
-<script src="assets/monetization.js?v=20261224x" defer></script>
-<script src="assets/festive-special.js?v=20261224x" defer></script>
-<script src="assets/app.js?v=20261224x" defer></script>
+<script src="assets/monetization.js?v=20261224y" defer></script>
+<script src="assets/festive-special.js?v=20261224y" defer></script>
+<script src="assets/app.js?v=20261224y" defer></script>
 <script src="assets/share.js" defer></script>
 </body>
 </html>

@@ -2871,7 +2871,7 @@
         simpleNameLbl: "Name (Optional)",
         simpleWishLbl: "Short Wish (Optional)",
         simpleDownloadHd: "⬇ Download HD",
-        simpleShareWa: "💬 Share on WhatsApp",
+        simpleShareWa: "✨ Share Interactive 3D Link (WhatsApp)",
         customizeMoreSummary: "⚙ Customize More (3D Text Style, Event Details, Music, Video/GIF, All Templates)",
         simpleChangeTpl: "← Change Template",
         simpleSampleToggle: "Or try a sample photo"
@@ -2894,7 +2894,7 @@
         simpleNameLbl: "பெயர் (விருப்பம்)",
         simpleWishLbl: "சிறிய வாழ்த்து (விருப்பம்)",
         simpleDownloadHd: "⬇ HD பதிவிறக்கு",
-        simpleShareWa: "💬 WhatsApp பகிர்",
+        simpleShareWa: "✨ 3D Link WhatsApp-ல் பகிர்",
         customizeMoreSummary: "⚙ மேலும் தனிப்பயனாக்கு (3D எழுத்து, விவரம், இசை, வீடியோ/GIF, எல்லா டெம்ப்ளேட்கள்)",
         simpleChangeTpl: "← டெம்ப்ளேட் மாற்று",
         simpleSampleToggle: "அல்லது மாதிரி போட்டோ பாருங்கள்"
@@ -2917,7 +2917,7 @@
         simpleNameLbl: "नाम (वैकल्पिक)",
         simpleWishLbl: "संक्षिप्त शुभकामना (वैकल्पिक)",
         simpleDownloadHd: "⬇ HD डाउनलोड",
-        simpleShareWa: "💬 WhatsApp शेयर",
+        simpleShareWa: "✨ 3D Link WhatsApp पर शेयर करें",
         customizeMoreSummary: "⚙ और कस्टमाइज़ करें (3D टेक्स्ट, विवरण, संगीत, वीडियो/GIF, सभी टेम्पलेट्स)",
         simpleChangeTpl: "← टेम्पलेट बदलें",
         simpleSampleToggle: "या सैंपल फ़ोटो आज़माएं"
@@ -2940,7 +2940,7 @@
         simpleNameLbl: "పేరు (ఐచ్ఛికం)",
         simpleWishLbl: "చిన్న శుభాకాంక్ష (ఐచ్ఛికం)",
         simpleDownloadHd: "⬇ HD డౌన్‌లోడ్",
-        simpleShareWa: "💬 WhatsApp షేర్",
+        simpleShareWa: "✨ 3D Link WhatsApp లో షేర్ చేయండి",
         customizeMoreSummary: "⚙ మరింత కస్టమైజ్ చేయండి (3D టెక్స్ట్, వివరాలు, సంగీతం, వీడియో/GIF, అన్ని టెంప్లేట్లు)",
         simpleChangeTpl: "← టెంప్లేట్ మార్చండి",
         simpleSampleToggle: "లేదా శాంపిల్ ఫోటో చూడండి"
@@ -2963,7 +2963,7 @@
         simpleNameLbl: "പേര് (ഐച്ഛികം)",
         simpleWishLbl: "ചെറിയ ആശംസ (ഐച്ഛികം)",
         simpleDownloadHd: "⬇ HD ഡൗൺലോഡ്",
-        simpleShareWa: "💬 WhatsApp ഷെയർ",
+        simpleShareWa: "✨ 3D Link WhatsApp-ൽ ഷെയർ ചെയ്യൂ",
         customizeMoreSummary: "⚙ കൂടുതൽ കസ്റ്റമൈസ് ചെയ്യുക (3D ടെക്സ്റ്റ്, വിശദാംശങ്ങൾ, സംഗീതം, വീഡിയോ/GIF, എല്ലാ ടെംപ്ലേറ്റുകളും)",
         simpleChangeTpl: "← ടെംപ്ലേറ്റ് മാറ്റുക",
         simpleSampleToggle: "അല്ലെങ്കിൽ സാമ്പിൾ ഫോട്ടോ നോക്കുക"
@@ -2986,7 +2986,7 @@
         simpleNameLbl: "ಹೆಸರು (ಐಚ್ಛಿಕ)",
         simpleWishLbl: "ಚಿಕ್ಕ ಶುಭಾಶಯ (ಐಚ್ಛಿಕ)",
         simpleDownloadHd: "⬇ HD ಡೌನ್‌ಲೋಡ್",
-        simpleShareWa: "💬 WhatsApp ಶೇರ್",
+        simpleShareWa: "✨ 3D Link WhatsApp ನಲ್ಲಿ ಶೇರ್ ಮಾಡಿ",
         customizeMoreSummary: "⚙ ಇನ್ನಷ್ಟು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ (3D ಪಠ್ಯ, ವಿವರ, ಸಂಗೀತ, ವೀಡಿಯೊ/GIF, ಎಲ್ಲಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು)",
         simpleChangeTpl: "← ಟೆಂಪ್ಲೇಟ್ ಬದಲಿಸಿ",
         simpleSampleToggle: "ಅಥವಾ ಮಾದರಿ ಫೋಟೋ ನೋಡಿ"
@@ -3163,50 +3163,50 @@
       en: {
         "fantasy-neon-christmas": "🎄 3D Neon Spiral Christmas",
         "fantasy-neon-newyear": "🎆 3D Neon Spiral 2027",
-        "fantasy-magical-portal": "01. Magical Portal",
-        "fantasy-floating-universe": "02. Floating Universe",
-        "fantasy-crystal-lotus": "03. Crystal Lotus",
-        "fantasy-crystal-universe": "04. Crystal Universe"
+        "fantasy-magical-portal": "Magical Portal",
+        "fantasy-floating-universe": "Floating Universe",
+        "fantasy-crystal-lotus": "Crystal Lotus",
+        "fantasy-crystal-universe": "Crystal Universe"
       },
       ta: {
         "fantasy-neon-christmas": "🎄 3D நியான் கிறிஸ்துமஸ் (Neon Spiral)",
         "fantasy-neon-newyear": "🎆 3D நியான் புத்தாண்டு 2027",
-        "fantasy-magical-portal": "01. மாய வாசல் (Magical Portal)",
-        "fantasy-floating-universe": "02. மிதக்கும் உலகம் (Floating Universe)",
-        "fantasy-crystal-lotus": "03. படிகத் தாமரை (Crystal Lotus)",
-        "fantasy-crystal-universe": "04. கண்ணாடி உலகம் (Crystal Universe)"
+        "fantasy-magical-portal": "மாய வாசல் (Magical Portal)",
+        "fantasy-floating-universe": "மிதக்கும் உலகம் (Floating Universe)",
+        "fantasy-crystal-lotus": "படிகத் தாமரை (Crystal Lotus)",
+        "fantasy-crystal-universe": "கண்ணாடி உலகம் (Crystal Universe)"
       },
       hi: {
         "fantasy-neon-christmas": "🎄 3D नियॉन स्पाइरल क्रिसमस",
         "fantasy-neon-newyear": "🎆 3D नियॉन स्पाइरल 2027",
-        "fantasy-magical-portal": "01. मैजिकल पोर्टल",
-        "fantasy-floating-universe": "02. फ्लोटिंग यूनिवर्स",
-        "fantasy-crystal-lotus": "03. क्रिस्टल लोटस",
-        "fantasy-crystal-universe": "04. क्रिस्टल यूनिवर्स"
+        "fantasy-magical-portal": "मैजिकल पोर्टल",
+        "fantasy-floating-universe": "फ्लोटिंग यूनिवर्स",
+        "fantasy-crystal-lotus": "क्रिस्टल लोटस",
+        "fantasy-crystal-universe": "क्रिस्टल यूनिवर्स"
       },
       te: {
         "fantasy-neon-christmas": "🎄 3D నియాన్ స్పైరల్ క్రిస్మస్",
         "fantasy-neon-newyear": "🎆 3D నియాన్ స్పైరల్ 2027",
-        "fantasy-magical-portal": "01. మ్యాజికల్ పోర్టల్",
-        "fantasy-floating-universe": "02. ఫ్లోటింగ్ యూనివర్స్",
-        "fantasy-crystal-lotus": "03. క్రిస్టల్ లోటస్",
-        "fantasy-crystal-universe": "04. క్రిస్టల్ యూనివర్స్"
+        "fantasy-magical-portal": "మ్యాజికల్ పోర్టల్",
+        "fantasy-floating-universe": "ఫ్లోటింగ్ యూనివర్స్",
+        "fantasy-crystal-lotus": "క్రిస్టల్ లోటస్",
+        "fantasy-crystal-universe": "క్రిస్టల్ యూనివర్స్"
       },
       ml: {
         "fantasy-neon-christmas": "🎄 3D നിയോൺ സ്പൈറൽ ക്രിസ്മസ്",
         "fantasy-neon-newyear": "🎆 3D നിയോൺ സ്പൈറൽ 2027",
-        "fantasy-magical-portal": "01. മാജിക്കൽ പോർട്ടൽ",
-        "fantasy-floating-universe": "02. ഫ്ലോട്ടിംഗ് യൂണിവേഴ്സ്",
-        "fantasy-crystal-lotus": "03. ക്രിസ്റ്റൽ ലോട്ടസ്",
-        "fantasy-crystal-universe": "04. ക്രിസ്റ്റൽ യൂണിവേഴ്സ്"
+        "fantasy-magical-portal": "മാജിക്കൽ പോർട്ടൽ",
+        "fantasy-floating-universe": "ഫ്ലോട്ടിംഗ് യൂണിവേഴ്സ്",
+        "fantasy-crystal-lotus": "ക്രിസ്റ്റൽ ലോട്ടസ്",
+        "fantasy-crystal-universe": "ക്രിസ്റ്റൽ യൂണിവേഴ്സ്"
       },
       kn: {
         "fantasy-neon-christmas": "🎄 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ ಕ್ರಿಸ್ಮಸ್",
         "fantasy-neon-newyear": "🎆 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ 2027",
-        "fantasy-magical-portal": "01. ಮ್ಯಾಜಿಕಲ್ ಪೋರ್ಟಲ್",
-        "fantasy-floating-universe": "02. ಫ್ಲೋಟಿಂಗ್ ಯೂನಿವರ್ಸ್",
-        "fantasy-crystal-lotus": "03. ಕ್ರಿಸ್ಟಲ್ ಲೋಟಸ್",
-        "fantasy-crystal-universe": "04. ಕ್ರಿಸ್ಟಲ್ ಯೂನಿವರ್ಸ್"
+        "fantasy-magical-portal": "ಮ್ಯಾಜಿಕಲ್ ಪೋರ್ಟಲ್",
+        "fantasy-floating-universe": "ಫ್ಲೋಟಿಂಗ್ ಯೂನಿವರ್ಸ್",
+        "fantasy-crystal-lotus": "ಕ್ರಿಸ್ಟಲ್ ಲೋಟಸ್",
+        "fantasy-crystal-universe": "ಕ್ರಿಸ್ಟಲ್ ಯೂನಿವರ್ಸ್"
       }
     };
     Object.keys(F3D_UI).forEach(function (lang) {
