@@ -1317,7 +1317,7 @@
       proFeat1: "✨ എല്ലാ HD കാർഡുകളിലും 3D Tilt വീഡിയോകളിലും GIF-ലും വാട്ടർമാർക്കില്ല",
       proFeat2: "🎬 4K Ultra-HD & Fantasy 3D സ്റ്റുഡിയോ എക്സ്പോർട്ടുകൾ",
       proFeat3: "💎 പുതിയ ഉത്സവ & വിവാഹ 3D സീനുകളിലേക്ക് മുൻഗണന",
-      proFeat4: "⚡ ഉടൻ ആക്ടിവേഷൻ · ഓട്ടോ-ഡെബിറ്റ് ഇല്ല",
+      proFeat4: "⚡ ഉടൻ ആക്ടിവേഷൻ · ഓട്ടോ-ഡെబిറ്റ് ഇല്ല",
       proPayBtn: "👑 Pro Pass അൺലോക്ക് ചെയ്യുക · ₹29",
       proCloseBtn: "സൗജന്യമായി തുടരുക",
       proNotConfigured: "സ്റ്റോർ കീ കണക്ട് ചെയ്താലുടൻ UPI / Razorpay ചെക്കൗട്ട് സജീവമാകും — ഇപ്പോൾ എല്ലാ 3D ടെംപ്ലേറ്റുകളും HD ഡൗൺലോഡുകളും 100% സൗജന്യമാണ്!",
@@ -2124,3 +2124,1093 @@
       h1Wedding: "3D विवाह निमंत्रण",
       h1Anniv: "3D विवाह वर्षगाँठ शुभकामनाएँ",
       h1House: "3D गृह प्रवेश निमंत्रण",
+      h1NotFound: "पृष्ठ नहीं मिला",
+      backStudio: "Wishora 3D स्टूडियो पर वापस जाएँ",
+      engDescLuxury: "सोना, हीरे, 3D घूमते आकार",
+      engDescHollywood: "फ़िल्म इंट्रो, कैमरा मूवमेंट, प्रकाश प्रभाव",
+      engDescMagical: "फूल, जुगनू कण, जादुई चमक",
+      engDescPro: "टाइपोग्राफ़ी एनिमेशन, वीडियो ग्राफ़िक्स"
+    },
+    te: {
+      planFreeDesc: "₹0 · 3 టెంప్లేట్‌లు · వాటర్‌మార్క్",
+      planProDesc: "₹49 · అన్ని టెంప్లేట్‌లు · వాటర్‌మార్క్ లేదు",
+      cropZoom: "జూమ్",
+      miniPreviewLabel: "లైవ్<br>ప్రివ్యూ",
+      cardStylesTitle: "కార్డ్ శైలులు",
+      cardStyleLbl: "కార్డ్ శైలి (Card Design)",
+      csDream: "🌌 డ్రీమ్ వరల్డ్",
+      csCrystal: "💎 ఆసియా క్రిస్టల్ (ఫుల్ స్క్రీన్)",
+      csNeon: "⚡ నియాన్ ఎఫెక్ట్ యానిమేషన్",
+      csCinematic: "🎬 సినిమాటిక్ సీన్ కార్డ్",
+      csFoil: "✨ గోల్డ్ ఫాయిల్ కార్డ్",
+      csV2: "🌟 Wishora 2.0 సినిమా",
+      csLuxury: "👑 3D లగ్జరీ కార్డ్",
+      csClassic: "📜 క్లాసిక్ సింపుల్ కార్డ్",
+      pngBusy: "చిత్రం ({d}) సిద్ధమవుతోంది...",
+      pngAgain: "PNG మళ్లీ డౌన్‌లోడ్ చేయండి",
+      pngReady: "చిత్రం సిద్ధం",
+      pngFail: "చిత్రాన్ని రూపొందించలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.",
+      vidNoSupport: "ఈ బ్రౌజర్ వీడియో రికార్డ్ చేయలేదు. మీరు PNG చిత్రాన్ని డౌన్‌లోడ్ చేయవచ్చు.",
+      vidAgain: "{f} వీడియో మళ్లీ డౌన్‌లోడ్ చేయండి",
+      vidReadyHint: "కింది వీడియోలో చూడండి, లేదా డౌన్‌లోడ్ లింక్‌ను మళ్లీ నొక్కండి.",
+      vidFail: "వీడియోను రూపొందించలేకపోయాము. దయచేసి HDలో మళ్లీ ప్రయత్నించండి.",
+      dlAutoMp4: "ఆటో (MP4)",
+      dlAutoWebm: "ఆటో (WebM)",
+      dlMp4Ok: "MP4 · మొబైల్‌లో సులభంగా ప్లే అవుతుంది",
+      dlMp4No: "MP4 (ఈ బ్రౌజర్‌లో అందుబాటులో లేదు)",
+      dlPngBtn: "🖼 చిత్రం PNG",
+      dlVidBtn: "🎬 వీడియో + సంగీతం",
+      dlNoMusic: "సంగీతం లేదు",
+      dlOwnMusic: "సొంత సంగీతంతో",
+      dlSummary: "ఎంపిక: {q} · {d} · {m}",
+      previewCaption: "లైవ్ 3D ప్రివ్యూ · {t} · {d} · {w}",
+      wmYes: "వాటర్‌మార్క్ ఉంది",
+      wmNo: "వాటర్‌మార్క్ లేదు",
+      planPaidClean: "ప్రీమియం 3D టెంప్లేట్, వాటర్‌మార్క్ లేదు",
+      planPaidSample: "ప్రీమియం 3D టెంప్లేట్ నమూనా, వాటర్‌మార్క్‌తో",
+      planFreeStatus: "ఉచిత 3D టెంప్లేట్, వాటర్‌మార్క్‌తో",
+      customColor: "మీ రంగును ఎంచుకోండి",
+      photoNotImage: "దయచేసి చిత్ర ఫైల్‌ను ఎంచుకోండి.",
+      photoOpenErr: "ఫోటోను తెరవలేకపోయాము. నమూనా ఫోటోను ఎంచుకోవచ్చు.",
+      withLove: "ప్రేమతో, ",
+      langMenu: "భాష",
+      h1Pongal: "3D పొంగల్ శుభాకాంక్షలు",
+      h1Diwali: "3D దీపావళి శుభాకాంక్షలు",
+      h1Birthday: "3D పుట్టినరోజు శుభాకాంక్షలు",
+      h1Newyear: "3D నూతన సంవత్సర శుభాకాంక్షలు",
+      h1Wedding: "3D వివాహ ఆహ్వానం",
+      h1Anniv: "3D వివాహ వార్షికోత్సవ శుభాకాంక్షలు",
+      h1House: "3D గృహప్రవేశ ఆహ్వానం",
+      h1NotFound: "పేజీ కనుగొనబడలేదు",
+      backStudio: "Wishora 3D స్టూడియోకు తిరిగి వెళ్లండి",
+      engDescLuxury: "బంగారం, వజ్రాలు, 3D తిరిగే ఆకారాలు",
+      engDescHollywood: "సినిమా పరిచయం, కెమెరా కదలిక, కాంతి ప్రభావాలు",
+      engDescMagical: "పూలు, మిణుగురు కణాలు, మాయా కాంతి",
+      engDescPro: "టైపోగ్రఫీ యానిమేషన్, వీడియో గ్రాఫిక్స్"
+    },
+    ml: {
+      planFreeDesc: "₹0 · 3 ടെംപ്ലേറ്റുകൾ · വാട്ടർമാർക്ക്",
+      planProDesc: "₹49 · എല്ലാ ടെംപ്ലേറ്റുകളും · വാട്ടർമാർക്ക് ഇല്ല",
+      cropZoom: "സൂം",
+      miniPreviewLabel: "ലൈവ്<br>പ്രിവ്യൂ",
+      cardStylesTitle: "കാർഡ് ശൈലികൾ",
+      cardStyleLbl: "കാർഡ് ശൈലി (Card Design)",
+      csDream: "🌌 ഡ്രീം വേൾഡ്",
+      csCrystal: "💎 ഏഷ്യൻ ക്രിസ്റ്റൽ (ഫുൾ സ്ക്രീൻ)",
+      csNeon: "⚡ നിയോൺ ഇഫക്റ്റ് ആനിമേഷൻ",
+      csCinematic: "🎬 സിനിമാറ്റിക് സീൻ കാർഡ്",
+      csFoil: "✨ ഗോൾഡ് ഫോയിൽ കാർഡ്",
+      csV2: "🌟 Wishora 2.0 സിനിമ",
+      csLuxury: "👑 3D ലക്ഷ്വറി കാർഡ്",
+      csClassic: "📜 ക്ലാസിക് സിമ്പിൾ കാർഡ്",
+      pngBusy: "ചിത്രം ({d}) തയ്യാറാക്കുന്നു...",
+      pngAgain: "PNG വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക",
+      pngReady: "ചിത്രം തയ്യാർ",
+      pngFail: "ചിത്രം ഉണ്ടാക്കാനായില്ല. ദയവായി വീണ്ടും ശ്രമിക്കുക.",
+      vidNoSupport: "ഈ ബ്രൗസറിന് വീഡിയോ റെക്കോർഡ് ചെയ്യാനാകില്ല. PNG ചിത്രം ഡൗൺലോഡ് ചെയ്യാം.",
+      vidAgain: "{f} വീഡിയോ വീണ്ടും ഡൗൺലോഡ് ചെയ്യുക",
+      vidReadyHint: "താഴെയുള്ള വീഡിയോയിൽ കാണുക, അല്ലെങ്കിൽ ഡൗൺലോഡ് ലിങ്ക് വീണ്ടും അമർത്തുക.",
+      vidFail: "വീഡിയോ ഉണ്ടാക്കാനായില്ല. ദയവായി HD-യിൽ വീണ്ടും ശ്രമിക്കുക.",
+      dlAutoMp4: "ഓട്ടോ (MP4)",
+      dlAutoWebm: "ഓട്ടോ (WebM)",
+      dlMp4Ok: "MP4 · മൊബൈലിൽ എളുപ്പത്തിൽ പ്ലേ ചെയ്യാം",
+      dlMp4No: "MP4 (ഈ ബ്രൗസറിൽ ലഭ്യമല്ല)",
+      dlPngBtn: "🖼 ചിത്രം PNG",
+      dlVidBtn: "🎬 വീഡിയോ + സംഗീതം",
+      dlNoMusic: "സംഗീതമില്ല",
+      dlOwnMusic: "സ്വന്തം സംഗീതത്തോടെ",
+      dlSummary: "തിരഞ്ഞെടുത്തത്: {q} · {d} · {m}",
+      previewCaption: "ലൈവ് 3D പ്രിവ്യൂ · {t} · {d} · {w}",
+      wmYes: "വാട്ടർമാർക്ക് ഉണ്ട്",
+      wmNo: "വാട്ടർമാർക്ക് ഇല്ല",
+      planPaidClean: "പ്രീമിയം 3D ടെംപ്ലേറ്റ്, വാട്ടർമാർക്ക് ഇല്ല",
+      planPaidSample: "പ്രീമിയം 3D ടെംപ്ലേറ്റ് സാമ്പിൾ, വാട്ടർമാർക്കോടെ",
+      planFreeStatus: "സൗജന്യ 3D ടെംപ്ലേറ്റ്, വാട്ടർമാർക്കോടെ",
+      customColor: "മറ്റൊരു നിറം തിരഞ്ഞെടുക്കുക",
+      photoNotImage: "ദയവായി ഒരു ചിത്ര ഫയൽ തിരഞ്ഞെടുക്കുക.",
+      photoOpenErr: "ഫോട്ടോ തുറക്കാനായില്ല. സാമ്പിൾ ഫോട്ടോ തിരഞ്ഞെടുക്കാം.",
+      withLove: "സ്നേഹത്തോടെ, ",
+      langMenu: "ഭാഷ",
+      h1Pongal: "3D പൊങ്കൽ ആശംസകൾ",
+      h1Diwali: "3D ദീപാവലി ആശംസകൾ",
+      h1Birthday: "3D പിറന്നാൾ ആശംസകൾ",
+      h1Newyear: "3D പുതുവത്സര ആശംസകൾ",
+      h1Wedding: "3D വിവാഹ ക്ഷണക്കത്ത്",
+      h1Anniv: "3D വിവാഹ വാർഷിക ആശംസകൾ",
+      h1House: "3D ഗൃഹപ്രവേശ ക്ഷണക്കത്ത്",
+      h1NotFound: "പേജ് കണ്ടെത്തിയില്ല",
+      backStudio: "Wishora 3D സ്റ്റുഡിയോയിലേക്ക് മടങ്ങുക",
+      engDescLuxury: "സ്വർണം, വജ്രങ്ങൾ, 3D കറങ്ങുന്ന രൂപങ്ങൾ",
+      engDescHollywood: "സിനിമാ ഇൻട്രോ, ക്യാമറ ചലനം, പ്രകാശ ഇഫക്റ്റുകൾ",
+      engDescMagical: "പൂക്കൾ, മിന്നാമിനുങ്ങ് കണങ്ങൾ, മാന്ത്രിക പ്രഭ",
+      engDescPro: "ടൈപ്പോഗ്രഫി ആനിമേഷൻ, വീഡിയോ ഗ്രാഫിക്സ്"
+    },
+    kn: {
+      planFreeDesc: "₹0 · 3 ಟೆಂಪ್ಲೇಟ್‌ಗಳು · ವಾಟರ್‌ಮಾರ್ಕ್",
+      planProDesc: "₹49 · ಎಲ್ಲಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು · ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      cropZoom: "ಝೂಮ್",
+      miniPreviewLabel: "ಲೈವ್<br>ಪ್ರಿವ್ಯೂ",
+      cardStylesTitle: "ಕಾರ್ಡ್ ಶೈಲಿಗಳು",
+      cardStyleLbl: "ಕಾರ್ಡ್ ಶೈಲಿ (Card Design)",
+      csDream: "🌌 ಡ್ರೀಮ್ ವರ್ಲ್ಡ್",
+      csCrystal: "💎 ಏಷ್ಯನ್ ಕ್ರಿಸ್ಟಲ್ (ಫುಲ್ ಸ್ಕ್ರೀನ್)",
+      csNeon: "⚡ ನಿಯಾನ್ ಎಫೆಕ್ಟ್ ಅನಿಮೇಷನ್",
+      csCinematic: "🎬 ಸಿನಿಮ್ಯಾಟಿಕ್ ಸೀನ್ ಕಾರ್ಡ್",
+      csFoil: "✨ ಗೋಲ್ಡ್ ಫಾಯಿಲ್ ಕಾರ್ಡ್",
+      csV2: "🌟 Wishora 2.0 ಸಿನಿಮಾ",
+      csLuxury: "👑 3D ಲಕ್ಸುರಿ ಕಾರ್ಡ್",
+      csClassic: "📜 ಕ್ಲಾಸಿಕ್ ಸಿಂಪಲ್ ಕಾರ್ಡ್",
+      pngBusy: "ಚಿತ್ರ ({d}) ಸಿದ್ಧವಾಗುತ್ತಿದೆ...",
+      pngAgain: "PNG ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+      pngReady: "ಚಿತ್ರ ಸಿದ್ಧವಾಗಿದೆ",
+      pngFail: "ಚಿತ್ರವನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      vidNoSupport: "ಈ ಬ್ರೌಸರ್ ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ. PNG ಚಿತ್ರವನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.",
+      vidAgain: "{f} ವೀಡಿಯೊ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+      vidReadyHint: "ಕೆಳಗಿನ ವೀಡಿಯೊದಲ್ಲಿ ನೋಡಿ, ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಅನ್ನು ಮತ್ತೆ ಒತ್ತಿ.",
+      vidFail: "ವೀಡಿಯೊವನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು HD ನಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      dlAutoMp4: "ಸ್ವಯಂ (MP4)",
+      dlAutoWebm: "ಸ್ವಯಂ (WebM)",
+      dlMp4Ok: "MP4 · ಮೊಬೈಲ್‌ನಲ್ಲಿ ಸುಲಭವಾಗಿ ಪ್ಲೇ ಆಗುತ್ತದೆ",
+      dlMp4No: "MP4 (ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ)",
+      dlPngBtn: "🖼 ಚಿತ್ರ PNG",
+      dlVidBtn: "🎬 ವೀಡಿಯೊ + ಸಂಗೀತ",
+      dlNoMusic: "ಸಂಗೀತ ಇಲ್ಲ",
+      dlOwnMusic: "ಸ್ವಂತ ಸಂಗೀತದೊಂದಿಗೆ",
+      dlSummary: "ಆಯ್ಕೆ: {q} · {d} · {m}",
+      previewCaption: "ಲೈವ್ 3D ಪ್ರಿವ್ಯೂ · {t} · {d} · {w}",
+      wmYes: "ವಾಟರ್‌ಮಾರ್ಕ್ ಇದೆ",
+      wmNo: "ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      planPaidClean: "ಪ್ರೀಮಿಯಂ 3D ಟೆಂಪ್ಲೇಟ್, ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+      planPaidSample: "ಪ್ರೀಮಿಯಂ 3D ಟೆಂಪ್ಲೇಟ್ ಮಾದರಿ, ವಾಟರ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ",
+      planFreeStatus: "ಉಚಿತ 3D ಟೆಂಪ್ಲೇಟ್, ವಾಟರ್‌ಮಾರ್ಕ್‌ನೊಂದಿಗೆ",
+      customColor: "ಬೇರೆ ಬಣ್ಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+      photoNotImage: "ದಯವಿಟ್ಟು ಚಿತ್ರ ಫೈಲ್ ಅನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+      photoOpenErr: "ಫೋಟೋ ತೆರೆಯಲಾಗಲಿಲ್ಲ. ಮಾದರಿ ಫೋಟೋವನ್ನು ಆಯ್ಕೆಮಾಡಬಹುದು.",
+      withLove: "ಪ್ರೀತಿಯಿಂದ, ",
+      langMenu: "ಭಾಷೆ",
+      h1Pongal: "3D ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು",
+      h1Diwali: "3D ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು",
+      h1Birthday: "3D ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು",
+      h1Newyear: "3D ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು",
+      h1Wedding: "3D ವಿವಾಹ ಆಮಂತ್ರಣ",
+      h1Anniv: "3D ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ ಶುಭಾಶಯಗಳು",
+      h1House: "3D ಗೃಹಪ್ರವೇಶ ಆಮಂತ್ರಣ",
+      h1NotFound: "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
+      backStudio: "Wishora 3D ಸ್ಟುಡಿಯೋಗೆ ಹಿಂತಿರುಗಿ",
+      engDescLuxury: "ಚಿನ್ನ, ವಜ್ರಗಳು, 3D ತಿರುಗುವ ಆಕಾರಗಳು",
+      engDescHollywood: "ಚಲನಚಿತ್ರ ಪರಿಚಯ, ಕ್ಯಾಮೆರಾ ಚಲನೆ, ಬೆಳಕಿನ ಪರಿಣಾಮಗಳು",
+      engDescMagical: "ಹೂವುಗಳು, ಮಿಂಚುಹುಳು ಕಣಗಳು, ಮಾಯಾ ಹೊಳಪು",
+      engDescPro: "ಟೈಪೋಗ್ರಫಿ ಅನಿಮೇಷನ್, ವೀಡಿಯೊ ಗ್ರಾಫಿಕ್ಸ್"
+    }
+  };
+
+    EXTRA_UI.en.stageAria = "3D greeting and invitation preview";
+    EXTRA_UI.en.cropAria = "Photo crop preview";
+    EXTRA_UI.en.miniAria = "Live preview – tap to view larger";
+    EXTRA_UI.ta.stageAria = "3D வாழ்த்து மற்றும் அழைப்பிதழ் முன்னோட்டம்";
+    EXTRA_UI.ta.cropAria = "புகைப்பட வெட்டு முன்னோட்டம்";
+    EXTRA_UI.ta.miniAria = "நேரடி முன்னோட்டம் – பெரிதாகப் பார்க்கத் தொடவும்";
+    EXTRA_UI.hi.stageAria = "3D शुभकामना और निमंत्रण प्रीव्यू";
+    EXTRA_UI.hi.cropAria = "फ़ोटो क्रॉप प्रीव्यू";
+    EXTRA_UI.hi.miniAria = "लाइव प्रीव्यू – बड़ा देखने के लिए टैप करें";
+    EXTRA_UI.te.stageAria = "3D శుభాకాంక్ష మరియు ఆహ్వాన ప్రివ్యూ";
+    EXTRA_UI.te.cropAria = "ఫోటో క్రాప్ ప్రివ్యూ";
+    EXTRA_UI.te.miniAria = "లైవ్ ప్రివ్యూ – పెద్దగా చూడటానికి నొక్కండి";
+    EXTRA_UI.ml.stageAria = "3D ആശംസ, ക്ഷണക്കത്ത് പ്രിവ്യൂ";
+    EXTRA_UI.ml.cropAria = "ഫോട്ടോ ക്രോപ്പ് പ്രിവ്യൂ";
+    EXTRA_UI.ml.miniAria = "ലൈവ് പ്രിവ്യൂ – വലുതായി കാണാൻ ടാപ്പ് ചെയ്യുക";
+    EXTRA_UI.kn.stageAria = "3D ಶುಭಾಶಯ ಮತ್ತು ಆಮಂತ್ರಣ ಪ್ರಿವ್ಯೂ";
+    EXTRA_UI.kn.cropAria = "ಫೋಟೋ ಕ್ರಾಪ್ ಪ್ರಿವ್ಯೂ";
+    EXTRA_UI.kn.miniAria = "ಲೈವ್ ಪ್ರಿವ್ಯೂ – ದೊಡ್ಡದಾಗಿ ನೋಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ";
+  var PHOTO_UI = {
+    en: { btnUploadYourPhoto: "Upload Your Photo", btnChangePhoto: "Change Photo", btnNoPhoto: "No Photo", btnRemovePhoto: "Remove Photo",
+      photoUploadHelp: "Choose from gallery or camera", photoSampleTitle: "Or try a sample preview",
+      photoShort_couple: "Couple", photoShort_family: "Family", photoShort_child: "Child", photoShort_pot: "Pongal" },
+    ta: { btnUploadYourPhoto: "உங்கள் புகைப்படத்தைப் பதிவேற்றுங்கள்", btnChangePhoto: "புகைப்படத்தை மாற்று", btnNoPhoto: "புகைப்படம் வேண்டாம்", btnRemovePhoto: "புகைப்படத்தை நீக்கு",
+      photoUploadHelp: "கேலரி அல்லது கேமராவிலிருந்து தேர்ந்தெடுக்கவும்", photoSampleTitle: "அல்லது மாதிரிப் புகைப்படத்தை முயற்சிக்கவும்",
+      photoShort_couple: "மணமக்கள்", photoShort_family: "குடும்பம்", photoShort_child: "குழந்தை", photoShort_pot: "பொங்கல்" },
+    hi: { btnUploadYourPhoto: "अपनी फ़ोटो अपलोड करें", btnChangePhoto: "फ़ोटो बदलें", btnNoPhoto: "फ़ोटो नहीं", btnRemovePhoto: "फ़ोटो हटाएँ",
+      photoUploadHelp: "गैलरी या कैमरे से चुनें", photoSampleTitle: "या सैंपल प्रीव्यू आज़माएँ",
+      photoShort_couple: "जोड़ी", photoShort_family: "परिवार", photoShort_child: "बच्चा", photoShort_pot: "पोंगल" },
+    te: { btnUploadYourPhoto: "మీ ఫోటోను అప్‌లోడ్ చేయండి", btnChangePhoto: "ఫోటో మార్చండి", btnNoPhoto: "ఫోటో వద్దు", btnRemovePhoto: "ఫోటో తీసివేయండి",
+      photoUploadHelp: "గ్యాలరీ లేదా కెమెరా నుండి ఎంచుకోండి", photoSampleTitle: "లేదా నమూనా ప్రివ్యూ ప్రయత్నించండి",
+      photoShort_couple: "జంట", photoShort_family: "కుటుంబం", photoShort_child: "చిన్నారి", photoShort_pot: "పొంగల్" },
+    ml: { btnUploadYourPhoto: "നിങ്ങളുടെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക", btnChangePhoto: "ഫോട്ടോ മാറ്റുക", btnNoPhoto: "ഫോട്ടോ വേണ്ട", btnRemovePhoto: "ഫോട്ടോ നീക്കം ചെയ്യുക",
+      photoUploadHelp: "ഗാലറിയിൽ നിന്നോ ക്യാമറയിൽ നിന്നോ തിരഞ്ഞെടുക്കുക", photoSampleTitle: "അല്ലെങ്കിൽ ഒരു സാംപിൾ പ്രിവ്യൂ പരീക്ഷിക്കുക",
+      photoShort_couple: "ദമ്പതികൾ", photoShort_family: "കുടുംബം", photoShort_child: "കുഞ്ഞ്", photoShort_pot: "പൊങ്കൽ" },
+    kn: { btnUploadYourPhoto: "ನಿಮ್ಮ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ", btnChangePhoto: "ಫೋಟೋ ಬದಲಿಸಿ", btnNoPhoto: "ಫೋಟೋ ಬೇಡ", btnRemovePhoto: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
+      photoUploadHelp: "ಗ್ಯಾಲರಿ ಅಥವಾ ಕ್ಯಾಮೆರಾದಿಂದ ಆಯ್ಕೆಮಾಡಿ", photoSampleTitle: "ಅಥವಾ ಮಾದರಿ ಪ್ರಿವ್ಯೂ ಪ್ರಯತ್ನಿಸಿ",
+      photoShort_couple: "ಜೋಡಿ", photoShort_family: "ಕುಟುಂಬ", photoShort_child: "ಮಗು", photoShort_pot: "ಪೊಂಗಲ್" }
+  };
+  var BG_AUTO_UI = {
+    en: { bgSegAuto: "✨ No Background (Auto)", bgSegOriginal: "🖼️ Original Photo", bgColorChip: "🎯 Color/Object BG", bgAutoWorking: "✨ Removing background...", bgAutoDone: "✓ Background removed", bgAutoKept: "Original photo kept" },
+    ta: { bgSegAuto: "✨ பின்னணி இல்லை (தானியங்கி)", bgSegOriginal: "🖼️ அசல் புகைப்படம்", bgColorChip: "🎯 நிறம்/பொருள் பின்னணி", bgAutoWorking: "✨ பின்னணி நீக்கப்படுகிறது...", bgAutoDone: "✓ பின்னணி நீக்கப்பட்டது", bgAutoKept: "அசல் புகைப்படம் வைக்கப்பட்டது" },
+    hi: { bgSegAuto: "✨ बिना बैकग्राउंड (ऑटो)", bgSegOriginal: "🖼️ असली फ़ोटो", bgColorChip: "🎯 रंग/वस्तु बैकग्राउंड", bgAutoWorking: "✨ बैकग्राउंड हटाया जा रहा है...", bgAutoDone: "✓ बैकग्राउंड हटाया गया", bgAutoKept: "असली फ़ोटो रखी गई" },
+    te: { bgSegAuto: "✨ బ్యాక్‌గ్రౌండ్ లేదు (ఆటో)", bgSegOriginal: "🖼️ అసలు ఫోటో", bgColorChip: "🎯 రంగు/వస్తువు బ్యాక్‌గ్రౌండ్", bgAutoWorking: "✨ బ్యాక్‌గ్రౌండ్ తొలగిస్తోంది...", bgAutoDone: "✓ బ్యాక్‌గ్రౌండ్ తొలగించబడింది", bgAutoKept: "అసలు ఫోటో ఉంచబడింది" },
+    ml: { bgSegAuto: "✨ പശ്ചാത്തലമില്ല (ഓട്ടോ)", bgSegOriginal: "🖼️ യഥാർത്ഥ ഫോട്ടോ", bgColorChip: "🎯 നിറം/വസ്തു പശ്ചാത്തലം", bgAutoWorking: "✨ പശ്ചാത്തലം നീക്കുന്നു...", bgAutoDone: "✓ പശ്ചാത്തലം നീക്കി", bgAutoKept: "യഥാർത്ഥ ഫോട്ടോ നിലനിർത്തി" },
+    kn: { bgSegAuto: "✨ ಹಿನ್ನೆಲೆ ಇಲ್ಲ (ಆಟೋ)", bgSegOriginal: "🖼️ ಮೂಲ ಫೋಟೋ", bgColorChip: "🎯 ಬಣ್ಣ/ವಸ್ತು ಹಿನ್ನೆಲೆ", bgAutoWorking: "✨ ಹಿನ್ನೆಲೆ ತೆಗೆಯಲಾಗುತ್ತಿದೆ...", bgAutoDone: "✓ ಹಿನ್ನೆಲೆ ತೆಗೆಯಲಾಗಿದೆ", bgAutoKept: "ಮೂಲ ಫೋಟೋ ಉಳಿಸಲಾಗಿದೆ" }
+  };
+  Object.keys(BG_AUTO_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(BG_AUTO_UI[lg]).forEach(function (k) { UI[lg][k] = BG_AUTO_UI[lg][k]; });
+  });
+
+  Object.keys(PHOTO_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(PHOTO_UI[lg]).forEach(function (k) { UI[lg][k] = PHOTO_UI[lg][k]; });
+  });
+
+  Object.keys(EXTRA_UI).forEach(function (lg) {
+    if (!UI[lg]) UI[lg] = {};
+    Object.keys(EXTRA_UI[lg]).forEach(function (k) { UI[lg][k] = EXTRA_UI[lg][k]; });
+  });
+
+  Object.keys(EXTRA_UI).forEach(function (lg) {
+    var e = EXTRA_UI[lg];
+    if (!e.engDescLuxury || !LABELS_I18N[lg] || !LABELS_I18N[lg].engines) return;
+    LABELS_I18N[lg].engines["luxury-3d-desc"] = e.engDescLuxury;
+    LABELS_I18N[lg].engines["hollywood-desc"] = e.engDescHollywood;
+    LABELS_I18N[lg].engines["magical-desc"] = e.engDescMagical;
+    LABELS_I18N[lg].engines["pro-motion-desc"] = e.engDescPro;
+  });
+
+  /* Page-specific headings and browser-tab titles (static HTML keeps Tamil for search engines) */
+  var PAGE_KEYS = {
+    "pongal-vazhthukkal.html": { h1: "h1Pongal", title: "titlePongal" },
+    "deepavali-vazhthukkal.html": { h1: "h1Diwali", title: "titleDiwali" },
+    "pirandhanaal-vazhthukkal.html": { h1: "h1Birthday", title: "titleBirthday" },
+    "puthandu-vazhthukkal.html": { h1: "h1Newyear", title: "titleNewyear" },
+    "thirumana-azhaippithazh.html": { h1: "h1Wedding", title: "titleWedding" },
+    "thirumana-naal-vazhthukkal.html": { h1: "h1Anniv", title: "titleAnniv" },
+    "veedu-puguvizha-azhaippithazh.html": { h1: "h1House", title: "titleHouse" },
+    "404.html": { h1: "h1NotFound", title: "titleNotFound" },
+    "index.html": { title: "titleIndex" },
+    "": { title: "titleIndex" }
+  };
+  var ORIGINAL = null;
+  function pageKey() {
+    var p = (location.pathname.split("/").pop() || "").toLowerCase();
+    return PAGE_KEYS[p] || null;
+  }
+  function rememberOriginal() {
+    if (ORIGINAL) return;
+    ORIGINAL = { title: document.title, h1: null, back: null };
+    var pk = pageKey();
+    var h1 = document.querySelector("main h1");
+    if (pk && pk.h1 && h1 && !h1.hasAttribute("data-i18n")) ORIGINAL.h1 = h1.textContent;
+    var back = document.querySelector("main .lead a[href='index.html']");
+    if (back) ORIGINAL.back = back.textContent;
+  }
+  function applyPageCopy(l) {
+    rememberOriginal();
+    var pk = pageKey();
+    if (!pk) return;
+    if (pk.title) document.title = l === "ta" ? ORIGINAL.title : (EXTRA_UI[l] && EXTRA_UI[l][pk.title]) || EXTRA_UI.en[pk.title] || ORIGINAL.title;
+    var h1 = document.querySelector("main h1");
+    if (pk.h1 && h1 && !h1.hasAttribute("data-i18n") && ORIGINAL.h1 !== null) {
+      h1.textContent = l === "ta" ? ORIGINAL.h1 : (EXTRA_UI[l] && EXTRA_UI[l][pk.h1]) || EXTRA_UI.en[pk.h1] || ORIGINAL.h1;
+    }
+    var back = document.querySelector("main .lead a[href='index.html']");
+    if (back && ORIGINAL.back !== null) back.textContent = l === "ta" ? ORIGINAL.back : t(l, "backStudio");
+  }
+
+  var LANG_CODES = { en: "EN", ta: "தமிழ்", hi: "हिन्दी", te: "తెలుగు", ml: "മലയാളം", kn: "ಕನ್ನಡ" };
+
+  var baseApplyDom = applyDom;
+  applyDom = function (lang) {
+    var l = norm(lang);
+    baseApplyDom(l);
+    var htmlNodes = document.querySelectorAll("[data-i18n-html]");
+    for (var h = 0; h < htmlNodes.length; h++) {
+      var hv = t(l, htmlNodes[h].getAttribute("data-i18n-html"));
+      if (hv) htmlNodes[h].innerHTML = hv;
+    }
+    var code = document.getElementById("lang-dd-code");
+    if (code) code.textContent = LANG_CODES[l] || l.toUpperCase();
+    var ddBtn = document.getElementById("lang-dd-btn");
+    if (ddBtn) ddBtn.setAttribute("aria-label", t(l, "langMenu") + " / Language: " + (LANG_CODES[l] || l));
+    var opts = document.querySelectorAll(".lang-dd-opt");
+    for (var o = 0; o < opts.length; o++) {
+      opts[o].setAttribute("aria-selected", opts[o].getAttribute("data-lang-btn") === l ? "true" : "false");
+    }
+    var grp = document.querySelector("[data-card-styles-group] .menu-group-title");
+    if (grp) grp.textContent = t(l, "cardStylesTitle");
+    var links = document.querySelectorAll("[data-card-style-label]");
+    for (var c = 0; c < links.length; c++) links[c].textContent = t(l, links[c].getAttribute("data-card-style-label"));
+    var ariaNodes = document.querySelectorAll("[data-i18n-aria]");
+    for (var a = 0; a < ariaNodes.length; a++) {
+      var av = t(l, ariaNodes[a].getAttribute("data-i18n-aria"));
+      if (av) ariaNodes[a].setAttribute("aria-label", av);
+    }
+    var mb = document.getElementById("menu-btn");
+    var mbTxt = mb && mb.querySelector(".menu-btn-text");
+    if (mb && mbTxt) mb.setAttribute("aria-label", mbTxt.textContent);
+    applyPageCopy(l);
+    document.documentElement.classList.remove("i18n-pending");
+  };
+
+  /* Language choice: ?lang= in the URL, then the saved choice, then English */
+  function initialLang() {
+    var u = "", s = "";
+    try { u = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+    try { s = localStorage.getItem("wishora_lang") || ""; } catch (e) {}
+    if (ALL_LANGS.indexOf(u) !== -1) return u;
+    if (ALL_LANGS.indexOf(s) !== -1) return s;
+    return "en";
+  }
+
+
+  /* ===== 3D lettering styles + new premium 3D templates (6 languages) ===== */
+  (function () {
+    var L3D_UI = {
+      ta: "✨ 3D எழுத்து பாணி", en: "✨ 3D Lettering Style", hi: "✨ 3D अक्षर शैली",
+      te: "✨ 3D అక్షర శైలి", ml: "✨ 3D അക്ഷര ശൈലി", kn: "✨ 3D ಅಕ್ಷರ ಶೈಲಿ"
+    };
+    Object.keys(L3D_UI).forEach(function (lg) { if (UI[lg]) UI[lg].letter3dLbl = L3D_UI[lg]; });
+    var L3D_LABELS = {
+      en: { "auto": "✨ Auto", "gold-3d": "👑 Royal 3D Gold", "diamond-3d": "💎 3D Diamond Crystal", "rosegold-3d": "🌹 3D Rose Gold", "neon-3d": "⚡ 3D Neon Glass", "brass-3d": "🔥 3D Temple Brass", "flat": "◻ Classic (Flat)" },
+      hi: { "auto": "✨ ऑटो", "gold-3d": "👑 रॉयल 3D गोल्ड", "diamond-3d": "💎 3D डायमंड क्रिस्टल", "rosegold-3d": "🌹 3D रोज़ गोल्ड", "neon-3d": "⚡ 3D नियॉन ग्लास", "brass-3d": "🔥 3D मंदिर पीतल", "flat": "◻ क्लासिक (सपाट)" },
+      te: { "auto": "✨ ఆటో", "gold-3d": "👑 రాయల్ 3D గోల్డ్", "diamond-3d": "💎 3D డైమండ్ క్రిస్టల్", "rosegold-3d": "🌹 3D రోజ్ గోల్డ్", "neon-3d": "⚡ 3D నియాన్ గ్లాస్", "brass-3d": "🔥 3D ఆలయ ఇత్తడి", "flat": "◻ క్లాసిక్ (ఫ్లాట్)" },
+      ml: { "auto": "✨ ഓട്ടോ", "gold-3d": "👑 റോയൽ 3D ഗോൾഡ്", "diamond-3d": "💎 3D ഡയമണ്ട് ക്രിസ്റ്റൽ", "rosegold-3d": "🌹 3D റോസ് ഗോൾഡ്", "neon-3d": "⚡ 3D നിയോൺ ഗ്ലാസ്", "brass-3d": "🔥 3D ക്ഷേത്ര പിച്ചള", "flat": "◻ ക്ലാസിക് (ഫ്ലാറ്റ്)" },
+      kn: { "auto": "✨ ಆಟೋ", "gold-3d": "👑 ರಾಯಲ್ 3D ಗೋಲ್ಡ್", "diamond-3d": "💎 3D ಡೈಮಂಡ್ ಕ್ರಿಸ್ಟಲ್", "rosegold-3d": "🌹 3D ರೋಸ್ ಗೋಲ್ಡ್", "neon-3d": "⚡ 3D ನಿಯಾನ್ ಗ್ಲಾಸ್", "brass-3d": "🔥 3D ದೇವಾಲಯ ಹಿತ್ತಾಳೆ", "flat": "◻ ಕ್ಲಾಸಿಕ್ (ಫ್ಲಾಟ್)" }
+    };
+    var TPL = {
+      en: { "3d-royal-palace-wedding": "👑 Royal Palace 3D Gold Wedding", "3d-rosegold-reception": "🌹 Rose-Gold Floral Reception", "3d-diamond-starlight": "💎 Diamond Starlight Nikah / Christian Wedding", "3d-ring-ceremony": "💍 Ring Ceremony 3D Rose Gold", "3d-neon-party-birthday": "⚡ 3D Neon Party Birthday", "3d-royal-crown-birthday": "👑 Royal Crown Kids Birthday", "3d-diamond-jubilee-anniv": "💎 3D Diamond Silver / Golden Jubilee", "3d-temple-brass-housewarming": "🔥 3D Temple Brass Housewarming", "3d-dreamy-gold-babyshower": "🍼 Dreamy 3D Gold Baby Shower / Naming", "3d-grand-pongal-harvest": "🔥 Grand 3D Pongal Harvest", "3d-royal-diwali-lights": "🪔 Royal 3D Diwali Lights", "3d-sparkling-newyear-2027": "🎆 Sparkling 3D New Year 2027" },
+      hi: { "3d-royal-palace-wedding": "👑 रॉयल पैलेस 3D गोल्ड विवाह", "3d-rosegold-reception": "🌹 रोज़ गोल्ड पुष्प स्वागत", "3d-diamond-starlight": "💎 डायमंड स्टारलाइट निकाह / विवाह", "3d-ring-ceremony": "💍 सगाई 3D रोज़ गोल्ड", "3d-neon-party-birthday": "⚡ 3D नियॉन पार्टी जन्मदिन", "3d-royal-crown-birthday": "👑 रॉयल क्राउन जन्मदिन", "3d-diamond-jubilee-anniv": "💎 3D डायमंड वर्षगांठ", "3d-temple-brass-housewarming": "🔥 3D मंदिर पीतल गृह प्रवेश", "3d-dreamy-gold-babyshower": "🍼 3D गोल्ड गोद भराई / नामकरण", "3d-grand-pongal-harvest": "🔥 भव्य 3D पोंगल", "3d-royal-diwali-lights": "🪔 रॉयल 3D दीपावली", "3d-sparkling-newyear-2027": "🎆 3D नव वर्ष 2027" },
+      te: { "3d-royal-palace-wedding": "👑 రాయల్ ప్యాలెస్ 3D గోల్డ్ వివాహం", "3d-rosegold-reception": "🌹 రోజ్ గోల్డ్ పూల రిసెప్షన్", "3d-diamond-starlight": "💎 డైమండ్ స్టార్‌లైట్ నికాహ్ / వివాహం", "3d-ring-ceremony": "💍 నిశ్చితార్థం 3D రోజ్ గోల్డ్", "3d-neon-party-birthday": "⚡ 3D నియాన్ పార్టీ పుట్టినరోజు", "3d-royal-crown-birthday": "👑 రాయల్ క్రౌన్ పుట్టినరోజు", "3d-diamond-jubilee-anniv": "💎 3D డైమండ్ వార్షికోత్సవం", "3d-temple-brass-housewarming": "🔥 3D ఆలయ ఇత్తడి గృహప్రవేశం", "3d-dreamy-gold-babyshower": "🍼 3D గోల్డ్ సీమంతం / నామకరణం", "3d-grand-pongal-harvest": "🔥 ఘనమైన 3D పొంగల్", "3d-royal-diwali-lights": "🪔 రాయల్ 3D దీపావళి", "3d-sparkling-newyear-2027": "🎆 3D నూతన సంవత్సరం 2027" },
+      ml: { "3d-royal-palace-wedding": "👑 റോയൽ പാലസ് 3D ഗോൾഡ് വിവാഹം", "3d-rosegold-reception": "🌹 റോസ് ഗോൾഡ് പുഷ്പ സ്വീകരണം", "3d-diamond-starlight": "💎 ഡയമണ്ട് സ്റ്റാർലൈറ്റ് നിക്കാഹ് / വിവാഹം", "3d-ring-ceremony": "💍 വിവാഹ നിശ്ചയം 3D റോസ് ഗോൾഡ്", "3d-neon-party-birthday": "⚡ 3D നിയോൺ പാർട്ടി ജന്മദിനം", "3d-royal-crown-birthday": "👑 റോയൽ ക്രൗൺ ജന്മദിനം", "3d-diamond-jubilee-anniv": "💎 3D ഡയമണ്ട് വാർഷികം", "3d-temple-brass-housewarming": "🔥 3D ക്ഷേത്ര പിച്ചള ഗൃഹപ്രവേശം", "3d-dreamy-gold-babyshower": "🍼 3D ഗോൾഡ് സീമന്തം / നാമകരണം", "3d-grand-pongal-harvest": "🔥 ഗംഭീര 3D പൊങ്കൽ", "3d-royal-diwali-lights": "🪔 റോയൽ 3D ദീപാവലി", "3d-sparkling-newyear-2027": "🎆 3D പുതുവത്സരം 2027" },
+      kn: { "3d-royal-palace-wedding": "👑 ರಾಯಲ್ ಪ್ಯಾಲೇಸ್ 3D ಗೋಲ್ಡ್ ವಿವಾಹ", "3d-rosegold-reception": "🌹 ರೋಸ್ ಗೋಲ್ಡ್ ಹೂವಿನ ಆರತಕ್ಷತೆ", "3d-diamond-starlight": "💎 ಡೈಮಂಡ್ ಸ್ಟಾರ್‌ಲೈಟ್ ನಿಕಾಹ್ / ವಿವಾಹ", "3d-ring-ceremony": "💍 ನಿಶ್ಚಿತಾರ್ಥ 3D ರೋಸ್ ಗೋಲ್ಡ್", "3d-neon-party-birthday": "⚡ 3D ನಿಯಾನ್ ಪಾರ್ಟಿ ಜನ್ಮದಿನ", "3d-royal-crown-birthday": "👑 ರಾಯಲ್ ಕ್ರೌನ್ ಜನ್ಮದಿನ", "3d-diamond-jubilee-anniv": "💎 3D ಡೈಮಂಡ್ ವಾರ್ಷಿಕೋತ್ಸವ", "3d-temple-brass-housewarming": "🔥 3D ದೇವಾಲಯ ಹಿತ್ತಾಳೆ ಗೃಹಪ್ರವೇಶ", "3d-dreamy-gold-babyshower": "🍼 3D ಗೋಲ್ಡ್ ಸೀಮಂತ / ನಾಮಕರಣ", "3d-grand-pongal-harvest": "🔥 ಭವ್ಯ 3D ಪೊಂಗಲ್", "3d-royal-diwali-lights": "🪔 ರಾಯಲ್ 3D ದೀಪಾವಳಿ", "3d-sparkling-newyear-2027": "🎆 3D ಹೊಸ ವರ್ಷ 2027" }
+    };
+    ["en", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      LABELS_I18N[lg].letter3d = L3D_LABELS[lg];
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = TPL[lg][k]; });
+    });
+  })();
+
+
+  /* ===== Wishora Ultra Premium UI & Black-Gold Luxury Templates (6 languages) ===== */
+  (function () {
+    var ULTRA_UI = {
+      en: {
+        heroTagline: "Every Moment Deserves a Magical Celebration",
+        heroSubtitle: "Create royal 3D invitations, Black & Gold luxury cards, and Golden Envelope reveals in 6 languages — free HD & 4K downloads.",
+        heroCtaCreate: "✨ Create Your Wish",
+        heroCtaExplore: "✦ Explore Luxury Templates",
+        btnEnvelopeReveal: "✉️ 3D Envelope Reveal",
+        cinemaEnvelopeBtn: "✉️ 3D Envelope",
+        envBadge: "WISHORA · GOLDEN ENVELOPE 3D",
+        envTapHint: "Tap the Golden Wax Seal to open your invitation",
+        envOpenBtn: "✉️ Open Golden Envelope",
+        envReplayBtn: "↻ Replay",
+        envCloseBtn: "✕ Close",
+        envCardReady: "Your luxury Wishora greeting has arrived",
+        footerTagline: "Every Moment Deserves a Magical Celebration · Wishora by JMR Apps"
+      },
+      ta: {
+        heroTagline: "ஒவ்வொரு தருணமும் ஒரு மாயாஜாலக் கொண்டாட்டத்திற்கு உரியது",
+        heroSubtitle: "அரச 3D அழைப்பிதழ்கள், கருப்பு & தங்க ஆடம்பர அட்டைகள் மற்றும் 3D தங்க உறை திறப்பை 6 மொழிகளில் உருவாக்கி HD & 4K-இல் பதிவிறக்குங்கள்.",
+        heroCtaCreate: "✨ வாழ்த்து உருவாக்குங்கள்",
+        heroCtaExplore: "✦ ஆடம்பர டெம்ப்ளேட்கள்",
+        btnEnvelopeReveal: "✉️ 3D தங்க உறை திறப்பு",
+        cinemaEnvelopeBtn: "✉️ 3D தங்க உறை",
+        envBadge: "WISHORA · 3D தங்க உறை திறப்பு",
+        envTapHint: "அழைப்பிதழைத் திறக்க தங்க மெழுகு முத்திரையைத் தொடவும்",
+        envOpenBtn: "✉️ தங்க உறையைத் திற",
+        envReplayBtn: "↻ மீண்டும் இயக்கு",
+        envCloseBtn: "✕ மூடு",
+        envCardReady: "உங்கள் ஆடம்பர Wishora வாழ்த்து தயாராக உள்ளது",
+        footerTagline: "ஒவ்வொரு தருணமும் ஒரு மாயாஜாலக் கொண்டாட்டத்திற்கு உரியது · Wishora by JMR Apps"
+      },
+      hi: {
+        heroTagline: "हर पल एक जादुई उत्सव का हकदार है",
+        heroSubtitle: "6 भाषाओं में शाही 3D निमंत्रण, ब्लैक एंड गोल्ड लक्ज़री कार्ड और गोल्डन लिफाफा अनुभव बनाएं — मुफ़्त HD और 4K डाउनलोड।",
+        heroCtaCreate: "✨ अपनी शुभकामना बनाएं",
+        heroCtaExplore: "✦ लक्ज़री टेम्पलेट देखें",
+        btnEnvelopeReveal: "✉️ 3D गोल्डन लिफाफा खोलें",
+        cinemaEnvelopeBtn: "✉️ 3D लिफाफा",
+        envBadge: "WISHORA · 3D गोल्डन लिफाफा",
+        envTapHint: "निमंत्रण खोलने के लिए गोल्डन वैक्स सील पर टैप करें",
+        envOpenBtn: "✉️ गोल्डन लिफाफा खोलें",
+        envReplayBtn: "↻ फिर चलाएं",
+        envCloseBtn: "✕ बंद करें",
+        envCardReady: "आपका लक्ज़री Wishora कार्ड तैयार है",
+        footerTagline: "हर पल एक जादुई उत्सव का हकदार है · Wishora by JMR Apps"
+      },
+      te: {
+        heroTagline: "ప్రతి క్షణం ఒక అద్భుత వేడుకకు అర్హమైనది",
+        heroSubtitle: "6 భాషలలో రాయల్ 3D ఆహ్వానాలు, బ్లాక్ & గోల్డ్ లగ్జరీ కార్డులు మరియు గోల్డెన్ ఎన్వలప్ అనుభవాన్ని సృష్టించండి — HD & 4K డౌన్‌లోడ్.",
+        heroCtaCreate: "✨ మీ శుభాకాంక్ష సృష్టించండి",
+        heroCtaExplore: "✦ లగ్జరీ టెంప్లేట్‌లు చూడండి",
+        btnEnvelopeReveal: "✉️ 3D గోల్డెన్ ఎన్వలప్ ఓపెన్",
+        cinemaEnvelopeBtn: "✉️ 3D ఎన్వలప్",
+        envBadge: "WISHORA · 3D గోల్డెన్ ఎన్వలప్",
+        envTapHint: "ఆహ్వానాన్ని తెరవడానికి గోల్డెన్ వాక్స్ సీల్‌ను తాకండి",
+        envOpenBtn: "✉️ గోల్డెన్ ఎన్వలప్ తెరవండి",
+        envReplayBtn: "↻ మళ్ళీ చూడండి",
+        envCloseBtn: "✕ మూసివేయి",
+        envCardReady: "మీ లగ్జరీ Wishora శుభాకాంక్ష సిద్ధంగా ఉంది",
+        footerTagline: "ప్రతి క్షణం ఒక అద్భుత వేడుకకు అర్హమైనది · Wishora by JMR Apps"
+      },
+      ml: {
+        heroTagline: "ഓരോ നിമിഷവും ഒരു മാന്ത്രിക ആഘോഷത്തിന് അർഹമാണ്",
+        heroSubtitle: "6 ഭാഷകളിൽ റോയൽ 3D ക്ഷണക്കത്തുകൾ, ബ്ലാക്ക് & ഗോൾഡ് ലക്ഷ്വറി കാർഡുകൾ, ഗോൾഡൻ എൻവലപ്പ് ഓപ്പണിംഗ് എന്നിവ നിർമ്മിക്കൂ.",
+        heroCtaCreate: "✨ ആശംസ നിർമ്മിക്കൂ",
+        heroCtaExplore: "✦ ലക്ഷ്വറി ടെംപ്ലേറ്റുകൾ",
+        btnEnvelopeReveal: "✉️ 3D ഗോൾഡൻ എൻവലപ്പ് തുറക്കുക",
+        cinemaEnvelopeBtn: "✉️ 3D എൻവലപ്പ്",
+        envBadge: "WISHORA · 3D ഗോൾഡൻ എൻവലപ്പ്",
+        envTapHint: "ക്ഷണക്കത്ത് തുറക്കാൻ ഗോൾഡൻ വാക്സ് സീലിൽ തൊടുക",
+        envOpenBtn: "✉️ ഗോൾഡൻ എൻവലപ്പ് തുറക്കുക",
+        envReplayBtn: "↻ വീണ്ടും കാണുക",
+        envCloseBtn: "✕ അടയ്ക്കുക",
+        envCardReady: "നിങ്ങളുടെ ലക്ഷ്വറി Wishora കാർഡ് തയ്യാറാണ്",
+        footerTagline: "ഓരോ നിമിഷവും ഒരു മാന്ത്രിക ആഘോഷത്തിന് അർഹമാണ് · Wishora by JMR Apps"
+      },
+      kn: {
+        heroTagline: "ಪ್ರತಿ ಕ್ಷಣವೂ ಒಂದು ಮಾಂತ್ರಿಕ ಸಂಭ್ರಮಕ್ಕೆ ಅರ್ಹವಾಗಿದೆ",
+        heroSubtitle: "6 ಭಾಷೆಗಳಲ್ಲಿ ರಾಯಲ್ 3D ಆಮಂತ್ರಣಗಳು, ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಲಕ್ಸುರಿ ಕಾರ್ಡ್‌ಗಳು ಮತ್ತು ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ಅನುಭವವನ್ನು ರಚಿಸಿ.",
+        heroCtaCreate: "✨ ನಿಮ್ಮ ಶುಭಾಶಯ ರಚಿಸಿ",
+        heroCtaExplore: "✦ ಲಕ್ಸುರಿ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+        btnEnvelopeReveal: "✉️ 3D ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ತೆರೆಯಿರಿ",
+        cinemaEnvelopeBtn: "✉️ 3D ಎನ್ವಲಪ್",
+        envBadge: "WISHORA · 3D ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್",
+        envTapHint: "ಆಮಂತ್ರಣ ತೆರೆಯಲು ಗೋಲ್ಡನ್ ವ್ಯಾಕ್ಸ್ ಸೀಲ್ ಒತ್ತಿರಿ",
+        envOpenBtn: "✉️ ಗೋಲ್ಡನ್ ಎನ್ವಲಪ್ ತೆರೆಯಿರಿ",
+        envReplayBtn: "↻ ಮತ್ತೆ ನೋಡಿ",
+        envCloseBtn: "✕ ಮುಚ್ಚಿ",
+        envCardReady: "ನಿಮ್ಮ ಲಕ್ಸುರಿ Wishora ಶುಭಾಶಯ ಸಿದ್ಧವಾಗಿದೆ",
+        footerTagline: "ಪ್ರತಿ ಕ್ಷಣವೂ ಒಂದು ಮಾಂತ್ರಿಕ ಸಂಭ್ರಮಕ್ಕೆ ಅರ್ಹವಾಗಿದೆ · Wishora by JMR Apps"
+      }
+    };
+    Object.keys(ULTRA_UI).forEach(function (lg) {
+      if (!UI[lg]) UI[lg] = {};
+      Object.keys(ULTRA_UI[lg]).forEach(function (k) { UI[lg][k] = ULTRA_UI[lg][k]; });
+    });
+    var LUX_TPL = {
+      en: {
+        "lux-blackgold-wedding": "🖤 Black & Gold Royal Foil Wedding",
+        "lux-mandala-diwali": "✨ Black & Gold Mandala Diwali",
+        "lux-gold-balloons-birthday": "🎈 Black & Gold Balloons Luxury Birthday",
+        "lux-diamond-jubilee-anniv": "💎 Diamond Sparkle Jubilee Anniversary"
+      },
+      hi: {
+        "lux-blackgold-wedding": "🖤 ब्लैक एंड गोल्ड रॉयल फॉइल विवाह",
+        "lux-mandala-diwali": "✨ ब्लैक एंड गोल्ड मंडला दीपावली",
+        "lux-gold-balloons-birthday": "🎈 ब्लैक एंड गोल्ड गुब्बारे लक्ज़री जन्मदिन",
+        "lux-diamond-jubilee-anniv": "💎 डायमंड स्पार्कल जुबली वर्षगाँठ"
+      },
+      te: {
+        "lux-blackgold-wedding": "🖤 బ్లాక్ & గోల్డ్ రాయల్ ఫాయిల్ వివాహం",
+        "lux-mandala-diwali": "✨ బ్లాక్ & గోల్డ్ మండల దీపావళి",
+        "lux-gold-balloons-birthday": "🎈 బ్లాక్ & గోల్డ్ బెలూన్స్ లగ్జరీ పుట్టినరోజు",
+        "lux-diamond-jubilee-anniv": "💎 డైమండ్ స్పార్కిల్ జూబ్లీ వార్షికోత్సవం"
+      },
+      ml: {
+        "lux-blackgold-wedding": "🖤 ബ്ലാക്ക് & ഗോൾഡ് റോയൽ ഫോയിൽ വിവാഹം",
+        "lux-mandala-diwali": "✨ ബ്ലാക്ക് & ഗോൾഡ് മണ്ഡല ദീപാവലി",
+        "lux-gold-balloons-birthday": "🎈 ബ്ലാക്ക് & ഗോൾഡ് ബലൂൺ ലക്ഷ്വറി ജന്മദിനം",
+        "lux-diamond-jubilee-anniv": "💎 ഡയമണ്ട് സ്പാർക്കിൾ ജൂബിലി വാർഷികം"
+      },
+      kn: {
+        "lux-blackgold-wedding": "🖤 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ರಾಯಲ್ ಫಾಯಿಲ್ ವಿವಾಹ",
+        "lux-mandala-diwali": "✨ ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಮಂಡಲ ದೀಪಾವಳಿ",
+        "lux-gold-balloons-birthday": "🎈 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಬಲೂನ್ ಲಕ್ಸುರಿ ಜನ್ಮದಿನ",
+        "lux-diamond-jubilee-anniv": "💎 ಡೈಮಂಡ್ ಸ್ಪಾರ್ಕಲ್ ಜುಬಿಲಿ ವಾರ್ಷಿಕೋತ್ಸವ"
+      }
+    };
+    ["en", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(LUX_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = LUX_TPL[lg][k]; });
+    });
+  })();
+
+
+  /* ===== Wishora 1-Tap 3D Birthday Magic & 3D Mobile Tilt/Flip (6 languages) ===== */
+  (function () {
+    var MAGIC_UI = {
+      en: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-Tap Instant 3D Mode",
+        magicPhotoBannerDesc: "Just add your photo — Wishora places it automatically in 3D!",
+        magicQuickDlBtn: "⬇ Download HD",
+        magicQuickTiltBtn: "📱 3D Tilt View",
+        btn3dTiltFlip: "📱 3D Tilt & Flip",
+        cinemaTiltBtn: "📱 3D Tilt",
+        tiltModalBadge: "WISHORA · 3D MOBILE TILT & FLIP",
+        tiltModeTextFront: "✨ Text Front · Photo Behind",
+        tiltModePhotoFront: "🧑 Photo Pop-Out · Text Behind",
+        tiltModeFlipCard: "🔄 3D Flip Card",
+        tiltEnableGyro: "📱 Enable Phone Tilt",
+        tiltGyroActive: "📱 Phone Tilt Active — Tilt Your Phone!",
+        tiltFlipBtn: "🔄 Flip Card",
+        tiltShareBtn: "🔗 Copy 3D Link",
+        tiltCopied: "✓ 3D Tilt link copied!",
+        tiltHint: "Tilt your phone or drag to experience live 3D depth",
+        tiltFlipHint: "Tap card or Flip Card to reveal photo & birthday wish",
+        tiltFrontCue: "TAP TO FLIP ↻",
+        tiltBackLabel: "WITH LOVE",
+        tiltDownloadVideoBtn: "🎬 Download 3D Tilt Video",
+        tiltShareWaBtn: "💬 Share on WhatsApp",
+        tiltRecording: "Recording 3D Tilt...",
+        tiltVideoReady: "✓ 3D Tilt video downloaded!",
+        tiltDownloadGifBtn: "🎞️ Download 3D Tilt GIF",
+        tiltGifBusy: "Creating 3D Tilt GIF...",
+        tiltGifReady: "✓ Looping 3D Tilt GIF downloaded! Send on WhatsApp — it tilts automatically!",
+        tiltCreatingLink: "Creating 3D share link..."
+      },
+      ta: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-Tap உடனடி 3D முறை",
+        magicPhotoBannerDesc: "உங்கள் புகைப்படத்தை மட்டும் சேருங்கள் — Wishora தானாகவே 3D-இல் அழகாகப் பொருத்தும்!",
+        magicQuickDlBtn: "⬇ HD பதிவிறக்கு",
+        magicQuickTiltBtn: "📱 3D சாய்வு காட்சி",
+        btn3dTiltFlip: "📱 3D சாய்வு & திருப்பு",
+        cinemaTiltBtn: "📱 3D சாய்வு",
+        tiltModalBadge: "WISHORA · 3D மொபைல் சாய்வு & திருப்பு",
+        tiltModeTextFront: "✨ எழுத்து முன் · படம் பின்",
+        tiltModePhotoFront: "🧑 படம் முன் · எழுத்து பின்",
+        tiltModeFlipCard: "🔄 3D திருப்பு அட்டை",
+        tiltEnableGyro: "📱 மொபைல் சாய்வை இயக்கு",
+        tiltGyroActive: "📱 சாய்வு இயங்கியது — மொபைலை அசையுங்கள்!",
+        tiltFlipBtn: "🔄 அட்டையைத் திருப்பு",
+        tiltShareBtn: "🔗 3D இணைப்பை நகலெடு",
+        tiltCopied: "✓ 3D இணைப்பு நகலெடுக்கப்பட்டது!",
+        tiltHint: "மொபைலைச் சாய்த்தோ விரலால் நகர்த்தியோ 3D ஆழத்தை உணருங்கள்",
+        tiltFlipHint: "பின்பக்கப் புகைப்படத்தையும் வாழ்த்தையும் பார்க்க அட்டையைத் தொடவும்",
+        tiltFrontCue: "திருப்பத் தொடவும் ↻",
+        tiltBackLabel: "அன்புடன்",
+        tiltDownloadVideoBtn: "🎬 3D சாய்வு வீடியோ பதிவிறக்கு",
+        tiltShareWaBtn: "💬 வாட்ஸ்அப்பில் பகிர்",
+        tiltRecording: "3D சாய்வு பதிவு செய்கிறது...",
+        tiltVideoReady: "✓ 3D சாய்வு வீடியோ பதிவிறக்கப்பட்டது!",
+        tiltDownloadGifBtn: "🎞️ 3D சாய்வு GIF பதிவிறக்கு",
+        tiltGifBusy: "3D சாய்வு GIF உருவாக்குகிறது...",
+        tiltGifReady: "✓ 3D சாய்வு GIF பதிவிறக்கப்பட்டது! வாட்ஸ்அப்பில் அனுப்பினால் தானாகவே சாயும்!",
+        tiltCreatingLink: "3D இணைப்பு உருவாக்குகிறது..."
+      },
+      hi: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-टैप इंस्टेंट 3D मोड",
+        magicPhotoBannerDesc: "बस अपनी फ़ोटो जोड़ें — Wishora इसे अपने आप 3D में सेट कर देगा!",
+        magicQuickDlBtn: "⬇ HD डाउनलोड",
+        magicQuickTiltBtn: "📱 3D टिल्ट व्यू",
+        btn3dTiltFlip: "📱 3D टिल्ट और फ्लिप",
+        cinemaTiltBtn: "📱 3D टिल्ट",
+        tiltModalBadge: "WISHORA · 3D मोबाइल टिल्ट और फ्लिप",
+        tiltModeTextFront: "✨ टेक्स्ट आगे · फ़ोटो पीछे",
+        tiltModePhotoFront: "🧑 फ़ोटो आगे · टेक्स्ट पीछे",
+        tiltModeFlipCard: "🔄 3D फ्लिप कार्ड",
+        tiltEnableGyro: "📱 फ़ोन टिल्ट चालू करें",
+        tiltGyroActive: "📱 फ़ोन टिल्ट चालू — फ़ोन हिलाएं!",
+        tiltFlipBtn: "🔄 कार्ड पलटें",
+        tiltShareBtn: "🔗 3D लिंक कॉपी करें",
+        tiltCopied: "✓ 3D लिंक कॉपी हो गया!",
+        tiltHint: "लाइव 3D गहराई देखने के लिए फ़ोन झुकाएं या स्वाइप करें",
+        tiltFlipHint: "पीछे फ़ोटो और शुभकामना देखने के लिए कार्ड पर टैप करें",
+        tiltFrontCue: "पलटने के लिए टैप करें ↻",
+        tiltBackLabel: "सप्रेम",
+        tiltDownloadVideoBtn: "🎬 3D टिल्ट वीडियो डाउनलोड",
+        tiltShareWaBtn: "💬 व्हाट्सऐप पर शेयर करें",
+        tiltRecording: "3D टिल्ट रिकॉर्ड हो रहा है...",
+        tiltVideoReady: "✓ 3D टिल्ट वीडियो डाउनलोड हो गया!",
+        tiltDownloadGifBtn: "🎞️ 3D टिल्ट GIF डाउनलोड",
+        tiltGifBusy: "3D टिल्ट GIF बन रहा है...",
+        tiltGifReady: "✓ लूपिंग 3D टिल्ट GIF डाउनलोड हो गया! WhatsApp पर भेजें!",
+        tiltCreatingLink: "3D लिंक बन रहा है..."
+      },
+      te: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ట్యాప్ ఇన్‌స్టంట్ 3D మోడ్",
+        magicPhotoBannerDesc: "మీ ఫోటోను మాత్రమే జోడించండి — Wishora ఆటోమేటిక్‌గా 3Dలో సెట్ చేస్తుంది!",
+        magicQuickDlBtn: "⬇ HD డౌన్‌లోడ్",
+        magicQuickTiltBtn: "📱 3D టిల్ట్ వ్యూ",
+        btn3dTiltFlip: "📱 3D టిల్ట్ & ఫ్లిప్",
+        cinemaTiltBtn: "📱 3D టిల్ట్",
+        tiltModalBadge: "WISHORA · 3D మొబైల్ టిల్ట్ & ఫ్లిప్",
+        tiltModeTextFront: "✨ టెక్స్ట్ ముందు · ఫోటో వెనుక",
+        tiltModePhotoFront: "🧑 ఫోటో ముందు · టెక్స్ట్ వెనుక",
+        tiltModeFlipCard: "🔄 3D ఫ్లిప్ కార్డ్",
+        tiltEnableGyro: "📱 ఫోన్ టిల్ట్ ఆన్ చేయండి",
+        tiltGyroActive: "📱 ఫోన్ టిల్ట్ ఆన్ — ఫోన్ వంచండి!",
+        tiltFlipBtn: "🔄 కార్డ్ తిప్పండి",
+        tiltShareBtn: "🔗 3D లింక్ కాపీ",
+        tiltCopied: "✓ 3D లింక్ కాపీ అయింది!",
+        tiltHint: "లైవ్ 3D డెప్త్ కోసం ఫోన్ వంచండి లేదా వేలితో కదపండి",
+        tiltFlipHint: "వెనుక ఫోటో మరియు శుభాకాంక్ష కోసం కార్డ్‌ను తాకండి",
+        tiltFrontCue: "తిప్పడానికి తాకండి ↻",
+        tiltBackLabel: "ప్రేమతో",
+        tiltDownloadVideoBtn: "🎬 3D టిల్ట్ వీడియో డౌన్‌లోడ్",
+        tiltShareWaBtn: "💬 వాట్సాప్‌లో షేర్ చేయండి",
+        tiltRecording: "3D టిల్ట్ రికార్డ్ అవుతోంది...",
+        tiltVideoReady: "✓ 3D టిల్ట్ వీడియో డౌన్‌లోడ్ అయింది!",
+        tiltDownloadGifBtn: "🎞️ 3D టిల్ట్ GIF డౌన్‌లోడ్",
+        tiltGifBusy: "3D టిల్ట్ GIF తయారవుతోంది...",
+        tiltGifReady: "✓ 3D టిల్ట్ GIF డౌన్‌లోడ్ అయింది! వాట్సాప్‌లో పంపండి!",
+        tiltCreatingLink: "3D లింక్ తయారవుతోంది..."
+      },
+      ml: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ടാപ്പ് ഇൻസ്റ്റന്റ് 3D മോഡ്",
+        magicPhotoBannerDesc: "നിങ്ങളുടെ ഫോട്ടോ മാത്രം ചേർക്കുക — Wishora സ്വയമേവ 3D-യിൽ ക്രമീകരിക്കും!",
+        magicQuickDlBtn: "⬇ HD ഡൗൺലോഡ്",
+        magicQuickTiltBtn: "📱 3D ടിൽറ്റ് വ്യൂ",
+        btn3dTiltFlip: "📱 3D ടിൽറ്റ് & ഫ്ലിപ്പ്",
+        cinemaTiltBtn: "📱 3D ടിൽറ്റ്",
+        tiltModalBadge: "WISHORA · 3D മൊബൈൽ ടിൽറ്റ് & ഫ്ലിപ്പ്",
+        tiltModeTextFront: "✨ എഴുത്ത് മുന്നിൽ · ഫോട്ടോ പിന്നിൽ",
+        tiltModePhotoFront: "🧑 ഫോട്ടോ മുന്നിൽ · എഴുത്ത് പിന്നിൽ",
+        tiltModeFlipCard: "🔄 3D ഫ്ലിപ്പ് കാർഡ്",
+        tiltEnableGyro: "📱 ഫോൺ ടിൽറ്റ് ഓൺ ചെയ്യുക",
+        tiltGyroActive: "📱 ഫോൺ ടിൽറ്റ് ഓൺ — ഫോൺ ചരിക്കൂ!",
+        tiltFlipBtn: "🔄 കാർഡ് മറിക്കുക",
+        tiltShareBtn: "🔗 3D ലിങ്ക് കോപ്പി",
+        tiltCopied: "✓ 3D ലിങ്ക് കോപ്പി ചെയ്തു!",
+        tiltHint: "ലൈവ് 3D ആഴം കാണാൻ ഫോൺ ചരിക്കുകയോ ഡ്രാഗ് ചെയ്യുകയോ ചെയ്യുക",
+        tiltFlipHint: "പിൻവശത്തെ ഫോട്ടോയും ആശംസയും കാണാൻ കാർഡിൽ തൊടുക",
+        tiltFrontCue: "മറിക്കാൻ തൊടുക ↻",
+        tiltBackLabel: "സ്നേഹത്തോടെ",
+        tiltDownloadVideoBtn: "🎬 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ്",
+        tiltShareWaBtn: "💬 വാട്സ്ആപ്പിൽ ഷെയർ ചെയ്യൂ",
+        tiltRecording: "3D ടിൽറ്റ് റെക്കോർഡ് ചെയ്യുന്നു...",
+        tiltVideoReady: "✓ 3D ടിൽറ്റ് വീഡിയോ ഡൗൺലോഡ് ആയി!",
+        tiltDownloadGifBtn: "🎞️ 3D ടിൽറ്റ് GIF ഡൗൺലോഡ്",
+        tiltGifBusy: "3D ടിൽറ്റ് GIF തയ്യാറാക്കുന്നു...",
+        tiltGifReady: "✓ 3D ടിൽറ്റ് GIF ഡൗൺലോഡ് ആയി! വാട്സ്ആപ്പിൽ അയക്കൂ!",
+        tiltCreatingLink: "3D ലിങ്ക് തയ്യാറാക്കുന്നു..."
+      },
+      kn: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ಟ್ಯಾಪ್ ಇನ್‌ಸ್ಟಂಟ್ 3D ಮೋಡ್",
+        magicPhotoBannerDesc: "ನಿಮ್ಮ ಫೋಟೋ ಮಾತ್ರ ಸೇರಿಸಿ — Wishora ತಾನಾಗಿಯೇ 3D ನಲ್ಲಿ ಸುಂದರವಾಗಿ ಜೋಡಿಸುತ್ತದೆ!",
+        magicQuickDlBtn: "⬇ HD ಡೌನ್‌ಲೋಡ್",
+        magicQuickTiltBtn: "📱 3D ಟಿಲ್ಟ್ ವೀಕ್ಷಣೆ",
+        btn3dTiltFlip: "📱 3D ಟಿಲ್ಟ್ & ಫ್ಲಿಪ್",
+        cinemaTiltBtn: "📱 3D ಟಿಲ್ಟ್",
+        tiltModalBadge: "WISHORA · 3D ಮೊಬೈಲ್ ಟಿಲ್ಟ್ & ಫ್ಲಿಪ್",
+        tiltModeTextFront: "✨ ಪಠ್ಯ ಮುಂದೆ · ಫೋಟೋ ಹಿಂದೆ",
+        tiltModePhotoFront: "🧑 ಫೋಟೋ ಮುಂದೆ · ಪಠ್ಯ ಹಿಂದೆ",
+        tiltModeFlipCard: "🔄 3D ಫ್ಲಿಪ್ ಕಾರ್ಡ್",
+        tiltEnableGyro: "📱 ಫೋನ್ ಟಿಲ್ಟ್ ಆನ್ ಮಾಡಿ",
+        tiltGyroActive: "📱 ಫೋನ್ ಟಿಲ್ಟ್ ಆನ್ — ಫೋನ್ ಓರೆಯಾಗಿಸಿ!",
+        tiltFlipBtn: "🔄 ಕಾರ್ಡ್ ತಿರುಗಿಸಿ",
+        tiltShareBtn: "🔗 3D ಲಿಂಕ್ ಕಾಪಿ",
+        tiltCopied: "✓ 3D ಲಿಂಕ್ ಕಾಪಿ ಆಗಿದೆ!",
+        tiltHint: "ಲೈವ್ 3D ಆಳಕ್ಕಾಗಿ ಫೋನ್ ಓರೆಯಾಗಿಸಿ ಅಥವಾ ಬೆರಳಿನಿಂದ ಎಳೆಯಿರಿ",
+        tiltFlipHint: "ಹಿಂಭಾಗದ ಫೋಟೋ ಮತ್ತು ಶುಭಾಶಯ ನೋಡಲು ಕಾರ್ಡ್ ಒತ್ತಿರಿ",
+        tiltFrontCue: "ತಿರುಗಿಸಲು ಒತ್ತಿರಿ ↻",
+        tiltBackLabel: "ಪ್ರೀತಿಯಿಂದ",
+        tiltDownloadVideoBtn: "🎬 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್",
+        tiltShareWaBtn: "💬 ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+        tiltRecording: "3D ಟಿಲ್ಟ್ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ...",
+        tiltVideoReady: "✓ 3D ಟಿಲ್ಟ್ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ!",
+        tiltDownloadGifBtn: "🎞️ 3D ಟಿಲ್ಟ್ GIF ಡೌನ್‌ಲೋಡ್",
+        tiltGifBusy: "3D ಟಿಲ್ಟ್ GIF ತಯಾರಾಗುತ್ತಿದೆ...",
+        tiltGifReady: "✓ 3D ಟಿಲ್ಟ್ GIF ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ! ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ!",
+        tiltCreatingLink: "3D ಲಿಂಕ್ ತಯಾರಾಗುತ್ತಿದೆ..."
+      }
+    };
+    Object.keys(MAGIC_UI).forEach(function (lg) {
+      if (!UI[lg]) return;
+      Object.keys(MAGIC_UI[lg]).forEach(function (k) { UI[lg][k] = MAGIC_UI[lg][k]; });
+    });
+    var MAGIC_TPL = {
+      en: {
+        "magic-bday-sculptural": "🎂 3D Sculptural Luxury Birthday",
+        "magic-bday-holographic": "✨ 3D Holographic Chrome Birthday"
+      },
+      ta: {
+        "magic-bday-sculptural": "🎂 3D சிற்ப ஆடம்பர பிறந்தநாள்",
+        "magic-bday-holographic": "✨ 3D ஹாலோகிராபிக் குரோம் பிறந்தநாள்"
+      },
+      hi: {
+        "magic-bday-sculptural": "🎂 3D स्कल्पचरल लक्ज़री जन्मदिन",
+        "magic-bday-holographic": "✨ 3D होलोग्राफिक क्रोम जन्मदिन"
+      },
+      te: {
+        "magic-bday-sculptural": "🎂 3D స్కల్ప్చరల్ లగ్జరీ పుట్టినరోజు",
+        "magic-bday-holographic": "✨ 3D హోలోగ్రాఫిక్ క్రోమ్ పుట్టినరోజు"
+      },
+      ml: {
+        "magic-bday-sculptural": "🎂 3D സ്കൾപ്ചറൽ ലക്ഷ്വറി ജന്മദിനം",
+        "magic-bday-holographic": "✨ 3D ഹോളോഗ്രാഫിക് ക്രോം ജന്മദിനം"
+      },
+      kn: {
+        "magic-bday-sculptural": "🎂 3D ಸ್ಕಲ್ಪ್ಚರಲ್ ಲಕ್ಸುರಿ ಜನ್ಮದಿನ",
+        "magic-bday-holographic": "✨ 3D ಹಾಲೋಗ್ರಾಫಿಕ್ ಕ್ರೋಮ್ ಜನ್ಮದಿನ"
+      }
+    };
+    ["en", "ta", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(MAGIC_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = MAGIC_TPL[lg][k]; });
+    });
+  })();
+
+
+  /* ===== Wishora Simple 3-Tap UX & 12 Real 3D Studio Art Templates (6 languages) ===== */
+  (function () {
+    var SIMPLE_UI = {
+      en: {
+        galleryTitle: "Pick a 3D Template",
+        gallerySub: "Tap any design → Add your photo → Download HD or Share on WhatsApp",
+        studioTitle: "Create Your Card",
+        catAll: "✨ All 3D",
+        catBirthday: "🎂 Birthday",
+        catWedding: "💍 Wedding",
+        catAnniversary: "💎 Anniversary",
+        catDiwali: "🪔 Diwali",
+        catPongal: "🌾 Pongal",
+        catNaming: "👶 Naming",
+        catHousewarming: "🏠 Housewarming",
+        catNewyear: "🎆 New Year",
+        moreClassicTemplates: "✦ More Classic Templates",
+        simpleNameLbl: "Name (Optional)",
+        simpleWishLbl: "Short Wish (Optional)",
+        simpleDownloadHd: "⬇ Download HD",
+        simpleShareWa: "💬 Share on WhatsApp",
+        customizeMoreSummary: "⚙ Customize More (3D Text Style, Event Details, Music, Video/GIF, All Templates)",
+        simpleChangeTpl: "← Change Template",
+        simpleSampleToggle: "Or try a sample photo"
+      },
+      ta: {
+        galleryTitle: "3D டெம்ப்ளேட்டைத் தேர்ந்தெடுக்கவும்",
+        gallerySub: "பிடித்த டெம்ப்ளேட்டைத் தொடுங்கள் → போட்டோ சேருங்கள் → HD பதிவிறக்கம் / WhatsApp பகிர்வு",
+        studioTitle: "உங்கள் கார்டை உருவாக்குங்கள்",
+        catAll: "✨ அனைத்தும் 3D",
+        catBirthday: "🎂 பிறந்தநாள்",
+        catWedding: "💍 திருமணம்",
+        catAnniversary: "💎 திருமண நாள்",
+        catDiwali: "🪔 தீபாவளி",
+        catPongal: "🌾 பொங்கல்",
+        catNaming: "👶 பெயர் சூட்டு",
+        catHousewarming: "🏠 வீடு புகுவிழா",
+        catNewyear: "🎆 புத்தாண்டு",
+        moreClassicTemplates: "✦ மேலும் பழைய டெம்ப்ளேட்கள்",
+        simpleNameLbl: "பெயர் (விருப்பம்)",
+        simpleWishLbl: "சிறிய வாழ்த்து (விருப்பம்)",
+        simpleDownloadHd: "⬇ HD பதிவிறக்கு",
+        simpleShareWa: "💬 WhatsApp பகிர்",
+        customizeMoreSummary: "⚙ மேலும் தனிப்பயனாக்கு (3D எழுத்து, விவரம், இசை, வீடியோ/GIF, எல்லா டெம்ப்ளேட்கள்)",
+        simpleChangeTpl: "← டெம்ப்ளேட் மாற்று",
+        simpleSampleToggle: "அல்லது மாதிரி போட்டோ பாருங்கள்"
+      },
+      hi: {
+        galleryTitle: "3D टेम्पलेट चुनें",
+        gallerySub: "पसंदीदा डिज़ाइन टैप करें → फ़ोटो अपलोड करें → HD डाउनलोड या WhatsApp शेयर",
+        studioTitle: "अपना कार्ड बनाएं",
+        catAll: "✨ सभी 3D",
+        catBirthday: "🎂 जन्मदिन",
+        catWedding: "💍 शादी",
+        catAnniversary: "💎 सालगिरह",
+        catDiwali: "🪔 दिवाली",
+        catPongal: "🌾 पोंगल",
+        catNaming: "👶 नामकरण",
+        catHousewarming: "🏠 गृह प्रवेश",
+        catNewyear: "🎆 नव वर्ष",
+        moreClassicTemplates: "✦ और क्लासिक टेम्पलेट्स",
+        simpleNameLbl: "नाम (वैकल्पिक)",
+        simpleWishLbl: "संक्षिप्त शुभकामना (वैकल्पिक)",
+        simpleDownloadHd: "⬇ HD डाउनलोड",
+        simpleShareWa: "💬 WhatsApp शेयर",
+        customizeMoreSummary: "⚙ और कस्टमाइज़ करें (3D टेक्स्ट, विवरण, संगीत, वीडियो/GIF, सभी टेम्पलेट्स)",
+        simpleChangeTpl: "← टेम्पलेट बदलें",
+        simpleSampleToggle: "या सैंपल फ़ोटो आज़माएं"
+      },
+      te: {
+        galleryTitle: "3D టెంప్లేట్ ఎంచుకోండి",
+        gallerySub: "నచ్చిన డిజైన్ తాకండి → ఫోటో అప్‌లోడ్ చేయండి → HD డౌన్‌లోడ్ లేదా WhatsApp షేర్",
+        studioTitle: "మీ కార్డు తయారు చేయండి",
+        catAll: "✨ అన్నీ 3D",
+        catBirthday: "🎂 పుట్టినరోజు",
+        catWedding: "💍 పెళ్లి",
+        catAnniversary: "💎 వార్షికోత్సవం",
+        catDiwali: "🪔 దీపావళి",
+        catPongal: "🌾 సంక్రాంతి",
+        catNaming: "👶 నామకరణం",
+        catHousewarming: "🏠 గృహప్రవేశం",
+        catNewyear: "🎆 కొత్త సంవత్సరం",
+        moreClassicTemplates: "✦ మరిన్ని క్లాసిక్ టెంప్లేట్లు",
+        simpleNameLbl: "పేరు (ఐచ్ఛికం)",
+        simpleWishLbl: "చిన్న శుభాకాంక్ష (ఐచ్ఛికం)",
+        simpleDownloadHd: "⬇ HD డౌన్‌లోడ్",
+        simpleShareWa: "💬 WhatsApp షేర్",
+        customizeMoreSummary: "⚙ మరింత కస్టమైజ్ చేయండి (3D టెక్స్ట్, వివరాలు, సంగీతం, వీడియో/GIF, అన్ని టెంప్లేట్లు)",
+        simpleChangeTpl: "← టెంప్లేట్ మార్చండి",
+        simpleSampleToggle: "లేదా శాంపిల్ ఫోటో చూడండి"
+      },
+      ml: {
+        galleryTitle: "3D ടെംപ്ലേറ്റ് തിരഞ്ഞെടുക്കുക",
+        gallerySub: "ഇഷ്ടമുള്ള ഡിസൈൻ തൊടുക → ഫോട്ടോ ചേർക്കുക → HD ഡൗൺലോഡ് അല്ലെങ്കിൽ WhatsApp ഷെയർ",
+        studioTitle: "നിങ്ങളുടെ കാർഡ് നിർമ്മിക്കുക",
+        catAll: "✨ എല്ലാം 3D",
+        catBirthday: "🎂 ജന്മദിനം",
+        catWedding: "💍 വിവാഹം",
+        catAnniversary: "💎 വാർഷികം",
+        catDiwali: "🪔 ദീപാവലി",
+        catPongal: "🌾 പൊങ്കൽ",
+        catNaming: "👶 പേരിടൽ",
+        catHousewarming: "🏠 ഗൃഹപ്രവേശം",
+        catNewyear: "🎆 പുതുവത്സരം",
+        moreClassicTemplates: "✦ കൂടുതൽ ക്ലാസിക് ടെംപ്ലേറ്റുകൾ",
+        simpleNameLbl: "പേര് (ഐച്ഛികം)",
+        simpleWishLbl: "ചെറിയ ആശംസ (ഐച്ഛികം)",
+        simpleDownloadHd: "⬇ HD ഡൗൺലോഡ്",
+        simpleShareWa: "💬 WhatsApp ഷെയർ",
+        customizeMoreSummary: "⚙ കൂടുതൽ കസ്റ്റമൈസ് ചെയ്യുക (3D ടെക്സ്റ്റ്, വിശദാംശങ്ങൾ, സംഗീതം, വീഡിയോ/GIF, എല്ലാ ടെംപ്ലേറ്റുകളും)",
+        simpleChangeTpl: "← ടെംപ്ലേറ്റ് മാറ്റുക",
+        simpleSampleToggle: "അല്ലെങ്കിൽ സാമ്പിൾ ഫോട്ടോ നോക്കുക"
+      },
+      kn: {
+        galleryTitle: "3D ಟೆಂಪ್ಲೇಟ್ ಆಯ್ಕೆಮಾಡಿ",
+        gallerySub: "ಇಷ್ಟವಾದ ವಿನ್ಯಾಸ ಒತ್ತಿರಿ → ಫೋಟೋ ಸೇರಿಸಿ → HD ಡೌನ್‌ಲೋಡ್ ಅಥವಾ WhatsApp ಶೇರ್",
+        studioTitle: "ನಿಮ್ಮ ಕಾರ್ಡ್ ರಚಿಸಿ",
+        catAll: "✨ ಎಲ್ಲಾ 3D",
+        catBirthday: "🎂 ಹುಟ್ಟುಹಬ್ಬ",
+        catWedding: "💍 ಮದುವೆ",
+        catAnniversary: "💎 ವಾರ್ಷಿಕೋತ್ಸವ",
+        catDiwali: "🪔 ದೀಪಾವಳಿ",
+        catPongal: "🌾 ಪೊಂಗಲ್",
+        catNaming: "👶 ನಾಮಕರಣ",
+        catHousewarming: "🏠 ಗೃಹಪ್ರವೇಶ",
+        catNewyear: "🎆 ಹೊಸ ವರ್ಷ",
+        moreClassicTemplates: "✦ ಇನ್ನಷ್ಟು ಕ್ಲಾಸಿಕ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು",
+        simpleNameLbl: "ಹೆಸರು (ಐಚ್ಛಿಕ)",
+        simpleWishLbl: "ಚಿಕ್ಕ ಶುಭಾಶಯ (ಐಚ್ಛಿಕ)",
+        simpleDownloadHd: "⬇ HD ಡೌನ್‌ಲೋಡ್",
+        simpleShareWa: "💬 WhatsApp ಶೇರ್",
+        customizeMoreSummary: "⚙ ಇನ್ನಷ್ಟು ಕಸ್ಟಮೈಸ್ ಮಾಡಿ (3D ಪಠ್ಯ, ವಿವರ, ಸಂಗೀತ, ವೀಡಿಯೊ/GIF, ಎಲ್ಲಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು)",
+        simpleChangeTpl: "← ಟೆಂಪ್ಲೇಟ್ ಬದಲಿಸಿ",
+        simpleSampleToggle: "ಅಥವಾ ಮಾದರಿ ಫೋಟೋ ನೋಡಿ"
+      }
+    };
+    Object.keys(SIMPLE_UI).forEach(function (lg) {
+      if (!UI[lg]) return;
+      Object.keys(SIMPLE_UI[lg]).forEach(function (k) { UI[lg][k] = SIMPLE_UI[lg][k]; });
+    });
+
+    var ART3D_TPL = {
+      en: {
+        "art-wedding-blackgold": "🖤 Black & Gold Royal Foil Wedding",
+        "art-wedding-palace": "🌸 Ivory & Rose-Gold Palace Wedding",
+        "art-bday-goldcake": "🎂 Gold Balloons & 3D Cake Birthday",
+        "art-anniv-diamond": "💎 Diamond Sparkle Jubilee Anniversary",
+        "art-anniv-roses": "🌹 Romantic Velvet Roses Anniversary",
+        "art-diwali-mandala": "🪔 Black & Gold Mandala Diwali",
+        "art-pongal-harvest": "🌾 Grand 3D Golden Pongal Harvest",
+        "art-naming-dreamy": "☁️ Dreamy 3D Pastel Clouds Naming",
+        "art-housewarming-lamp": "🪔 Royal 3D Brass Lamp Housewarming",
+        "art-newyear-2027": "🎆 Cinematic 3D Fireworks New Year 2027"
+      },
+      ta: {
+        "art-wedding-blackgold": "🖤 கருப்பு & தங்க அரச திருமணம்",
+        "art-wedding-palace": "🌸 தந்தம் & ரோஸ்-கோல்ட் அரண்மனை திருமணம்",
+        "art-bday-goldcake": "🎂 தங்க பலூன் & 3D கேக் பிறந்தநாள்",
+        "art-anniv-diamond": "💎 வைர ஒளி திருமண நாள்",
+        "art-anniv-roses": "🌹 வெல்வெட் ரோஜா & மெழுகுவர்த்தி திருமண நாள்",
+        "art-diwali-mandala": "🪔 கருப்பு & தங்க மண்டல தீபாவளி",
+        "art-pongal-harvest": "🌾 பிரமாண்ட 3D தங்கப் பொங்கல்",
+        "art-naming-dreamy": "☁️ கனவு 3D மேகங்கள் பெயர் சூட்டு",
+        "art-housewarming-lamp": "🪔 3D குத்துவிளக்கு & மாவிலை வீடு புகுவிழா",
+        "art-newyear-2027": "🎆 3D தங்க வாணவேடிக்கை புத்தாண்டு 2027"
+      },
+      hi: {
+        "art-wedding-blackgold": "🖤 ब्लैक एंड गोल्ड रॉयल शादी",
+        "art-wedding-palace": "🌸 आइवरी और रोज़-गोल्ड पैलेस शादी",
+        "art-bday-goldcake": "🎂 गोल्ड गुब्बारे और 3D केक जन्मदिन",
+        "art-anniv-diamond": "💎 डायमंड स्पार्कल जुबली सालगिरह",
+        "art-anniv-roses": "🌹 वेलवेट गुलाब और कैंडललाइट सालगिरह",
+        "art-diwali-mandala": "🪔 ब्लैक एंड गोल्ड मंडला दिवाली",
+        "art-pongal-harvest": "🌾 भव्य 3D सुनहरा पोंगल उत्सव",
+        "art-naming-dreamy": "☁️ ड्रीमी 3D पेस्टल बादल नामकरण",
+        "art-housewarming-lamp": "🪔 शाही 3D पीतल दीप गृह प्रवेश",
+        "art-newyear-2027": "🎆 3D सुनहरी आतिशबाज़ी नव वर्ष 2027"
+      },
+      te: {
+        "art-wedding-blackgold": "🖤 బ్లాక్ & గోల్డ్ రాయల్ పెళ్లి",
+        "art-wedding-palace": "🌸 ఐవరీ & రోజ్-గోల్డ్ ప్యాలెస్ పెళ్లి",
+        "art-bday-goldcake": "🎂 గోల్డ్ బెలూన్లు & 3D కేక్ పుట్టినరోజు",
+        "art-anniv-diamond": "💎 డైమండ్ స్పార్కిల్ జూబ్లీ వార్షికోత్సవం",
+        "art-anniv-roses": "🌹 వెల్వెట్ గులాబీల వార్షికోత్సవం",
+        "art-diwali-mandala": "🪔 బ్లాక్ & గోల్డ్ మండల దీపావళి",
+        "art-pongal-harvest": "🌾 గ్రాండ్ 3D గోల్డెన్ సంక్రాంతి",
+        "art-naming-dreamy": "☁️ డ్రీమీ 3D మేఘాల నామకరణం",
+        "art-housewarming-lamp": "🪔 రాయల్ 3D దీపం గృహప్రవేశం",
+        "art-newyear-2027": "🎆 3D గోల్డెన్ బాణసంచా కొత్త సంవత్సరం 2027"
+      },
+      ml: {
+        "art-wedding-blackgold": "🖤 ബ്ലാക്ക് & ഗോൾഡ് റോയൽ വിവാഹം",
+        "art-wedding-palace": "🌸 ഐവറി & റോസ്-ഗോൾഡ് പാലസ് വിവാഹം",
+        "art-bday-goldcake": "🎂 ഗോൾഡ് ബലൂൺ & 3D കേക്ക് ജന്മദിനം",
+        "art-anniv-diamond": "💎 ഡയമണ്ട് സ്പാർക്കിൾ വാർഷികം",
+        "art-anniv-roses": "🌹 വെൽവെറ്റ് റോസ് കാൻഡിൽലൈറ്റ് വാർഷികം",
+        "art-diwali-mandala": "🪔 ബ്ലാക്ക് & ഗോൾഡ് മണ്ഡല ദീപാവലി",
+        "art-pongal-harvest": "🌾 ഗ്രാൻഡ് 3D ഗോൾഡൻ പൊങ്കൽ",
+        "art-naming-dreamy": "☁️ ഡ്രീമി 3D മേഘങ്ങൾ പേരിടൽ",
+        "art-housewarming-lamp": "🪔 റോയൽ 3D നിലവിളക്ക് ഗൃഹപ്രവേശം",
+        "art-newyear-2027": "🎆 3D ഗോൾഡൻ വെടിക്കെട്ട് പുതുവത്സരം 2027"
+      },
+      kn: {
+        "art-wedding-blackgold": "🖤 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ರಾಯಲ್ ಮದುವೆ",
+        "art-wedding-palace": "🌸 ಐವರಿ & ರೋಸ್-ಗೋಲ್ಡ್ ಅರಮನೆ ಮದುವೆ",
+        "art-bday-goldcake": "🎂 ಗೋಲ್ಡ್ ಬಲೂನ್ & 3D ಕೇಕ್ ಹುಟ್ಟುಹಬ್ಬ",
+        "art-anniv-diamond": "💎 ಡೈಮಂಡ್ ಸ್ಪಾರ್ಕಲ್ ವಾರ್ಷಿಕೋತ್ಸವ",
+        "art-anniv-roses": "🌹 ವೆಲ್ವೆಟ್ ಗುಲಾಬಿ ವಾರ್ಷಿಕೋತ್ಸವ",
+        "art-diwali-mandala": "🪔 ಬ್ಲ್ಯಾಕ್ & ಗೋಲ್ಡ್ ಮಂಡಲ ದೀಪಾವಳಿ",
+        "art-pongal-harvest": "🌾 ಗ್ರ್ಯಾಂಡ್ 3D ಗೋಲ್ಡನ್ ಪೊಂಗಲ್",
+        "art-naming-dreamy": "☁️ ಡ್ರೀಮಿ 3D ಮೋಡಗಳ ನಾಮಕರಣ",
+        "art-housewarming-lamp": "🪔 ರಾಯಲ್ 3D ದೀಪ ಗೃಹಪ್ರವೇಶ",
+        "art-newyear-2027": "🎆 3D ಗೋಲ್ಡನ್ ಪಟಾಕಿ ಹೊಸ ವರ್ಷ 2027"
+      }
+    };
+    ["en", "ta", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(ART3D_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = ART3D_TPL[lg][k]; });
+    });
+  })();
+
+  window.WishoraI18n = {
+    t: t,
+    label: label,
+    sectionInfo: sectionInfo,
+    occasionInfo: occasionInfo,
+    defaultsFor: defaultsFor,
+    applyDom: applyDom,
+    initialLang: initialLang,
+    DEFAULTS: DEFAULTS_I18N
+  };
+
+  /* Fantasy 3D Interactive Worlds (6 languages) */
+  (function () {
+    var F3D_UI = {
+      en: {
+        catFantasy3d: "🌌 Fantasy 3D",
+        f3dDragHint: "👆 Drag to Rotate 360°",
+        f3dReplayBtn: "🔄 Replay 3D",
+        f3dMusicBtn: "🔊 Music",
+        f3dMusicMuted: "🔇 Muted",
+        simpleExport3dVideo: "🎬 Export 3D Video",
+        f3dRecording: "🎬 Recording 3D Video…",
+        f3dVideoReady: "✅ 3D Video ready & downloaded!",
+        f3dVideoFail: "Video export unsupported in this browser — HD Snapshot works!"
+      },
+      ta: {
+        catFantasy3d: "🌌 மாய 3D உலகம்",
+        f3dDragHint: "👆 360° சுழற்ற இழுக்கவும்",
+        f3dReplayBtn: "🔄 மீண்டும் இயக்கு",
+        f3dMusicBtn: "🔊 இசை",
+        f3dMusicMuted: "🔇 அமைதி",
+        simpleExport3dVideo: "🎬 3D வீடியோ ஏற்றுமதி",
+        f3dRecording: "🎬 3D வீடியோ பதிவாகிறது…",
+        f3dVideoReady: "✅ 3D வீடியோ பதிவிறக்கம் ஆனது!",
+        f3dVideoFail: "இந்த உலாவியில் வீடியோ பதிவு இல்லை — HD படம் பதிவிறக்கலாம்!"
+      },
+      hi: {
+        catFantasy3d: "🌌 फैंटेसी 3D",
+        f3dDragHint: "👆 360° घुमाने के लिए खींचें",
+        f3dReplayBtn: "🔄 3D रीप्ले",
+        f3dMusicBtn: "🔊 संगीत",
+        f3dMusicMuted: "🔇 म्यूट",
+        simpleExport3dVideo: "🎬 3D वीडियो एक्सपोर्ट",
+        f3dRecording: "🎬 3D वीडियो रिकॉर्ड हो रहा है…",
+        f3dVideoReady: "✅ 3D वीडियो डाउनलोड हो गया!",
+        f3dVideoFail: "इस ब्राउज़र में वीडियो रिकॉर्डिंग समर्थित नहीं — HD स्नैपशॉट उपलब्ध है!"
+      },
+      te: {
+        catFantasy3d: "🌌 ఫాంటసీ 3D",
+        f3dDragHint: "👆 360° తిప్పడానికి లాగండి",
+        f3dReplayBtn: "🔄 3D రీప్లే",
+        f3dMusicBtn: "🔊 సంగీతం",
+        f3dMusicMuted: "🔇 మ్యూట్",
+        simpleExport3dVideo: "🎬 3D వీడియో ఎక్స్‌పోర్ట్",
+        f3dRecording: "🎬 3D వీడియో రికార్డ్ అవుతోంది…",
+        f3dVideoReady: "✅ 3D వీడియో డౌన్‌లోడ్ అయింది!",
+        f3dVideoFail: "ఈ బ్రౌజర్‌లో వీడియో సపోర్ట్ లేదు — HD ఫోటో డౌన్‌లోడ్ చేసుకోండి!"
+      },
+      ml: {
+        catFantasy3d: "🌌 ഫാന്റസി 3D",
+        f3dDragHint: "👆 360° തിരിക്കാൻ വലിക്കുക",
+        f3dReplayBtn: "🔄 3D റീപ്ലേ",
+        f3dMusicBtn: "🔊 സംഗീതം",
+        f3dMusicMuted: "🔇 മ്യൂട്ട്",
+        simpleExport3dVideo: "🎬 3D വീഡിയോ എക്സ്പോർട്ട്",
+        f3dRecording: "🎬 3D വീഡിയോ റെക്കോർഡ് ചെയ്യുന്നു…",
+        f3dVideoReady: "✅ 3D വീഡിയോ ഡൗൺലോഡ് ആയി!",
+        f3dVideoFail: "ഈ ബ്രൗസറിൽ വീഡിയോ റെക്കോർഡിംഗ് ഇല്ല — HD ഫോട്ടോ ഡൗൺലോഡ് ചെയ്യാം!"
+      },
+      kn: {
+        catFantasy3d: "🌌 ಫ್ಯಾಂಟಸಿ 3D",
+        f3dDragHint: "👆 360° ತಿರುಗಿಸಲು ಎಳೆಯಿರಿ",
+        f3dReplayBtn: "🔄 3D ರಿಪ್ಲೇ",
+        f3dMusicBtn: "🔊 ಸಂಗೀತ",
+        f3dMusicMuted: "🔇 ಮ್ಯೂಟ್",
+        simpleExport3dVideo: "🎬 3D ವೀಡಿಯೊ ಎಕ್ಸ್‌ಪೋರ್ಟ್",
+        f3dRecording: "🎬 3D ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಆಗುತ್ತಿದೆ…",
+        f3dVideoReady: "✅ 3D ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಆಯಿತು!",
+        f3dVideoFail: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ವೀಡಿಯೊ ರೆಕಾರ್ಡಿಂಗ್ ಇಲ್ಲ — HD ಫೋಟೋ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ!"
+      }
+    };
+    var F3D_TPLS = {
+      en: {
+        "fantasy-neon-christmas": "🎄 3D Neon Spiral Christmas",
+        "fantasy-neon-newyear": "🎆 3D Neon Spiral 2027",
+        "fantasy-magical-portal": "01. Magical Portal",
+        "fantasy-floating-universe": "02. Floating Universe",
+        "fantasy-crystal-lotus": "03. Crystal Lotus",
+        "fantasy-crystal-universe": "04. Crystal Universe"
+      },
+      ta: {
+        "fantasy-neon-christmas": "🎄 3D நியான் கிறிஸ்துமஸ் (Neon Spiral)",
+        "fantasy-neon-newyear": "🎆 3D நியான் புத்தாண்டு 2027",
+        "fantasy-magical-portal": "01. மாய வாசல் (Magical Portal)",
+        "fantasy-floating-universe": "02. மிதக்கும் உலகம் (Floating Universe)",
+        "fantasy-crystal-lotus": "03. படிகத் தாமரை (Crystal Lotus)",
+        "fantasy-crystal-universe": "04. கண்ணாடி உலகம் (Crystal Universe)"
+      },
+      hi: {
+        "fantasy-neon-christmas": "🎄 3D नियॉन स्पाइरल क्रिसमस",
+        "fantasy-neon-newyear": "🎆 3D नियॉन स्पाइरल 2027",
+        "fantasy-magical-portal": "01. मैजिकल पोर्टल",
+        "fantasy-floating-universe": "02. फ्लोटिंग यूनिवर्स",
+        "fantasy-crystal-lotus": "03. क्रिस्टल लोटस",
+        "fantasy-crystal-universe": "04. क्रिस्टल यूनिवर्स"
+      },
+      te: {
+        "fantasy-neon-christmas": "🎄 3D నియాన్ స్పైరల్ క్రిస్మస్",
+        "fantasy-neon-newyear": "🎆 3D నియాన్ స్పైరల్ 2027",
+        "fantasy-magical-portal": "01. మ్యాజికల్ పోర్టల్",
+        "fantasy-floating-universe": "02. ఫ్లోటింగ్ యూనివర్స్",
+        "fantasy-crystal-lotus": "03. క్రిస్టల్ లోటస్",
+        "fantasy-crystal-universe": "04. క్రిస్టల్ యూనివర్స్"
+      },
+      ml: {
+        "fantasy-neon-christmas": "🎄 3D നിയോൺ സ്പൈറൽ ക്രിസ്മസ്",
+        "fantasy-neon-newyear": "🎆 3D നിയോൺ സ്പൈറൽ 2027",
+        "fantasy-magical-portal": "01. മാജിക്കൽ പോർട്ടൽ",
+        "fantasy-floating-universe": "02. ഫ്ലോട്ടിംഗ് യൂണിവേഴ്സ്",
+        "fantasy-crystal-lotus": "03. ക്രിസ്റ്റൽ ലോട്ടസ്",
+        "fantasy-crystal-universe": "04. ക്രിസ്റ്റൽ യൂണിവേഴ്സ്"
+      },
+      kn: {
+        "fantasy-neon-christmas": "🎄 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ ಕ್ರಿಸ್ಮಸ್",
+        "fantasy-neon-newyear": "🎆 3D ನಿಯಾನ್ ಸ್ಪೈರಲ್ 2027",
+        "fantasy-magical-portal": "01. ಮ್ಯಾಜಿಕಲ್ ಪೋರ್ಟಲ್",
+        "fantasy-floating-universe": "02. ಫ್ಲೋಟಿಂಗ್ ಯೂನಿವರ್ಸ್",
+        "fantasy-crystal-lotus": "03. ಕ್ರಿಸ್ಟಲ್ ಲೋಟಸ್",
+        "fantasy-crystal-universe": "04. ಕ್ರಿಸ್ಟಲ್ ಯೂನಿವರ್ಸ್"
+      }
+    };
+    Object.keys(F3D_UI).forEach(function (lang) {
+      if (!UI[lang]) return;
+      Object.keys(F3D_UI[lang]).forEach(function (k) { UI[lang][k] = F3D_UI[lang][k]; });
+    });
+    Object.keys(F3D_TPLS).forEach(function (lang) {
+      if (!LABELS_I18N[lang]) LABELS_I18N[lang] = {};
+      if (!LABELS_I18N[lang].templates) LABELS_I18N[lang].templates = {};
+      Object.keys(F3D_TPLS[lang]).forEach(function (k) { LABELS_I18N[lang].templates[k] = F3D_TPLS[lang][k]; });
+    });
+  })();
+})();
