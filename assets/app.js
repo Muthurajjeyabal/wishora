@@ -5781,13 +5781,14 @@
     octx.fillStyle = rg;
     octx.fillRect(0, 0, ow, oh);
 
-    // Extra soft bottom blend so shoulders melt naturally into the 3D scene
-    var bgFade = octx.createLinearGradient(0, oh * 0.58, 0, oh);
+    // Extra soft bottom blend over FULL canvas so head stays 100% intact and shoulders melt into the 3D scene
+    var bgFade = octx.createLinearGradient(0, 0, 0, oh);
     bgFade.addColorStop(0, "rgba(0,0,0,1)");
-    bgFade.addColorStop(0.65, "rgba(0,0,0,0.72)");
+    bgFade.addColorStop(0.62, "rgba(0,0,0,1)");
+    bgFade.addColorStop(0.86, "rgba(0,0,0,0.55)");
     bgFade.addColorStop(1, "rgba(0,0,0,0)");
     octx.fillStyle = bgFade;
-    octx.fillRect(0, oh * 0.58, ow, oh * 0.42);
+    octx.fillRect(0, 0, ow, oh);
 
     ctx.save();
     ctx.drawImage(off, cx - pw / 2, cy - ph / 2, pw, ph);
@@ -8346,7 +8347,7 @@
     if ($("tilt-flip-name")) $("tilt-flip-name").textContent = nameTxt;
     if ($("tilt-back-name")) $("tilt-back-name").textContent = nameTxt || titleTxt;
     if ($("tilt-back-wish")) $("tilt-back-wish").textContent = msgTxt;
-    if ($("tilt-back-from")) $("tilt-back-from").textContent = fromTxt ? (tr("tiltBackLabel") + " · " + fromTxt) : tr("tiltBackLabel");
+    if ($("tilt-back-from")) $("tilt-back-from").textContent = fromTxt ? (/^(with love|அன்புடன்|सप्रेम|ప్రేమతో|സ്നേഹത്തോടെ|ಪ್ರೀತಿಯಿಂದ)/i.test(fromTxt) ? fromTxt : (tr("tiltBackLabel") + " · " + fromTxt)) : tr("tiltBackLabel");
 
     // Refresh localized labels
     if ($("tilt-badge")) $("tilt-badge").textContent = tr("tiltModalBadge");
