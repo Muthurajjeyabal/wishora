@@ -142,6 +142,47 @@
   ];
   NEW_LUXURY_TEMPLATES.forEach(function (lt) { TEMPLATES.push(lt); });
 
+  /* ===== 2 Ultra-Premium 1-Tap Instant 3D Birthday Templates (Top of Birthday!) ===== */
+  var NEW_MAGIC_TEMPLATES = [
+    {
+      id: "magic-bday-sculptural",
+      name: "🎂 3D சிற்ப ஆடம்பர பிறந்தநாள்",
+      paid: false, is3d: true, isMagic: true, magicStyle: "sculptural", l3d: "gold-3d",
+      bgImg: "assets/templates/bday-3d-sculptural.jpg",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#18171c", bg2: "#0a0a0d", card1: "#1f1d24", card2: "#0b0a0e",
+      gold1: "#fff2b6", gold2: "#e8b648", gold3: "#946110",
+      text: "#fff9eb", sub: "#f6dfaa", accent: "#ff7266",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "Wishing You Golden Joy", message: "May your birthday shine with joy, love, laughter, and unforgettable golden moments!" },
+        ta: { title: "இனிய பிறந்தநாள்", subtitle: "தங்க வாழ்த்துகள்", message: "அன்பும் மகிழ்ச்சியும் ஆரோக்கியமும் நிறைந்த இனிய பிறந்தநாள் நல்வாழ்த்துகள்!" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "सुनहरी शुभकामनाएं", message: "आपका जन्मदिन खुशियों, प्रेम और सुनहरे पलों से जगमगाता रहे!" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "బంగారు శుభాకాంక్షలు", message: "మీ పుట్టినరోజు ఆనందం, ప్రేమ మరియు మధుర జ్ఞాపకాలతో ప్రకాశించాలి!" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "സുവർണ്ണ ആശംസകൾ", message: "സന്തോഷവും സ്നേഹവും നിറഞ്ഞ മനോഹരമായ ജന്മദിനം ആശംസിക്കുന്നു!" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "ಸುವರ್ಣ ಶುಭಾಶಯಗಳು", message: "ನಿಮ್ಮ ಹುಟ್ಟುಹಬ್ಬ ಸಂತೋಷ, ಪ್ರೀತಿ ಮತ್ತು ಸುಂದರ ಕ್ಷಣಗಳಿಂದ ಬೆಳಗಲಿ!" }
+      }
+    },
+    {
+      id: "magic-bday-holographic",
+      name: "✨ 3D ஹாலோகிராபிக் குரோம் பிறந்தநாள்",
+      paid: false, is3d: true, isMagic: true, magicStyle: "holographic", l3d: "diamond-3d",
+      bgImg: "assets/templates/bday-3d-holographic.jpg",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#18144a", bg2: "#07061e", card1: "#1f195d", card2: "#080622",
+      gold1: "#ffffff", gold2: "#ff9ce8", gold3: "#7ce9ff",
+      text: "#ffffff", sub: "#f5cfff", accent: "#ff79df",
+      words: {
+        en: { title: "Happy Birthday!", subtitle: "Shine Bright Today", message: "Wishing you a dazzling celebration filled with magic, sparkle, and endless happiness!" },
+        ta: { title: "இனிய பிறந்தநாள்!", subtitle: "ஒளிரும் கொண்டாட்டம்", message: "மாயாஜால மகிழ்ச்சியும் ஒளிரும் வெற்றியும் நிறைந்த இனிய பிறந்தநாள் நல்வாழ்த்துகள்!" },
+        hi: { title: "जन्मदिन मुबारक!", subtitle: "चमकता जश्न", message: "जादुई खुशियों, चमक और अनंत आनंद से भरा शानदार जन्मदिन मुबारक हो!" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు!", subtitle: "మెరిసే వేడుక", message: "మాయాజాల ఆనందం మరియు మెరిసే క్షణాలతో నిండిన పుట్టినరోజు శుభాకాంక్షలు!" },
+        ml: { title: "ജന്മദിനാശംസകൾ!", subtitle: "തിളങ്ങുന്ന ആഘോഷം", message: "മാന്ത്രിക സന്തോഷവും തിളക്കവും നിറഞ്ഞ മനോഹരമായ ജന്മദിനം ആശംസിക്കുന്നു!" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!", subtitle: "ಹೊಳೆಯುವ ಸಂಭ್ರಮ", message: "ಮಾಂತ್ರಿಕ ಸಂತೋಷ ಮತ್ತು ಹೊಳಪಿನಿಂದ ತುಂಬಿದ ಅದ್ಭುತ ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!" }
+      }
+    }
+  ];
+  NEW_MAGIC_TEMPLATES.forEach(function (mt) { TEMPLATES.push(mt); });
+
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
 
   var ENGINES = [
@@ -450,10 +491,11 @@
     return base;
   }
   function templatesForOccasion(occId) {
-    var lux = TEMPLATES.filter(function (x) { return x.isLuxury && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
-    var mine = TEMPLATES.filter(function (x) { return x.is3d && !x.isLuxury && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var magic = TEMPLATES.filter(function (x) { return x.isMagic && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var lux = TEMPLATES.filter(function (x) { return x.isLuxury && !x.isMagic && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
+    var mine = TEMPLATES.filter(function (x) { return x.is3d && !x.isLuxury && !x.isMagic && x.forOcc && x.forOcc.indexOf(occId) >= 0; });
     var rest = TEMPLATES.filter(function (x) { return !x.is3d; });
-    return lux.concat(mine).concat(rest);
+    return magic.concat(lux).concat(mine).concat(rest);
   }
   function currentTpl() {
     for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === state.template) return TEMPLATES[i];
@@ -5682,13 +5724,389 @@
     ctx.restore();
   }
 
+  /* ================= 1-TAP 3D MAGIC BIRTHDAY RENDERER ================= */
+  var magicBgCache = {};
+  var magicBgPromises = {};
+  function ensureMagicBgLoaded(tpl) {
+    if (!tpl || !tpl.bgImg) return Promise.resolve(null);
+    var src = tpl.bgImg;
+    if (magicBgCache[src]) return Promise.resolve(magicBgCache[src]);
+    if (magicBgPromises[src]) return magicBgPromises[src];
+    magicBgPromises[src] = loadImage(src).then(function (img) {
+      magicBgCache[src] = img;
+      return img;
+    }).catch(function () { return null; });
+    return magicBgPromises[src];
+  }
+
+  function drawFeatheredPortrait(ctx, img, cx, cy, pw, ph, glowColor, isWide) {
+    if (!img) return;
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var ow = Math.max(64, Math.round(pw));
+    var oh = Math.max(64, Math.round(ph));
+    var off = document.createElement("canvas");
+    off.width = ow; off.height = oh;
+    var octx = off.getContext("2d");
+
+    // Subtle studio rim glow behind portrait on main canvas
+    if (glowColor) {
+      ctx.save();
+      var gg = ctx.createRadialGradient(cx, cy - ph * 0.04, ph * 0.04, cx, cy, Math.max(pw, ph) * 0.56);
+      gg.addColorStop(0, glowColor);
+      gg.addColorStop(0.55, glowColor.replace(/[\d.]+\)$/, "0.14)"));
+      gg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gg;
+      ctx.fillRect(cx - pw * 0.7, cy - ph * 0.7, pw * 1.4, ph * 1.4);
+      ctx.restore();
+    }
+
+    // Draw portrait cropped cleanly to head/shoulders with user zoom/pan
+    var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
+    var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
+    var panY = (state.crop && state.crop.y) ? state.crop.y : 0;
+    var scale = Math.max(ow / iw, oh / ih) * zoom;
+    var dw = iw * scale, dh = ih * scale;
+    var dx = (ow - dw) / 2 + panX * ow;
+    var dy = (oh - dh) * 0.24 + panY * oh;
+    octx.drawImage(img, dx, dy, dw, dh);
+
+    // Apply seamless elliptical + bottom feathered alpha mask (NO harsh circle border!)
+    octx.globalCompositeOperation = "destination-in";
+    var rg = octx.createRadialGradient(ow * 0.5, oh * 0.44, Math.min(ow, oh) * 0.20, ow * 0.5, oh * 0.46, Math.max(ow, oh) * 0.52);
+    rg.addColorStop(0, "rgba(0,0,0,1)");
+    rg.addColorStop(0.62, "rgba(0,0,0,0.97)");
+    rg.addColorStop(0.84, "rgba(0,0,0,0.45)");
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    octx.fillStyle = rg;
+    octx.fillRect(0, 0, ow, oh);
+
+    // Extra soft bottom blend so shoulders melt naturally into the 3D scene
+    var bgFade = octx.createLinearGradient(0, oh * 0.58, 0, oh);
+    bgFade.addColorStop(0, "rgba(0,0,0,1)");
+    bgFade.addColorStop(0.65, "rgba(0,0,0,0.72)");
+    bgFade.addColorStop(1, "rgba(0,0,0,0)");
+    octx.fillStyle = bgFade;
+    octx.fillRect(0, oh * 0.58, ow, oh * 0.42);
+
+    ctx.save();
+    ctx.drawImage(off, cx - pw / 2, cy - ph / 2, pw, ph);
+    ctx.restore();
+  }
+
+  function drawHolographicChrome3DText(ctx, text, cx, topY, size, o) {
+    o = o || {};
+    text = String(text || "").trim();
+    if (!text) return;
+    ctx.save();
+    if (o.font) ctx.font = o.font;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var midY = topY + size * 0.54;
+    ctx.translate(cx, midY);
+    var tw = ctx.measureText(text).width;
+
+    // 1. Deep neon-indigo cast drop shadow
+    ctx.save();
+    ctx.shadowColor = "rgba(8, 2, 34, 0.88)";
+    ctx.shadowBlur = size * 0.28;
+    ctx.shadowOffsetX = size * 0.08;
+    ctx.shadowOffsetY = size * 0.22;
+    ctx.fillStyle = "#1c0944";
+    ctx.fillText(text, size * 0.04, size * 0.14);
+    ctx.restore();
+
+    // 2. Outer magenta-cyan holographic halo
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.shadowColor = "rgba(255, 110, 224, 0.85)";
+    ctx.shadowBlur = size * 0.36;
+    ctx.strokeStyle = "rgba(130, 232, 255, 0.6)";
+    ctx.lineWidth = Math.max(1.2, size * 0.035);
+    ctx.lineJoin = "round";
+    ctx.strokeText(text, 0, 0);
+    ctx.restore();
+
+    // 3. Multi-step 3D iridescent chrome bevel extrusion
+    var steps = size > 80 ? 14 : 10;
+    var depth = size * 0.19;
+    ctx.lineJoin = "round";
+    for (var i = steps; i >= 1; i--) {
+      var k = i / steps;
+      var dx = depth * 0.45 * k, dy = depth * k;
+      var extG = ctx.createLinearGradient(-tw / 2, -size * 0.5, tw / 2, size * 0.5);
+      extG.addColorStop(0, k > 0.65 ? "#2f0f66" : "#6c24a8");
+      extG.addColorStop(0.45, k > 0.65 ? "#5a147c" : "#d13bb8");
+      extG.addColorStop(0.8, k > 0.65 ? "#1b457c" : "#40b6f0");
+      extG.addColorStop(1, k > 0.65 ? "#281158" : "#9c5ee8");
+      ctx.fillStyle = extG;
+      ctx.fillText(text, dx, dy);
+      ctx.strokeStyle = extG;
+      ctx.lineWidth = Math.max(0.8, size * 0.015);
+      ctx.strokeText(text, dx, dy);
+    }
+
+    // 4. Crisp silver-white outer bevel rim
+    ctx.strokeStyle = "#310d66";
+    ctx.lineWidth = Math.max(1.6, size * 0.065);
+    ctx.strokeText(text, size * 0.01, size * 0.02);
+    ctx.strokeStyle = "#fff4ff";
+    ctx.lineWidth = Math.max(1.2, size * 0.032);
+    ctx.strokeText(text, 0, 0);
+
+    // 5. Iridescent holographic chrome-pink / silver / ice-cyan face gradient
+    var faceG = ctx.createLinearGradient(0, -size * 0.52, 0, size * 0.52);
+    faceG.addColorStop(0, "#ffffff");
+    faceG.addColorStop(0.18, "#ffd4f8");
+    faceG.addColorStop(0.38, "#ff8ce4");
+    faceG.addColorStop(0.55, "#e7f6ff");
+    faceG.addColorStop(0.74, "#86e8ff");
+    faceG.addColorStop(0.9, "#d896ff");
+    faceG.addColorStop(1, "#fff0ff");
+    ctx.fillStyle = faceG;
+    ctx.fillText(text, 0, 0);
+
+    // 6. Angled metallic specular sheen band
+    var sheen = ctx.createLinearGradient(-tw * 0.45, -size * 0.5, tw * 0.45, size * 0.5);
+    sheen.addColorStop(0, "rgba(255,255,255,0)");
+    sheen.addColorStop(0.36, "rgba(255,255,255,0)");
+    sheen.addColorStop(0.49, "rgba(255,255,255,0.52)");
+    sheen.addColorStop(0.56, "rgba(255,255,255,0.12)");
+    sheen.addColorStop(0.7, "rgba(255,255,255,0)");
+    sheen.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sheen;
+    ctx.fillText(text, 0, 0);
+
+    // 7. Crisp top crystal specular glints
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var glintPts = [[-tw * 0.34, -size * 0.22], [tw * 0.04, -size * 0.26], [tw * 0.32, -size * 0.14]];
+    glintPts.forEach(function (pt, idx) {
+      var r = size * (idx === 1 ? 0.15 : 0.11);
+      var gx = pt[0], gy = pt[1];
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - r); ctx.lineTo(gx + r * 0.18, gy - r * 0.18);
+      ctx.lineTo(gx + r, gy); ctx.lineTo(gx + r * 0.18, gy + r * 0.18);
+      ctx.lineTo(gx, gy + r); ctx.lineTo(gx - r * 0.18, gy + r * 0.18);
+      ctx.lineTo(gx - r, gy); ctx.lineTo(gx - r * 0.18, gy - r * 0.18);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawMagic3DBirthdayCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic, tpl) {
+    var u = Math.min(w, h) / 100;
+    var occ = currentOcc();
+    var isHolo = tpl.magicStyle === "holographic";
+    var bgImg = tpl.bgImg ? magicBgCache[tpl.bgImg] : null;
+    if (!bgImg && tpl.bgImg) ensureMagicBgLoaded(tpl);
+
+    ctx.save();
+    // 1. Full-bleed 3D studio rendered backdrop
+    if (bgImg) {
+      drawCoverRect(ctx, bgImg, x, y, w, h, 1, 0, 0);
+    } else {
+      var fb = ctx.createLinearGradient(x, y, x, y + h);
+      fb.addColorStop(0, tpl.bg1 || "#15141a");
+      fb.addColorStop(1, tpl.bg2 || "#08080c");
+      ctx.fillStyle = fb;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    // Subtle animated depth shimmer / vignette for cinematic polish
+    var vig = ctx.createRadialGradient(x + w * 0.5, y + h * 0.45, u * 16, x + w * 0.5, y + h * 0.5, Math.max(w, h) * 0.78);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, isHolo ? "rgba(6, 4, 26, 0.34)" : "rgba(0, 0, 0, 0.30)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(x, y, w, h);
+
+    var toName = (state.to || "").trim();
+    var fromName = (state.from || "").trim();
+    var msgText = (currentMessage() || "").trim();
+    var rawTitle = (occ.title || "Happy Birthday").trim();
+    var latin = isLatinText(rawTitle);
+
+    // Split English "Happy Birthday" into 2 sculpted lines for iconic 3D poster layout
+    var line1 = "", line2 = rawTitle;
+    if (latin && /^happy\s+birthday!?$/i.test(rawTitle)) {
+      line1 = "Happy";
+      line2 = isHolo ? "Birthday!" : "BIRTHDAY";
+    } else if (rawTitle.indexOf(" ") > 0 && rawTitle.length > 13) {
+      var sp = rawTitle.indexOf(" ");
+      line1 = rawTitle.slice(0, sp);
+      line2 = rawTitle.slice(sp + 1);
+    }
+
+    var textCx = wide ? x + w * 0.34 : x + w * 0.50;
+    var maxTextW = wide ? w * 0.56 : w * 0.86;
+
+    // 2. Seamlessly composite the user's background-removed portrait (NO harsh circle border!)
+    if (photoImg) {
+      if (isHolo) {
+        var hpCx = wide ? x + w * 0.76 : x + w * 0.50;
+        var hpCy = wide ? y + h * 0.48 : y + h * 0.245;
+        var hpW = wide ? w * 0.42 : w * 0.58;
+        var hpH = wide ? h * 0.74 : h * 0.37;
+        drawFeatheredPortrait(ctx, photoImg, hpCx, hpCy, hpW, hpH, "rgba(125, 232, 255, 0.38)", wide);
+      } else {
+        // Sculptural 3D Birthday: upper-right dark-lit obsidian quadrant!
+        var spCx = wide ? x + w * 0.77 : x + w * 0.67;
+        var spCy = wide ? y + h * 0.46 : y + h * 0.255;
+        var spW = wide ? w * 0.44 : w * 0.60;
+        var spH = wide ? h * 0.78 : h * 0.42;
+        drawFeatheredPortrait(ctx, photoImg, spCx, spCy, spW, spH, "rgba(255, 206, 112, 0.34)", wide);
+      }
+    }
+
+    // 3. Raised 3D Studio Typography
+    var sc = (state.text && state.text.scale) ? state.text.scale : 1;
+    var titleBaseY = wide ? y + h * 0.24 : (isHolo ? (photoImg ? y + h * 0.43 : y + h * 0.32) : y + h * 0.435);
+    var curY = titleBaseY;
+
+    // Soft readability glow behind center typography
+    ctx.save();
+    var tbG = ctx.createRadialGradient(textCx, curY + u * 12, u * 4, textCx, curY + u * 14, w * 0.48);
+    tbG.addColorStop(0, isHolo ? "rgba(12, 8, 44, 0.42)" : "rgba(10, 9, 13, 0.56)");
+    tbG.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = tbG;
+    ctx.fillRect(x, curY - u * 8, w, u * 46);
+    ctx.restore();
+
+    if (isHolo) {
+      // 3D Iridescent Holographic Chrome Typography
+      if (line1) {
+        var f1 = Math.round(u * (latin ? 11.5 : 8.2) * sc);
+        var font1 = (latin ? 'italic 700 ' : '800 ') + f1 + 'px ' + (latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        drawHolographicChrome3DText(ctx, line1, textCx, curY, f1, { font: font1 });
+        curY += f1 * 1.05;
+      }
+      var f2 = Math.round(u * (latin ? 13.8 : 9.4) * sc);
+      ctx.font = '900 ' + f2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      while (ctx.measureText(line2).width > maxTextW && f2 > u * 5.2) {
+        f2 = Math.round(f2 * 0.92);
+        ctx.font = '900 ' + f2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      }
+      drawHolographicChrome3DText(ctx, line2, textCx, curY, f2, { font: ctx.font });
+      curY += f2 * 1.24;
+
+      if (toName) {
+        var fn = Math.round(u * (isLatinText(toName) ? 8.0 : 7.0) * sc);
+        ctx.font = '800 ' + fn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        while (ctx.measureText(toName).width > maxTextW && fn > u * 4.4) {
+          fn = Math.round(fn * 0.92);
+          ctx.font = '800 ' + fn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        }
+        draw3DText(ctx, toName, textCx, curY, fn, "diamond-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
+        curY += fn * 1.38;
+      }
+    } else {
+      // 3D Sculptural Metallic Gold Typography
+      if (line1) {
+        var s1 = Math.round(u * (latin ? 11.2 : 8.0) * sc);
+        var sfont1 = (latin ? 'italic 700 ' : '800 ') + s1 + 'px ' + (latin ? '"Great Vibes", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        draw3DText(ctx, line1, textCx, curY, s1, "gold-3d", { font: sfont1, u: u, t: tSec, static: isStatic });
+        curY += s1 * (latin ? 0.92 : 1.08);
+      }
+      var s2 = Math.round(u * (latin ? 13.4 : 9.2) * sc);
+      ctx.font = '900 ' + s2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      while (ctx.measureText(line2).width > maxTextW && s2 > u * 5.0) {
+        s2 = Math.round(s2 * 0.92);
+        ctx.font = '900 ' + s2 + 'px ' + (latin ? '"Cinzel Decorative", "Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+      }
+      draw3DText(ctx, line2, textCx, curY, s2, "gold-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
+      curY += s2 * 1.24;
+
+      if (toName) {
+        var sn = Math.round(u * (isLatinText(toName) ? 7.8 : 6.8) * sc);
+        ctx.font = '800 ' + sn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        while (ctx.measureText(toName).width > maxTextW && sn > u * 4.2) {
+          sn = Math.round(sn * 0.92);
+          ctx.font = '800 ' + sn + 'px ' + (isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif');
+        }
+        draw3DText(ctx, toName, textCx, curY, sn, "gold-3d", { font: ctx.font, u: u, t: tSec, static: isStatic });
+        curY += sn * 1.32;
+      }
+    }
+
+    // 4. Concise heartfelt message & sender name (clean shadow for readability over 3D props)
+    if (msgText) {
+      ctx.save();
+      var mf = Math.round(u * (isLatinText(msgText) ? 3.55 : 3.35) * sc);
+      ctx.font = '600 ' + mf + 'px "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      var words = msgText.split(/\s+/);
+      var lines = [], curLine = "";
+      for (var wi = 0; wi < words.length; wi++) {
+        var test = curLine ? curLine + " " + words[wi] : words[wi];
+        if (ctx.measureText(test).width > maxTextW * 0.92 && curLine) {
+          lines.push(curLine);
+          curLine = words[wi];
+        } else curLine = test;
+      }
+      if (curLine) lines.push(curLine);
+      if (lines.length > 3) lines = lines.slice(0, 3);
+      var msgY = Math.min(curY + u * 1.2, y + h - (lines.length * mf * 1.45) - (fromName ? u * 9 : u * 4));
+      ctx.shadowColor = "rgba(0, 0, 0, 0.92)";
+      ctx.shadowBlur = u * 2.2;
+      ctx.fillStyle = isHolo ? "#f6e8ff" : "#fff5de";
+      for (var li = 0; li < lines.length; li++) {
+        ctx.fillText(lines[li], textCx, msgY + li * mf * 1.42);
+      }
+      curY = msgY + lines.length * mf * 1.42 + u * 1.8;
+      ctx.restore();
+    }
+
+    if (fromName) {
+      ctx.save();
+      var ff = Math.round(u * 3.45 * sc);
+      ctx.font = '700 ' + ff + 'px "Noto Sans Tamil", "Playfair Display", Georgia, serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.95)";
+      ctx.shadowBlur = u * 2.0;
+      ctx.fillStyle = isHolo ? "#9ef0ff" : "#f8d47a";
+      var fromTxt = withLovePrefix() + " " + fromName;
+      ctx.fillText(fromTxt, textCx, Math.min(curY, y + h - u * 6.5));
+      ctx.restore();
+    }
+
+    // 5. Floating luxury sparkles / studio dust
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var spCount = isStatic ? 16 : 22;
+    for (var si = 0; si < spCount; si++) {
+      var seed = si * 73.13;
+      var sx = x + ((Math.sin(seed) * 0.5 + 0.5) * w);
+      var sy = y + ((Math.cos(seed * 1.7) * 0.5 + 0.5) * h);
+      if (!isStatic) sy = y + ((sy - y + tSec * (8 + (si % 5) * 3)) % h);
+      var pulse = isStatic ? 0.65 : (0.35 + 0.65 * Math.abs(Math.sin(tSec * 2.4 + si)));
+      var sr = u * (0.38 + (si % 3) * 0.25);
+      ctx.fillStyle = isHolo
+        ? (si % 2 ? "rgba(155, 240, 255, " + (0.65 * pulse) + ")" : "rgba(255, 165, 238, " + (0.65 * pulse) + ")")
+        : "rgba(255, 232, 160, " + (0.62 * pulse) + ")";
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
     var dtpl = currentTpl();
-    if (dtpl && dtpl.is3d && !dtpl.isLuxury) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
+    if (dtpl && dtpl.is3d && !dtpl.isLuxury && !dtpl.isMagic) draw3DTemplateDecor(ctx, W, H, tSec, dtpl, !!forceRevealed);
   }
   function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    if (t && t.isMagic) {
+      drawMagic3DBirthdayCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
+      return;
+    }
     if (t && t.isLuxury) {
       drawLuxuryBlackGoldCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
       return;
@@ -5978,7 +6396,7 @@
     var note = $("download-note");
     note.textContent = fill("pngBusy", { d: dims.w + "×" + dims.h });
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
+    Promise.all([ready, ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function (res) {
       var photoImg = res[1];
       var canvas = document.createElement("canvas");
       canvas.width = dims.w; canvas.height = dims.h;
@@ -6691,7 +7109,7 @@
     tb.innerHTML = "";
     templatesForOccasion(currentOcc().id).forEach(function (t) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "tpl" + (t.is3d ? " tpl-3d" : "") + (t.isLuxury ? " tpl-luxury" : "");
+      b.type = "button"; b.className = "tpl" + (t.is3d ? " tpl-3d" : "") + (t.isLuxury ? " tpl-luxury" : "") + (t.isMagic ? " tpl-magic" : "");
       b.setAttribute("aria-pressed", t.id === state.template ? "true" : "false");
       var locked = t.paid && !state.premium;
       b.innerHTML = '<div class="sw" style="background: radial-gradient(circle at 50% 25%, ' + t.card1 + ", " + t.card2 + "); color: " + t.gold1 + '">' + currentOcc().motif + '</div><div class="nm">' + trLbl("templates", t.id, t.name) + '</div><div class="pr">' + (t.paid ? tr("paidTag") : tr("freeTag")) + "</div>";
@@ -6699,8 +7117,13 @@
         state.template = t.id;
         if (t.crystal) state.cardStyle = "crystal-asian";
         stageStart = performance.now();
-        update();
-        openCinemaPreview();
+        ensureMagicBgLoaded(t);
+        if (t.isMagic) {
+          enterMagic1TapPhotoFlow(t);
+        } else {
+          update();
+          openCinemaPreview();
+        }
       });
       tb.appendChild(b);
     });
@@ -6782,6 +7205,7 @@
     if (cb) cb.hidden = state.upload === null;
     var st = $("plan-status");
     if (st) st.textContent = t.paid ? (state.premium ? tr("planPaidClean") : tr("planPaidSample")) : tr("planFreeStatus");
+    if (typeof syncMagicUi === "function") syncMagicUi();
   }
 
   function init3DTilt() {
@@ -6818,8 +7242,12 @@
         return img;
       });
     }).then(function (img) {
-      var isCryst = TEMPLATES.some(function (x) { return x.id === tplId && x.crystal; });
-      return ensureSceneLoaded(sceneKeyFor(group.occ, group.section), isCryst).then(function () { return img; });
+      var tObj = TEMPLATES.filter(function (x) { return x.id === tplId; })[0];
+      var isCryst = !!(tObj && tObj.crystal);
+      return Promise.all([
+        ensureSceneLoaded(sceneKeyFor(group.occ, group.section), isCryst),
+        ensureMagicBgLoaded(tObj)
+      ]).then(function () { return img; });
     }).then(function (img) {
       var saved = snapshotState();
       var savedKey = cachedPhotoKey, savedImg = cachedPhotoImg;
@@ -6911,7 +7339,7 @@
     templatesForOccasion(g.occ).forEach(function (t) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "") + (t.isLuxury ? " gallery-luxury" : "");
+      b.className = "gallery-card" + (t.is3d ? " gallery-3d" : "") + (t.isLuxury ? " gallery-luxury" : "") + (t.isMagic ? " gallery-magic" : "");
       b.setAttribute("data-gallery-template", t.id);
       b.setAttribute("data-gallery-occ", g.occ);
       var c = document.createElement("canvas");
@@ -6930,8 +7358,13 @@
         chooseOccasion(g.section, g.occ, g.photo);
         state.template = t.id;
         stageStart = performance.now();
-        update();
-        openCinemaPreview();
+        ensureMagicBgLoaded(t);
+        if (t.isMagic) {
+          enterMagic1TapPhotoFlow(t);
+        } else {
+          update();
+          openCinemaPreview();
+        }
       });
       row.appendChild(b);
       var draw = function () { renderGalleryThumb(c, g, t.id); };
@@ -7686,6 +8119,375 @@
     } catch (_) {}
   }
 
+  /* ================= 1-TAP INSTANT PHOTO FLOW & 3D MOBILE TILT / FLIP ================= */
+  function ensureMagicDom() {
+    // 1. 1-Tap Photo Banner inside #step-photo
+    var stepPhoto = $("step-photo");
+    if (stepPhoto && !$("magic-photo-banner")) {
+      var banner = document.createElement("div");
+      banner.id = "magic-photo-banner";
+      banner.className = "magic-photo-banner";
+      banner.hidden = true;
+      banner.innerHTML = '<div class="magic-photo-banner-title" data-i18n="magicPhotoBannerTitle">' + tr("magicPhotoBannerTitle") + '</div>'
+        + '<div class="magic-photo-banner-desc" data-i18n="magicPhotoBannerDesc">' + tr("magicPhotoBannerDesc") + '</div>';
+      var lbl = stepPhoto.querySelector(".lbl");
+      if (lbl && lbl.nextSibling) stepPhoto.insertBefore(banner, lbl.nextSibling);
+      else stepPhoto.insertBefore(banner, stepPhoto.firstChild);
+    }
+
+    // 2. Direct 1-tap quick action bar right under stage-bar in #preview-panel
+    var stageBar = document.querySelector(".stage-bar");
+    if (stageBar && !$("open-tilt-btn")) {
+      var tiltBtn = document.createElement("button");
+      tiltBtn.type = "button";
+      tiltBtn.className = "btn tilt-launch-btn";
+      tiltBtn.id = "open-tilt-btn";
+      tiltBtn.setAttribute("data-i18n", "btn3dTiltFlip");
+      tiltBtn.textContent = tr("btn3dTiltFlip");
+      tiltBtn.addEventListener("click", function () { open3DTiltModal(); });
+      var envBtn = $("open-envelope-btn");
+      if (envBtn && envBtn.nextSibling) stageBar.insertBefore(tiltBtn, envBtn.nextSibling);
+      else stageBar.appendChild(tiltBtn);
+    }
+    if (stageBar && !$("magic-quick-bar")) {
+      var qbar = document.createElement("div");
+      qbar.id = "magic-quick-bar";
+      qbar.className = "magic-quick-bar";
+      qbar.hidden = true;
+      qbar.innerHTML = '<button type="button" class="btn primary" id="magic-quick-dl-btn" data-i18n="magicQuickDlBtn">' + tr("magicQuickDlBtn") + '</button>'
+        + '<button type="button" class="btn tilt-launch-btn" id="magic-quick-tilt-btn" data-i18n="magicQuickTiltBtn">' + tr("magicQuickTiltBtn") + '</button>';
+      stageBar.parentNode.insertBefore(qbar, stageBar.nextSibling);
+      $("magic-quick-dl-btn").addEventListener("click", function () { downloadPng(); });
+      $("magic-quick-tilt-btn").addEventListener("click", function () { open3DTiltModal(); });
+    }
+
+    // 3. Cinema modal 3D Tilt button
+    var cinemaSub = document.querySelector(".cinema-sub-actions");
+    if (cinemaSub && !$("cinema-tilt-btn")) {
+      var ctb = document.createElement("button");
+      ctb.type = "button";
+      ctb.className = "btn tilt-launch-btn";
+      ctb.id = "cinema-tilt-btn";
+      ctb.setAttribute("data-i18n", "cinemaTiltBtn");
+      ctb.textContent = tr("cinemaTiltBtn");
+      ctb.addEventListener("click", function () {
+        if ($("cinema-modal")) $("cinema-modal").hidden = true;
+        open3DTiltModal();
+      });
+      cinemaSub.appendChild(ctb);
+    }
+
+    // 4. Full-screen 3D Mobile Tilt Parallax & Front/Back 3D Flip Modal
+    if (!$("tilt-modal")) {
+      var m = document.createElement("div");
+      m.className = "tilt-modal";
+      m.id = "tilt-modal";
+      m.hidden = true;
+      m.innerHTML = '<div class="tilt-shell" role="dialog" aria-modal="true" aria-labelledby="tilt-badge">'
+        + '<div class="tilt-top">'
+        +   '<span class="tilt-badge" id="tilt-badge" data-i18n="tiltModalBadge">' + tr("tiltModalBadge") + '</span>'
+        +   '<button type="button" class="tilt-close-x" id="tilt-close-x" aria-label="Close">✕</button>'
+        + '</div>'
+        + '<div class="tilt-mode-tabs" role="group" aria-label="3D Depth Mode">'
+        +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-text" data-tilt-mode="text-front" aria-pressed="true" data-i18n="tiltModeTextFront">' + tr("tiltModeTextFront") + '</button>'
+        +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-photo" data-tilt-mode="photo-front" aria-pressed="false" data-i18n="tiltModePhotoFront">' + tr("tiltModePhotoFront") + '</button>'
+        +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-flip" data-tilt-mode="flip-card" aria-pressed="false" data-i18n="tiltModeFlipCard">' + tr("tiltModeFlipCard") + '</button>'
+        + '</div>'
+        + '<div class="tilt-stage mode-text-front" id="tilt-stage">'
+        +   '<div class="tilt-card-3d" id="tilt-card-3d">'
+        +     '<div class="tilt-layer tilt-layer-bg"><img id="tilt-bg-img" alt=""></div>'
+        +     '<div class="tilt-layer tilt-layer-photo"><img id="tilt-photo-img" alt=""></div>'
+        +     '<div class="tilt-layer tilt-layer-text">'
+        +       '<div class="tilt-title-main" id="tilt-title-main">Happy Birthday</div>'
+        +       '<div class="tilt-name-sub" id="tilt-name-sub"></div>'
+        +       '<div class="tilt-msg-mini" id="tilt-msg-mini"></div>'
+        +     '</div>'
+        +     '<div class="tilt-layer tilt-layer-glare" id="tilt-glare"></div>'
+        +   '</div>'
+        +   '<div class="tilt-flip-wrap" id="tilt-flip-wrap">'
+        +     '<div class="tilt-flip-inner" id="tilt-flip-inner">'
+        +       '<div class="tilt-face tilt-face-front">'
+        +         '<img class="tilt-face-bg" id="tilt-flip-front-bg" alt="">'
+        +         '<div class="tilt-face-content">'
+        +           '<div class="tilt-title-main" id="tilt-flip-title">Happy Birthday</div>'
+        +           '<div class="tilt-name-sub" id="tilt-flip-name"></div>'
+        +           '<div class="tilt-front-cue" id="tilt-front-cue" data-i18n="tiltFrontCue">' + tr("tiltFrontCue") + '</div>'
+        +         '</div>'
+        +       '</div>'
+        +       '<div class="tilt-face tilt-face-back">'
+        +         '<div class="tilt-back-photo-wrap"><img id="tilt-back-photo" alt=""></div>'
+        +         '<div class="tilt-name-sub" id="tilt-back-name"></div>'
+        +         '<div class="tilt-back-wish" id="tilt-back-wish"></div>'
+        +         '<div class="tilt-back-from" id="tilt-back-from"></div>'
+        +       '</div>'
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '<div class="tilt-hint" id="tilt-hint" data-i18n="tiltHint">' + tr("tiltHint") + '</div>'
+        + '<div class="tilt-actions">'
+        +   '<button type="button" class="btn primary" id="tilt-flip-btn" data-i18n="tiltFlipBtn" hidden>' + tr("tiltFlipBtn") + '</button>'
+        +   '<button type="button" class="btn primary" id="tilt-gyro-btn" data-i18n="tiltEnableGyro">' + tr("tiltEnableGyro") + '</button>'
+        +   '<button type="button" class="btn" id="tilt-share-btn" data-i18n="tiltShareBtn">' + tr("tiltShareBtn") + '</button>'
+        +   '<button type="button" class="btn" id="tilt-close-btn" data-i18n="envCloseBtn">' + tr("envCloseBtn") + '</button>'
+        + '</div>'
+        + '</div>';
+      document.body.appendChild(m);
+    }
+  }
+
+  function syncMagicUi() {
+    ensureMagicDom();
+    var t = currentTpl();
+    var isM = !!(t && t.isMagic);
+    var banner = $("magic-photo-banner");
+    if (banner) {
+      banner.hidden = !isM;
+      var bt = banner.querySelector(".magic-photo-banner-title");
+      var bd = banner.querySelector(".magic-photo-banner-desc");
+      if (bt) bt.textContent = tr("magicPhotoBannerTitle");
+      if (bd) bd.textContent = tr("magicPhotoBannerDesc");
+    }
+    var qbar = $("magic-quick-bar");
+    if (qbar) {
+      qbar.hidden = !isM;
+      if ($("magic-quick-dl-btn")) $("magic-quick-dl-btn").textContent = tr("magicQuickDlBtn");
+      if ($("magic-quick-tilt-btn")) $("magic-quick-tilt-btn").textContent = tr("magicQuickTiltBtn");
+    }
+    if ($("open-tilt-btn")) $("open-tilt-btn").textContent = tr("btn3dTiltFlip");
+    if ($("cinema-tilt-btn")) $("cinema-tilt-btn").textContent = tr("cinemaTiltBtn");
+  }
+
+  function enterMagic1TapPhotoFlow(tpl) {
+    // Auto background removal ON by default for 1-Tap 3D templates
+    state.bgPref = "auto";
+    if (typeof syncBgUi === "function") syncBgUi();
+    update();
+    showStudioStep("step-photo", true);
+    var maker = $("maker");
+    if (maker) maker.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* ---------- Interactive 3D Mobile Tilt Parallax & Flip Controller ---------- */
+  var tiltState = {
+    open: false,
+    mode: "text-front",
+    flipped: false,
+    rx: 0, ry: 0,
+    targetRx: 0, targetRy: 0,
+    gyroOn: false,
+    dragging: false,
+    dragStartX: 0,
+    rafId: 0
+  };
+
+  function setTiltMode(mode) {
+    if (mode !== "text-front" && mode !== "photo-front" && mode !== "flip-card") mode = "text-front";
+    tiltState.mode = mode;
+    tiltState.flipped = false;
+    var stage = $("tilt-stage");
+    if (stage) {
+      stage.classList.remove("mode-text-front", "mode-photo-front", "mode-flip-card", "is-flipped");
+      stage.classList.add("mode-" + mode);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tilt-mode]"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-tilt-mode") === mode ? "true" : "false");
+    });
+    if ($("tilt-flip-btn")) $("tilt-flip-btn").hidden = (mode !== "flip-card");
+    if ($("tilt-hint")) $("tilt-hint").textContent = mode === "flip-card" ? tr("tiltFlipHint") : tr("tiltHint");
+  }
+
+  function renderTiltBackdropDataUrl(tpl) {
+    if (tpl && tpl.bgImg) return tpl.bgImg;
+    // For non-magic templates, render a crisp backdrop snapshot without photo/text
+    var c = document.createElement("canvas");
+    c.width = 450; c.height = 800;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(225, 220, 20, 225, 400, 620);
+    g.addColorStop(0, (tpl && tpl.card1) || "#2a164a");
+    g.addColorStop(1, (tpl && tpl.bg2) || "#0a0714");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 450, 800);
+    return c.toDataURL("image/jpeg", 0.85);
+  }
+
+  function populateTiltModal() {
+    ensureMagicDom();
+    var tpl = currentTpl();
+    var occ = currentOcc();
+    var modal = $("tilt-modal");
+    if (!modal) return;
+    modal.classList.toggle("is-holo", !!(tpl && tpl.magicStyle === "holographic"));
+
+    var bgUrl = renderTiltBackdropDataUrl(tpl);
+    if ($("tilt-bg-img")) $("tilt-bg-img").src = bgUrl;
+    if ($("tilt-flip-front-bg")) $("tilt-flip-front-bg").src = bgUrl;
+
+    var photoUrl = state.upload || (state.photo !== "none" ? samplePhotoSrc(state.photo) : "");
+    var pImg = $("tilt-photo-img");
+    if (pImg) {
+      if (photoUrl) { pImg.src = photoUrl; pImg.hidden = false; }
+      else { pImg.removeAttribute("src"); pImg.hidden = true; }
+    }
+    var bpImg = $("tilt-back-photo");
+    if (bpImg) {
+      bpImg.src = photoUrl || bgUrl;
+    }
+
+    var titleTxt = (occ && occ.title) || "Happy Birthday";
+    var nameTxt = (state.to || "").trim();
+    var msgTxt = (currentMessage() || "").trim();
+    var fromTxt = (state.from || "").trim();
+
+    if ($("tilt-title-main")) $("tilt-title-main").textContent = titleTxt;
+    if ($("tilt-name-sub")) $("tilt-name-sub").textContent = nameTxt;
+    if ($("tilt-msg-mini")) $("tilt-msg-mini").textContent = msgTxt;
+
+    if ($("tilt-flip-title")) $("tilt-flip-title").textContent = titleTxt;
+    if ($("tilt-flip-name")) $("tilt-flip-name").textContent = nameTxt;
+    if ($("tilt-back-name")) $("tilt-back-name").textContent = nameTxt || titleTxt;
+    if ($("tilt-back-wish")) $("tilt-back-wish").textContent = msgTxt;
+    if ($("tilt-back-from")) $("tilt-back-from").textContent = fromTxt ? (tr("tiltBackLabel") + " · " + fromTxt) : tr("tiltBackLabel");
+
+    // Refresh localized labels
+    if ($("tilt-badge")) $("tilt-badge").textContent = tr("tiltModalBadge");
+    if ($("tilt-mode-text")) $("tilt-mode-text").textContent = tr("tiltModeTextFront");
+    if ($("tilt-mode-photo")) $("tilt-mode-photo").textContent = tr("tiltModePhotoFront");
+    if ($("tilt-mode-flip")) $("tilt-mode-flip").textContent = tr("tiltModeFlipCard");
+    if ($("tilt-flip-btn")) $("tilt-flip-btn").textContent = tr("tiltFlipBtn");
+    if ($("tilt-front-cue")) $("tilt-front-cue").textContent = tr("tiltFrontCue");
+    if ($("tilt-share-btn")) $("tilt-share-btn").textContent = tr("tiltShareBtn");
+    if ($("tilt-close-btn")) $("tilt-close-btn").textContent = tr("envCloseBtn");
+    if ($("tilt-gyro-btn")) $("tilt-gyro-btn").textContent = tiltState.gyroOn ? tr("tiltGyroActive") : tr("tiltEnableGyro");
+  }
+
+  function tickTilt3D(now) {
+    if (!tiltState.open) { tiltState.rafId = 0; return; }
+    var card = $("tilt-card-3d");
+    var glare = $("tilt-glare");
+    if (!tiltState.dragging && !tiltState.gyroOn) {
+      var s = (now || performance.now()) * 0.0014;
+      tiltState.targetRy = Math.sin(s) * 11;
+      tiltState.targetRx = Math.cos(s * 0.8) * 7;
+    }
+    tiltState.rx += (tiltState.targetRx - tiltState.rx) * 0.14;
+    tiltState.ry += (tiltState.targetRy - tiltState.ry) * 0.14;
+    if (card) {
+      card.style.transform = "rotateX(" + tiltState.rx.toFixed(2) + "deg) rotateY(" + tiltState.ry.toFixed(2) + "deg)";
+    }
+    if (glare) {
+      var gx = 50 + tiltState.ry * 2.2;
+      var gy = 35 - tiltState.rx * 2.2;
+      glare.style.setProperty("--gx", gx.toFixed(1) + "%");
+      glare.style.setProperty("--gy", gy.toFixed(1) + "%");
+    }
+    tiltState.rafId = requestAnimationFrame(tickTilt3D);
+  }
+
+  function handleDeviceOrientation(ev) {
+    if (!tiltState.open || !tiltState.gyroOn) return;
+    if (ev.gamma == null && ev.beta == null) return;
+    var g = Math.max(-35, Math.min(35, ev.gamma || 0));
+    var b = Math.max(-35, Math.min(35, (ev.beta || 45) - 45));
+    tiltState.targetRy = (g / 35) * 20;
+    tiltState.targetRx = -(b / 35) * 16;
+  }
+
+  function enablePhoneTiltGyro() {
+    var btn = $("tilt-gyro-btn");
+    function startListening() {
+      tiltState.gyroOn = true;
+      window.addEventListener("deviceorientation", handleDeviceOrientation, true);
+      if (btn) btn.textContent = tr("tiltGyroActive");
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then(function (res) {
+        if (res === "granted") startListening();
+      }).catch(function () {});
+    } else if (typeof DeviceOrientationEvent !== "undefined") {
+      startListening();
+    }
+  }
+
+  function open3DTiltModal(initialMode) {
+    ensureMagicDom();
+    populateTiltModal();
+    setTiltMode(initialMode || tiltState.mode || "text-front");
+    var modal = $("tilt-modal");
+    if (modal) modal.hidden = false;
+    tiltState.open = true;
+    document.body.style.overflow = "hidden";
+    if (!tiltState.rafId) tiltState.rafId = requestAnimationFrame(tickTilt3D);
+  }
+
+  function close3DTiltModal() {
+    var modal = $("tilt-modal");
+    if (modal) modal.hidden = true;
+    tiltState.open = false;
+    document.body.style.overflow = "";
+    if (tiltState.rafId) { cancelAnimationFrame(tiltState.rafId); tiltState.rafId = 0; }
+  }
+
+  function init3DTiltModal() {
+    ensureMagicDom();
+    if ($("tilt-close-x")) $("tilt-close-x").addEventListener("click", close3DTiltModal);
+    if ($("tilt-close-btn")) $("tilt-close-btn").addEventListener("click", close3DTiltModal);
+    if ($("tilt-modal")) $("tilt-modal").addEventListener("click", function (e) {
+      if (e.target === $("tilt-modal")) close3DTiltModal();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tilt-mode]"), function (btn) {
+      btn.addEventListener("click", function () { setTiltMode(btn.getAttribute("data-tilt-mode")); });
+    });
+    if ($("tilt-flip-btn")) $("tilt-flip-btn").addEventListener("click", function () {
+      tiltState.flipped = !tiltState.flipped;
+      if ($("tilt-stage")) $("tilt-stage").classList.toggle("is-flipped", tiltState.flipped);
+    });
+    if ($("tilt-gyro-btn")) $("tilt-gyro-btn").addEventListener("click", enablePhoneTiltGyro);
+    if ($("tilt-share-btn")) $("tilt-share-btn").addEventListener("click", function () {
+      var u = new URL(location.href);
+      u.searchParams.set("view", "3dtilt");
+      u.searchParams.set("tpl", state.template);
+      u.searchParams.set("mode", tiltState.mode);
+      var str = u.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(function () {
+          if ($("tilt-hint")) $("tilt-hint").textContent = tr("tiltCopied");
+        }).catch(function () {});
+      }
+    });
+
+    var stage = $("tilt-stage");
+    if (stage) {
+      function applyPointer(cx, cy) {
+        var rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var nx = ((cx - rect.left) / rect.width - 0.5) * 2;
+        var ny = ((cy - rect.top) / rect.height - 0.5) * 2;
+        tiltState.targetRy = Math.max(-22, Math.min(22, nx * 20));
+        tiltState.targetRx = Math.max(-18, Math.min(18, -ny * 16));
+      }
+      stage.addEventListener("pointerdown", function (e) {
+        tiltState.dragging = true;
+        tiltState.dragStartX = e.clientX;
+        applyPointer(e.clientX, e.clientY);
+      });
+      stage.addEventListener("pointermove", function (e) {
+        if (tiltState.dragging || e.pointerType === "mouse") applyPointer(e.clientX, e.clientY);
+      });
+      stage.addEventListener("pointerup", function (e) {
+        var dx = Math.abs(e.clientX - tiltState.dragStartX);
+        tiltState.dragging = false;
+        if (tiltState.mode === "flip-card" && (dx < 12 || dx > 42)) {
+          tiltState.flipped = !tiltState.flipped;
+          stage.classList.toggle("is-flipped", tiltState.flipped);
+        }
+      });
+      stage.addEventListener("pointerleave", function () { tiltState.dragging = false; });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && tiltState.open) close3DTiltModal();
+    });
+  }
+
   function init() {
     if (!$("maker")) return;
     var body = document.body;
@@ -7839,9 +8641,37 @@
     initHeroParticles();
     initScrollReveal();
     initEnvelopeModal();
+    init3DTiltModal();
+    if (window.WishoraStudio) {
+      window.WishoraStudio.open3DTilt = open3DTiltModal;
+      window.WishoraStudio.setTiltMode = setTiltMode;
+      window.WishoraStudio.selectMagic = function (tplId) {
+        var found = TEMPLATES.filter(function (x) { return x.id === tplId; })[0];
+        if (!found) return;
+        chooseOccasion("birthday", "bday", "child");
+        state.template = found.id;
+        ensureMagicBgLoaded(found).then(function () { update(); });
+        enterMagic1TapPhotoFlow(found);
+      };
+    }
     ensurePhotoLoaded();
+    ensureMagicBgLoaded(currentTpl());
     update();
     startLoop();
+    try {
+      var qp = new URLSearchParams(location.search);
+      var tplParam = qp.get("tpl");
+      if (tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; })) {
+        var tpObj = TEMPLATES.filter(function (x) { return x.id === tplParam; })[0];
+        if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
+        state.template = tplParam;
+        ensureMagicBgLoaded(tpObj).then(function () { update(); });
+      }
+      if (qp.get("view") === "3dtilt" || location.hash === "#3dtilt") {
+        var modeParam = qp.get("mode") || "text-front";
+        setTimeout(function () { open3DTiltModal(modeParam); }, 350);
+      }
+    } catch (_) {}
   }
 
   /* Exposed for WhatsApp share (assets/share.js): the rendered greeting file. */
@@ -7857,7 +8687,7 @@
     makePng: function () {
       var dims = currentDims();
       var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-      return Promise.all([ready, ensurePhotoLoaded()]).then(function (res) {
+      return Promise.all([ready, ensurePhotoLoaded(), ensureMagicBgLoaded(currentTpl())]).then(function (res) {
         var canvas = document.createElement("canvas");
         canvas.width = dims.w; canvas.height = dims.h;
         var ctx = canvas.getContext("2d");

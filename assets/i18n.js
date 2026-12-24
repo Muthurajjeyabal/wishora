@@ -2501,6 +2501,180 @@
     });
   })();
 
+
+  /* ===== Wishora 1-Tap 3D Birthday Magic & 3D Mobile Tilt/Flip (6 languages) ===== */
+  (function () {
+    var MAGIC_UI = {
+      en: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-Tap Instant 3D Mode",
+        magicPhotoBannerDesc: "Just add your photo — Wishora places it automatically in 3D!",
+        magicQuickDlBtn: "⬇ Download HD",
+        magicQuickTiltBtn: "📱 3D Tilt View",
+        btn3dTiltFlip: "📱 3D Tilt & Flip",
+        cinemaTiltBtn: "📱 3D Tilt",
+        tiltModalBadge: "WISHORA · 3D MOBILE TILT & FLIP",
+        tiltModeTextFront: "✨ Text Front · Photo Behind",
+        tiltModePhotoFront: "🧑 Photo Pop-Out · Text Behind",
+        tiltModeFlipCard: "🔄 3D Flip Card",
+        tiltEnableGyro: "📱 Enable Phone Tilt",
+        tiltGyroActive: "📱 Phone Tilt Active — Tilt Your Phone!",
+        tiltFlipBtn: "🔄 Flip Card",
+        tiltShareBtn: "🔗 Copy 3D Link",
+        tiltCopied: "✓ 3D Tilt link copied!",
+        tiltHint: "Tilt your phone or drag to experience live 3D depth",
+        tiltFlipHint: "Tap card or Flip Card to reveal photo & birthday wish",
+        tiltFrontCue: "TAP TO FLIP ↻",
+        tiltBackLabel: "WITH LOVE"
+      },
+      ta: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-Tap உடனடி 3D முறை",
+        magicPhotoBannerDesc: "உங்கள் புகைப்படத்தை மட்டும் சேருங்கள் — Wishora தானாகவே 3D-இல் அழகாகப் பொருத்தும்!",
+        magicQuickDlBtn: "⬇ HD பதிவிறக்கு",
+        magicQuickTiltBtn: "📱 3D சாய்வு காட்சி",
+        btn3dTiltFlip: "📱 3D சாய்வு & திருப்பு",
+        cinemaTiltBtn: "📱 3D சாய்வு",
+        tiltModalBadge: "WISHORA · 3D மொபைல் சாய்வு & திருப்பு",
+        tiltModeTextFront: "✨ எழுத்து முன் · படம் பின்",
+        tiltModePhotoFront: "🧑 படம் முன் · எழுத்து பின்",
+        tiltModeFlipCard: "🔄 3D திருப்பு அட்டை",
+        tiltEnableGyro: "📱 மொபைல் சாய்வை இயக்கு",
+        tiltGyroActive: "📱 சாய்வு இயங்கியது — மொபைலை அசையுங்கள்!",
+        tiltFlipBtn: "🔄 அட்டையைத் திருப்பு",
+        tiltShareBtn: "🔗 3D இணைப்பை நகலெடு",
+        tiltCopied: "✓ 3D இணைப்பு நகலெடுக்கப்பட்டது!",
+        tiltHint: "மொபைலைச் சாய்த்தோ விரலால் நகர்த்தியோ 3D ஆழத்தை உணருங்கள்",
+        tiltFlipHint: "பின்பக்கப் புகைப்படத்தையும் வாழ்த்தையும் பார்க்க அட்டையைத் தொடவும்",
+        tiltFrontCue: "திருப்பத் தொடவும் ↻",
+        tiltBackLabel: "அன்புடன்"
+      },
+      hi: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-टैप इंस्टेंट 3D मोड",
+        magicPhotoBannerDesc: "बस अपनी फ़ोटो जोड़ें — Wishora इसे अपने आप 3D में सेट कर देगा!",
+        magicQuickDlBtn: "⬇ HD डाउनलोड",
+        magicQuickTiltBtn: "📱 3D टिल्ट व्यू",
+        btn3dTiltFlip: "📱 3D टिल्ट और फ्लिप",
+        cinemaTiltBtn: "📱 3D टिल्ट",
+        tiltModalBadge: "WISHORA · 3D मोबाइल टिल्ट और फ्लिप",
+        tiltModeTextFront: "✨ टेक्स्ट आगे · फ़ोटो पीछे",
+        tiltModePhotoFront: "🧑 फ़ोटो आगे · टेक्स्ट पीछे",
+        tiltModeFlipCard: "🔄 3D फ्लिप कार्ड",
+        tiltEnableGyro: "📱 फ़ोन टिल्ट चालू करें",
+        tiltGyroActive: "📱 फ़ोन टिल्ट चालू — फ़ोन हिलाएं!",
+        tiltFlipBtn: "🔄 कार्ड पलटें",
+        tiltShareBtn: "🔗 3D लिंक कॉपी करें",
+        tiltCopied: "✓ 3D लिंक कॉपी हो गया!",
+        tiltHint: "लाइव 3D गहराई देखने के लिए फ़ोन झुकाएं या स्वाइप करें",
+        tiltFlipHint: "पीछे फ़ोटो और शुभकामना देखने के लिए कार्ड पर टैप करें",
+        tiltFrontCue: "पलटने के लिए टैप करें ↻",
+        tiltBackLabel: "सप्रेम"
+      },
+      te: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ట్యాప్ ఇన్‌స్టంట్ 3D మోడ్",
+        magicPhotoBannerDesc: "మీ ఫోటోను మాత్రమే జోడించండి — Wishora ఆటోమేటిక్‌గా 3Dలో సెట్ చేస్తుంది!",
+        magicQuickDlBtn: "⬇ HD డౌన్‌లోడ్",
+        magicQuickTiltBtn: "📱 3D టిల్ట్ వ్యూ",
+        btn3dTiltFlip: "📱 3D టిల్ట్ & ఫ్లిప్",
+        cinemaTiltBtn: "📱 3D టిల్ట్",
+        tiltModalBadge: "WISHORA · 3D మొబైల్ టిల్ట్ & ఫ్లిప్",
+        tiltModeTextFront: "✨ టెక్స్ట్ ముందు · ఫోటో వెనుక",
+        tiltModePhotoFront: "🧑 ఫోటో ముందు · టెక్స్ట్ వెనుక",
+        tiltModeFlipCard: "🔄 3D ఫ్లిప్ కార్డ్",
+        tiltEnableGyro: "📱 ఫోన్ టిల్ట్ ఆన్ చేయండి",
+        tiltGyroActive: "📱 ఫోన్ టిల్ట్ ఆన్ — ఫోన్ వంచండి!",
+        tiltFlipBtn: "🔄 కార్డ్ తిప్పండి",
+        tiltShareBtn: "🔗 3D లింక్ కాపీ",
+        tiltCopied: "✓ 3D లింక్ కాపీ అయింది!",
+        tiltHint: "లైవ్ 3D డెప్త్ కోసం ఫోన్ వంచండి లేదా వేలితో కదపండి",
+        tiltFlipHint: "వెనుక ఫోటో మరియు శుభాకాంక్ష కోసం కార్డ్‌ను తాకండి",
+        tiltFrontCue: "తిప్పడానికి తాకండి ↻",
+        tiltBackLabel: "ప్రేమతో"
+      },
+      ml: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ടാപ്പ് ഇൻസ്റ്റന്റ് 3D മോഡ്",
+        magicPhotoBannerDesc: "നിങ്ങളുടെ ഫോട്ടോ മാത്രം ചേർക്കുക — Wishora സ്വയമേവ 3D-യിൽ ക്രമീകരിക്കും!",
+        magicQuickDlBtn: "⬇ HD ഡൗൺലോഡ്",
+        magicQuickTiltBtn: "📱 3D ടിൽറ്റ് വ്യൂ",
+        btn3dTiltFlip: "📱 3D ടിൽറ്റ് & ഫ്ലിപ്പ്",
+        cinemaTiltBtn: "📱 3D ടിൽറ്റ്",
+        tiltModalBadge: "WISHORA · 3D മൊബൈൽ ടിൽറ്റ് & ഫ്ലിപ്പ്",
+        tiltModeTextFront: "✨ എഴുത്ത് മുന്നിൽ · ഫോട്ടോ പിന്നിൽ",
+        tiltModePhotoFront: "🧑 ഫോട്ടോ മുന്നിൽ · എഴുത്ത് പിന്നിൽ",
+        tiltModeFlipCard: "🔄 3D ഫ്ലിപ്പ് കാർഡ്",
+        tiltEnableGyro: "📱 ഫോൺ ടിൽറ്റ് ഓൺ ചെയ്യുക",
+        tiltGyroActive: "📱 ഫോൺ ടിൽറ്റ് ഓൺ — ഫോൺ ചരിക്കൂ!",
+        tiltFlipBtn: "🔄 കാർഡ് മറിക്കുക",
+        tiltShareBtn: "🔗 3D ലിങ്ക് കോപ്പി",
+        tiltCopied: "✓ 3D ലിങ്ക് കോപ്പി ചെയ്തു!",
+        tiltHint: "ലൈവ് 3D ആഴം കാണാൻ ഫോൺ ചരിക്കുകയോ ഡ്രാഗ് ചെയ്യുകയോ ചെയ്യുക",
+        tiltFlipHint: "പിൻവശത്തെ ഫോട്ടോയും ആശംസയും കാണാൻ കാർഡിൽ തൊടുക",
+        tiltFrontCue: "മറിക്കാൻ തൊടുക ↻",
+        tiltBackLabel: "സ്നേഹത്തോടെ"
+      },
+      kn: {
+        magic1TapBadge: "✨ 1-TAP 3D",
+        magicPhotoBannerTitle: "✨ 1-ಟ್ಯಾಪ್ ಇನ್‌ಸ್ಟಂಟ್ 3D ಮೋಡ್",
+        magicPhotoBannerDesc: "ನಿಮ್ಮ ಫೋಟೋ ಮಾತ್ರ ಸೇರಿಸಿ — Wishora ತಾನಾಗಿಯೇ 3D ನಲ್ಲಿ ಸುಂದರವಾಗಿ ಜೋಡಿಸುತ್ತದೆ!",
+        magicQuickDlBtn: "⬇ HD ಡೌನ್‌ಲೋಡ್",
+        magicQuickTiltBtn: "📱 3D ಟಿಲ್ಟ್ ವೀಕ್ಷಣೆ",
+        btn3dTiltFlip: "📱 3D ಟಿಲ್ಟ್ & ಫ್ಲಿಪ್",
+        cinemaTiltBtn: "📱 3D ಟಿಲ್ಟ್",
+        tiltModalBadge: "WISHORA · 3D ಮೊಬೈಲ್ ಟಿಲ್ಟ್ & ಫ್ಲಿಪ್",
+        tiltModeTextFront: "✨ ಪಠ್ಯ ಮುಂದೆ · ಫೋಟೋ ಹಿಂದೆ",
+        tiltModePhotoFront: "🧑 ಫೋಟೋ ಮುಂದೆ · ಪಠ್ಯ ಹಿಂದೆ",
+        tiltModeFlipCard: "🔄 3D ಫ್ಲಿಪ್ ಕಾರ್ಡ್",
+        tiltEnableGyro: "📱 ಫೋನ್ ಟಿಲ್ಟ್ ಆನ್ ಮಾಡಿ",
+        tiltGyroActive: "📱 ಫೋನ್ ಟಿಲ್ಟ್ ಆನ್ — ಫೋನ್ ಓರೆಯಾಗಿಸಿ!",
+        tiltFlipBtn: "🔄 ಕಾರ್ಡ್ ತಿರುಗಿಸಿ",
+        tiltShareBtn: "🔗 3D ಲಿಂಕ್ ಕಾಪಿ",
+        tiltCopied: "✓ 3D ಲಿಂಕ್ ಕಾಪಿ ಆಗಿದೆ!",
+        tiltHint: "ಲೈವ್ 3D ಆಳಕ್ಕಾಗಿ ಫೋನ್ ಓರೆಯಾಗಿಸಿ ಅಥವಾ ಬೆರಳಿನಿಂದ ಎಳೆಯಿರಿ",
+        tiltFlipHint: "ಹಿಂಭಾಗದ ಫೋಟೋ ಮತ್ತು ಶುಭಾಶಯ ನೋಡಲು ಕಾರ್ಡ್ ಒತ್ತಿರಿ",
+        tiltFrontCue: "ತಿರುಗಿಸಲು ಒತ್ತಿರಿ ↻",
+        tiltBackLabel: "ಪ್ರೀತಿಯಿಂದ"
+      }
+    };
+    Object.keys(MAGIC_UI).forEach(function (lg) {
+      if (!UI[lg]) return;
+      Object.keys(MAGIC_UI[lg]).forEach(function (k) { UI[lg][k] = MAGIC_UI[lg][k]; });
+    });
+    var MAGIC_TPL = {
+      en: {
+        "magic-bday-sculptural": "🎂 3D Sculptural Luxury Birthday",
+        "magic-bday-holographic": "✨ 3D Holographic Chrome Birthday"
+      },
+      ta: {
+        "magic-bday-sculptural": "🎂 3D சிற்ப ஆடம்பர பிறந்தநாள்",
+        "magic-bday-holographic": "✨ 3D ஹாலோகிராபிக் குரோம் பிறந்தநாள்"
+      },
+      hi: {
+        "magic-bday-sculptural": "🎂 3D स्कल्पचरल लक्ज़री जन्मदिन",
+        "magic-bday-holographic": "✨ 3D होलोग्राफिक क्रोम जन्मदिन"
+      },
+      te: {
+        "magic-bday-sculptural": "🎂 3D స్కల్ప్చరల్ లగ్జరీ పుట్టినరోజు",
+        "magic-bday-holographic": "✨ 3D హోలోగ్రాఫిక్ క్రోమ్ పుట్టినరోజు"
+      },
+      ml: {
+        "magic-bday-sculptural": "🎂 3D സ്കൾപ്ചറൽ ലക്ഷ്വറി ജന്മദിനം",
+        "magic-bday-holographic": "✨ 3D ഹോളോഗ്രാഫിക് ക്രോം ജന്മദിനം"
+      },
+      kn: {
+        "magic-bday-sculptural": "🎂 3D ಸ್ಕಲ್ಪ್ಚರಲ್ ಲಕ್ಸುರಿ ಜನ್ಮದಿನ",
+        "magic-bday-holographic": "✨ 3D ಹಾಲೋಗ್ರಾಫಿಕ್ ಕ್ರೋಮ್ ಜನ್ಮದಿನ"
+      }
+    };
+    ["en", "ta", "hi", "te", "ml", "kn"].forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = {};
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      Object.keys(MAGIC_TPL[lg]).forEach(function (k) { LABELS_I18N[lg].templates[k] = MAGIC_TPL[lg][k]; });
+    });
+  })();
+
   window.WishoraI18n = {
     t: t,
     label: label,

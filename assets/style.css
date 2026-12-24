@@ -1799,3 +1799,455 @@ footer.site .footer-sub-line {
   .env-modal.is-open .env-card-slot { transform: translateX(-50%) translateY(-116px) scale(0.93) rotateX(0deg); }
   .env-modal.is-open .env-3d { transform: translateY(128px) rotateX(4deg) scale(0.9); }
 }
+
+
+/* ================= 1-TAP 3D MAGIC TEMPLATES & 3D MOBILE TILT / FLIP ================= */
+.gallery-card.gallery-magic {
+  border: 1.5px solid rgba(255, 214, 108, 0.85);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(246, 198, 92, 0.34), inset 0 1px 0 rgba(255, 245, 200, 0.4);
+  background: linear-gradient(180deg, rgba(36, 20, 58, 0.96), rgba(14, 10, 24, 0.98));
+}
+.gallery-card.gallery-magic::before {
+  content: "✨ 1-TAP 3D";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #1a0d00;
+  background: linear-gradient(135deg, #fff5c0, #f5c654 45%, #ff9be2 100%);
+  box-shadow: 0 3px 12px rgba(245, 198, 84, 0.55);
+  pointer-events: none;
+}
+.tpl.tpl-magic {
+  position: relative;
+  border-color: rgba(255, 214, 108, 0.82);
+  box-shadow: 0 6px 18px rgba(245, 198, 84, 0.22);
+}
+.tpl.tpl-magic::after {
+  content: "1-TAP 3D";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #1a0d00;
+  background: linear-gradient(135deg, #fff5c0, #f5c654 55%, #ff9be2);
+}
+
+.magic-photo-banner {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 214, 108, 0.55);
+  background: linear-gradient(135deg, rgba(66, 26, 98, 0.78), rgba(28, 16, 48, 0.92));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 190, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.magic-photo-banner[hidden] { display: none !important; }
+.magic-photo-banner-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  background: linear-gradient(90deg, #fff3be, #f6c95e, #ff9be8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.magic-photo-banner-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f6eedf;
+}
+
+.magic-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.magic-quick-bar[hidden] { display: none !important; }
+.magic-quick-bar .btn {
+  flex: 1 1 140px;
+  justify-content: center;
+}
+
+.tilt-launch-btn {
+  background: linear-gradient(135deg, #2b1457, #5e1d88 55%, #b83392) !important;
+  border: 1px solid rgba(255, 196, 246, 0.6) !important;
+  color: #fff8ff !important;
+  box-shadow: 0 6px 18px rgba(138, 42, 190, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.tilt-launch-btn:hover {
+  filter: brightness(1.1);
+}
+
+/* ---------- 3D Mobile Tilt Parallax & Front/Back 3D Flip Modal ---------- */
+.tilt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px;
+  background: radial-gradient(circle at 50% 25%, rgba(56, 22, 92, 0.96), rgba(9, 6, 18, 0.98) 72%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tilt-modal[hidden] { display: none !important; }
+
+.tilt-shell {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto;
+}
+.tilt-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tilt-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffe8a6;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 214, 118, 0.14);
+  border: 1px solid rgba(255, 214, 118, 0.4);
+}
+.tilt-close-x {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.tilt-mode-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tilt-mode-btn {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #efe7d8;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.tilt-mode-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, #fff1b8, #f2be4d 58%, #ff95dc);
+  color: #1c0f04;
+  border-color: rgba(255, 238, 178, 0.95);
+  box-shadow: 0 4px 16px rgba(242, 190, 77, 0.42);
+}
+
+.tilt-stage {
+  position: relative;
+  width: min(82vw, 300px);
+  aspect-ratio: 9 / 16;
+  perspective: 1100px;
+  -webkit-perspective: 1100px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  margin: 4px 0;
+}
+.tilt-stage:active { cursor: grabbing; }
+
+/* Parallax 3D card */
+.tilt-card-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 22px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.72), 0 0 34px rgba(246, 198, 92, 0.24);
+}
+.tilt-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.tilt-layer-bg {
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 220, 130, 0.55);
+  transform: translateZ(-36px) scale(1.08);
+}
+.tilt-layer-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tilt-layer-glare {
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 58%);
+  mix-blend-mode: screen;
+  transform: translateZ(72px);
+  opacity: 0.75;
+}
+.tilt-layer-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-layer-photo img {
+  max-width: 78%;
+  max-height: 58%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(255, 212, 124, 0.35));
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, rgba(0,0,0,0) 100%);
+}
+.tilt-layer-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  text-align: center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-title-main {
+  font-family: "Playfair Display", "Cinzel Decorative", Georgia, serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
+  background: linear-gradient(180deg, #fffbe2 0%, #f9d472 38%, #d79422 72%, #fff2b6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #5b3305) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78));
+}
+.tilt-modal.is-holo .tilt-title-main {
+  background: linear-gradient(180deg, #ffffff 0%, #ffb6f0 32%, #9cf2ff 64%, #e59cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 0 #481874) drop-shadow(0 10px 22px rgba(255, 86, 212, 0.65));
+}
+.tilt-name-sub {
+  margin-top: 8px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff6d9;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9), 0 0 14px rgba(248, 206, 102, 0.55);
+}
+.tilt-msg-mini {
+  margin-top: 8px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: rgba(255, 246, 232, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+  max-width: 92%;
+}
+
+/* Mode 1: Text Front (Z: +62px), Photo Behind (Z: +16px) */
+.tilt-stage.mode-text-front .tilt-layer-photo {
+  align-items: flex-start;
+  padding-top: 10%;
+  transform: translateZ(16px) scale(0.95);
+}
+.tilt-stage.mode-text-front .tilt-layer-text {
+  justify-content: flex-end;
+  padding-bottom: 18%;
+  transform: translateZ(62px);
+}
+
+/* Mode 2: Photo Pop-Out Front (Z: +66px), Giant Text Behind (Z: +12px) */
+.tilt-stage.mode-photo-front .tilt-layer-text {
+  justify-content: flex-start;
+  padding-top: 15%;
+  transform: translateZ(12px) scale(1.06);
+}
+.tilt-stage.mode-photo-front .tilt-layer-text .tilt-title-main {
+  font-size: 38px;
+}
+.tilt-stage.mode-photo-front .tilt-layer-text .tilt-msg-mini {
+  display: none;
+}
+.tilt-stage.mode-photo-front .tilt-layer-photo {
+  align-items: flex-end;
+  padding-bottom: 8%;
+  transform: translateZ(66px) scale(1.05);
+}
+.tilt-stage.mode-photo-front .tilt-layer-photo img {
+  max-width: 84%;
+  max-height: 66%;
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 24px rgba(145, 230, 255, 0.45));
+}
+
+/* Mode 3: True Front/Back 3D Flip Card */
+.tilt-flip-wrap {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+.tilt-stage.mode-flip-card .tilt-card-3d { display: none; }
+.tilt-stage.mode-flip-card .tilt-flip-wrap { display: block; }
+
+.tilt-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-stage.is-flipped .tilt-flip-inner {
+  transform: rotateY(180deg);
+}
+.tilt-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1.5px solid rgba(255, 218, 128, 0.65);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), 0 0 32px rgba(246, 198, 92, 0.25);
+}
+.tilt-face-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  text-align: center;
+  background: #0d0a16;
+}
+.tilt-face-front .tilt-face-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+}
+.tilt-face-front .tilt-face-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border-radius: 18px;
+  background: radial-gradient(circle, rgba(10, 6, 20, 0.52), rgba(10, 6, 20, 0.12));
+}
+.tilt-front-cue {
+  margin-top: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #1c1002;
+  background: linear-gradient(135deg, #fff3bd, #f4c24f);
+  box-shadow: 0 4px 14px rgba(244, 194, 79, 0.45);
+}
+.tilt-face-back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 16px 20px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 20%, #2a1448, #0c0816 78%);
+}
+.tilt-back-photo-wrap {
+  width: 82%;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 218, 128, 0.65);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 22px rgba(246, 198, 92, 0.25);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 212, 122, 0.2), rgba(10, 6, 18, 0.9));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tilt-back-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tilt-back-wish {
+  font-size: 13px;
+  line-height: 1.48;
+  color: #f8efde;
+  margin: 8px 0 4px;
+}
+.tilt-back-from {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #f8d479;
+}
+
+.tilt-hint {
+  font-size: 12.5px;
+  color: #e6dac4;
+  text-align: center;
+  min-height: 18px;
+}
+.tilt-actions {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tilt-actions .btn {
+  padding: 9px 13px;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .tilt-stage { width: min(76vw, 272px); }
+  .tilt-mode-btn { font-size: 10.5px; padding: 7px 4px; }
+  .tilt-title-main { font-size: 27px; }
+  .tilt-stage.mode-photo-front .tilt-layer-text .tilt-title-main { font-size: 33px; }
+}
