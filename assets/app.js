@@ -7396,7 +7396,7 @@
       });
       ph.appendChild(tile);
     });
-    $("photo-note").textContent = state.upload !== null
+    if ($("photo-note")) $("photo-note").textContent = state.upload !== null
       ? tr("photoNoteUpload")
       : (state.photo === "none" ? tr("photoNoteNone") : tr("photoNoteSample"));
     if ($("bg-remove-box")) $("bg-remove-box").hidden = false;
@@ -8571,7 +8571,7 @@
       banner.innerHTML = '<div class="magic-photo-banner-title" data-i18n="magicPhotoBannerTitle">' + tr("magicPhotoBannerTitle") + '</div>'
         + '<div class="magic-photo-banner-desc" data-i18n="magicPhotoBannerDesc">' + tr("magicPhotoBannerDesc") + '</div>';
       var lbl = stepPhoto.querySelector(".lbl");
-      if (lbl && lbl.nextSibling) stepPhoto.insertBefore(banner, lbl.nextSibling);
+      if (lbl && lbl.parentNode === stepPhoto && lbl.nextSibling) stepPhoto.insertBefore(banner, lbl.nextSibling);
       else stepPhoto.insertBefore(banner, stepPhoto.firstChild);
     }
 
