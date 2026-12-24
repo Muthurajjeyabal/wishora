@@ -2642,3 +2642,20 @@ footer.site .footer-sub-line {
     font-size: 15px !important;
   }
 }
+
+/* True 3D Sculpted Studio Model Badge */
+.gallery-card .gallery-true3d-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #140f04;
+  background: linear-gradient(135deg, #fff5c0 0%, #f5c14d 50%, #ff9ce8 100%);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}

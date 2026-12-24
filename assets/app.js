@@ -142,6 +142,131 @@
   ];
   NEW_LUXURY_TEMPLATES.forEach(function (lt) { TEMPLATES.push(lt); });
 
+  /* ===== 6 COMPLETELY DIFFERENT True 3D Sculpted Studio Master Models (Baked 3D Lettering + Distinct Architectures) ===== */
+  var TRUE_3D_MODELS = [
+    {
+      id: "true3d-bday-diorama",
+      name: "🎂 3D Diorama Studio Birthday",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "diorama-corner", l3d: "gold-3d",
+      cat: "birthday", defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      bgImg: "assets/templates/models/model-bday-diorama.jpg",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#18181b", bg2: "#0a0a0c", card1: "#1f1f24", card2: "#0b0b0e",
+      gold1: "#fff2b6", gold2: "#e8b648", gold3: "#946110",
+      text: "#fff9eb", sub: "#f6dfaa", accent: "#ff7266",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "", message: "" },
+        ta: { title: "இனிய பிறந்தநாள்", subtitle: "", message: "" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "", message: "" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ജന്മദിനാശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "true3d-bday-chrome-tilt",
+      name: "✨ 3D Chrome Tilt Birthday",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "chrome-tilted-glass", magicStyle: "holographic", l3d: "diamond-3d",
+      cat: "birthday", defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      bgImg: "assets/templates/models/model-bday-chrome-tilt.jpg",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#0c1540", bg2: "#04081c", card1: "#131d52", card2: "#050920",
+      gold1: "#ffffff", gold2: "#ff9ce8", gold3: "#7ce9ff",
+      text: "#ffffff", sub: "#e5f6ff", accent: "#ff79df",
+      words: {
+        en: { title: "Happy Birthday!", subtitle: "", message: "" },
+        ta: { title: "இனிய பிறந்தநாள்!", subtitle: "", message: "" },
+        hi: { title: "जन्मदिन मुबारक!", subtitle: "", message: "" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు!", subtitle: "", message: "" },
+        ml: { title: "ജന്മദിനാശംസകൾ!", subtitle: "", message: "" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು!", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "true3d-wedding-gold-frame",
+      name: "💍 3D Gold Frame Wedding",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "wedding-gold-frame", l3d: "gold-3d",
+      cat: "wedding", defSec: "invite", defOcc: "wedding", defPhoto: "couple",
+      bgImg: "assets/templates/models/model-wedding-3d-frame.jpg",
+      forOcc: ["wedding", "engagement", "reception"],
+      bg1: "#0a1c15", bg2: "#040d0a", card1: "#0e261c", card2: "#05100c",
+      gold1: "#fff2be", gold2: "#e6b74c", gold3: "#8f6114",
+      text: "#fff8e8", sub: "#f2d896", accent: "#e8b648",
+      words: {
+        en: { title: "Wedding Invitation", subtitle: "", message: "" },
+        ta: { title: "திருமண அழைப்பிதழ்", subtitle: "", message: "" },
+        hi: { title: "विवाह निमंत्रण", subtitle: "", message: "" },
+        te: { title: "వివాహ ఆహ్వానం", subtitle: "", message: "" },
+        ml: { title: "വിവാഹ ക്ഷണക്കത്ത്", subtitle: "", message: "" },
+        kn: { title: "ವಿವಾಹ ಆಮಂತ್ರಣ", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "true3d-anniv-popup-book",
+      name: "💎 3D Pop-Up Card Anniversary",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "anniv-book-left", l3d: "gold-3d",
+      cat: "anniversary", defSec: "anniversary", defOcc: "anniv", defPhoto: "couple",
+      bgImg: "assets/templates/models/model-anniv-popup-book.jpg",
+      forOcc: ["anniv"],
+      bg1: "#2a1016", bg2: "#100508", card1: "#f6efe2", card2: "#e6dac4",
+      gold1: "#8f5c16", gold2: "#c48a28", gold3: "#5c3508",
+      text: "#4a2c0e", sub: "#7a4e1c", accent: "#b8283e",
+      words: {
+        en: { title: "Happy Anniversary", subtitle: "", message: "" },
+        ta: { title: "இனிய திருமண நாள்", subtitle: "", message: "" },
+        hi: { title: "सालगिरह मुबारक", subtitle: "", message: "" },
+        te: { title: "పెళ్లి రోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "വിവാഹ വാർഷികാശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "true3d-diwali-archway",
+      name: "🪔 3D Temple Archway Diwali",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "diwali-magazine-cutout", l3d: "gold-3d",
+      cat: "diwali", defSec: "festival", defOcc: "diwali", defPhoto: "family",
+      bgImg: "assets/templates/models/model-diwali-3d-lantern.jpg",
+      forOcc: ["diwali"],
+      bg1: "#0c1330", bg2: "#040614", card1: "#121d48", card2: "#05091c",
+      gold1: "#fff2b6", gold2: "#f0b942", gold3: "#945a0a",
+      text: "#fff8e6", sub: "#ffe09c", accent: "#ff9b30",
+      words: {
+        en: { title: "Happy Diwali", subtitle: "", message: "" },
+        ta: { title: "இனிய தீபாவளி", subtitle: "", message: "" },
+        hi: { title: "शुभ दीपावली", subtitle: "", message: "" },
+        te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "true3d-pongal-stage",
+      name: "🌾 3D Brass Pot Stage Pongal",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isTrue3DModel: true, hasBaked3DTitle: true,
+      modelLayout: "pongal-medallion-left", l3d: "gold-3d",
+      cat: "pongal", defSec: "festival", defOcc: "pongal", defPhoto: "family",
+      bgImg: "assets/templates/models/model-pongal-3d-stage.jpg",
+      forOcc: ["pongal"],
+      bg1: "#4a1b0c", bg2: "#1d0904", card1: "#5e2510", card2: "#260d06",
+      gold1: "#fff2b8", gold2: "#ebb23e", gold3: "#8f4e0a",
+      text: "#fff8e6", sub: "#ffe2a2", accent: "#e85426",
+      words: {
+        en: { title: "Happy Pongal", subtitle: "", message: "" },
+        ta: { title: "இனிய பொங்கல்", subtitle: "", message: "" },
+        hi: { title: "हैप्पी पोंगल", subtitle: "", message: "" },
+        te: { title: "సంక్రాంతి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "പൊങ്കൽ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಸಂಕ್ರಾಂತಿ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    }
+  ];
+  TRUE_3D_MODELS.forEach(function (tm) { TEMPLATES.push(tm); });
+
   /* ===== 2 Ultra-Premium 1-Tap Instant 3D Birthday Templates (Top of Birthday!) ===== */
   var NEW_MAGIC_TEMPLATES = [
     {
@@ -5994,24 +6119,35 @@
     var dy = (oh - dh) * 0.24 + panY * oh;
     octx.drawImage(img, dx, dy, dw, dh);
 
-    // Apply seamless elliptical + bottom feathered alpha mask (NO harsh circle border!)
+    // Pass 1: True elliptical radial feathered alpha mask (0-50% solid -> 94% fully transparent)
+    octx.save();
     octx.globalCompositeOperation = "destination-in";
-    var rg = octx.createRadialGradient(ow * 0.5, oh * 0.44, Math.min(ow, oh) * 0.20, ow * 0.5, oh * 0.46, Math.max(ow, oh) * 0.52);
+    octx.translate(ow * 0.5, oh * 0.45);
+    octx.scale(ow * 0.50, oh * 0.50);
+    var rg = octx.createRadialGradient(0, 0, 0, 0, 0, 1);
     rg.addColorStop(0, "rgba(0,0,0,1)");
-    rg.addColorStop(0.62, "rgba(0,0,0,0.97)");
-    rg.addColorStop(0.84, "rgba(0,0,0,0.45)");
+    rg.addColorStop(0.50, "rgba(0,0,0,1)");
+    rg.addColorStop(0.74, "rgba(0,0,0,0.68)");
+    rg.addColorStop(0.90, "rgba(0,0,0,0.16)");
+    rg.addColorStop(0.97, "rgba(0,0,0,0)");
     rg.addColorStop(1, "rgba(0,0,0,0)");
     octx.fillStyle = rg;
-    octx.fillRect(0, 0, ow, oh);
+    octx.fillRect(-1.2, -1.2, 2.4, 2.4);
+    octx.restore();
 
-    // Extra soft bottom blend over FULL canvas so head stays 100% intact and shoulders melt into the 3D scene
+    // Pass 2: Extra smooth bottom linear fade (58% solid -> 96% fully transparent) so shoulders ALWAYS melt invisibly
+    octx.save();
+    octx.globalCompositeOperation = "destination-in";
     var bgFade = octx.createLinearGradient(0, 0, 0, oh);
     bgFade.addColorStop(0, "rgba(0,0,0,1)");
-    bgFade.addColorStop(0.62, "rgba(0,0,0,1)");
-    bgFade.addColorStop(0.86, "rgba(0,0,0,0.55)");
+    bgFade.addColorStop(0.56, "rgba(0,0,0,1)");
+    bgFade.addColorStop(0.76, "rgba(0,0,0,0.52)");
+    bgFade.addColorStop(0.90, "rgba(0,0,0,0.12)");
+    bgFade.addColorStop(0.97, "rgba(0,0,0,0)");
     bgFade.addColorStop(1, "rgba(0,0,0,0)");
     octx.fillStyle = bgFade;
     octx.fillRect(0, 0, ow, oh);
+    octx.restore();
 
     ctx.save();
     ctx.drawImage(off, cx - pw / 2, cy - ph / 2, pw, ph);
@@ -6219,7 +6355,7 @@
       tbG.addColorStop(1, "rgba(0,0,0,0)");
     }
     ctx.fillStyle = tbG;
-    ctx.fillRect(x, curY - u * 8, w, u * 48);
+    ctx.fillRect(x, curY + u * 14 - w * 0.48, w, w * 0.96);
     ctx.restore();
 
     var activeL3d = (state.letter3d && state.letter3d !== "none") ? state.letter3d : (tpl.l3d || "gold-3d");
@@ -6412,6 +6548,8 @@
       var sx = x + ((Math.sin(seed) * 0.5 + 0.5) * w);
       var sy = y + ((Math.cos(seed * 1.7) * 0.5 + 0.5) * h);
       if (!isStatic) sy = y + ((sy - y + tSec * (8 + (si % 5) * 3)) % h);
+      // Never draw sparkle/gold dots on top of the portrait zone
+      if (photoImg && sy < y + h * 0.48) continue;
       var pulse = isStatic ? 0.65 : (0.35 + 0.65 * Math.abs(Math.sin(tSec * 2.4 + si)));
       var sr = u * (0.35 + (si % 3) * 0.22);
       ctx.fillStyle = isLight
@@ -6427,6 +6565,440 @@
     ctx.restore();
   }
 
+  /* ===== Dedicated True 3D Sculpted Studio Models Renderer (6 Distinct Architectures, ZERO Hard Cuts, ZERO Face Dots, ZERO Clutter) ===== */
+  function drawTrue3DCoverImage(ctx, img, rx, ry, rw, rh, headBias) {
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+    var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
+    var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
+    var panY = (state.crop && state.crop.y) ? state.crop.y : 0;
+    var sc = Math.max(rw / iw, rh / ih) * zoom;
+    var dw = iw * sc, dh = ih * sc;
+    var dx = rx + (rw - dw) / 2 + panX * rw;
+    var dy = ry + (rh - dh) * (typeof headBias === "number" ? headBias : 0.22) + panY * rh;
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  function drawTrue3DGoldName(ctx, text, cx, cy, size, opts) {
+    opts = opts || {};
+    text = String(text || "").trim();
+    if (!text) return;
+    ctx.save();
+    var latin = isLatinText(text);
+    var fam = latin ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif';
+    var fSize = Math.round(size);
+    ctx.font = (opts.italic ? "italic " : "") + "800 " + fSize + "px " + fam;
+    if (opts.maxW) {
+      while (ctx.measureText(text).width > opts.maxW && fSize > 14) {
+        fSize = Math.round(fSize * 0.92);
+        ctx.font = (opts.italic ? "italic " : "") + "800 " + fSize + "px " + fam;
+      }
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (opts.angle) {
+      ctx.translate(cx, cy);
+      ctx.rotate(opts.angle);
+      cx = 0; cy = 0;
+    }
+    if (opts.lightPaper) {
+      // Embossed antique bronze-gold foil on ivory paper
+      ctx.shadowColor = "rgba(80, 44, 8, 0.28)";
+      ctx.shadowBlur = Math.max(2, fSize * 0.14);
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = Math.max(1.5, fSize * 0.06);
+      var lg = ctx.createLinearGradient(cx, cy - fSize * 0.5, cx, cy + fSize * 0.5);
+      lg.addColorStop(0, "#b87c22");
+      lg.addColorStop(0.45, "#7d4b0e");
+      lg.addColorStop(0.85, "#a66c1a");
+      lg.addColorStop(1, "#5c3306");
+      ctx.fillStyle = lg;
+      ctx.fillText(text, cx, cy);
+    } else {
+      // Deep 3D extruded metallic gold on dark studio surface
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = fSize * 0.35;
+      ctx.shadowOffsetY = fSize * 0.14;
+      ctx.fillStyle = "#3a2104";
+      ctx.fillText(text, cx, cy + fSize * 0.06);
+      ctx.restore();
+      for (var d = 5; d >= 1; d--) {
+        ctx.fillStyle = d > 2 ? "#5e3608" : "#8f5912";
+        ctx.fillText(text, cx + d * 0.5, cy + d * 1.1);
+      }
+      var gg = ctx.createLinearGradient(cx, cy - fSize * 0.55, cx, cy + fSize * 0.55);
+      gg.addColorStop(0, "#fff8d6");
+      gg.addColorStop(0.28, "#f7d478");
+      gg.addColorStop(0.55, "#e0a538");
+      gg.addColorStop(0.82, "#fff0b5");
+      gg.addColorStop(1, "#b87a1c");
+      ctx.fillStyle = gg;
+      ctx.fillText(text, cx, cy);
+      ctx.strokeStyle = "rgba(255, 248, 214, 0.45)";
+      ctx.lineWidth = Math.max(0.7, fSize * 0.02);
+      ctx.strokeText(text, cx, cy);
+    }
+    ctx.restore();
+  }
+
+  function drawTrue3DStudioCard(ctx, x, y, w, h, tSec, photoImg, wide, isStatic, tpl) {
+    var u = Math.min(w, h) / 100;
+    var layout = tpl.modelLayout || "diorama-corner";
+    var bgKey = tpl.bgImg;
+    var bgImg = bgKey ? magicBgCache[bgKey] : null;
+    if (bgKey && !bgImg) ensureMagicBgLoaded(tpl);
+
+    ctx.save();
+    // 1. Full-bleed True 3D Sculpted Studio Master Background (with baked-in 3D lettering!)
+    if (bgImg && bgImg.complete && (bgImg.naturalWidth || bgImg.width)) {
+      var biw = bgImg.naturalWidth || bgImg.width;
+      var bih = bgImg.naturalHeight || bgImg.height;
+      var bsc = Math.max(w / biw, h / bih);
+      var bdw = biw * bsc, bdh = bih * bsc;
+      ctx.drawImage(bgImg, x + (w - bdw) / 2, y + (h - bdh) / 2, bdw, bdh);
+    } else {
+      var fb = ctx.createLinearGradient(x, y, x, y + h);
+      fb.addColorStop(0, tpl.bg1 || "#18171c");
+      fb.addColorStop(1, tpl.bg2 || "#08080b");
+      ctx.fillStyle = fb;
+      ctx.fillRect(x, y, w, h);
+    }
+
+    var toName = (state.to || "").trim();
+    // Only show short wish if user explicitly typed a non-empty custom message (NO generic paragraph clutter!)
+    var kMsg = msgKey();
+    var customWish = Object.prototype.hasOwnProperty.call(state.messages, kMsg) ? String(state.messages[kMsg] || "").trim() : "";
+    var sc = (state.text && state.text.scale) ? state.text.scale : 1;
+
+    // 2. Model-Specific Photo Architecture + Clean Refined Name Placement
+    if (layout === "diorama-corner") {
+      // MODEL 1: Upper-Right Seamless Blended Portrait on clean charcoal backdrop (NO hard lines, NO particles on face!)
+      if (photoImg) {
+        var pCx = wide ? x + w * 0.78 : x + w * 0.73;
+        var pCy = wide ? y + h * 0.42 : y + h * 0.225;
+        var pW = wide ? w * 0.36 : w * 0.50;
+        var pH = wide ? h * 0.68 : h * 0.39;
+        drawFeatheredPortrait(ctx, photoImg, pCx, pCy, pW, pH, "rgba(255, 214, 130, 0.18)", wide);
+      }
+      // Refined metallic 3D gold Name on clean bottom obsidian foreground plinth (ZERO overlap with gift box/flower/hearts!)
+      if (toName) {
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.915 : 0.935), u * 6.8 * sc, { maxW: w * 0.82 });
+      }
+      if (customWish) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 2.9 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 240, 200, 0.88)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(customWish.slice(0, 68), x + w * 0.50, y + h * 0.965, w * 0.86);
+        ctx.restore();
+      }
+    } else if (layout === "chrome-tilted-glass") {
+      // MODEL 2: Sleek Tilted Frosted-Glass Polaroid/Crystal Frame (-7 deg) in upper dark bokeh + Tilted Holographic Chrome 3D Name!
+      var angle = -7 * Math.PI / 180;
+      var cardCx = wide ? x + w * 0.26 : x + w * 0.42;
+      var cardCy = wide ? y + h * 0.46 : y + h * 0.215;
+      var frameW = wide ? w * 0.34 : w * 0.45;
+      var frameH = wide ? h * 0.68 : h * 0.295;
+      var pad = Math.round(u * 1.9);
+      var capH = toName ? Math.round(frameH * 0.22) : pad;
+      var rad = Math.round(u * 2.6);
+
+      ctx.save();
+      ctx.translate(cardCx, cardCy);
+      ctx.rotate(angle);
+
+      // Soft iridescent cyan-magenta outer bloom behind crystal card
+      ctx.save();
+      ctx.shadowColor = "rgba(110, 225, 255, 0.55)";
+      ctx.shadowBlur = u * 5.2;
+      ctx.shadowOffsetY = u * 1.6;
+      ctx.fillStyle = "rgba(16, 22, 58, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(-frameW / 2, -frameH / 2, frameW, frameH, rad);
+      ctx.fill();
+      ctx.restore();
+
+      // Frosted translucent glass card body
+      var glassG = ctx.createLinearGradient(-frameW / 2, -frameH / 2, frameW / 2, frameH / 2);
+      glassG.addColorStop(0, "rgba(195, 238, 255, 0.26)");
+      glassG.addColorStop(0.5, "rgba(25, 32, 82, 0.62)");
+      glassG.addColorStop(1, "rgba(255, 145, 230, 0.24)");
+      ctx.fillStyle = glassG;
+      ctx.beginPath();
+      ctx.roundRect(-frameW / 2, -frameH / 2, frameW, frameH, rad);
+      ctx.fill();
+
+      // Inner photo window
+      var ix = -frameW / 2 + pad;
+      var iy = -frameH / 2 + pad;
+      var iwBox = frameW - pad * 2;
+      var ihBox = frameH - pad - capH;
+      if (photoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(ix, iy, iwBox, ihBox, Math.max(4, rad * 0.55));
+        ctx.clip();
+        drawTrue3DCoverImage(ctx, photoImg, ix, iy, iwBox, ihBox, 0.20);
+        // Subtle diagonal crystal glass sheen across top-left corner of photo
+        var shG = ctx.createLinearGradient(ix, iy, ix + iwBox * 0.65, iy + ihBox * 0.55);
+        shG.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+        shG.addColorStop(0.45, "rgba(255, 255, 255, 0.04)");
+        shG.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = shG;
+        ctx.fillRect(ix, iy, iwBox, ihBox);
+        ctx.restore();
+      }
+
+      // Iridescent holographic chrome border rim
+      var rimG = ctx.createLinearGradient(-frameW / 2, -frameH / 2, frameW / 2, frameH / 2);
+      rimG.addColorStop(0, "rgba(140, 240, 255, 0.92)");
+      rimG.addColorStop(0.45, "rgba(255, 255, 255, 0.95)");
+      rimG.addColorStop(0.75, "rgba(255, 130, 232, 0.92)");
+      rimG.addColorStop(1, "rgba(130, 225, 255, 0.88)");
+      ctx.strokeStyle = rimG;
+      ctx.lineWidth = Math.max(1.8, u * 0.42);
+      ctx.beginPath();
+      ctx.roundRect(-frameW / 2, -frameH / 2, frameW, frameH, rad);
+      ctx.stroke();
+
+      // Dynamic Name in matching TILTED HOLOGRAPHIC CHROME 3D LETTERING on the glass caption!
+      if (toName) {
+        var nf = Math.round(u * (isLatinText(toName) ? 5.6 : 4.8) * sc);
+        var nFam = isLatinText(toName) ? '"Playfair Display", Georgia, serif' : '"Noto Serif Tamil", "Noto Sans Tamil", serif';
+        ctx.font = (isLatinText(toName) ? "italic 800 " : "800 ") + nf + "px " + nFam;
+        while (ctx.measureText(toName).width > frameW * 0.86 && nf > 14) {
+          nf = Math.round(nf * 0.92);
+          ctx.font = (isLatinText(toName) ? "italic 800 " : "800 ") + nf + "px " + nFam;
+        }
+        drawHolographicChrome3DText(ctx, toName, 0, frameH / 2 - capH * 0.52 - nf * 0.52, nf, { font: ctx.font });
+      }
+      ctx.restore();
+
+      if (customWish) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 2.9 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(225, 244, 255, 0.9)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(customWish.slice(0, 68), x + w * 0.50, y + h * 0.93, w * 0.86);
+        ctx.restore();
+      }
+    } else if (layout === "wedding-gold-frame") {
+      // MODEL 3: Couple Photo Clipped STRICTLY Inside the Tilted 3D Baroque Gold Frame!
+      if (photoImg) {
+        // Exact measured inner velvet corners of model-wedding-3d-frame.jpg (normalized)
+        var qTL = [x + w * 0.242, y + h * 0.134];
+        var qTR = [x + w * 0.543, y + h * 0.106];
+        var qBR = [x + w * 0.621, y + h * 0.338];
+        var qBL = [x + w * 0.320, y + h * 0.367];
+        var fCx = (qTL[0] + qTR[0] + qBR[0] + qBL[0]) / 4;
+        var fCy = (qTL[1] + qTR[1] + qBR[1] + qBL[1]) / 4;
+        var fW = Math.hypot(qTR[0] - qTL[0], qTR[1] - qTL[1]);
+        var fH = Math.hypot(qBL[0] - qTL[0], qBL[1] - qTL[1]);
+        var fAng = Math.atan2(qTR[1] - qTL[1], qTR[0] - qTL[0]);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(qTL[0], qTL[1]);
+        ctx.lineTo(qTR[0], qTR[1]);
+        ctx.lineTo(qBR[0], qBR[1]);
+        ctx.lineTo(qBL[0], qBL[1]);
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.save();
+        ctx.translate(fCx, fCy);
+        ctx.rotate(fAng);
+        drawTrue3DCoverImage(ctx, photoImg, -fW * 0.54, -fH * 0.54, fW * 1.08, fH * 1.08, 0.22);
+        ctx.restore();
+
+        // Subtle warm antique inner vignette/recessed shadow inside the baroque gold frame
+        var inSh = ctx.createRadialGradient(fCx, fCy, Math.min(fW, fH) * 0.30, fCx, fCy, Math.max(fW, fH) * 0.62);
+        inSh.addColorStop(0, "rgba(0,0,0,0)");
+        inSh.addColorStop(0.75, "rgba(8, 12, 8, 0.14)");
+        inSh.addColorStop(1, "rgba(4, 10, 6, 0.56)");
+        ctx.fillStyle = inSh;
+        ctx.fillRect(x + w * 0.20, y + h * 0.08, w * 0.46, h * 0.32);
+        ctx.restore();
+      }
+      // Couple Name & Event Date cleanly on open dark emerald velvet below "Wedding Invitation"
+      if (toName) {
+        drawTrue3DGoldName(ctx, toName, x + w * 0.52, y + h * 0.775, u * 7.0 * sc, { maxW: w * 0.84, italic: isLatinText(toName) });
+      }
+      var dateLine = [state.when, state.place].filter(Boolean).join("  ·  ").trim() || customWish;
+      if (dateLine) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 3.1 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(246, 224, 166, 0.90)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(dateLine.slice(0, 64), x + w * 0.52, y + h * 0.845, w * 0.84);
+        ctx.restore();
+      }
+    } else if (layout === "anniv-book-left") {
+      // MODEL 4: Couple Photo Physically Mounted Inside Left Open Luxury Card Page!
+      if (photoImg) {
+        // Exact measured left page velvet window corners of model-anniv-popup-book.jpg
+        var aTL = [x + w * 0.174, y + h * 0.372];
+        var aTR = [x + w * 0.414, y + h * 0.398];
+        var aBR = [x + w * 0.455, y + h * 0.656];
+        var aBL = [x + w * 0.210, y + h * 0.644];
+        var bCx = (aTL[0] + aTR[0] + aBR[0] + aBL[0]) / 4;
+        var bCy = (aTL[1] + aTR[1] + aBR[1] + aBL[1]) / 4;
+        var bW = Math.hypot(aTR[0] - aTL[0], aTR[1] - aTL[1]);
+        var bH = Math.hypot(aBL[0] - aTL[0], aBL[1] - aTL[1]);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(aTL[0], aTL[1]);
+        ctx.lineTo(aTR[0], aTR[1]);
+        ctx.lineTo(aBR[0], aBR[1]);
+        ctx.lineTo(aBL[0], aBL[1]);
+        ctx.closePath();
+        ctx.clip();
+
+        // Affine plane transform matching the open left card page angle
+        ctx.save();
+        var ux = (aTR[0] - aTL[0]) / bW, uy = (aTR[1] - aTL[1]) / bW;
+        var vx = (aBL[0] - aTL[0]) / bH, vy = (aBL[1] - aTL[1]) / bH;
+        ctx.transform(ux, uy, vx, vy, aTL[0], aTL[1]);
+        drawTrue3DCoverImage(ctx, photoImg, -bW * 0.04, -bH * 0.04, bW * 1.08, bH * 1.08, 0.20);
+        ctx.restore();
+
+        // Warm recessed paper shadow around inner window edges
+        var bSh = ctx.createRadialGradient(bCx, bCy, Math.min(bW, bH) * 0.28, bCx, bCy, Math.max(bW, bH) * 0.65);
+        bSh.addColorStop(0, "rgba(0,0,0,0)");
+        bSh.addColorStop(0.75, "rgba(35, 10, 14, 0.16)");
+        bSh.addColorStop(1, "rgba(30, 8, 12, 0.52)");
+        ctx.fillStyle = bSh;
+        ctx.fillRect(x + w * 0.14, y + h * 0.34, w * 0.36, h * 0.36);
+        ctx.restore();
+      }
+      // Embossed bronze-gold couple Name on the clean right ivory page beneath the gold filigree!
+      if (toName) {
+        drawTrue3DGoldName(ctx, toName, x + w * 0.715, y + h * 0.675, u * 5.2 * sc, {
+          maxW: w * 0.38,
+          angle: -3.5 * Math.PI / 180,
+          lightPaper: true,
+          italic: isLatinText(toName)
+        });
+      }
+      if (customWish) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 2.8 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 238, 200, 0.90)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(customWish.slice(0, 68), x + w * 0.50, y + h * 0.89, w * 0.86);
+        ctx.restore();
+      }
+    } else if (layout === "diwali-magazine-cutout") {
+      // MODEL 5: Bold Centered Magazine Cutout Portrait in Royal Indigo Archway + Warm Golden Rim Glow!
+      if (photoImg) {
+        var dCx = wide ? x + w * 0.74 : x + w * 0.50;
+        var dCy = wide ? y + h * 0.45 : y + h * 0.38;
+        var dW = wide ? w * 0.40 : w * 0.60;
+        var dH = wide ? h * 0.74 : h * 0.45;
+        drawFeatheredPortrait(ctx, photoImg, dCx, dCy, dW, dH, "rgba(255, 198, 92, 0.32)", wide);
+      }
+      // Crisp metallic 3D gold Name in the clean dark bottom strip below the diyas/marigolds
+      if (toName) {
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * 0.955, u * 5.6 * sc, { maxW: w * 0.84 });
+      }
+      if (customWish) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 2.6 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 236, 185, 0.90)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(customWish.slice(0, 64), x + w * 0.50, y + h * 0.59, w * 0.80);
+        ctx.restore();
+      }
+    } else if (layout === "pongal-medallion-left") {
+      // MODEL 6: Crisp Upper-Left Circular 3D Gold-Beveled Medallion Cameo!
+      var mCx = wide ? x + w * 0.25 : x + w * 0.34;
+      var mCy = wide ? y + h * 0.44 : y + h * 0.345;
+      var mR = wide ? Math.min(w, h) * 0.26 : w * 0.195;
+
+      // Warm sunlit outer halo
+      ctx.save();
+      var mg = ctx.createRadialGradient(mCx, mCy, mR * 0.7, mCx, mCy, mR * 1.45);
+      mg.addColorStop(0, "rgba(255, 210, 105, 0.38)");
+      mg.addColorStop(1, "rgba(255, 180, 60, 0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(mCx, mCy, mR * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Cast 3D drop shadow behind gold medallion
+      ctx.save();
+      ctx.shadowColor = "rgba(22, 6, 2, 0.68)";
+      ctx.shadowBlur = u * 4.0;
+      ctx.shadowOffsetY = u * 1.6;
+      ctx.fillStyle = "#5c2e06";
+      ctx.beginPath();
+      ctx.arc(mCx, mCy, mR + u * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Circular clipped portrait
+      if (photoImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(mCx, mCy, mR, 0, Math.PI * 2);
+        ctx.clip();
+        drawTrue3DCoverImage(ctx, photoImg, mCx - mR, mCy - mR, mR * 2, mR * 2, 0.20);
+        // Subtle inner bezel shadow
+        var mi = ctx.createRadialGradient(mCx, mCy, mR * 0.72, mCx, mCy, mR);
+        mi.addColorStop(0, "rgba(0,0,0,0)");
+        mi.addColorStop(1, "rgba(42, 16, 4, 0.42)");
+        ctx.fillStyle = mi;
+        ctx.fillRect(mCx - mR, mCy - mR, mR * 2, mR * 2);
+        ctx.restore();
+      }
+
+      // Multi-layer 3D beveled antique-gold medallion ring
+      ctx.save();
+      var ringG = ctx.createLinearGradient(mCx - mR, mCy - mR, mCx + mR, mCy + mR);
+      ringG.addColorStop(0, "#fff5c8");
+      ringG.addColorStop(0.28, "#e8b03e");
+      ringG.addColorStop(0.55, "#8f4e08");
+      ringG.addColorStop(0.80, "#f7d478");
+      ringG.addColorStop(1, "#6b3404");
+      ctx.strokeStyle = ringG;
+      ctx.lineWidth = Math.max(4, u * 1.55);
+      ctx.beginPath();
+      ctx.arc(mCx, mCy, mR + u * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 248, 212, 0.78)";
+      ctx.lineWidth = Math.max(1.2, u * 0.28);
+      ctx.beginPath();
+      ctx.arc(mCx, mCy, mR - u * 0.15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Rich metallic 3D gold family Name on carved teakwood apron at bottom
+      if (toName) {
+        drawTrue3DGoldName(ctx, toName, x + w * 0.50, y + h * (customWish ? 0.87 : 0.905), u * 6.4 * sc, { maxW: w * 0.84 });
+      }
+      if (customWish) {
+        ctx.save();
+        ctx.font = '600 ' + Math.round(u * 2.8 * sc) + 'px "Playfair Display", Georgia, serif';
+        ctx.fillStyle = "rgba(255, 238, 198, 0.90)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(customWish.slice(0, 68), x + w * 0.50, y + h * 0.945, w * 0.86);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed);
     var dtpl = currentTpl();
@@ -6434,6 +7006,10 @@
   }
   function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    if (t && t.isTrue3DModel) {
+      drawTrue3DStudioCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
+      return;
+    }
     if (t && t.isMagic) {
       drawMagic3DBirthdayCard(ctx, 0, 0, W, H, tSec, photoImg, wide, !!forceRevealed, t);
       return;
@@ -7725,7 +8301,12 @@
     c.width = 270; c.height = 480;
     c.setAttribute("aria-hidden", "true");
     b.appendChild(c);
-    if (t.isArt3D || t.isMagic) {
+    if (t.isTrue3DModel) {
+      var tb3 = document.createElement("span");
+      tb3.className = "gallery-true3d-badge";
+      tb3.textContent = "✨ TRUE 3D";
+      b.appendChild(tb3);
+    } else if (t.isArt3D || t.isMagic) {
       var mb = document.createElement("span");
       mb.className = "gallery-magic-badge";
       mb.textContent = tr("magic1TapBadge");
@@ -8700,6 +9281,14 @@
   function enterMagic1TapPhotoFlow(tpl) {
     // Auto background removal ON by default for 1-Tap 3D templates
     state.bgPref = "auto";
+    if (tpl && tpl.hasBaked3DTitle) {
+      state.messages[msgKey()] = "";
+      var msgEl = $("message");
+      if (msgEl) {
+        msgEl.value = "";
+        msgEl.placeholder = "Optional short message...";
+      }
+    }
     if (typeof syncBgUi === "function") syncBgUi();
     update();
     showStudioStep("step-photo", true);
@@ -9114,7 +9703,9 @@
       var curT = currentTpl();
       if (!curT || !curT.isArt3D) {
         chooseOccasion("birthday", "bday", "child");
-        state.template = "magic-bday-sculptural";
+        state.template = "true3d-bday-diorama";
+        state.messages[msgKey()] = "";
+        if ($("message")) { $("message").value = ""; $("message").placeholder = "Optional short message..."; }
         state.bgPref = "auto";
       }
     }
