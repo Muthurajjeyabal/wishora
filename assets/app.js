@@ -686,6 +686,134 @@
       forOcc: ["newyear"],
       bg1: "#1c1408", bg2: "#030202", card1: "#1c1408", card2: "#030202", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffe08a",
       words: { en: { title: "Happy New Year 2027", subtitle: "", message: "" } }
+    },
+    {
+      id: "pongal-golden-harvest", name: "🌾 Royal Golden Pongal Harvest 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "pongal-harvest",
+      bgImg: "assets/templates/studio-pongal-golden-harvest.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "pongal", extraCats: [], defSec: "festival", defOcc: "pongal", defPhoto: "family",
+      forOcc: ["pongal"],
+      bg1: "#3b1c06", bg2: "#120702", card1: "#4a2208", card2: "#180902", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffb830",
+      words: {
+        en: { title: "Happy Pongal", subtitle: "", message: "" },
+        ta: { title: "இனிய பொங்கல் நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "शुभ पोंगल", subtitle: "", message: "" },
+        te: { title: "సంక్రాంతి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "പൊങ്കൽ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "pongal-temple-lamp", name: "🪔 Temple Lamp & Banana Leaf Pongal 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "pongal-lamp",
+      bgImg: "assets/templates/studio-pongal-temple-lamp.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "pongal", extraCats: [], defSec: "festival", defOcc: "pongal", defPhoto: "family",
+      forOcc: ["pongal"],
+      bg1: "#2a1905", bg2: "#0d0702", card1: "#3a2208", card2: "#120a03", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ff9d28",
+      words: {
+        en: { title: "Happy Pongal", subtitle: "", message: "" },
+        ta: { title: "இனிய பொங்கல் நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "शुभ पोंगल", subtitle: "", message: "" },
+        te: { title: "సంక్రాంతి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "പൊങ്കൽ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಪೊಂಗಲ್ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "wedding-royal-mandapam", name: "💍 Royal South Indian Temple Wedding 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "wedding-mandapam",
+      bgImg: "assets/templates/studio-wedding-royal-mandapam.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "wedding", extraCats: [], defSec: "invite", defOcc: "wedding", defPhoto: "couple",
+      forOcc: ["wedding", "engagement"],
+      bg1: "#4a0614", bg2: "#140206", card1: "#580818", card2: "#1a0308", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ff9eb5",
+      words: {
+        en: { title: "Wedding Invitation", subtitle: "", message: "" },
+        ta: { title: "திருமண அழைப்பிதழ்", subtitle: "", message: "" },
+        hi: { title: "शुभ विवाह निमंत्रण", subtitle: "", message: "" },
+        te: { title: "శుభ వివాహ ఆహ్వానం", subtitle: "", message: "" },
+        ml: { title: "വിവാഹ ക്ഷണക്കത്ത്", subtitle: "", message: "" },
+        kn: { title: "ಶುಭ ವಿವಾಹ ಆಮಂತ್ರಣ", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "wedding-palace-reception", name: "👑 Grand Palace Velvet & Gold Reception 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "wedding-palace",
+      bgImg: "assets/templates/studio-wedding-palace-reception.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "wedding", extraCats: [], defSec: "invite", defOcc: "wedding", defPhoto: "couple",
+      forOcc: ["wedding", "engagement"],
+      bg1: "#291c0d", bg2: "#0c0703", card1: "#382612", card2: "#120a04", ink: "#fff8eb", gold1: "#ffe49a", gold2: "#c98a1c", petal: "#ffd9e2",
+      words: {
+        en: { title: "Wedding Reception", subtitle: "", message: "" },
+        ta: { title: "திருமண வரவேற்பு அழைப்பிதழ்", subtitle: "", message: "" },
+        hi: { title: "विवाह स्वागत समारोह", subtitle: "", message: "" },
+        te: { title: "వివాహ విందు ఆహ్వానం", subtitle: "", message: "" },
+        ml: { title: "വിവാഹ സൽക്കാരം", subtitle: "", message: "" },
+        kn: { title: "ವಿವಾಹ ಆರತಕ್ಷತೆ ಆಮಂತ್ರಣ", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "diwali-golden-diya", name: "🪔 Grand Golden Diya & Rangoli Diwali 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "diwali-diya",
+      bgImg: "assets/templates/studio-diwali-golden-diya.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "diwali", extraCats: [], defSec: "festival", defOcc: "diwali", defPhoto: "family",
+      forOcc: ["diwali"],
+      bg1: "#0c1438", bg2: "#040718", card1: "#141d4a", card2: "#06091e", ink: "#fff6e3", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ffb830",
+      words: {
+        en: { title: "Happy Diwali", subtitle: "", message: "" },
+        ta: { title: "இனிய தீபாவளி நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "शुभ दीपावली", subtitle: "", message: "" },
+        te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "diwali-palace-fireworks", name: "🎆 Royal Palace Fireworks & Lantern Diwali 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "diwali-fireworks",
+      bgImg: "assets/templates/studio-diwali-palace-fireworks.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "diwali", extraCats: [], defSec: "festival", defOcc: "diwali", defPhoto: "family",
+      forOcc: ["diwali"],
+      bg1: "#0f0b36", bg2: "#040314", card1: "#181048", card2: "#06041c", ink: "#ffffff", gold1: "#ffe08a", gold2: "#c98a1c", petal: "#ff90d8",
+      words: {
+        en: { title: "Happy Diwali", subtitle: "", message: "" },
+        ta: { title: "இனிய தீபாவளி நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "शुभ दीपावली", subtitle: "", message: "" },
+        te: { title: "దీపావళి శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "ദീപാവലി ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ದೀಪಾವಳಿ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "birthday-luxury-gold", name: "🎂 Luxury Gold & Velvet Birthday 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "bday-gold",
+      bgImg: "assets/templates/studio-birthday-luxury-gold.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "birthday", extraCats: [], defSec: "birthday", defOcc: "bday", defPhoto: "child",
+      forOcc: ["bday", "bdayparty"],
+      bg1: "#1a1306", bg2: "#050402", card1: "#241a08", card2: "#080603", ink: "#fff8e8", gold1: "#ffe494", gold2: "#c98a1c", petal: "#ffd970",
+      words: {
+        en: { title: "Happy Birthday", subtitle: "", message: "" },
+        ta: { title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "जन्मदिन मुबारक", subtitle: "", message: "" },
+        te: { title: "పుట్టినరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "പിറന്നാൾ ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ಹುಟ್ಟುಹಬ್ಬದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "anniversary-candlelight-roses", name: "🌹 Romantic Candlelight Roses Anniversary 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "anniv-roses",
+      bgImg: "assets/templates/studio-anniversary-candlelight-roses.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "anniversary", extraCats: [], defSec: "anniversary", defOcc: "anniv", defPhoto: "couple",
+      forOcc: ["anniv"],
+      bg1: "#3a0714", bg2: "#120206", card1: "#4a0a1a", card2: "#180309", ink: "#fff5f0", gold1: "#ffe09a", gold2: "#c98a1c", petal: "#ff8fab",
+      words: {
+        en: { title: "Happy Anniversary", subtitle: "", message: "" },
+        ta: { title: "இனிய திருமண நாள் நல்வாழ்த்துக்கள்", subtitle: "", message: "" },
+        hi: { title: "शादी की सालगिरह मुबारक", subtitle: "", message: "" },
+        te: { title: "పెళ్లిరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
+        ml: { title: "വിവാഹ വാർഷിക ആശംസകൾ", subtitle: "", message: "" },
+        kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
     }
   ];
   FESTIVE_SPECIAL_TEMPLATES.forEach(function (ft) { TEMPLATES.push(ft); });
@@ -7690,6 +7818,9 @@
       window.WishoraFestiveSpecial.draw(ctx, W, H, tSec, photoImg, wide, t, {
         name: festiveDisplayName(),
         message: Object.prototype.hasOwnProperty.call(state.messages, msgKey()) ? String(state.messages[msgKey()] || "").trim() : "",
+        lang: state.lang || "en",
+        when: state.when || "",
+        place: state.place || "",
         photo: (photoImg && photoImg === cachedPhotoImg && state.crop)
           ? { zoom: state.crop.zoom || 1, x: state.crop.x || 0, y: state.crop.y || 0 }
           : { zoom: 1, x: 0, y: 0 }

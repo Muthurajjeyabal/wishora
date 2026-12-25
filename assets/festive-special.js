@@ -20,7 +20,15 @@
     "xmas-tree": "assets/templates/xmas-real-golden-tree.webp",
     "xmas-santa": "assets/templates/xmas-real-crimson-gold.webp",
     "ny-fireworks": "assets/templates/ny2027-real-fireworks.webp",
-    "ny-champagne": "assets/templates/ny2027-real-champagne.webp"
+    "ny-champagne": "assets/templates/ny2027-real-champagne.webp",
+    "pongal-harvest": "assets/templates/studio-pongal-golden-harvest.webp",
+    "pongal-lamp": "assets/templates/studio-pongal-temple-lamp.webp",
+    "wedding-mandapam": "assets/templates/studio-wedding-royal-mandapam.webp",
+    "wedding-palace": "assets/templates/studio-wedding-palace-reception.webp",
+    "diwali-diya": "assets/templates/studio-diwali-golden-diya.webp",
+    "diwali-fireworks": "assets/templates/studio-diwali-palace-fireworks.webp",
+    "bday-gold": "assets/templates/studio-birthday-luxury-gold.webp",
+    "anniv-roses": "assets/templates/studio-anniversary-candlelight-roses.webp"
   };
   var bdCache = {}, bdPromises = {};
   var canWebp = (function () {
@@ -977,10 +985,415 @@
     ctx.restore();
   }
 
+
+  /* ---------- Occasion-specific Studio 3D live animations (all seamless over LOOP=3.0s) ---------- */
+  function drawSteamWisps(ctx, W, H, t, ox, oy) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var ph = t / LOOP;
+    for (var i = 0; i < 8; i++) {
+      var p = frac(ph + i / 8);
+      var fade = Math.sin(p * Math.PI);
+      var x = W * (ox + (rnd(i, 401) - 0.5) * 0.14) + Math.sin(p * TAU + i * 1.4) * W * 0.032;
+      var y = H * (oy - p * 0.19);
+      var r = W * (0.045 + p * 0.075);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(255,248,232," + (0.16 * fade).toFixed(3) + ")");
+      g.addColorStop(0.55, "rgba(255,232,190," + (0.07 * fade).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255,220,160,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawFloatingPetals(ctx, W, H, t, count, palette, frontOnly) {
+    ctx.save();
+    var ph = t / LOOP;
+    for (var i = 0; i < count; i++) {
+      var depth = rnd(i, 501);
+      if (frontOnly && depth < 0.6) continue;
+      if (!frontOnly && depth >= 0.6) continue;
+      var spd = depth > 0.6 ? 1 : 1;
+      var p = frac(rnd(i, 502) + ph * spd);
+      var baseX = rnd(i, 503) * W;
+      // gently prefer outer edges so center medallion stays clear
+      if (baseX > W * 0.28 && baseX < W * 0.72 && rnd(i, 509) < 0.55) {
+        baseX = baseX < W * 0.5 ? baseX * 0.45 : W - (W - baseX) * 0.45;
+      }
+      var x = baseX + Math.sin(TAU * p + rnd(i, 504) * TAU) * W * (0.03 + depth * 0.03);
+      var y = -H * 0.05 + p * H * 1.12;
+      var rx = W * (0.008 + depth * 0.011);
+      var ry = rx * (0.45 + 0.35 * Math.abs(Math.sin(TAU * p * 2 + i)));
+      var rot = TAU * p * (rnd(i, 505) > 0.5 ? 1 : -1) + rnd(i, 506) * TAU;
+      var col = palette[i % palette.length];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = 0.55 + depth * 0.35;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,240,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.22, -ry * 0.2, rx * 0.42, ry * 0.35, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawFlameHalos(ctx, W, H, t, pts, rgb) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var ph = TAU * t / LOOP;
+    for (var i = 0; i < pts.length; i++) {
+      var pt = pts[i];
+      var flk = 0.72 + 0.28 * Math.sin(ph * 3 + i * 1.9) * Math.cos(ph * 2 + i * 0.7);
+      var x = W * pt[0], y = H * pt[1], r = W * (pt[2] || 0.09) * (0.92 + 0.14 * flk);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, "rgba(255,252,225," + (0.48 * flk).toFixed(3) + ")");
+      g.addColorStop(0.32, "rgba(" + (rgb || "255,180,65") + "," + (0.28 * flk).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(" + (rgb || "255,150,40") + ",0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawRisingEmbers(ctx, W, H, t, count, rgb) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    var ph = t / LOOP;
+    for (var i = 0; i < count; i++) {
+      var p = frac(rnd(i, 601) + ph);
+      var fade = Math.sin(p * Math.PI);
+      var x = rnd(i, 602) * W + Math.sin(p * TAU * 2 + i) * W * 0.025;
+      var y = H * (0.96 - p * 0.78);
+      var r = W * (0.003 + rnd(i, 603) * 0.006);
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2);
+      g.addColorStop(0, "rgba(255,250,210," + (0.85 * fade).toFixed(3) + ")");
+      g.addColorStop(0.45, "rgba(" + (rgb || "255,175,55") + "," + (0.45 * fade).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255,140,20,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSkyLanterns(ctx, W, H, t, count) {
+    ctx.save();
+    var ph = t / LOOP;
+    for (var i = 0; i < count; i++) {
+      var p = frac(rnd(i, 701) + ph);
+      var fade = Math.sin(p * Math.PI);
+      var side = i % 2 === 0 ? 0.06 + rnd(i, 702) * 0.2 : 0.74 + rnd(i, 702) * 0.2;
+      var x = W * side + Math.sin(p * TAU + i * 1.7) * W * 0.02;
+      var y = H * (0.72 - p * 0.68);
+      var sc = 0.65 + rnd(i, 703) * 0.55;
+      var lw = W * 0.024 * sc, lh = lw * 1.35;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var g = ctx.createRadialGradient(x, y, 0, x, y, lw * 2.8);
+      g.addColorStop(0, "rgba(255,220,130," + (0.45 * fade).toFixed(3) + ")");
+      g.addColorStop(1, "rgba(255,150,40,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, lw * 2.8, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.78 * fade;
+      var lg = ctx.createLinearGradient(x, y - lh * 0.5, x, y + lh * 0.5);
+      lg.addColorStop(0, "#ff9d3b"); lg.addColorStop(0.55, "#ffd275"); lg.addColorStop(1, "#fff6cc");
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x - lw * 0.5, y - lh * 0.5, lw, lh, lw * 0.28) : ctx.rect(x - lw * 0.5, y - lh * 0.5, lw, lh);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawMetallicConfetti(ctx, W, H, t, count) {
+    ctx.save();
+    var ph = t / LOOP;
+    var cols = ["#fff0a8", "#e5b242", "#ffd970", "#f8e4b0", "#c98b20"];
+    for (var i = 0; i < count; i++) {
+      var p = frac(rnd(i, 801) + ph);
+      var bx = rnd(i, 802) * W;
+      if (bx > W * 0.27 && bx < W * 0.73 && rnd(i, 809) < 0.5) {
+        bx = bx < W * 0.5 ? bx * 0.42 : W - (W - bx) * 0.42;
+      }
+      var x = bx + Math.sin(p * TAU * 2 + i) * W * 0.03;
+      var y = -H * 0.04 + p * H * 1.1;
+      var cw = W * (0.008 + rnd(i, 803) * 0.009);
+      var ch = cw * (0.4 + 0.5 * Math.abs(Math.cos(p * TAU * 3 + i)));
+      var rot = p * TAU * 2 + rnd(i, 804) * TAU;
+      var glint = 0.65 + 0.35 * Math.abs(Math.sin(p * TAU * 4 + i));
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = 0.72 * glint;
+      ctx.fillStyle = cols[i % cols.length];
+      ctx.fillRect(-cw * 0.5, -ch * 0.5, cw, ch);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  var STUDIO_CONFIGS = {
+    "pongal-harvest": {
+      occ: "pongal",
+      cy: 0.305, R: 0.182, topY: 0.068, bottomY: 0.855,
+      enTop: "Happy", enMain: "PONGAL",
+      caption: "Joy · Prosperity · Abundant Harvest",
+      neon: "#ffb838", theme: "xmas",
+      i18n: {
+        ta: ["இனிய பொங்கல்", "நல்வாழ்த்துக்கள்"],
+        hi: ["शुभ पोंगल", "हार्दिक शुभकामनाएं"],
+        te: ["సంక్రాంతి", "శుభాకాంక్షలు"],
+        ml: ["പൊങ്കൽ", "ആശംസകൾ"],
+        kn: ["ಪೊಂಗಲ್", "ಶುಭಾಶಯಗಳು"]
+      }
+    },
+    "pongal-lamp": {
+      occ: "pongal",
+      cy: 0.405, R: 0.202, topY: 0.085, bottomY: 0.855,
+      enTop: "Happy", enMain: "PONGAL",
+      caption: "May your home shine with warmth & harvest",
+      neon: "#ffb838", theme: "xmas",
+      i18n: {
+        ta: ["இனிய பொங்கல்", "நல்வாழ்த்துக்கள்"],
+        hi: ["शुभ पोंगल", "हार्दिक शुभकामनाएं"],
+        te: ["సంక్రాంతి", "శుభాకాంక్షలు"],
+        ml: ["പൊങ്കൽ", "ആശംസകൾ"],
+        kn: ["ಪೊಂಗಲ್", "ಶುಭಾಶಯಗಳು"]
+      }
+    },
+    "wedding-mandapam": {
+      occ: "wedding",
+      cy: 0.415, R: 0.208, topY: 0.088, bottomY: 0.84,
+      enTop: "Wedding", enMain: "INVITATION",
+      caption: "Together with their families",
+      neon: "#ffd070", theme: "xmas",
+      i18n: {
+        ta: ["திருமண", "அழைப்பிதழ்"],
+        hi: ["शुभ विवाह", "निमंत्रण"],
+        te: ["శుభ వివాహ", "ఆహ్వానం"],
+        ml: ["വിവാഹ", "ക്ഷണക്കത്ത്"],
+        kn: ["ಶುಭ ವಿವಾಹ", "ಆಮಂತ್ರಣ"]
+      }
+    },
+    "wedding-palace": {
+      occ: "wedding",
+      cy: 0.465, R: 0.208, topY: 0.085, bottomY: 0.84,
+      enTop: "Wedding", enMain: "RECEPTION",
+      caption: "A royal celebration of love",
+      neon: "#ffd278", theme: "ny",
+      i18n: {
+        ta: ["திருமண வரவேற்பு", "அழைப்பிதழ்"],
+        hi: ["विवाह स्वागत", "समारोह"],
+        te: ["వివాహ విందు", "ఆహ్వానం"],
+        ml: ["വിവാഹ സൽക്കാരം", "ക്ഷണക്കത്ത്"],
+        kn: ["ವಿವಾಹ ಆರತಕ್ಷತೆ", "ಆಮಂತ್ರಣ"]
+      }
+    },
+    "diwali-diya": {
+      occ: "diwali",
+      cy: 0.365, R: 0.202, topY: 0.082, bottomY: 0.855,
+      enTop: "Happy", enMain: "DIWALI",
+      caption: "May the festival of lights brighten your life",
+      neon: "#ffb838", theme: "ny",
+      i18n: {
+        ta: ["இனிய தீபாவளி", "நல்வாழ்த்துக்கள்"],
+        hi: ["शुभ दीपावली", "हार्दिक शुभकामनाएं"],
+        te: ["దీపావళి", "శుభాకాంక్షలు"],
+        ml: ["ദീപാവലി", "ആശംസകൾ"],
+        kn: ["ದೀಪಾವಳಿ", "ಶುಭಾಶಯಗಳು"]
+      }
+    },
+    "diwali-fireworks": {
+      occ: "diwali",
+      cy: 0.405, R: 0.205, topY: 0.082, bottomY: 0.855,
+      enTop: "Happy", enMain: "DIWALI",
+      caption: "Sparkle · Joy · Prosperity",
+      neon: "#ff90d8", theme: "ny",
+      i18n: {
+        ta: ["இனிய தீபாவளி", "நல்வாழ்த்துக்கள்"],
+        hi: ["शुभ दीपावली", "हार्दिक शुभकामनाएं"],
+        te: ["దీపావళి", "శుభాకాంక్షలు"],
+        ml: ["ദീപാവലി", "ആശംസകൾ"],
+        kn: ["ದೀಪಾವಳಿ", "ಶುಭಾಶಯಗಳು"]
+      }
+    },
+    "bday-gold": {
+      occ: "birthday",
+      cy: 0.42, R: 0.212, topY: 0.088, bottomY: 0.85,
+      enTop: "Happy", enMain: "BIRTHDAY",
+      caption: "Wishing you a golden year ahead",
+      neon: "#ffc845", theme: "ny",
+      i18n: {
+        ta: ["இனிய பிறந்தநாள்", "நல்வாழ்த்துக்கள்"],
+        hi: ["जन्मदिन की", "हार्दिक शुभकामनाएं"],
+        te: ["పుట్టినరోజు", "శుభాకాంక్షలు"],
+        ml: ["പിറന്നാൾ", "ആശംസകൾ"],
+        kn: ["ಹುಟ್ಟುಹಬ್ಬದ", "ಶುಭಾಶಯಗಳು"]
+      }
+    },
+    "anniv-roses": {
+      occ: "anniversary",
+      cy: 0.42, R: 0.208, topY: 0.088, bottomY: 0.85,
+      enTop: "Happy", enMain: "ANNIVERSARY",
+      caption: "Celebrating timeless love & togetherness",
+      neon: "#ff9eb5", theme: "xmas",
+      i18n: {
+        ta: ["இனிய திருமண நாள்", "நல்வாழ்த்துக்கள்"],
+        hi: ["शादी की सालगिरह", "मुबारक हो"],
+        te: ["పెళ్లిరోజు", "శుభాకాంక్షలు"],
+        ml: ["വിവാഹ വാർഷിക", "ആശംസകൾ"],
+        kn: ["ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ", "ಶುಭಾಶಯಗಳು"]
+      }
+    }
+  };
+
+  function drawStudio3D(ctx, W, H, t, photoImg, wide, style, cfg, info) {
+    var name = (info.name || "").trim();
+    var msg = (info.message || "").trim();
+    var when = (info.when || "").trim();
+    var place = (info.place || "").trim();
+    var lang = info.lang || "en";
+    var photoAdj = info.photo || null;
+    var titleFont = '"Playfair Display", Georgia, serif';
+    var scriptFont = '"Great Vibes", "Playfair Display", cursive';
+    var indicFont = '"Noto Serif Tamil", "Noto Sans Tamil", Georgia, serif';
+    var maxW = wide ? W * 0.46 : W * 0.88;
+
+    // 1) Cinema backdrop with seamless Ken Burns breathing
+    drawBackdrop(ctx, W, H, t, style, wide);
+
+    // 2) Occasion-specific back atmosphere FX
+    if (style === "pongal-harvest") {
+      drawLightRays(ctx, W, H, t, "255,214,120");
+      drawSteamWisps(ctx, W, H, t, 0.50, 0.47);
+      drawFloatingPetals(ctx, W, H, t, 22, ["#ff8a18", "#ffb824", "#ffd552", "#fff5dc"], false);
+      drawGlitterDust(ctx, W, H, t, 34, false, "255,228,150");
+    } else if (style === "pongal-lamp") {
+      drawFlameHalos(ctx, W, H, t, [[0.035, 0.415, 0.11], [0.835, 0.435, 0.11], [0.50, 0.25, 0.08]], "255,180,60");
+      drawFloatingPetals(ctx, W, H, t, 22, ["#fff9ea", "#ff9520", "#ffc436"], false);
+      drawGlitterDust(ctx, W, H, t, 30, false, "255,224,140");
+    } else if (style === "wedding-mandapam") {
+      drawFlameHalos(ctx, W, H, t, [[0.075, 0.64, 0.10], [0.925, 0.64, 0.10]], "255,185,75");
+      drawFloatingPetals(ctx, W, H, t, 26, ["#fff7f0", "#e63956", "#ff9eb5", "#ffd480"], false);
+      drawGlitterDust(ctx, W, H, t, 34, false, "255,226,155");
+    } else if (style === "wedding-palace") {
+      drawLightTwinkles(ctx, W, H, t, [[0.50, 0.12, 1.0], [0.40, 0.10, 0.7], [0.60, 0.10, 0.7], [0.50, 0.24, 0.8], [0.16, 0.56, 0.6], [0.84, 0.56, 0.6]], "255,232,175");
+      drawFloatingPetals(ctx, W, H, t, 24, ["#ffd9e2", "#d93b58", "#fff5ea"], false);
+      drawGlitterDust(ctx, W, H, t, 40, true, "255,228,160");
+    } else if (style === "diwali-diya") {
+      drawFlameHalos(ctx, W, H, t, [
+        [0.09, 0.87, 0.10], [0.42, 0.83, 0.09], [0.68, 0.82, 0.09], [0.92, 0.88, 0.10],
+        [0.16, 0.79, 0.08], [0.84, 0.79, 0.08], [0.09, 0.17, 0.11], [0.91, 0.17, 0.11]
+      ], "255,170,45");
+      drawRisingEmbers(ctx, W, H, t, 28, "255,180,55");
+      drawGlitterDust(ctx, W, H, t, 32, false, "255,222,135");
+    } else if (style === "diwali-fireworks") {
+      drawFireworks(ctx, W, H, t, 4, { top: 0.06, bottom: 0.28 });
+      drawSkyLanterns(ctx, W, H, t, 8);
+      drawGlitterDust(ctx, W, H, t, 36, false, "255,214,135");
+    } else if (style === "bday-gold") {
+      drawLightTwinkles(ctx, W, H, t, [[0.32, 0.12, 0.9], [0.50, 0.08, 1.0], [0.68, 0.14, 0.9], [0.42, 0.22, 0.7], [0.58, 0.24, 0.7], [0.50, 0.88, 0.8]], "255,218,125");
+      drawMetallicConfetti(ctx, W, H, t, 32);
+      drawGlitterDust(ctx, W, H, t, 44, true, "255,220,130");
+    } else if (style === "anniv-roses") {
+      drawFlameHalos(ctx, W, H, t, [[0.14, 0.72, 0.10], [0.82, 0.71, 0.10], [0.09, 0.79, 0.08], [0.90, 0.78, 0.08]], "255,185,95");
+      drawFloatingPetals(ctx, W, H, t, 26, ["#d62849", "#ff8fab", "#ffb3c6", "#9e1934"], false);
+      drawGlitterDust(ctx, W, H, t, 34, false, "255,216,155");
+    }
+
+    // 3) Cinema readability grading behind top headline & bottom signature
+    if (!wide) {
+      drawCinemaGrade(ctx, W, H, style, [
+        { x: W * 0.5, y: H * 0.10, r: H * 0.13, a: 0.44 },
+        { x: W * 0.5, y: H * 0.87, r: H * 0.12, a: 0.52 }
+      ]);
+    } else {
+      drawCinemaGrade(ctx, W, H, style, []);
+    }
+
+    // 4) Brushed 24K metallic gold circular medallion + localized designer typography
+    var loc = (lang !== "en" && cfg.i18n && cfg.i18n[lang]) ? cfg.i18n[lang] : null;
+    if (!wide) {
+      if (photoImg) {
+        drawMedallion(ctx, W * 0.5, H * cfg.cy, W * cfg.R, t, photoImg, cfg.theme || "ny", "circle", photoAdj);
+      }
+
+      var y1 = H * cfg.topY;
+      if (loc) {
+        var ls1 = fitFont(ctx, loc[0], "700", indicFont, W * 0.082, maxW);
+        drawGoldText(ctx, loc[0], W * 0.5, y1 + ls1 * 0.35, ls1, "700", indicFont, t, { neon: cfg.neon });
+        var ls2 = fitFont(ctx, loc[1], "800", indicFont, W * 0.072, maxW);
+        drawGoldText(ctx, loc[1], W * 0.5, y1 + ls1 * 1.38, ls2, "800", indicFont, t + 0.55, {});
+      } else {
+        var sz1 = fitFont(ctx, cfg.enTop, "400", scriptFont, W * 0.155, maxW);
+        drawGoldText(ctx, cfg.enTop, W * 0.5, y1 + sz1 * 0.12, sz1, "400", scriptFont, t, {});
+        var sz2 = fitFont(ctx, cfg.enMain, "800", titleFont, W * 0.108, maxW);
+        drawGoldText(ctx, cfg.enMain, W * 0.5, y1 + sz1 * 0.68 + sz2 * 0.25, sz2, "800", titleFont, t + 0.6, { neon: cfg.neon });
+      }
+
+      var by = H * cfg.bottomY;
+      if (name) {
+        var nf = isLatin(name) ? titleFont : indicFont;
+        var sn = fitFont(ctx, name, "700", nf, W * 0.068, maxW);
+        drawGoldText(ctx, name, W * 0.5, by, sn, "700", nf, t, {});
+        by += sn * 1.22;
+      }
+      if (cfg.occ === "wedding" && (when || place)) {
+        var detail = [when, place].filter(Boolean).join(" · ");
+        drawCaption(ctx, W, H, detail, by);
+        by += W * 0.055;
+      }
+      if (msg) {
+        drawWrapped(ctx, msg, W * 0.5, name ? by : H * 0.875, W * 0.84, W * 0.038, "#fff5de");
+      } else if (!name) {
+        drawCaption(ctx, W, H, cfg.caption, H * 0.875);
+      }
+    } else {
+      if (photoImg) {
+        drawMedallion(ctx, W * 0.26, H * 0.5, H * 0.28, t, photoImg, cfg.theme || "ny", "circle", photoAdj);
+      }
+      var zx = W * 0.64;
+      if (loc) {
+        drawGoldText(ctx, loc[0], zx, H * 0.34, fitFont(ctx, loc[0], "700", indicFont, H * 0.11, W * 0.48), "700", indicFont, t, { neon: cfg.neon });
+        drawGoldText(ctx, loc[1], zx, H * 0.52, fitFont(ctx, loc[1], "800", indicFont, H * 0.095, W * 0.48), "800", indicFont, t + 0.5, {});
+      } else {
+        drawGoldText(ctx, cfg.enTop, zx, H * 0.32, fitFont(ctx, cfg.enTop, "400", scriptFont, H * 0.20, W * 0.46), "400", scriptFont, t, {});
+        drawGoldText(ctx, cfg.enMain, zx, H * 0.52, fitFont(ctx, cfg.enMain, "800", titleFont, H * 0.125, W * 0.48), "800", titleFont, t + 0.6, { neon: cfg.neon });
+      }
+      if (name) {
+        var nf2 = isLatin(name) ? titleFont : indicFont;
+        drawGoldText(ctx, name, zx, H * 0.72, fitFont(ctx, name, "700", nf2, H * 0.075, W * 0.46), "700", nf2, t, {});
+      }
+    }
+
+    // 5) Subtle foreground petal depth pass for floral themes
+    if (style === "pongal-harvest" || style === "pongal-lamp") {
+      drawFloatingPetals(ctx, W, H, t, 14, ["#ff9018", "#ffc836", "#fff6e0"], true);
+    } else if (style === "wedding-mandapam" || style === "wedding-palace" || style === "anniv-roses") {
+      drawFloatingPetals(ctx, W, H, t, 14, ["#e63956", "#ff9eb5", "#fff5ee"], true);
+    }
+  }
+
   function draw(ctx, W, H, tSec, photoImg, wide, tpl, info) {
     info = info || {};
     var t = tSec || 0;
     var style = tpl.festiveStyle || "xmas-tree";
+    if (STUDIO_CONFIGS[style]) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+      drawStudio3D(ctx, W, H, t, photoImg, wide, style, STUDIO_CONFIGS[style], info);
+      ctx.restore();
+      return;
+    }
     var isXmas = style.indexOf("xmas") === 0;
     var santa = style === "xmas-santa";
     var champ = style === "ny-champagne";

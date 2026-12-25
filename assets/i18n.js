@@ -3219,4 +3219,77 @@
       Object.keys(F3D_TPLS[lang]).forEach(function (k) { LABELS_I18N[lang].templates[k] = F3D_TPLS[lang][k]; });
     });
   })();
+
+  /* ===== Studio 3D Photorealistic Templates (6 languages, Dec 25 2026) ===== */
+  (function () {
+    var STUDIO_TPL_NAMES = {
+      en: {
+        "pongal-golden-harvest": "🌾 Royal Golden Pongal Harvest 3D",
+        "pongal-temple-lamp": "🪔 Temple Lamp & Banana Leaf Pongal 3D",
+        "wedding-royal-mandapam": "💍 Royal South Indian Temple Wedding 3D",
+        "wedding-palace-reception": "👑 Grand Palace Velvet & Gold Reception 3D",
+        "diwali-golden-diya": "🪔 Grand Golden Diya & Rangoli Diwali 3D",
+        "diwali-palace-fireworks": "🎆 Royal Palace Fireworks & Lantern Diwali 3D",
+        "birthday-luxury-gold": "🎂 Luxury Gold & Velvet Birthday 3D",
+        "anniversary-candlelight-roses": "🌹 Romantic Candlelight Roses Anniversary 3D"
+      },
+      ta: {
+        "pongal-golden-harvest": "🌾 தங்கப் பொங்கல் அறுவடை 3D",
+        "pongal-temple-lamp": "🪔 குத்துவிளக்கு & வாழை இலை பொங்கல் 3D",
+        "wedding-royal-mandapam": "💍 தென்னிந்திய கோவில் திருமண மண்டபம் 3D",
+        "wedding-palace-reception": "👑 அரச அரண்மனை திருமண வரவேற்பு 3D",
+        "diwali-golden-diya": "🪔 தங்க தீபம் & ரங்கோலி தீபாவளி 3D",
+        "diwali-palace-fireworks": "🎆 அரண்மனை வாணவேடிக்கை தீபாவளி 3D",
+        "birthday-luxury-gold": "🎂 தங்க வெல்வெட் பிறந்தநாள் 3D",
+        "anniversary-candlelight-roses": "🌹 ரோஜா & மெழுகுவர்த்தி திருமண நாள் 3D"
+      },
+      hi: {
+        "pongal-golden-harvest": "🌾 शाही स्वर्ण पोंगल 3D",
+        "pongal-temple-lamp": "🪔 मंदिर दीप और केला पत्ता पोंगल 3D",
+        "wedding-royal-mandapam": "💍 शाही दक्षिण भारतीय विवाह मंडपम 3D",
+        "wedding-palace-reception": "👑 भव्य राजमहल वेडिंग रिसेप्शन 3D",
+        "diwali-golden-diya": "🪔 स्वर्ण दीया और रंगोली दीपावली 3D",
+        "diwali-palace-fireworks": "🎆 शाही महल आतिशबाजी दीपावली 3D",
+        "birthday-luxury-gold": "🎂 लग्जरी गोल्ड और वेलवेट जन्मदिन 3D",
+        "anniversary-candlelight-roses": "🌹 रोमांटिक गुलाब और कैंडल एनिवर्सरी 3D"
+      },
+      te: {
+        "pongal-golden-harvest": "🌾 రాయల్ గోల్డెన్ సంక్రాంతి 3D",
+        "pongal-temple-lamp": "🪔 దేవాలయ దీపం & అరటి ఆకు పొంగల్ 3D",
+        "wedding-royal-mandapam": "💍 రాయల్ టెంపుల్ వివాహ మండపం 3D",
+        "wedding-palace-reception": "👑 గ్రాండ్ ప్యాలెస్ రిసెప్షన్ 3D",
+        "diwali-golden-diya": "🪔 స్వర్ణ దీపం & రంగోలి దీపావళి 3D",
+        "diwali-palace-fireworks": "🎆 రాయల్ ప్యాలెస్ బాణసంచా దీపావళి 3D",
+        "birthday-luxury-gold": "🎂 లగ్జరీ గోల్డ్ & వెల్వెట్ పుట్టినరోజు 3D",
+        "anniversary-candlelight-roses": "🌹 రొమాంటిక్ రోజెస్ పెళ్లిరోజు 3D"
+      },
+      ml: {
+        "pongal-golden-harvest": "🌾 റോയൽ ഗോൾഡൻ പൊങ്കൽ 3D",
+        "pongal-temple-lamp": "🪔 നിലവിളക്ക് & വാഴയില പൊങ്കൽ 3D",
+        "wedding-royal-mandapam": "💍 റോയൽ ടെമ്പിൾ വിവാഹ മണ്ഡപം 3D",
+        "wedding-palace-reception": "👑 ഗ്രാൻഡ് പാലസ് വിവാഹ റിസപ്ഷൻ 3D",
+        "diwali-golden-diya": "🪔 സ്വർണ ദീപം & രംഗോലി ദീപാവലി 3D",
+        "diwali-palace-fireworks": "🎆 റോയൽ പാലസ് വെടിക്കെട്ട് ദീപാവലി 3D",
+        "birthday-luxury-gold": "🎂 ലക്ഷ്വറി ഗോൾഡ് & വെൽവെറ്റ് പിറന്നാൾ 3D",
+        "anniversary-candlelight-roses": "🌹 റൊമാന്റിക് റോസ് വിവാഹ വാർഷികം 3D"
+      },
+      kn: {
+        "pongal-golden-harvest": "🌾 ರಾಯಲ್ ಗೋಲ್ಡನ್ ಪೊಂಗಲ್ 3D",
+        "pongal-temple-lamp": "🪔 ದೀಪ ಮತ್ತು ಬಾಳೆ ಎಲೆ ಪೊಂಗಲ್ 3D",
+        "wedding-royal-mandapam": "💍 ರಾಯಲ್ ಟೆಂಪಲ್ ವಿವಾಹ ಮಂಟಪ 3D",
+        "wedding-palace-reception": "👑 ಗ್ರ್ಯಾಂಡ್ ಪ್ಯಾಲೇಸ್ ರಿಸೆಪ್ಷನ್ 3D",
+        "diwali-golden-diya": "🪔 ಚಿನ್ನದ ದೀಪ ಮತ್ತು ರಂಗೋಲಿ ದೀಪಾವಳಿ 3D",
+        "diwali-palace-fireworks": "🎆 ರಾಯಲ್ ಪ್ಯಾಲೇಸ್ ಪಟಾಕಿ ದೀಪಾವಳಿ 3D",
+        "birthday-luxury-gold": "🎂 ಲಕ್ಸುರಿ ಗೋಲ್ಡ್ ಹುಟ್ಟುಹಬ್ಬ 3D",
+        "anniversary-candlelight-roses": "🌹 ರೊಮ್ಯಾಂಟಿಕ್ ಗುಲಾಬಿ ವಾರ್ಷಿಕೋತ್ಸವ 3D"
+      }
+    };
+    Object.keys(STUDIO_TPL_NAMES).forEach(function (lg) {
+      if (!LABELS_I18N[lg]) LABELS_I18N[lg] = { templates: {} };
+      if (!LABELS_I18N[lg].templates) LABELS_I18N[lg].templates = {};
+      var src = STUDIO_TPL_NAMES[lg];
+      Object.keys(src).forEach(function (id) { LABELS_I18N[lg].templates[id] = src[id]; });
+    });
+  })();
+
 })();
