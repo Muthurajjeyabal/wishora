@@ -10582,9 +10582,11 @@
         +           '<div class="inv-back-footer" id="inv-back-footer">✦ POWERED BY WISHORA ✦</div>'
         +         '</div>'
         +       '</div>'
+        +       '<div class="tilt-flip-glare" id="tilt-flip-glare" aria-hidden="true"></div>'
         +     '</div>'
         +   '</div>'
         + '</div>'
+        + '<div class="tilt-drag-hint" id="tilt-drag-hint">' + tr("tiltDrag360Hint") + '</div>'
         + '<button type="button" class="tilt-inv-flip-pill" id="tilt-inv-flip-pill" hidden></button>'
         + '<div class="tilt-inv-rsvp-pop" id="tilt-inv-rsvp-pop" hidden></div>'
         + '<div class="tilt-inv-actions" id="tilt-inv-actions" hidden>'
@@ -10959,6 +10961,7 @@
       if (rsvpPop) rsvpPop.hidden = true;
       if ($("tilt-inv-countdown")) $("tilt-inv-countdown").hidden = true;
       stopInvCountdownTimer();
+      syncTiltParallaxBack();
       return;
     }
 
@@ -11051,6 +11054,7 @@
     if (hasDate) {
       invCountdownTimer = setInterval(updateInvCountdownPill, 1000);
     }
+    syncTiltParallaxBack();
   }
 
   /* ---------- Interactive 3D Mobile Tilt Parallax & Flip Controller ---------- */
@@ -11063,8 +11067,94 @@
     gyroOn: false,
     dragging: false,
     dragStartX: 0,
-    rafId: 0
+    rafId: 0,
+    /* Free 360° hand-drag rotation */
+    phase: "idle",          // idle | drag | coast | settle | anim
+    faceRy: 0,              // settled face angle (multiple of 180)
+    velY: 0, velX: 0,       // deg per 60fps frame
+    lastMoveT: 0,
+    lastFrameT: 0,
+    dragStartY: 0,
+    dragBaseRx: 0,
+    moved: 0,
+    downT: 0,
+    pointerId: null,
+    animFrom: 0, animTo: 0, animStart: 0, animDur: 720,
+    gyroRy: 0, gyroRx: 0,
+    settleTarget: 0
   };
+
+  var TILT_DEG_PER_PX = 180 / 200;   // ~200px thumb swipe = 180° (Front -> Back)
+  var TILT_RX_PER_PX = 0.22;
+
+  function tiltIsBackAngle(a) {
+    var m = ((a % 360) + 360) % 360;
+    return m > 90 && m < 270;
+  }
+
+  function syncTiltFlipUi() {
+    var back = tiltIsBackAngle(tiltState.faceRy);
+    tiltState.flipped = back;
+    var stage = $("tilt-stage");
+    if (stage) stage.classList.toggle("is-flipped", back);
+    var pill = $("tilt-inv-flip-pill");
+    if (pill && !pill.hidden) pill.textContent = back ? tr("invFlipFront") : tr("invFlipSchedule");
+  }
+
+  function applyTiltCardTransform() {
+    var t = "rotateX(" + tiltState.rx.toFixed(2) + "deg) rotateY(" + tiltState.ry.toFixed(2) + "deg)";
+    var card = $("tilt-card-3d");
+    if (card) card.classList.toggle("spin-back-facing", tiltIsBackAngle(tiltState.ry));
+    var inner = $("tilt-flip-inner");
+    if (card) card.style.transform = t;
+    if (inner) inner.style.transform = t;
+  }
+
+  function resetTiltSpin() {
+    tiltState.rx = 0; tiltState.ry = 0;
+    tiltState.targetRx = 0; tiltState.targetRy = 0;
+    tiltState.faceRy = 0;
+    tiltState.phase = "idle";
+    tiltState.velY = 0; tiltState.velX = 0;
+    tiltState.dragging = false;
+    tiltState.gyroRy = 0; tiltState.gyroRx = 0;
+    tiltState.lastFrameT = 0;
+    syncTiltFlipUi();
+    applyTiltCardTransform();
+  }
+
+  /* Smoothly turn the card by +180° (Front -> Back or Back -> Front). */
+  function flipTiltCard180() {
+    var base = tiltState.faceRy;
+    if (tiltState.phase === "anim") base = tiltState.animTo;
+    else if (tiltState.phase === "settle") base = tiltState.settleTarget;
+    else if (tiltState.phase === "coast" || tiltState.phase === "drag") base = Math.round(tiltState.ry / 180) * 180;
+    tiltState.animFrom = tiltState.ry;
+    tiltState.animTo = base + 180;
+    tiltState.animStart = performance.now();
+    tiltState.faceRy = tiltState.animTo;
+    tiltState.phase = "anim";
+    tiltState.velY = 0; tiltState.velX = 0;
+    syncTiltFlipUi();
+  }
+
+  function syncTiltParallaxBack() {
+    var src = $("tilt-face-back");
+    var card = $("tilt-card-3d");
+    if (!src || !card) return;
+    var clone = $("tilt-parallax-back");
+    if (!clone) {
+      clone = src.cloneNode(true);
+      clone.id = "tilt-parallax-back";
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+      card.appendChild(clone);
+    } else {
+      var fresh = src.cloneNode(true);
+      clone.innerHTML = fresh.innerHTML;
+      Array.prototype.forEach.call(clone.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    }
+    clone.className = src.className + " tilt-parallax-back";
+  }
 
   function setTiltMode(mode) {
     if (mode !== "text-front" && mode !== "photo-front" && mode !== "flip-card") mode = "text-front";
@@ -11190,28 +11280,80 @@
     if ($("tilt-share-btn")) $("tilt-share-btn").textContent = tr("tiltShareBtn");
     if ($("tilt-close-btn")) $("tilt-close-btn").textContent = tr("envCloseBtn");
     if ($("tilt-gyro-btn")) $("tilt-gyro-btn").textContent = tiltState.gyroOn ? tr("tiltGyroActive") : tr("tiltEnableGyro");
+    if ($("tilt-drag-hint")) $("tilt-drag-hint").textContent = tr("tiltDrag360Hint");
     populateSmartInviteTiltUi();
+    syncTiltParallaxBack();
   }
 
   function tickTilt3D(now) {
     if (!tiltState.open) { tiltState.rafId = 0; return; }
-    var card = $("tilt-card-3d");
+    now = now || performance.now();
+    var dtMs = tiltState.lastFrameT ? (now - tiltState.lastFrameT) : 16.67;
+    tiltState.lastFrameT = now;
+    var f = Math.max(0.25, Math.min(3, dtMs / 16.67)); // frames elapsed (60fps units)
     var glare = $("tilt-glare");
-    if (!tiltState.dragging && !tiltState.gyroOn) {
-      var s = (now || performance.now()) * 0.0014;
-      tiltState.targetRy = Math.sin(s) * 11;
-      tiltState.targetRx = Math.cos(s * 0.8) * 7;
+    var phase = tiltState.phase;
+
+    if (phase === "drag") {
+      // Locked to the finger: transform already applied in pointermove.
+    } else if (phase === "coast") {
+      tiltState.ry += tiltState.velY * f;
+      tiltState.rx += tiltState.velX * f;
+      var damp = Math.pow(0.92, f);
+      tiltState.velY *= damp;
+      tiltState.velX *= damp;
+      tiltState.rx = Math.max(-35, Math.min(35, tiltState.rx));
+      if (Math.abs(tiltState.velY) < 0.45) {
+        tiltState.settleTarget = Math.round(tiltState.ry / 180) * 180;
+        tiltState.phase = "settle";
+      }
+    } else if (phase === "settle") {
+      var k = 1 - Math.pow(1 - 0.12, f);
+      tiltState.ry += (tiltState.settleTarget - tiltState.ry) * k;
+      tiltState.rx += (0 - tiltState.rx) * k;
+      if (Math.abs(tiltState.settleTarget - tiltState.ry) < 0.15 && Math.abs(tiltState.rx) < 0.15) {
+        tiltState.ry = tiltState.settleTarget;
+        tiltState.rx = 0;
+        tiltState.faceRy = tiltState.settleTarget;
+        tiltState.phase = "idle";
+        syncTiltFlipUi();
+      }
+    } else if (phase === "anim") {
+      var t = Math.min(1, (now - tiltState.animStart) / tiltState.animDur);
+      // silky ease with a tiny spring overshoot
+      var c1 = 1.12, c3 = c1 + 1;
+      var e = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      tiltState.ry = tiltState.animFrom + (tiltState.animTo - tiltState.animFrom) * e;
+      tiltState.rx += (0 - tiltState.rx) * (1 - Math.pow(1 - 0.12, f));
+      if (t >= 1) {
+        tiltState.ry = tiltState.animTo;
+        tiltState.rx = 0;
+        tiltState.faceRy = tiltState.animTo;
+        tiltState.phase = "idle";
+        syncTiltFlipUi();
+      }
+    } else {
+      // Idle: gentle sway / gyro oscillates AROUND the currently visible face.
+      var s = now * 0.0014;
+      if (tiltState.gyroOn) {
+        tiltState.targetRy = tiltState.faceRy + tiltState.gyroRy;
+        tiltState.targetRx = tiltState.gyroRx;
+      } else {
+        tiltState.targetRy = tiltState.faceRy + Math.sin(s) * 11;
+        tiltState.targetRx = Math.cos(s * 0.8) * 7;
+      }
+      var kl = 1 - Math.pow(1 - 0.14, f);
+      tiltState.rx += (tiltState.targetRx - tiltState.rx) * kl;
+      tiltState.ry += (tiltState.targetRy - tiltState.ry) * kl;
     }
-    tiltState.rx += (tiltState.targetRx - tiltState.rx) * 0.14;
-    tiltState.ry += (tiltState.targetRy - tiltState.ry) * 0.14;
-    if (card) {
-      card.style.transform = "rotateX(" + tiltState.rx.toFixed(2) + "deg) rotateY(" + tiltState.ry.toFixed(2) + "deg)";
-    }
-    if (glare) {
-      var gx = 50 + tiltState.ry * 2.2;
-      var gy = 35 - tiltState.rx * 2.2;
-      glare.style.setProperty("--gx", gx.toFixed(1) + "%");
-      glare.style.setProperty("--gy", gy.toFixed(1) + "%");
+    applyTiltCardTransform();
+    var gx = 50 + 42 * Math.sin(tiltState.ry * Math.PI / 180) + tiltState.ry * 0.0;
+    var gy = 35 - tiltState.rx * 2.2;
+    var glareTargets = [glare, $("tilt-flip-glare")];
+    for (var gi = 0; gi < glareTargets.length; gi++) {
+      if (!glareTargets[gi]) continue;
+      glareTargets[gi].style.setProperty("--gx", gx.toFixed(1) + "%");
+      glareTargets[gi].style.setProperty("--gy", gy.toFixed(1) + "%");
     }
     tiltState.rafId = requestAnimationFrame(tickTilt3D);
   }
@@ -11221,8 +11363,8 @@
     if (ev.gamma == null && ev.beta == null) return;
     var g = Math.max(-35, Math.min(35, ev.gamma || 0));
     var b = Math.max(-35, Math.min(35, (ev.beta || 45) - 45));
-    tiltState.targetRy = (g / 35) * 20;
-    tiltState.targetRx = -(b / 35) * 16;
+    tiltState.gyroRy = (g / 35) * 20;
+    tiltState.gyroRx = -(b / 35) * 16;
   }
 
   function enablePhoneTiltGyro() {
@@ -11245,6 +11387,8 @@
     ensureMagicDom();
     populateTiltModal();
     setTiltMode(initialMode || tiltState.mode || "text-front");
+    resetTiltSpin();
+    syncTiltParallaxBack();
     var modal = $("tilt-modal");
     if (modal) modal.hidden = false;
     tiltState.open = true;
@@ -11305,23 +11449,16 @@
       btn.addEventListener("click", function () { setTiltMode(btn.getAttribute("data-tilt-mode")); });
     });
     if ($("tilt-flip-btn")) $("tilt-flip-btn").addEventListener("click", function () {
-      tiltState.flipped = !tiltState.flipped;
-      if ($("tilt-stage")) $("tilt-stage").classList.toggle("is-flipped", tiltState.flipped);
+      flipTiltCard180();
     });
     if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").addEventListener("click", function () {
       var stg = $("tilt-stage");
       if (!stg) return;
-      if (!tiltState.flipped) {
-        if (tiltState.mode !== "flip-card") setTiltMode("flip-card");
-        requestAnimationFrame(function () {
-          tiltState.flipped = true;
-          stg.classList.add("is-flipped");
-          if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").textContent = tr("invFlipFront");
-        });
+      if (tiltState.mode !== "flip-card") {
+        setTiltMode("flip-card");
+        requestAnimationFrame(function () { flipTiltCard180(); });
       } else {
-        tiltState.flipped = false;
-        stg.classList.remove("is-flipped");
-        if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").textContent = tr("invFlipSchedule");
+        flipTiltCard180();
       }
     });
     if ($("tilt-inv-cal-btn")) $("tilt-inv-cal-btn").addEventListener("click", function () {
@@ -12075,32 +12212,79 @@
 
     var stage = $("tilt-stage");
     if (stage) {
-      function applyPointer(cx, cy) {
-        var rect = stage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        var nx = ((cx - rect.left) / rect.width - 0.5) * 2;
-        var ny = ((cy - rect.top) / rect.height - 0.5) * 2;
-        tiltState.targetRy = Math.max(-22, Math.min(22, nx * 20));
-        tiltState.targetRx = Math.max(-18, Math.min(18, -ny * 16));
-      }
+      stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
       stage.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         tiltState.dragging = true;
+        tiltState.phase = "drag";
+        tiltState.pointerId = e.pointerId;
         tiltState.dragStartX = e.clientX;
-        applyPointer(e.clientX, e.clientY);
+        tiltState.dragStartY = e.clientY;
+        tiltState.dragBaseRx = tiltState.rx;
+        tiltState.moved = 0;
+        tiltState.downT = performance.now();
+        tiltState.lastPX = null; tiltState.lastPY = null;
+        tiltState.lastMoveT = tiltState.downT;
+        tiltState.velY = 0; tiltState.velX = 0;
+        stage.classList.add("is-grabbing");
+        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        if (e.cancelable) e.preventDefault();
       });
       stage.addEventListener("pointermove", function (e) {
-        if (tiltState.dragging || e.pointerType === "mouse") applyPointer(e.clientX, e.clientY);
+        if (!tiltState.dragging || tiltState.phase !== "drag") return;
+        if (tiltState.pointerId != null && e.pointerId !== tiltState.pointerId) return;
+        var now = performance.now();
+        var prevX = tiltState.lastPX == null ? tiltState.dragStartX : tiltState.lastPX;
+        var prevY = tiltState.lastPY == null ? tiltState.dragStartY : tiltState.lastPY;
+        // Use incremental delta from previous move for velocity, absolute from start for position.
+        if (tiltState.lastPX == null) { prevX = tiltState.dragStartX; prevY = tiltState.dragStartY; }
+        var dxStep = e.clientX - prevX;
+        var dyStep = e.clientY - prevY;
+        tiltState.lastPX = e.clientX;
+        tiltState.lastPY = e.clientY;
+        var dRy = dxStep * TILT_DEG_PER_PX;
+        tiltState.ry += dRy;
+        var rxNext = tiltState.rx - dyStep * TILT_RX_PER_PX;
+        rxNext = Math.max(-35, Math.min(35, rxNext));
+        var dRx = rxNext - tiltState.rx;
+        tiltState.rx = rxNext;
+        var dtMs = Math.max(1, now - tiltState.lastMoveT);
+        var instY = dRy / dtMs * 16.67;
+        var instX = dRx / dtMs * 16.67;
+        tiltState.velY = tiltState.velY * 0.3 + instY * 0.7;
+        tiltState.velX = tiltState.velX * 0.3 + instX * 0.7;
+        tiltState.lastMoveT = now;
+        tiltState.moved = Math.max(tiltState.moved, Math.hypot(e.clientX - tiltState.dragStartX, e.clientY - tiltState.dragStartY));
+        applyTiltCardTransform();
+        if (e.cancelable) e.preventDefault();
       });
-      stage.addEventListener("pointerup", function (e) {
-        var dx = Math.abs(e.clientX - tiltState.dragStartX);
+      function endTiltDrag(e, cancelled) {
+        if (!tiltState.dragging) return;
+        if (e && tiltState.pointerId != null && e.pointerId !== tiltState.pointerId) return;
         tiltState.dragging = false;
-        if (tiltState.mode === "flip-card" && (dx < 12 || dx > 42)) {
-          tiltState.flipped = !tiltState.flipped;
-          stage.classList.toggle("is-flipped", tiltState.flipped);
-          if ($("tilt-inv-flip-pill") && !$("tilt-inv-flip-pill").hidden) $("tilt-inv-flip-pill").textContent = tiltState.flipped ? tr("invFlipFront") : tr("invFlipSchedule");
+        tiltState.pointerId = null;
+        tiltState.lastPX = null; tiltState.lastPY = null;
+        stage.classList.remove("is-grabbing");
+        var now = performance.now();
+        var isTap = !cancelled && tiltState.moved < 10 && (now - tiltState.downT) < 450;
+        if (isTap) {
+          tiltState.velY = 0; tiltState.velX = 0;
+          flipTiltCard180();
+          return;
         }
-      });
-      stage.addEventListener("pointerleave", function () { tiltState.dragging = false; });
+        if (now - tiltState.lastMoveT > 90) { tiltState.velY = 0; tiltState.velX = 0; }
+        tiltState.velY = Math.max(-40, Math.min(40, tiltState.velY));
+        tiltState.velX = Math.max(-12, Math.min(12, tiltState.velX));
+        if (Math.abs(tiltState.velY) < 0.45) {
+          tiltState.settleTarget = Math.round(tiltState.ry / 180) * 180;
+          tiltState.phase = "settle";
+        } else {
+          tiltState.phase = "coast";
+        }
+      }
+      stage.addEventListener("pointerup", function (e) { endTiltDrag(e, false); });
+      stage.addEventListener("pointercancel", function (e) { endTiltDrag(e, true); });
+      stage.addEventListener("lostpointercapture", function (e) { endTiltDrag(e, false); });
     }
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && tiltState.open) close3DTiltModal();
