@@ -554,6 +554,11 @@
       ? tr("proActiveBtn", "👑 Wishora Pro Active")
       : tr("proBtn", "👑 Remove Watermark · ₹29");
     for (var i = 0; i < triggers.length; i++) {
+      if (triggers[i].id === "simple-pro-unlock" && triggers[i].classList.contains("simple-dl-pro")) {
+        triggers[i].textContent = unlocked ? tr("simpleProUnlocked", "👑 Pro Unlocked") : tr("simpleProPacks", "👑 Remove Watermark / Pro Packs (₹29 · ₹99 · ₹149)");
+        triggers[i].classList.toggle("is-pro-active", unlocked);
+        continue;
+      }
       triggers[i].textContent = label;
       triggers[i].classList.toggle("is-pro-active", unlocked);
     }

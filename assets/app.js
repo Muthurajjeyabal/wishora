@@ -8914,6 +8914,7 @@
 
     var isInvite = state.section === "invite";
     $("to-label").textContent = isInvite ? tr("lblToInvite") : tr("lblToWish");
+    if (typeof syncSimpleCalmLabels === "function") syncSimpleCalmLabels();
     $("from-label").textContent = isInvite ? tr("lblFromInvite") : tr("lblFromWish");
     $("to").value = state.to;
     $("from").value = state.from;
@@ -8994,7 +8995,7 @@
     if ($("bg-remove-box")) $("bg-remove-box").hidden = false;
     syncBgToggle();
     var hasUp = state.upload !== null;
-    if ($("photo-upload-text")) $("photo-upload-text").textContent = hasUp ? tr("btnChangePhoto") : tr("btnUploadYourPhoto");
+    if ($("photo-upload-text")) $("photo-upload-text").textContent = $("simple-controls-marker") || document.querySelector(".simple-controls") ? (hasUp ? "🔄 " + tr("btnChangePhoto") : tr("simpleAddPhoto")) : (hasUp ? tr("btnChangePhoto") : tr("btnUploadYourPhoto"));
     var nb = $("photo-none-btn");
     if (nb) {
       var noneActive = !hasUp && state.photo === "none";
@@ -9407,7 +9408,7 @@
   function shareInteractive3DLink() {
     var btn = $("simple-share-wa");
     if (btn && btn.disabled) return;
-    var label = tr("simpleShareWa");
+    var label = document.querySelector(".simple-two-actions") ? tr("simpleShareWaShort") : tr("simpleShareWa");
     if (btn) { btn.disabled = true; btn.textContent = "⏳ …"; }
     var occ = currentOcc();
     var titleTxt = (occ && occ.title) || "Wishora 3D Greeting";
@@ -9429,17 +9430,24 @@
   }
 
   /* ---------- Photo Size / Zoom slider under "Change Photo" (shares state.crop with the crop dialog) ---------- */
+  function escapeHtmlLite(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function syncPhotoZoomUi() {
     var npb = $("no-photo-toggle");
     if (npb) {
       var off = !!state.hidePhoto || (state.upload === null && state.photo === "none");
       npb.classList.toggle("active", off);
       npb.setAttribute("aria-pressed", off ? "true" : "false");
-      npb.innerHTML = off ? "📷 Add Photo <small>(show photo again)</small>" : "🚫 No Photo <small>(card / GIF without photo)</small>";
+      if (npb.closest(".simple-controls")) {
+        npb.innerHTML = off ? "📷 " + escapeHtmlLite(tr("simpleAddPhotoShort")) : "🚫 " + escapeHtmlLite(tr("btnNoPhoto"));
+      } else {
+        npb.innerHTML = off ? "📷 Add Photo <small>(show photo again)</small>" : "🚫 No Photo <small>(card / GIF without photo)</small>";
+      }
     }
     var row = $("photo-zoom-row");
     if (!row) return;
     var active = !state.hidePhoto && state.photo !== "none" && (state.upload !== null || !!state.photo);
+    /* Simple editor: keep the screen calm — Photo Size only once the user has actually uploaded a photo */
+    if (row.closest(".simple-controls")) active = active && state.upload !== null;
     row.hidden = !active;
     var dh = $("photo-drag-hint");
     if (dh) {
@@ -10910,6 +10918,8 @@
   function syncSmartInvitePanelOpenState() {
     var panel = $("smart-invite-panel");
     if (!panel || smartInviteUserToggled) return;
+    /* Simple editor: always start collapsed so users are never hit with 7 fields at once */
+    if (panel.closest(".simple-controls") && document.querySelector(".simple-two-actions")) { panel.open = false; return; }
     panel.open = isInvitationContext() || hasSmartInvite(getInv());
   }
 
@@ -13056,6 +13066,7 @@
         enterMagic1TapPhotoFlow(found);
       };
     }
+    initSimpleCalmEditor();
     // Wire Simple 1-Screen Creator primary buttons (Download HD, WhatsApp Share, Change Template)
     if ($("simple-download-hd")) {
       $("simple-download-hd").addEventListener("click", function () { downloadPng(); });
@@ -13098,10 +13109,10 @@
         if (!window.WishoraFantasy3D || !curT || !curT.isFantasy3D) return;
         var vidSec = (curT && curT.videoDuration) ? curT.videoDuration : 6;
         btn.disabled = true;
-        btn.textContent = tr("f3dRecording") + " 0s / " + vidSec + "s";
+        setSimpleBtnLabel(btn, tr("f3dRecording") + " 0s / " + vidSec + "s");
         if (note) note.textContent = tr("f3dRecording");
         window.WishoraFantasy3D.exportVideo(vidSec, function (el, tot) {
-          btn.textContent = tr("f3dRecording") + " " + Math.ceil(el) + "s / " + tot + "s";
+          setSimpleBtnLabel(btn, tr("f3dRecording") + " " + Math.ceil(el) + "s / " + tot + "s");
         }).then(function (res) {
           var name = "wishora-" + curT.id + "-3d." + res.ext;
           var url = URL.createObjectURL(res.blob);
@@ -13112,14 +13123,14 @@
           window.__wishoraLast3dVideo = { name: name, bytes: res.blob.size, mime: res.mime };
           if (note) note.textContent = tr("f3dVideoReady") + " (" + Math.round(res.blob.size / 1024) + " KB)";
           btn.disabled = false;
-          btn.textContent = tr("simpleExport3dVideo");
+          setSimpleBtnLabel(btn, tr("simpleExport3dVideo"));
           if ($("f3d-music-btn") && window.WishoraFantasy3D) {
             $("f3d-music-btn").textContent = window.WishoraFantasy3D.isMusicOn() ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
           }
         }).catch(function (err) {
           if (note) note.textContent = tr("f3dVideoFail") + (err && err.message ? " (" + err.message + ")" : "");
           btn.disabled = false;
-          btn.textContent = tr("simpleExport3dVideo");
+          setSimpleBtnLabel(btn, tr("simpleExport3dVideo"));
           if ($("f3d-music-btn") && window.WishoraFantasy3D) {
             $("f3d-music-btn").textContent = window.WishoraFantasy3D.isMusicOn() ? tr("f3dMusicBtn") : tr("f3dMusicMuted");
           }
@@ -13214,6 +13225,121 @@
       });
     }
   };
+
+
+  function setSimpleBtnLabel(btn, text) {
+    if (!btn) return;
+    var b = btn.querySelector(".simple-dl-txt b");
+    if (b) b.textContent = text; else btn.textContent = text;
+  }
+
+  /* ---------- Calm 3-step simple editor: 3D Preview pill, Download sheet, Copy 3D Link ---------- */
+  function initSimpleCalmEditor() {
+    if (!document.querySelector(".simple-two-actions")) return;
+    var pill = $("simple-3d-preview-pill");
+    if (pill) pill.addEventListener("click", function (e) { e.stopPropagation(); open3DTiltModal(); });
+
+    // Keep Envelope / Cinema / 3D Tilt & Flip reachable, but out of the calm main view: move into More Options.
+    var bar = document.querySelector(".simple-preview-pills");
+    var moreBody = document.querySelector("#more-options-drawer .more-options-body");
+    if (bar && moreBody && !$("simple-preview-extras")) {
+      var extras = document.createElement("div");
+      extras.className = "adv-group simple-preview-extras";
+      extras.id = "simple-preview-extras";
+      var lbl = document.createElement("div");
+      lbl.className = "lbl";
+      lbl.id = "simple-preview-extras-lbl";
+      lbl.textContent = tr("simplePreviewExtras");
+      extras.appendChild(lbl);
+      extras.appendChild(bar);
+      moreBody.insertBefore(extras, moreBody.firstChild);
+    }
+
+    // Move generated download results (preview image + "download again" links) into the sheet so they stay reachable.
+    var results = $("simple-dl-results");
+    if (results) {
+      ["download-link", "download-img", "download-gif-link", "download-gif-img", "download-video-link", "download-video"].forEach(function (id) {
+        var el = $(id);
+        if (el) results.appendChild(el);
+      });
+    }
+
+    var sheet = $("simple-dl-sheet");
+    /* Move to <body>: transformed ancestors (reveal animations) would otherwise trap position:fixed */
+    if (sheet && sheet.parentNode !== document.body) document.body.appendChild(sheet);
+    var opener = $("simple-download-open");
+    function openSheet() {
+      if (!sheet) return;
+      sheet.hidden = false;
+      document.body.classList.add("simple-dl-open");
+      requestAnimationFrame(function () { sheet.classList.add("is-open"); });
+      var c = $("simple-dl-close");
+      if (c) setTimeout(function () { try { c.focus({ preventScroll: true }); } catch (_) {} }, 60);
+    }
+    function closeSheet() {
+      if (!sheet) return;
+      sheet.classList.remove("is-open");
+      document.body.classList.remove("simple-dl-open");
+      setTimeout(function () { if (!sheet.classList.contains("is-open")) sheet.hidden = true; }, 220);
+      if (opener) try { opener.focus({ preventScroll: true }); } catch (_) {}
+    }
+    if (opener) opener.addEventListener("click", openSheet);
+    if ($("simple-dl-close")) $("simple-dl-close").addEventListener("click", closeSheet);
+    if ($("simple-dl-backdrop")) $("simple-dl-backdrop").addEventListener("click", closeSheet);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sheet && !sheet.hidden) closeSheet(); });
+    if ($("simple-pro-unlock")) $("simple-pro-unlock").addEventListener("click", function () { closeSheet(); });
+
+    // Save 3D Tilt Video -> existing 3D Tilt viewer recording (tilt-dl-video-btn)
+    if ($("simple-download-tilt-video")) $("simple-download-tilt-video").addEventListener("click", function () {
+      closeSheet();
+      open3DTiltModal();
+      setTimeout(function () {
+        var vb = $("tilt-dl-video-btn");
+        if (vb && !vb.disabled) vb.click();
+      }, 450);
+    });
+
+    // Copy 3D Link
+    var copyBtn = $("simple-copy-3d-link");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (copyBtn.disabled) return;
+      copyBtn.disabled = true;
+      var done = function (url) {
+        var finish = function () {
+          copyBtn.textContent = "✓ " + tr("simpleCopied");
+          copyBtn.classList.add("is-copied");
+          setTimeout(function () { copyBtn.textContent = tr("simpleCopy3dLink"); copyBtn.classList.remove("is-copied"); copyBtn.disabled = false; }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(finish, function () { fallbackCopy(url); finish(); });
+        } else { fallbackCopy(url); finish(); }
+      };
+      var last = window.__wishoraLastInteractiveShareUrl;
+      createShortShareLink({ reveal: "tilt" }).then(function (u) {
+        u = u + cropQuerySuffix();
+        window.__wishoraLastInteractiveShareUrl = u;
+        done(u);
+      }).catch(function () { if (last) done(last); else copyBtn.disabled = false; });
+    });
+    function fallbackCopy(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      } catch (_) {}
+    }
+
+    // Clean name label in the simple editor
+    syncSimpleCalmLabels();
+  }
+  function syncSimpleCalmLabels() {
+    if (!document.querySelector(".simple-two-actions")) return;
+    if ($("to-label")) $("to-label").textContent = tr("simpleNameCleanLbl");
+    var xl = $("simple-preview-extras-lbl");
+    if (xl) xl.textContent = tr("simplePreviewExtras");
+    var pb = $("simple-3d-preview-pill");
+    if (pb) pb.textContent = tr("simple3dPreview");
+  }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
