@@ -3937,3 +3937,342 @@ body.wishora-share-viewer .mobile-preview-dock { display: none !important; }
 .tilt-card-3d:not(.spin-back-facing) > .tilt-parallax-back {
   visibility: hidden;
 }
+
+
+/* ========== 2026-12-25 Mega Upgrade: Royal Wax-Seal 3D Envelope, Music Toggle & Pro Combo Packs ========== */
+.tilt-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tilt-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 209, 118, 0.55);
+  background: rgba(18, 10, 32, 0.78);
+  color: #ffe8a8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.tilt-music-btn.is-playing {
+  background: linear-gradient(135deg, rgba(212, 165, 55, 0.32), rgba(74, 24, 58, 0.82));
+  border-color: rgba(255, 224, 138, 0.9);
+  box-shadow: 0 0 14px rgba(246, 209, 118, 0.35);
+}
+.tilt-music-btn:active { transform: scale(0.95); }
+.tilt-music-btn[hidden] { display: none !important; }
+
+/* In fullscreen share viewer mode, pin the sleek music pill cleanly in the top-right corner */
+.tilt-modal.share-viewer-mode .tilt-top {
+  display: flex !important;
+  justify-content: flex-end;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  left: auto;
+  z-index: 60;
+  pointer-events: none;
+  padding: 0;
+  margin: 0;
+}
+.tilt-modal.share-viewer-mode .tilt-top .tilt-badge,
+.tilt-modal.share-viewer-mode .tilt-top .tilt-close-x {
+  display: none !important;
+}
+.tilt-modal.share-viewer-mode .tilt-top .tilt-music-btn {
+  pointer-events: auto;
+}
+
+/* Royal Wax-Seal 3D Golden Envelope Overlay */
+.tilt-wax-envelope {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  perspective: 1200px;
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tilt-wax-envelope[hidden] { display: none !important; }
+.tilt-wax-envelope .wax-env-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(76, 18, 42, 0.95), rgba(16, 6, 18, 0.98) 72%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.wax-env-card {
+  position: relative;
+  width: min(340px, 92vw);
+  min-height: 410px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #4b0d24 0%, #2b0615 52%, #18030c 100%);
+  border: 2px solid rgba(246, 209, 118, 0.78);
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 6px rgba(246, 209, 118, 0.12),
+    inset 0 0 36px rgba(255, 209, 102, 0.14);
+  overflow: visible;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 128px 22px 28px;
+  text-align: center;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+.wax-env-flap {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 155px;
+  background: linear-gradient(180deg, #621330 0%, #3d091d 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-top: 2px solid rgba(255, 224, 145, 0.85);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.32, 0.94, 0.42, 1);
+  z-index: 2;
+}
+.wax-env-flap::after {
+  content: "";
+  position: absolute;
+  inset: 8px 18px 18px;
+  clip-path: polygon(0 0, 100% 0, 50% 94%);
+  border-top: 1px solid rgba(255, 224, 145, 0.4);
+  background: linear-gradient(180deg, rgba(255, 224, 145, 0.14), transparent 70%);
+}
+.wax-env-body {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.wax-env-eyebrow {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 145, 0.48);
+  background: rgba(255, 214, 118, 0.12);
+  color: #ffe49c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wax-env-names {
+  font-family: "Playfair Display", "Noto Serif Tamil", Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #fff5dc;
+  text-shadow: 0 2px 14px rgba(255, 200, 90, 0.35);
+  max-width: 100%;
+  word-break: break-word;
+}
+.wax-env-meta {
+  font-size: 13px;
+  color: rgba(255, 232, 185, 0.85);
+  line-height: 1.4;
+  min-height: 18px;
+}
+.wax-seal-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: #ffe9ad;
+}
+.wax-seal-coin {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: #3d1c02;
+  background: radial-gradient(circle at 32% 28%, #fff4c2 0%, #f5c956 38%, #c78b1b 78%, #8f5c0a 100%);
+  border: 3px solid rgba(255, 243, 196, 0.85);
+  box-shadow:
+    0 8px 26px rgba(245, 201, 86, 0.55),
+    inset 0 2px 6px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 8px rgba(90, 50, 0, 0.55);
+  animation: waxSealPulse 2.1s ease-in-out infinite;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.wax-seal-label {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8d474, #d69824);
+  color: #261002;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px rgba(214, 152, 36, 0.45);
+}
+@keyframes waxSealPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 26px rgba(245, 201, 86, 0.52), inset 0 2px 6px rgba(255,255,255,0.7); }
+  50% { transform: scale(1.06); box-shadow: 0 10px 36px rgba(255, 218, 112, 0.82), inset 0 2px 8px rgba(255,255,255,0.85); }
+}
+
+/* Opening animation */
+.tilt-wax-envelope.is-opening .wax-env-flap {
+  transform: rotateX(-172deg);
+}
+.tilt-wax-envelope.is-opening .wax-seal-coin {
+  transform: scale(1.45) rotate(35deg);
+  opacity: 0;
+}
+.tilt-wax-envelope.is-opening .wax-env-card {
+  transform: translateY(36px) scale(0.92);
+  opacity: 0;
+  transition-delay: 0.25s;
+}
+.tilt-wax-envelope.is-opening {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0.35s;
+}
+
+/* Celebratory Petal Shower */
+.tilt-petal-shower {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tilt-petal-piece {
+  position: absolute;
+  top: -18px;
+  width: 11px;
+  height: 15px;
+  border-radius: 65% 35% 65% 35%;
+  opacity: 0.92;
+  animation: wishoraPetalFall var(--pd, 2.2s) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--pdelay, 0s) forwards;
+}
+.tilt-petal-piece.is-sparkle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ffe599;
+}
+@keyframes wishoraPetalFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.95; }
+  85% { opacity: 0.85; }
+  100% { transform: translate3d(var(--px, 24px), 102vh, 0) rotate(var(--pr, 360deg)); opacity: 0; }
+}
+
+/* ========== Upgraded 3-Plan Pro Combo Packs Modal ========== */
+.wishora-pro-dialog {
+  max-width: 420px;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.wishora-pro-subline {
+  margin: 4px 0 12px;
+  font-size: 12px;
+  color: rgba(255, 236, 194, 0.78);
+  text-align: center;
+}
+.wishora-pro-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.wishora-plan-card {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 215, 130, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff6e4;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.wishora-plan-card.is-selected {
+  border-color: #f6d176;
+  background: linear-gradient(135deg, rgba(246, 209, 118, 0.18), rgba(145, 70, 210, 0.14));
+  box-shadow: 0 0 0 1px rgba(246, 209, 118, 0.45), 0 8px 22px rgba(212, 165, 55, 0.22);
+}
+.wishora-plan-card:active { transform: scale(0.99); }
+.wishora-plan-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8d474, #d69824);
+  color: #241002;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.wishora-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.wishora-plan-radio {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(246, 209, 118, 0.55);
+  box-sizing: border-box;
+  position: relative;
+}
+.wishora-plan-card.is-selected .wishora-plan-radio {
+  border-color: #f8d474;
+}
+.wishora-plan-card.is-selected .wishora-plan-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #f8d474;
+}
+.wishora-plan-title {
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff8ea;
+}
+.wishora-plan-price {
+  flex: 0 0 auto;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffd97d;
+}
+.wishora-plan-desc {
+  margin-top: 4px;
+  padding-left: 25px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(255, 238, 206, 0.78);
+}

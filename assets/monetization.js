@@ -9,16 +9,71 @@
 
   var STORAGE_KEY = "wishora_pro_pass";
 
+  var DEFAULT_PLANS = [
+    {
+      id: "single_29",
+      priceInr: 29,
+      credits: 1,
+      unlimited: false,
+      durationDays: 30,
+      badgeKey: "",
+      badgeDef: "",
+      titleKey: "proPlanSingleTitle",
+      titleDef: "Single Pro Card",
+      descKey: "proPlanSingleDesc",
+      descDef: "1 HD/GIF Pro Unlock · Zero Watermark"
+    },
+    {
+      id: "festival_99",
+      priceInr: 99,
+      credits: 10,
+      unlimited: false,
+      durationDays: 90,
+      badgeKey: "proPlanPopularBadge",
+      badgeDef: "MOST POPULAR · SAVE 66%",
+      titleKey: "proPlanFestivalTitle",
+      titleDef: "Festival Pack (10 Cards)",
+      descKey: "proPlanFestivalDesc",
+      descDef: "10 Pro Unlocks across all Festivals & Wishes"
+    },
+    {
+      id: "wedding_149",
+      priceInr: 149,
+      credits: 999,
+      unlimited: true,
+      durationDays: 365,
+      badgeKey: "proPlanBestBadge",
+      badgeDef: "BEST VALUE · UNLIMITED",
+      titleKey: "proPlanWeddingTitle",
+      titleDef: "Wedding & Event Full Suite",
+      descKey: "proPlanWeddingDesc",
+      descDef: "Unlimited Pro Invitations · All 3D Luxury Themes · Envelope Music · Priority 4K/HD"
+    }
+  ];
+
+  var selectedPlanId = "festival_99";
+
   function cfg() {
     var c = global.WISHORA_MONETIZATION || {};
+    var plans = Array.isArray(c.plans) && c.plans.length ? c.plans : DEFAULT_PLANS;
     return {
       razorpayKeyId: (c.razorpayKeyId || "").trim(),
       adsenseClientId: (c.adsenseClientId || "").trim(),
       adsenseSlotId: (c.adsenseSlotId || "").trim(),
       workerBase: (c.workerBase || "https://wishora-share.muthurajjeyabal.workers.dev").replace(/\/+$/, ""),
       proPriceInr: Number(c.proPriceInr) || 29,
-      proDurationDays: Number(c.proDurationDays) || 30
+      proDurationDays: Number(c.proDurationDays) || 30,
+      defaultPlanId: c.defaultPlanId || "festival_99",
+      plans: plans
     };
+  }
+
+  function getPlanById(id) {
+    var plans = cfg().plans;
+    for (var i = 0; i < plans.length; i++) {
+      if (plans[i].id === id) return plans[i];
+    }
+    return plans[0] || DEFAULT_PLANS[0];
   }
 
   function currentLang() {
@@ -121,10 +176,64 @@
     return rzpPromise;
   }
 
-  /* ---------- 3. Pro Pass Modal ---------- */
+  /* ---------- 3. Pro Pass & Combo Packs Modal ---------- */
+  function renderPlanCards(container) {
+    if (!container) return;
+    var plans = cfg().plans;
+    var html = "";
+    for (var i = 0; i < plans.length; i++) {
+      var p = plans[i];
+      var isSel = p.id === selectedPlanId;
+      var badge = p.badgeKey ? tr(p.badgeKey, p.badgeDef || "") : (p.badgeDef || "");
+      var title = tr(p.titleKey, p.titleDef);
+      var desc = tr(p.descKey, p.descDef);
+      html +=
+        '<button type="button" class="wishora-plan-card' + (isSel ? " is-selected" : "") + (p.id === "festival_99" ? " is-popular" : "") + '" data-plan-id="' + p.id + '" aria-pressed="' + (isSel ? "true" : "false") + '">' +
+          (badge ? '<span class="wishora-plan-badge">' + badge + '</span>' : '') +
+          '<div class="wishora-plan-head">' +
+            '<span class="wishora-plan-radio" aria-hidden="true"></span>' +
+            '<span class="wishora-plan-title">' + title + '</span>' +
+            '<span class="wishora-plan-price">₹' + p.priceInr + '</span>' +
+          '</div>' +
+          '<div class="wishora-plan-desc">' + desc + '</div>' +
+        '</button>';
+    }
+    container.innerHTML = html;
+    var btns = container.querySelectorAll(".wishora-plan-card");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function () {
+        selectPlan(this.getAttribute("data-plan-id"));
+      });
+    }
+  }
+
+  function updatePayButtonLabel() {
+    var payBtn = document.getElementById("wishora-pro-pay-btn");
+    if (!payBtn) return;
+    var p = getPlanById(selectedPlanId);
+    var title = tr(p.titleKey, p.titleDef);
+    payBtn.textContent = "👑 " + tr("proUnlockPrefix", "Unlock") + " " + title + " · ₹" + p.priceInr;
+  }
+
+  function selectPlan(planId) {
+    var p = getPlanById(planId);
+    selectedPlanId = p.id;
+    var list = document.getElementById("wishora-pro-plans");
+    if (list) {
+      var cards = list.querySelectorAll(".wishora-plan-card");
+      for (var i = 0; i < cards.length; i++) {
+        var on = cards[i].getAttribute("data-plan-id") === selectedPlanId;
+        cards[i].classList.toggle("is-selected", on);
+        cards[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    }
+    updatePayButtonLabel();
+  }
+
   function ensureProModal() {
     var existing = document.getElementById("wishora-pro-modal");
     if (existing) return existing;
+    selectedPlanId = cfg().defaultPlanId || "festival_99";
     var wrap = document.createElement("div");
     wrap.id = "wishora-pro-modal";
     wrap.className = "wishora-pro-modal";
@@ -133,24 +242,19 @@
       '<div class="wishora-pro-dialog" role="dialog" aria-modal="true" aria-labelledby="wishora-pro-title">' +
         '<button type="button" class="wishora-pro-close" id="wishora-pro-close" aria-label="Close">✕</button>' +
         '<div class="wishora-pro-badge" data-i18n="proModalBadge">👑 WISHORA PRO PASS</div>' +
-        '<h3 class="wishora-pro-title" id="wishora-pro-title" data-i18n="proModalTitle">Remove Watermark &amp; Unlock 4K Pro</h3>' +
-        '<div class="wishora-pro-price-row">' +
-          '<span class="wishora-pro-price" data-i18n="proModalPrice">₹29</span>' +
-          '<span class="wishora-pro-period" data-i18n="proModalSub">/ 30-Day Pass · UPI / GPay / PhonePe / Cards</span>' +
-        '</div>' +
-        '<ul class="wishora-pro-list">' +
-          '<li data-i18n="proFeat1">✨ Zero Watermark on all HD Cards, 3D Tilt Videos &amp; GIFs</li>' +
-          '<li data-i18n="proFeat2">🎬 4K Ultra-HD &amp; Fantasy 3D Studio Exports</li>' +
-          '<li data-i18n="proFeat3">💎 Priority Access to New Festival &amp; Wedding 3D Scenes</li>' +
-          '<li data-i18n="proFeat4">⚡ Instant Activation · No Subscription Auto-Debit</li>' +
-        '</ul>' +
+        '<h3 class="wishora-pro-title" id="wishora-pro-title" data-i18n="proModalTitle">Choose Your Pro Pack</h3>' +
+        '<p class="wishora-pro-subline" data-i18n="proModalSub">Instant UPI / GPay / PhonePe / Cards · Zero Auto-Debit</p>' +
+        '<div class="wishora-pro-plans" id="wishora-pro-plans" role="radiogroup" aria-label="Pro Plans"></div>' +
         '<div class="wishora-pro-status" id="wishora-pro-status" role="status" aria-live="polite" hidden></div>' +
         '<div class="wishora-pro-actions">' +
-          '<button type="button" class="wishora-pro-pay-btn" id="wishora-pro-pay-btn" data-i18n="proPayBtn">👑 Unlock Pro Pass · ₹29</button>' +
+          '<button type="button" class="wishora-pro-pay-btn" id="wishora-pro-pay-btn">👑 Unlock Pro · ₹99</button>' +
           '<button type="button" class="wishora-pro-later-btn" id="wishora-pro-later-btn" data-i18n="proCloseBtn">Continue Free</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
+
+    renderPlanCards(document.getElementById("wishora-pro-plans"));
+    updatePayButtonLabel();
 
     wrap.addEventListener("click", function (e) {
       if (e.target === wrap) closeModal();
@@ -168,6 +272,11 @@
       var k = els[i].getAttribute("data-i18n");
       var v = tr(k, els[i].textContent);
       if (v) els[i].textContent = v;
+    }
+    var planBox = root.querySelector("#wishora-pro-plans");
+    if (planBox) {
+      renderPlanCards(planBox);
+      updatePayButtonLabel();
     }
   }
 
@@ -187,8 +296,15 @@
     if (isUnlocked()) {
       var pass = readPass();
       var exp = pass && pass.expiresAt ? new Date(pass.expiresAt).toLocaleDateString() : "";
-      setStatus(tr("proSuccess", "👑 Wishora Pro is active! All exports are watermark-free.") + (exp ? " (" + exp + ")" : ""), "success");
-      if (payBtn) payBtn.hidden = true;
+      var tierLabel = pass && pass.label ? pass.label : "Wishora Pro";
+      var credTxt = pass && pass.unlimited ? "Unlimited" : (pass && typeof pass.credits === "number" ? (pass.credits + " credits") : "");
+      setStatus(
+        tr("proSuccess", "👑 Wishora Pro is active! All exports are watermark-free.") +
+        " · " + tierLabel + (credTxt ? " (" + credTxt + ")" : "") + (exp ? " · Valid till " + exp : ""),
+        "success"
+      );
+      if (payBtn) payBtn.hidden = false;
+      updatePayButtonLabel();
     } else if (!c.razorpayKeyId) {
       setStatus(tr("proNotConfigured", "UPI / Razorpay checkout activates as soon as the store key is connected — all 3D templates & HD downloads are 100% FREE right now!"), "info");
       if (payBtn) {
@@ -212,10 +328,7 @@
 
   function startCheckout() {
     var c = cfg();
-    if (isUnlocked()) {
-      openModal();
-      return;
-    }
+    var plan = getPlanById(selectedPlanId);
     if (!c.razorpayKeyId) {
       setStatus(tr("proNotConfigured", "UPI / Razorpay checkout activates as soon as the store key is connected — all 3D templates & HD downloads are 100% FREE right now!"), "info");
       return;
@@ -229,7 +342,7 @@
       fetch(c.workerBase + "/api/payment/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: "pro_30d", amountInr: c.proPriceInr })
+        body: JSON.stringify({ planId: plan.id })
       }).then(function (r) {
         return r.json().then(function (d) {
           if (!r.ok) throw new Error((d && d.error) || ("order_http_" + r.status));
@@ -242,10 +355,10 @@
       if (!order || !order.id) throw new Error("invalid_order");
       var rzp = new RazorpayCtor({
         key: c.razorpayKeyId,
-        amount: order.amount || c.proPriceInr * 100,
+        amount: order.amount || plan.priceInr * 100,
         currency: order.currency || "INR",
         name: "Wishora Pro",
-        description: "30-Day No-Watermark & 4K Pro Pass",
+        description: (order.label || plan.titleDef) + " · Zero Watermark & 4K Pro",
         image: "https://wishora.jmrapps.com/assets/wishora-logo-badge.png",
         order_id: order.id,
         theme: { color: "#d4af37" },
@@ -263,19 +376,32 @@
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature
+              razorpay_signature: response.razorpay_signature,
+              planId: plan.id
             })
           }).then(function (vr) {
             return vr.json().then(function (vd) {
               if (!vr.ok || !vd || !vd.verified) throw new Error("verify_failed");
+              var prev = readPass();
+              var prevCredits = prev && typeof prev.credits === "number" ? prev.credits : 0;
+              var newUnlimited = !!(vd.unlimited || (prev && prev.unlimited));
+              var newCredits = newUnlimited ? 999 : (prevCredits + (Number(vd.credits) || plan.credits || 1));
+              var newExpiresAt = Math.max(
+                prev && prev.expiresAt ? Number(prev.expiresAt) : 0,
+                vd.expiresAt || (Date.now() + (plan.durationDays || 30) * 86400000)
+              );
               savePass({
                 token: vd.token || response.razorpay_payment_id,
                 orderId: response.razorpay_order_id,
                 paymentId: response.razorpay_payment_id,
-                expiresAt: vd.expiresAt || (Date.now() + c.proDurationDays * 86400000)
+                planId: vd.planId || plan.id,
+                label: vd.label || plan.titleDef,
+                credits: newCredits,
+                unlimited: newUnlimited,
+                expiresAt: newExpiresAt
               });
               setStatus(tr("proSuccess", "👑 Wishora Pro Unlocked! All exports are now watermark-free."), "success");
-              if (payBtn) payBtn.hidden = true;
+              if (payBtn) payBtn.disabled = false;
             });
           }).catch(function () {
             if (payBtn) payBtn.disabled = false;
@@ -473,7 +599,12 @@
       return {
         unlocked: !!p,
         expiresAt: p ? p.expiresAt : null,
+        planId: p ? (p.planId || "single_29") : null,
+        label: p ? (p.label || "Wishora Pro") : null,
+        credits: p ? (typeof p.credits === "number" ? p.credits : 1) : 0,
+        unlimited: p ? !!p.unlimited : false,
         priceInr: c.proPriceInr,
+        plans: c.plans,
         configured: !!c.razorpayKeyId
       };
     },

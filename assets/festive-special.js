@@ -28,7 +28,12 @@
     "diwali-diya": "assets/templates/studio-diwali-golden-diya.webp",
     "diwali-fireworks": "assets/templates/studio-diwali-palace-fireworks.webp",
     "bday-gold": "assets/templates/studio-birthday-luxury-gold.webp",
-    "anniv-roses": "assets/templates/studio-anniversary-candlelight-roses.webp"
+    "anniv-roses": "assets/templates/studio-anniversary-candlelight-roses.webp",
+    "housewarming-lamp": "assets/templates/studio-housewarming-royal-lamp.webp",
+    "babyshower-valaikappu": "assets/templates/studio-babyshower-valaikappu-gold.webp",
+    "earpiercing-festive": "assets/templates/studio-earpiercing-festive-gold.webp",
+    "engagement-rings": "assets/templates/studio-engagement-royal-rings.webp",
+    "naming-cradle": "assets/templates/studio-naming-royal-cradle.webp"
   };
   var bdCache = {}, bdPromises = {};
   var canWebp = (function () {
@@ -1253,6 +1258,76 @@
         ml: ["വിവാഹ വാർഷിക", "ആശംസകൾ"],
         kn: ["ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವ", "ಶುಭಾಶಯಗಳು"]
       }
+    },
+    "housewarming-lamp": {
+      occ: "housewarming",
+      cy: 0.41, R: 0.208, topY: 0.085, bottomY: 0.855,
+      enTop: "Housewarming", enMain: "INVITATION",
+      caption: "Gruhapravesham · Bless our new home",
+      neon: "#ffd26a", theme: "ny",
+      i18n: {
+        ta: ["கிரஹப்பிரவேசம்", "அழைப்பிதழ்"],
+        hi: ["गृह प्रवेश", "निमंत्रण"],
+        te: ["గృహప్రవేశం", "ఆహ్వానం"],
+        ml: ["ഗൃഹപ്രവേശം", "ക്ഷണക്കത്ത്"],
+        kn: ["ಗೃಹಪ್ರವೇಶ", "ಆಹ್ವಾನ"]
+      }
+    },
+    "babyshower-valaikappu": {
+      occ: "babyshower",
+      cy: 0.41, R: 0.208, topY: 0.085, bottomY: 0.855,
+      enTop: "Valaikappu", enMain: "BABY SHOWER",
+      caption: "Blessing the mother-to-be with love & joy",
+      neon: "#ffb6d5", theme: "xmas",
+      i18n: {
+        ta: ["வளைகாப்பு விழா", "அழைப்பிதழ்"],
+        hi: ["गोद भराई", "निमंत्रण"],
+        te: ["శ్రీమంతం", "ఆహ్వానం"],
+        ml: ["വളക്കാപ്പ്", "ക്ഷണക്കത്ത്"],
+        kn: ["ಸೀಮಂತ", "ಆಹ್ವಾನ"]
+      }
+    },
+    "earpiercing-festive": {
+      occ: "earpiercing",
+      cy: 0.41, R: 0.208, topY: 0.085, bottomY: 0.855,
+      enTop: "Ear Piercing", enMain: "CEREMONY",
+      caption: "Come bless our little star with joy",
+      neon: "#ffcf54", theme: "ny",
+      i18n: {
+        ta: ["காதணி விழா", "அழைப்பிதழ்"],
+        hi: ["कर्णवेध संस्कार", "निमंत्रण"],
+        te: ["చెవులు కుట్టించే వేడుక", "ఆహ్వానం"],
+        ml: ["കാതുകുത്ത് കല്യാണം", "ക്ഷണക്കത്ത്"],
+        kn: ["ಕಿವಿ ಚುಚ್ಚುವ ಸಮಾರಂಭ", "ಆಹ್ವಾನ"]
+      }
+    },
+    "engagement-rings": {
+      occ: "engagement",
+      cy: 0.41, R: 0.208, topY: 0.085, bottomY: 0.855,
+      enTop: "Royal", enMain: "ENGAGEMENT",
+      caption: "Ring Ceremony · Two hearts, one promise",
+      neon: "#ffd980", theme: "ny",
+      i18n: {
+        ta: ["நிச்சயதார்த்த", "அழைப்பிதழ்"],
+        hi: ["सगाई समारोह", "निमंत्रण"],
+        te: ["నిశ్చితార్థం", "ఆహ్వానం"],
+        ml: ["വിവാഹനിശ്ചയം", "ക്ഷണക്കത്ത്"],
+        kn: ["ನಿಶ್ಚಿತಾರ್ಥ", "ಆಹ್ವಾನ"]
+      }
+    },
+    "naming-cradle": {
+      occ: "naming",
+      cy: 0.40, R: 0.208, topY: 0.082, bottomY: 0.855,
+      enTop: "Naming", enMain: "CEREMONY",
+      caption: "Cradle Ceremony · Welcoming our little star",
+      neon: "#ffe28a", theme: "ny",
+      i18n: {
+        ta: ["பெயர் சூட்டு விழா", "அழைப்பிதழ்"],
+        hi: ["नामकरण संस्कार", "निमंत्रण"],
+        te: ["నామకరణం", "ఆహ్వానం"],
+        ml: ["പേരിടൽ ചടങ്ങ്", "ക്ഷണക്കത്ത്"],
+        kn: ["ನಾಮಕರಣ", "ಆಹ್ವಾನ"]
+      }
     }
   };
 
@@ -1308,6 +1383,28 @@
       drawFlameHalos(ctx, W, H, t, [[0.14, 0.72, 0.10], [0.82, 0.71, 0.10], [0.09, 0.79, 0.08], [0.90, 0.78, 0.08]], "255,185,95");
       drawFloatingPetals(ctx, W, H, t, 26, ["#d62849", "#ff8fab", "#ffb3c6", "#9e1934"], false);
       drawGlitterDust(ctx, W, H, t, 34, false, "255,216,155");
+    } else if (style === "housewarming-lamp") {
+      drawFlameHalos(ctx, W, H, t, [[0.21, 0.65, 0.11], [0.82, 0.65, 0.11]], "255,190,85");
+      drawSteamWisps(ctx, W, H, t, 0.65, 0.58);
+      drawFloatingPetals(ctx, W, H, t, 22, ["#ff8c1a", "#ffb703", "#fff5db", "#e85d04"], false);
+      drawGlitterDust(ctx, W, H, t, 34, true, "255,222,135");
+    } else if (style === "babyshower-valaikappu") {
+      drawLightTwinkles(ctx, W, H, t, [[0.28, 0.18, 0.85], [0.50, 0.14, 0.95], [0.72, 0.20, 0.85], [0.38, 0.76, 0.75], [0.64, 0.74, 0.75]], "255,220,175");
+      drawFloatingPetals(ctx, W, H, t, 28, ["#fffdf7", "#ff9ebb", "#ffd6e0", "#f4acb7"], false);
+      drawGlitterDust(ctx, W, H, t, 36, false, "255,224,170");
+    } else if (style === "earpiercing-festive") {
+      drawFlameHalos(ctx, W, H, t, [[0.08, 0.82, 0.11], [0.92, 0.82, 0.11]], "255,195,80");
+      drawLightTwinkles(ctx, W, H, t, [[0.48, 0.12, 0.9], [0.54, 0.24, 0.8], [0.46, 0.34, 0.75], [0.12, 0.14, 0.7], [0.88, 0.14, 0.7]], "255,225,130");
+      drawFloatingPetals(ctx, W, H, t, 24, ["#ff9500", "#ffd166", "#fff8e8", "#e63946"], false);
+      drawGlitterDust(ctx, W, H, t, 38, true, "255,220,120");
+    } else if (style === "engagement-rings") {
+      drawLightTwinkles(ctx, W, H, t, [[0.50, 0.14, 1.0], [0.44, 0.22, 0.85], [0.56, 0.23, 0.85], [0.48, 0.63, 0.9], [0.54, 0.63, 0.9]], "255,232,165");
+      drawFloatingPetals(ctx, W, H, t, 26, ["#c9184a", "#fff0f3", "#ffccd5", "#800f2f"], false);
+      drawGlitterDust(ctx, W, H, t, 38, false, "255,228,160");
+    } else if (style === "naming-cradle") {
+      drawLightTwinkles(ctx, W, H, t, [[0.52, 0.16, 1.0], [0.30, 0.11, 0.75], [0.70, 0.12, 0.75], [0.22, 0.26, 0.7], [0.78, 0.28, 0.7], [0.40, 0.24, 0.65], [0.64, 0.23, 0.65]], "255,236,165");
+      drawFloatingPetals(ctx, W, H, t, 18, ["#fff8eb", "#ffd8b1", "#ffedd8", "#f6c98e"], false);
+      drawGlitterDust(ctx, W, H, t, 42, true, "255,232,155");
     }
 
     // 3) Cinema readability grading behind top headline & bottom signature

@@ -30,7 +30,9 @@
       { id: "engagement", label: "நிச்சயதார்த்தம் (Engagement)", title: "நிச்சயதார்த்த அழைப்பிதழ்", subtitle: "சுப நிச்சயம்", message: "எங்கள் நிச்சயதார்த்த விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "❦" },
       { id: "housewarming", label: "வீடு புகுவிழா (Housewarming)", title: "வீடு புகுவிழா அழைப்பிதழ்", subtitle: "புதுமனைப் புகுவிழா", message: "எங்கள் புதிய இல்லத்தின் புகுவிழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "⌂" },
       { id: "bdayparty", label: "பிறந்தநாள் விழா (Birthday party)", title: "பிறந்தநாள் அழைப்பிதழ்", subtitle: "இனிய விழா", message: "எங்கள் குழந்தையின் பிறந்தநாள் விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்.", motif: "★" },
-      { id: "naming", label: "பெயர் சூட்டு விழா", title: "பெயர் சூட்டு விழா அழைப்பிதழ்", subtitle: "மங்கள விழா", message: "எங்கள் குழந்தையின் பெயர் சூட்டு விழாவிற்கு தாங்கள் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "✿" }
+      { id: "naming", label: "பெயர் சூட்டு விழா", title: "பெயர் சூட்டு விழா அழைப்பிதழ்", subtitle: "மங்கள விழா", message: "எங்கள் குழந்தையின் பெயர் சூட்டு விழாவிற்கு தாங்கள் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "✿" },
+      { id: "babyshower", label: "வளைகாப்பு (Baby Shower)", title: "வளைகாப்பு விழா அழைப்பிதழ்", subtitle: "சீமந்த மங்களம்", message: "எங்கள் இல்ல வளைகாப்பு விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து தாயையும் சேயையும் வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "❀" },
+      { id: "earpiercing", label: "காதணி விழா (Ear Piercing)", title: "காதணி விழா அழைப்பிதழ்", subtitle: "சுப காதணி விழா", message: "எங்கள் குழந்தையின் காதணி விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்.", motif: "✦" }
     ],
     birthday: [
       { id: "bday", label: "பிறந்தநாள் (Birthday)", title: "இனிய பிறந்தநாள் நல்வாழ்த்துக்கள்", subtitle: "பல்லாண்டு வாழ்க", message: "உங்கள் வாழ்வில் மகிழ்ச்சியும் ஆரோக்கியமும் வெற்றியும் என்றும் நிலைத்திருக்க மனமார்ந்த வாழ்த்துக்கள்.", motif: "★" }
@@ -813,6 +815,86 @@
         te: { title: "పెళ్లిరోజు శుభాకాంక్షలు", subtitle: "", message: "" },
         ml: { title: "വിവാഹ വാർഷിക ആശംസകൾ", subtitle: "", message: "" },
         kn: { title: "ವಿವಾಹ ವಾರ್ಷಿಕೋತ್ಸವದ ಶುಭಾಶಯಗಳು", subtitle: "", message: "" }
+      }
+    },
+    {
+      id: "housewarming-royal-lamp", name: "🏡 Royal Brass Lamp & Mango Leaf Housewarming 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "housewarming-lamp",
+      bgImg: "assets/templates/studio-housewarming-royal-lamp.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "housewarming", extraCats: [], defSec: "invite", defOcc: "housewarming", defPhoto: "family",
+      forOcc: ["housewarming"],
+      bg1: "#2e1606", bg2: "#100702", card1: "#3d1e08", card2: "#160a03", ink: "#fff8eb", gold1: "#ffe296", gold2: "#c98a1c", petal: "#ffb703",
+      words: {
+        en: { title: "Housewarming Invitation", subtitle: "Gruhapravesham", message: "Warmly inviting you to bless our new home." },
+        ta: { title: "கிரஹப்பிரவேசம் அழைப்பிதழ்", subtitle: "புதுமனைப் புகுவிழா", message: "எங்கள் புதிய இல்லத்தின் கிரஹப்பிரவேச விழாவிற்கு அன்புடன் அழைக்கிறோம்." },
+        hi: { title: "गृह प्रवेश निमंत्रण", subtitle: "शुभ गृह प्रवेश", message: "हमारे नए घर के गृह प्रवेश समारोह में सादर आमंत्रण।" },
+        te: { title: "గృహప్రవేశం ఆహ్వానం", subtitle: "శుభ గృహప్రవేశం", message: "మా నూతన గృహప్రవేశ వేడుకకు ఆత్మీయ ఆహ్వానం." },
+        ml: { title: "ഗൃഹപ്രവേശം ക്ഷണക്കത്ത്", subtitle: "ശുഭ ഗൃഹപ്രവേശം", message: "ഞങ്ങളുടെ പുതിയ വീടിന്റെ ഗൃഹപ്രവേശത്തിന് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ಗೃಹಪ್ರವೇಶ ಆಹ್ವಾನ", subtitle: "ಶುಭ ಗೃಹಪ್ರವೇಶ", message: "ನಮ್ಮ ಹೊಸ ಮನೆಯ ಗೃಹಪ್ರವೇಶ ಸಮಾರಂಭಕ್ಕೆ ಆತ್ಮೀಯ ಆಹ್ವಾನ." }
+      }
+    },
+    {
+      id: "babyshower-valaikappu-gold", name: "💐 Golden Bangles & Jasmine Valaikappu 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "babyshower-valaikappu",
+      bgImg: "assets/templates/studio-babyshower-valaikappu-gold.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "babyshower", extraCats: ["naming"], defSec: "invite", defOcc: "babyshower", defPhoto: "couple",
+      forOcc: ["babyshower", "naming"],
+      bg1: "#4a1226", bg2: "#18050d", card1: "#5e1730", card2: "#200711", ink: "#fff6f8", gold1: "#ffe0a3", gold2: "#c98a1c", petal: "#ffb3c6",
+      words: {
+        en: { title: "Valaikappu Baby Shower", subtitle: "Blessings & Joy", message: "Join us to bless the mother-to-be with love and happiness." },
+        ta: { title: "வளைகாப்பு விழா அழைப்பிதழ்", subtitle: "சீமந்த மங்களம்", message: "எங்கள் இல்ல வளைகாப்பு விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தர அன்புடன் அழைக்கிறோம்." },
+        hi: { title: "गोद भराई निमंत्रण", subtitle: "शुभ आशीर्वाद", message: "गोद भराई के पावन अवसर पर सपरिवार पधारने का सादर निमंत्रण।" },
+        te: { title: "శ్రీమంతం ఆహ్వానం", subtitle: "శుభ ఆశీస్సులు", message: "మా శ్రీమంతం వేడుకకు కుటుంబ సమేతంగా విచ్చేసి ఆశీర్వదించగలరు." },
+        ml: { title: "വളക്കാപ്പ് ക്ഷണക്കത്ത്", subtitle: "മംഗളാശംസകൾ", message: "ഞങ്ങളുടെ വളക്കാപ്പ് ചടങ്ങിലേക്ക് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ಸೀಮಂತ ಆಹ್ವಾನ", subtitle: "ಶುಭ ಹಾರೈಕೆಗಳು", message: "ನಮ್ಮ ಸೀಮಂತ ಸಮಾರಂಭಕ್ಕೆ ಕುಟುಂಬ ಸಮೇತ ಬಂದು ಆಶೀರ್ವದಿಸಲು ಆಹ್ವಾನ." }
+      }
+    },
+    {
+      id: "earpiercing-festive-gold", name: "✨ Festive Temple Garland Ear Piercing 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "earpiercing-festive",
+      bgImg: "assets/templates/studio-earpiercing-festive-gold.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "earpiercing", extraCats: ["naming"], defSec: "invite", defOcc: "earpiercing", defPhoto: "child",
+      forOcc: ["earpiercing", "naming"],
+      bg1: "#4a0e10", bg2: "#180405", card1: "#5c1412", card2: "#1f0606", ink: "#fff9ec", gold1: "#ffe184", gold2: "#d4941a", petal: "#ffb703",
+      words: {
+        en: { title: "Ear Piercing Ceremony", subtitle: "Joyful Family Celebration", message: "Warmly inviting you to bless our little star on this joyous day." },
+        ta: { title: "காதணி விழா அழைப்பிதழ்", subtitle: "சுப காதணி விழா", message: "எங்கள் குழந்தையின் காதணி விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து வாழ்த்திட அழைக்கிறோம்." },
+        hi: { title: "कर्णवेध संस्कार निमंत्रण", subtitle: "शुभ उत्सव", message: "हमारे नन्हे तारे के कर्णवेध संस्कार में सादर आमंत्रण।" },
+        te: { title: "చెవులు కుట్టించే వేడుక", subtitle: "శుభ ఆహ్వానం", message: "మా చిన్నారి చెవులు కుట్టించే వేడుకకు ఆత్మీయ ఆహ్వానం." },
+        ml: { title: "കാതുകുത്ത് കല്യാണം", subtitle: "ശുഭ ക്ഷണക്കത്ത്", message: "ഞങ്ങളുടെ കുഞ്ഞിന്റെ കാതുകുത്ത് കല്യാണത്തിന് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ಕಿವಿ ಚುಚ್ಚುವ ಸಮಾರಂಭ", subtitle: "ಶುಭ ಆಹ್ವಾನ", message: "ನಮ್ಮ ಮಗುವಿನ ಕಿವಿ ಚುಚ್ಚುವ ಸಮಾರಂಭಕ್ಕೆ ಆತ್ಮೀಯ ಆಹ್ವಾನ." }
+      }
+    },
+    {
+      id: "engagement-royal-rings", name: "💍 Royal Velvet Rings & Roses Engagement 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "engagement-rings",
+      bgImg: "assets/templates/studio-engagement-royal-rings.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "engagement", extraCats: ["wedding"], defSec: "invite", defOcc: "engagement", defPhoto: "couple",
+      forOcc: ["engagement", "wedding"],
+      bg1: "#072b20", bg2: "#03120d", card1: "#0b3a2b", card2: "#041812", ink: "#fff8ee", gold1: "#ffe29a", gold2: "#c98a1c", petal: "#e63946",
+      words: {
+        en: { title: "Royal Engagement", subtitle: "Ring Ceremony", message: "Join us as two hearts begin their forever journey together." },
+        ta: { title: "நிச்சயதார்த்த அழைப்பிதழ்", subtitle: "சுப நிச்சயம்", message: "எங்கள் நிச்சயதார்த்த விழாவிற்கு தாங்கள் குடும்பத்துடன் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்." },
+        hi: { title: "सगाई समारोह निमंत्रण", subtitle: "शुभ सगाई", message: "सगाई के इस पावन अवसर पर सपरिवार पधारने का सादर निमंत्रण।" },
+        te: { title: "నిశ్చితార్థం ఆహ్వానం", subtitle: "శుభ నిశ్చితార్థం", message: "మా నిశ్చితార్థ వేడుకకు కుటుంబ సమేతంగా విచ్చేయగలరు." },
+        ml: { title: "വിവാഹനിശ്ചയം ക്ഷണക്കത്ത്", subtitle: "ശുഭ നിശ്ചയം", message: "ഞങ്ങളുടെ വിവാഹനിശ്ചയ ചടങ്ങിലേക്ക് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ನಿಶ್ಚಿತಾರ್ಥ ಆಹ್ವಾನ", subtitle: "ಶುಭ ನಿಶ್ಚಿತಾರ್ಥ", message: "ನಮ್ಮ ನಿಶ್ಚಿತಾರ್ಥ ಸಮಾರಂಭಕ್ಕೆ ಕುಟುಂಬ ಸಮೇತ ಆತ್ಮೀಯ ಆಹ್ವಾನ." }
+      }
+    },
+    {
+      id: "naming-royal-cradle", name: "🌙 Dreamy Royal Cradle & Gold Stars Naming 3D",
+      paid: false, is3d: true, isMagic: true, isArt3D: true, isFestiveSpecial: true, festiveStyle: "naming-cradle",
+      bgImg: "assets/templates/studio-naming-royal-cradle.webp", specialBadge: "✨ NEW · Studio 3D",
+      cat: "naming", extraCats: [], defSec: "invite", defOcc: "naming", defPhoto: "child",
+      forOcc: ["naming"],
+      bg1: "#0a1438", bg2: "#040818", card1: "#101e4d", card2: "#050b20", ink: "#fff9ec", gold1: "#ffe599", gold2: "#d49a2a", petal: "#ffd8b1",
+      words: {
+        en: { title: "Naming Ceremony", subtitle: "Cradle Celebration", message: "Join us to bless and welcome our little bundle of joy." },
+        ta: { title: "பெயர் சூட்டு விழா அழைப்பிதழ்", subtitle: "மங்கள விழா", message: "எங்கள் குழந்தையின் பெயர் சூட்டு விழாவிற்கு தாங்கள் வருகை தந்து வாழ்த்திட அன்புடன் அழைக்கிறோம்." },
+        hi: { title: "नामकरण संस्कार निमंत्रण", subtitle: "शुभ नामकरण", message: "हमारे नन्हे शिशु के नामकरण संस्कार में सादर आमंत्रण।" },
+        te: { title: "నామకరణం ఆహ్వానం", subtitle: "శుభ నామకరణం", message: "మా చిన్నారి నామకరణ మహోత్సవానికి ఆత్మీయ ఆహ్వానం." },
+        ml: { title: "പേരിടൽ ചടങ്ങ് ക്ഷണക്കത്ത്", subtitle: "മംഗള ക്ഷണം", message: "ഞങ്ങളുടെ കുഞ്ഞിന്റെ പേരിടൽ ചടങ്ങിലേക്ക് സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു." },
+        kn: { title: "ನಾಮಕರಣ ಆಹ್ವಾನ", subtitle: "ಶುಭ ನಾಮಕರಣ", message: "ನಮ್ಮ ಮಗುವಿನ ನಾಮಕರಣ ಸಮಾರಂಭಕ್ಕೆ ಆತ್ಮೀಯ ಆಹ್ವಾನ." }
       }
     }
   ];
@@ -9261,6 +9343,8 @@
     onam: { en: ["Happy Onam! Joy & abundance!", "Wishing you a colourful Onam!"], ta: ["ஓணம் நல்வாழ்த்துக்கள்!", "மகிழ்ச்சியான ஓணம் அமையட்டும்!"] },
     housewarming: { en: ["Congratulations on your new home!", "May your new home be filled with happiness!"], ta: ["வீடு புகுவிழா நல்வாழ்த்துக்கள்!", "புதிய இல்லம் மகிழ்ச்சியால் நிறையட்டும்!"] },
     naming: { en: ["Blessings to the little one!", "Welcome to the world, little star!"], ta: ["குழந்தைக்கு நல்வாழ்த்துக்கள்!", "குழந்தையின் வாழ்வு ஒளிமயமாகட்டும்!"] },
+    babyshower: { en: ["Blessings to the mother-to-be & baby!", "Wishing a joyous Valaikappu celebration!"], ta: ["தாயும் சேயும் நலமுடன் வாழ்க!", "இனிய வளைகாப்பு நல்வாழ்த்துக்கள்!"] },
+    earpiercing: { en: ["Warm blessings to your little star!", "Wishing a joyful Ear Piercing ceremony!"], ta: ["குழந்தைக்கு இனிய காதணி விழா வாழ்த்துக்கள்!", "மங்களமும் மகிழ்ச்சியும் பெருகட்டும்!"] },
     _default: { en: ["Best wishes to you & your family!", "Wishing you joy, health & happiness!", "Warm wishes on this special day!"], ta: ["உங்களுக்கும் குடும்பத்தினருக்கும் நல்வாழ்த்துக்கள்!", "மகிழ்ச்சியும் ஆரோக்கியமும் பெருகட்டும்!", "இனிய நாள் வாழ்த்துக்கள்!"] }
   };
   function quickWishList() {
@@ -9482,7 +9566,7 @@
     pongal: "occPongal", newyear: "occNewyear", diwali: "occDiwali", tamilnewyear: "occTamilNewyear",
     christmas: "occChristmas", eid: "occEid", onam: "occOnam", holi: "occHoli", republic: "occRepublic",
     wedding: "occWedding", housewarming: "occHousewarming", engagement: "occEngagement",
-    bdayparty: "occBdayparty", naming: "occNaming", bday: "occBday", anniv: "occAnniv"
+    bdayparty: "occBdayparty", naming: "occNaming", babyshower: "occBabyshower", earpiercing: "occEarpiercing", bday: "occBday", anniv: "occAnniv"
   };
   function galleryShortLabel(g) {
     var key = GALLERY_MENU_KEY[g.occ];
@@ -9589,8 +9673,11 @@
     { id: "anniversary", key: "catAnniversary", def: "💎 Anniversary", sec: "anniversary", occ: "anniv", photo: "couple" },
     { id: "diwali", key: "catDiwali", def: "🪔 Diwali", sec: "festival", occ: "diwali", photo: "family" },
     { id: "pongal", key: "catPongal", def: "🌾 Pongal", sec: "festival", occ: "pongal", photo: "family" },
-    { id: "naming", key: "catNaming", def: "👶 Naming", sec: "invite", occ: "naming", photo: "child" },
-    { id: "housewarming", key: "catHousewarming", def: "🏠 Housewarming", sec: "invite", occ: "housewarming", photo: "family" },
+    { id: "engagement", key: "catEngagement", def: "💍 Engagement", sec: "invite", occ: "engagement", photo: "couple" },
+    { id: "housewarming", key: "catHousewarming", def: "🏡 Housewarming", sec: "invite", occ: "housewarming", photo: "family" },
+    { id: "babyshower", key: "catBabyshower", def: "💐 Baby Shower", sec: "invite", occ: "babyshower", photo: "couple" },
+    { id: "earpiercing", key: "catEarpiercing", def: "✨ Ear Piercing", sec: "invite", occ: "earpiercing", photo: "child" },
+    { id: "naming", key: "catNaming", def: "🌙 Naming", sec: "invite", occ: "naming", photo: "child" },
     { id: "newyear", key: "catNewyear", def: "🎆 New Year", sec: "festival", occ: "newyear", photo: "family" },
     { id: "christmas", key: "catChristmas", def: "🎄 Christmas", sec: "festival", occ: "christmas", photo: "family" }
   ];
@@ -10529,8 +10616,27 @@
       m.innerHTML = '<div class="tilt-shell" role="dialog" aria-modal="true" aria-labelledby="tilt-badge">'
         + '<div class="tilt-top">'
         +   '<span class="tilt-badge" id="tilt-badge" data-i18n="tiltModalBadge">' + tr("tiltModalBadge") + '</span>'
-        +   '<button type="button" class="tilt-close-x" id="tilt-close-x" aria-label="Close">✕</button>'
+        +   '<div class="tilt-top-right">'
+        +     '<button type="button" class="tilt-music-btn" id="tilt-music-btn" aria-pressed="false" hidden>🔊 <span data-i18n="envMusicOn">' + tr("envMusicOn") + '</span></button>'
+        +     '<button type="button" class="tilt-close-x" id="tilt-close-x" aria-label="Close">✕</button>'
+        +   '</div>'
         + '</div>'
+        + '<div class="tilt-wax-envelope" id="tilt-wax-envelope" hidden>'
+        +   '<div class="wax-env-backdrop" aria-hidden="true"></div>'
+        +   '<div class="wax-env-card" id="wax-env-card">'
+        +     '<div class="wax-env-flap" id="wax-env-flap" aria-hidden="true"></div>'
+        +     '<div class="wax-env-body">'
+        +       '<div class="wax-env-eyebrow" data-i18n="envInvited">' + tr("envInvited") + '</div>'
+        +       '<div class="wax-env-names" id="wax-env-names"></div>'
+        +       '<div class="wax-env-meta" id="wax-env-meta"></div>'
+        +       '<button type="button" class="wax-seal-btn" id="tilt-wax-seal-btn" aria-label="Tap to open invitation">'
+        +         '<span class="wax-seal-coin" aria-hidden="true">✦</span>'
+        +         '<span class="wax-seal-label" data-i18n="envTapOpen">' + tr("envTapOpen") + '</span>'
+        +       '</button>'
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '<div class="tilt-petal-shower" id="tilt-petal-shower" aria-hidden="true"></div>'
         + '<div class="tilt-mode-tabs" role="group" aria-label="3D Depth Mode">'
         +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-text" data-tilt-mode="text-front" aria-pressed="true" data-i18n="tiltModeTextFront">' + tr("tiltModeTextFront") + '</button>'
         +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-photo" data-tilt-mode="photo-front" aria-pressed="false" data-i18n="tiltModePhotoFront">' + tr("tiltModePhotoFront") + '</button>'
@@ -10797,7 +10903,7 @@
     var occ = (state.occ && state.occ[sec]) || "";
     var tplId = String(state.template || "").toLowerCase();
     if (sec === "invite" || sec === "birthday" || sec === "anniversary") return true;
-    if (/wedding|engagement|housewarming|naming|bday|birthday|anniv|reception/.test(occ + " " + tplId)) return true;
+    if (/wedding|engagement|housewarming|naming|babyshower|valaikappu|earpiercing|cradle|bday|birthday|anniv|reception/.test(occ + " " + tplId)) return true;
     return false;
   }
 
@@ -11389,11 +11495,236 @@
     setTiltMode(initialMode || tiltState.mode || "text-front");
     resetTiltSpin();
     syncTiltParallaxBack();
+    showRoyalWaxEnvelopeIfInvited();
     var modal = $("tilt-modal");
     if (modal) modal.hidden = false;
     tiltState.open = true;
     document.body.style.overflow = "hidden";
     if (!tiltState.rafId) tiltState.rafId = requestAnimationFrame(tickTilt3D);
+  }
+
+  /* ---------- Built-in Web Audio API Traditional Indian Festive / Wedding Melody ---------- */
+  var wishoraMusic = (function () {
+    var ctx = null;
+    var master = null;
+    var playing = false;
+    var loopTimer = 0;
+    var droneNodes = [];
+    // Raga Mohanam / Bhupali pentatonic (C4, D4, E4, G4, A4, C5, D5, E5, G5)
+    var MELODY = [
+      [523.25, 0.0,  0.95, 0.28], // C5
+      [587.33, 1.0,  0.70, 0.25], // D5
+      [659.25, 1.75, 1.10, 0.30], // E5
+      [783.99, 2.95, 1.25, 0.26], // G5
+      [659.25, 4.30, 0.75, 0.24], // E5
+      [587.33, 5.10, 0.75, 0.24], // D5
+      [523.25, 5.95, 1.15, 0.28], // C5
+      [440.00, 7.20, 0.85, 0.24], // A4
+      [392.00, 8.15, 1.05, 0.26], // G4
+      [440.00, 9.30, 0.75, 0.24], // A4
+      [523.25, 10.15, 1.45, 0.28] // C5 resolve
+    ];
+    var CHIMES = [
+      [1046.50, 0.05, 0.07],
+      [1318.51, 2.95, 0.06],
+      [1046.50, 5.95, 0.06],
+      [1567.98, 10.15, 0.05]
+    ];
+    var LOOP_SEC = 12.0;
+
+    function ensureCtx() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") {
+        try { ctx.resume(); } catch (_) {}
+      }
+      return ctx;
+    }
+
+    function startDrone() {
+      if (!ctx || !master || droneNodes.length) return;
+      [130.81, 196.00].forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var filt = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        filt.type = "lowpass";
+        filt.frequency.value = 420;
+        g.gain.value = idx === 0 ? 0.14 : 0.08;
+        osc.connect(filt);
+        filt.connect(g);
+        g.connect(master);
+        osc.start();
+        droneNodes.push(osc);
+      });
+    }
+
+    function stopDrone() {
+      droneNodes.forEach(function (o) { try { o.stop(); o.disconnect(); } catch (_) {} });
+      droneNodes = [];
+    }
+
+    function schedulePhrase() {
+      if (!playing || !ctx || !master) return;
+      var t0 = ctx.currentTime + 0.06;
+      MELODY.forEach(function (n) {
+        var freq = n[0], off = n[1], dur = n[2], amp = n[3];
+        var osc1 = ctx.createOscillator();
+        var osc2 = ctx.createOscillator();
+        var filt = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+        osc1.type = "sine";
+        osc2.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, t0 + off);
+        osc2.frequency.setValueAtTime(freq * 2, t0 + off);
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(1450, t0 + off);
+        var g2 = ctx.createGain();
+        g2.gain.value = 0.16;
+        g.gain.setValueAtTime(0.0001, t0 + off);
+        g.gain.linearRampToValueAtTime(amp, t0 + off + 0.14);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.001, amp * 0.55), t0 + off + dur * 0.72);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + dur + 0.12);
+        osc1.connect(filt);
+        osc2.connect(g2);
+        g2.connect(filt);
+        filt.connect(g);
+        g.connect(master);
+        osc1.start(t0 + off);
+        osc2.start(t0 + off);
+        osc1.stop(t0 + off + dur + 0.18);
+        osc2.stop(t0 + off + dur + 0.18);
+      });
+      CHIMES.forEach(function (ch) {
+        var freq = ch[0], off = ch[1], amp = ch[2];
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t0 + off);
+        g.gain.setValueAtTime(0.0001, t0 + off);
+        g.gain.linearRampToValueAtTime(amp, t0 + off + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 1.6);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t0 + off);
+        osc.stop(t0 + off + 1.7);
+      });
+    }
+
+    function syncBtn() {
+      var btn = $("tilt-music-btn");
+      if (!btn) return;
+      btn.setAttribute("aria-pressed", playing ? "true" : "false");
+      btn.classList.toggle("is-playing", playing);
+      btn.innerHTML = (playing ? "🔊 " : "🔇 ") + '<span>' + tr(playing ? "envMusicOn" : "envMusicOff") + '</span>';
+    }
+
+    return {
+      start: function () {
+        var c = ensureCtx();
+        if (!c) return false;
+        playing = true;
+        startDrone();
+        try {
+          master.gain.cancelScheduledValues(c.currentTime);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), c.currentTime);
+          master.gain.linearRampToValueAtTime(0.14, c.currentTime + 0.8);
+        } catch (_) {}
+        if (loopTimer) clearInterval(loopTimer);
+        schedulePhrase();
+        loopTimer = setInterval(schedulePhrase, LOOP_SEC * 1000);
+        syncBtn();
+        return true;
+      },
+      stop: function () {
+        playing = false;
+        if (loopTimer) { clearInterval(loopTimer); loopTimer = 0; }
+        if (ctx && master) {
+          try {
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+          } catch (_) {}
+        }
+        setTimeout(function () { if (!playing) stopDrone(); }, 280);
+        syncBtn();
+      },
+      toggle: function () {
+        if (playing) this.stop(); else this.start();
+      },
+      isPlaying: function () { return playing; }
+    };
+  })();
+
+  function triggerEnvelopePetalShower() {
+    var box = $("tilt-petal-shower");
+    if (!box) return;
+    box.innerHTML = "";
+    var colors = ["#ffd97d", "#ff8fab", "#fff5db", "#ffb703", "#e63946", "#ffe599"];
+    for (var i = 0; i < 28; i++) {
+      var p = document.createElement("span");
+      p.className = "tilt-petal-piece" + (i % 4 === 0 ? " is-sparkle" : "");
+      p.style.left = (4 + Math.random() * 92).toFixed(1) + "%";
+      p.style.setProperty("--pd", (1.6 + Math.random() * 1.4).toFixed(2) + "s");
+      p.style.setProperty("--pdelay", (Math.random() * 0.45).toFixed(2) + "s");
+      p.style.setProperty("--px", ((Math.random() - 0.5) * 90).toFixed(0) + "px");
+      p.style.setProperty("--pr", ((Math.random() - 0.5) * 540).toFixed(0) + "deg");
+      p.style.background = colors[i % colors.length];
+      box.appendChild(p);
+    }
+    setTimeout(function () { if (box) box.innerHTML = ""; }, 3600);
+  }
+
+  function showRoyalWaxEnvelopeIfInvited() {
+    var env = $("tilt-wax-envelope");
+    var musicBtn = $("tilt-music-btn");
+    if (!env) return;
+    var isShare = document.body.classList.contains("wishora-share-viewer");
+    var inv = typeof getInv === "function" ? getInv() : {};
+    var hasInv = typeof hasSmartInvite === "function" && hasSmartInvite(inv);
+    if (!isShare || !hasInv) {
+      env.hidden = true;
+      env.classList.remove("is-opening");
+      if (musicBtn) musicBtn.hidden = true;
+      return;
+    }
+    var namesEl = $("wax-env-names");
+    var metaEl = $("wax-env-meta");
+    var primaryName = (state.name || "").trim() || (inv.host || "").trim() || currentOcc().title || "Special Invitation";
+    if (namesEl) namesEl.textContent = primaryName;
+    var metaParts = [];
+    if (inv.date) {
+      try {
+        var dObj = new Date(inv.date + "T00:00:00");
+        if (!isNaN(dObj.getTime())) metaParts.push(dObj.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }));
+        else metaParts.push(inv.date);
+      } catch (_) { metaParts.push(inv.date); }
+    }
+    if (inv.venue) metaParts.push(inv.venue);
+    if (metaEl) metaEl.textContent = metaParts.join(" · ");
+    env.classList.remove("is-opening");
+    env.hidden = false;
+    if (musicBtn) musicBtn.hidden = false;
+  }
+
+  function openRoyalWaxEnvelope() {
+    var env = $("tilt-wax-envelope");
+    var musicBtn = $("tilt-music-btn");
+    if (!env || env.hidden || env.classList.contains("is-opening")) return;
+    env.classList.add("is-opening");
+    if (musicBtn) musicBtn.hidden = false;
+    wishoraMusic.start();
+    triggerEnvelopePetalShower();
+    setTimeout(function () {
+      env.hidden = true;
+      env.classList.remove("is-opening");
+    }, 950);
   }
 
   function enableTiltShareViewer() {
@@ -11423,6 +11754,7 @@
       var shell = modal.querySelector(".tilt-shell") || modal;
       shell.appendChild(cta);
     }
+    showRoyalWaxEnvelopeIfInvited();
   }
 
   function close3DTiltModal() {
@@ -11436,11 +11768,22 @@
     document.body.style.overflow = "";
     if (tiltState.rafId) { cancelAnimationFrame(tiltState.rafId); tiltState.rafId = 0; }
     stopInvCountdownTimer();
+    wishoraMusic.stop();
+    var envEl = $("tilt-wax-envelope");
+    if (envEl) { envEl.hidden = true; envEl.classList.remove("is-opening"); }
+    var mBtn = $("tilt-music-btn");
+    if (mBtn) mBtn.hidden = true;
   }
 
   function init3DTiltModal() {
     ensureMagicDom();
     if ($("tilt-close-x")) $("tilt-close-x").addEventListener("click", close3DTiltModal);
+    if ($("tilt-music-btn")) $("tilt-music-btn").addEventListener("click", function () { wishoraMusic.toggle(); });
+    if ($("tilt-wax-seal-btn")) $("tilt-wax-seal-btn").addEventListener("click", openRoyalWaxEnvelope);
+    if ($("wax-env-card")) $("wax-env-card").addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("#tilt-wax-seal-btn")) return;
+      openRoyalWaxEnvelope();
+    });
     if ($("tilt-close-btn")) $("tilt-close-btn").addEventListener("click", close3DTiltModal);
     if ($("tilt-modal")) $("tilt-modal").addEventListener("click", function (e) {
       if (e.target === $("tilt-modal")) close3DTiltModal();

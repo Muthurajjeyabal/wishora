@@ -174,6 +174,44 @@ export default {
       }
     }
 
+    // Authoritative server-side Pro Combo Plans (prevents client price tampering)
+    const PRO_PLANS = {
+      single_29: {
+        id: "single_29",
+        amountInr: 29,
+        amountPaise: 2900,
+        credits: 1,
+        unlimited: false,
+        durationDays: 30,
+        label: "Single Pro Card",
+      },
+      festival_99: {
+        id: "festival_99",
+        amountInr: 99,
+        amountPaise: 9900,
+        credits: 10,
+        unlimited: false,
+        durationDays: 90,
+        label: "Festival Pack (10 Cards)",
+      },
+      wedding_149: {
+        id: "wedding_149",
+        amountInr: 149,
+        amountPaise: 14900,
+        credits: 999,
+        unlimited: true,
+        durationDays: 365,
+        label: "Wedding & Event Full Suite",
+      },
+    };
+
+    function resolvePlan(rawPlanId) {
+      if (typeof rawPlanId === "string" && PRO_PLANS[rawPlanId]) {
+        return PRO_PLANS[rawPlanId];
+      }
+      return PRO_PLANS.single_29;
+    }
+
     // 2. Razorpay Create Order
     if (request.method === "POST" && path === "/api/payment/create-order") {
       if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
@@ -181,7 +219,7 @@ export default {
       }
       try {
         const body = await request.json().catch(() => ({}));
-        const amountInr = Math.max(29, Math.min(999, Number(body.amountInr) || 29));
+        const plan = resolvePlan(body.planId);
         const auth = btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
         const resp = await fetch("https://api.razorpay.com/v1/orders", {
           method: "POST",
@@ -190,15 +228,25 @@ export default {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            amount: amountInr * 100,
+            amount: plan.amountPaise,
             currency: "INR",
-            receipt: "wishora_" + Date.now(),
-            notes: { product: "wishora_pro_30d" },
+            receipt: "wishora_" + plan.id + "_" + Date.now(),
+            notes: { product: "wishora_" + plan.id, planId: plan.id },
           }),
         });
         const order = await resp.json();
         if (!resp.ok) return json({ error: "razorpay_order_failed", detail: order }, 502);
-        return json({ id: order.id, amount: order.amount, currency: order.currency }, 200);
+        return json({
+          id: order.id,
+          amount: order.amount,
+          currency: order.currency,
+          planId: plan.id,
+          amountInr: plan.amountInr,
+          credits: plan.credits,
+          unlimited: plan.unlimited,
+          durationDays: plan.durationDays,
+          label: plan.label,
+        }, 200);
       } catch (_) {
         return json({ error: "create_order_error" }, 500);
       }
@@ -210,7 +258,7 @@ export default {
         return json({ error: "not_configured", message: "Razorpay keys not set yet." }, 503);
       }
       try {
-        const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = await request.json();
+        const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId } = await request.json();
         if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
           return json({ verified: false, error: "missing_fields" }, 400);
         }
@@ -221,9 +269,23 @@ export default {
         if (expected !== razorpay_signature) {
           return json({ verified: false, error: "invalid_signature" }, 403);
         }
-        const expiresAt = Date.now() + 30 * 86400000;
-        const token = await hmacSha256Hex(env.RAZORPAY_KEY_SECRET, razorpay_payment_id + "|" + expiresAt);
-        return json({ verified: true, token, expiresAt }, 200);
+        const plan = resolvePlan(planId);
+        const expiresAt = Date.now() + plan.durationDays * 86400000;
+        const token = await hmacSha256Hex(
+          env.RAZORPAY_KEY_SECRET,
+          razorpay_payment_id + "|" + plan.id + "|" + expiresAt
+        );
+        return json({
+          verified: true,
+          token,
+          expiresAt,
+          planId: plan.id,
+          amountInr: plan.amountInr,
+          credits: plan.credits,
+          unlimited: plan.unlimited,
+          durationDays: plan.durationDays,
+          label: plan.label,
+        }, 200);
       } catch (_) {
         return json({ verified: false, error: "verify_error" }, 500);
       }

@@ -3538,4 +3538,207 @@
     });
   })();
 
+
+  /* ---------- 2026-12-25 Mega Upgrade: 5 Family Event Studio 3D + Wax-Seal Envelope Music + Pro Combo Packs ---------- */
+  (function () {
+    var UPGRADE_UI = {
+      en: {
+        catEngagement: "💍 Engagement",
+        catHousewarming: "🏡 Housewarming",
+        catBabyshower: "💐 Baby Shower",
+        catEarpiercing: "✨ Ear Piercing",
+        catNaming: "🌙 Naming",
+        occBabyshower: "Valaikappu / Baby Shower",
+        occEarpiercing: "Ear Piercing Ceremony",
+        envInvited: "✨ YOU'RE INVITED",
+        envTapOpen: "Tap to Open Invitation",
+        envMusicOn: "Music",
+        envMusicOff: "Muted",
+        proModalTitle: "Choose Your Pro Pack",
+        proModalSub: "Instant UPI / GPay / PhonePe / Cards · Zero Auto-Debit",
+        proUnlockPrefix: "Unlock",
+        proPlanSingleTitle: "Single Pro Card",
+        proPlanSingleDesc: "1 HD/GIF Pro Unlock · Zero Watermark",
+        proPlanFestivalTitle: "Festival Pack (10 Cards)",
+        proPlanFestivalDesc: "10 Pro Unlocks across all Festivals & Wishes",
+        proPlanWeddingTitle: "Wedding & Event Full Suite",
+        proPlanWeddingDesc: "Unlimited Pro Invitations · All 3D Luxury Themes · Envelope Music · Priority 4K/HD",
+        proPlanPopularBadge: "MOST POPULAR · SAVE 66%",
+        proPlanBestBadge: "BEST VALUE · UNLIMITED"
+      },
+      ta: {
+        catEngagement: "💍 நிச்சயதார்த்தம்",
+        catHousewarming: "🏡 கிரஹப்பிரவேசம்",
+        catBabyshower: "💐 வளைகாப்பு",
+        catEarpiercing: "✨ காதணி விழா",
+        catNaming: "🌙 பெயர் சூட்டு",
+        occBabyshower: "வளைகாப்பு விழா",
+        occEarpiercing: "காதணி விழா",
+        envInvited: "✨ அன்புடன் அழைக்கிறோம்",
+        envTapOpen: "அழைப்பிதழைத் திறக்க தட்டவும்",
+        envMusicOn: "இசை",
+        envMusicOff: "மௌனம்",
+        proModalTitle: "உங்கள் Pro Pack-ஐத் தேர்ந்தெடுங்கள்",
+        proModalSub: "உடனடி UPI / GPay / PhonePe / Cards · Auto-Debit இல்லை",
+        proUnlockPrefix: "அன்லாக்",
+        proPlanSingleTitle: "சிங்கிள் Pro கார்டு",
+        proPlanSingleDesc: "1 HD/GIF Pro அன்லாக் · வாட்டர்மார்க் இல்லை",
+        proPlanFestivalTitle: "பண்டிகை Pack (10 கார்டுகள்)",
+        proPlanFestivalDesc: "எல்லா பண்டிகை & வாழ்த்துக்களுக்கும் 10 Pro அன்லாக்",
+        proPlanWeddingTitle: "திருமண & விழா Full Suite",
+        proPlanWeddingDesc: "அன்லிமிடெட் Pro அழைப்பிதழ்கள் · 3D தீம்கள் · உறை இசை · 4K/HD",
+        proPlanPopularBadge: "மிகப் பிரபலம் · 66% சேமிப்பு",
+        proPlanBestBadge: "சிறந்த மதிப்பு · அன்லிமிடெட்"
+      },
+      hi: {
+        catEngagement: "💍 सगाई",
+        catHousewarming: "🏡 गृह प्रवेश",
+        catBabyshower: "💐 गोद भराई",
+        catEarpiercing: "✨ कर्णवेध",
+        catNaming: "🌙 नामकरण",
+        occBabyshower: "गोद भराई",
+        occEarpiercing: "कर्णवेध संस्कार",
+        envInvited: "✨ सादर आमंत्रण",
+        envTapOpen: "निमंत्रण खोलने के लिए टैप करें",
+        envMusicOn: "संगीत",
+        envMusicOff: "म्यूट",
+        proModalTitle: "अपना Pro पैक चुनें",
+        proModalSub: "तुरंत UPI / GPay / PhonePe / Cards · कोई Auto-Debit नहीं",
+        proUnlockPrefix: "अनलॉक",
+        proPlanSingleTitle: "सिंगल Pro कार्ड",
+        proPlanSingleDesc: "1 HD/GIF Pro अनलॉक · बिना वॉटरमार्क",
+        proPlanFestivalTitle: "फेस्टिवल पैक (10 कार्ड)",
+        proPlanFestivalDesc: "सभी त्योहारों और शुभकामनाओं के लिए 10 Pro अनलॉक",
+        proPlanWeddingTitle: "वेडिंग व इवेंट फुल सूट",
+        proPlanWeddingDesc: "अनलिमिटेड Pro निमंत्रण · सभी 3D थीम · एनवेलप संगीत · 4K/HD",
+        proPlanPopularBadge: "सबसे लोकप्रिय · 66% बचत",
+        proPlanBestBadge: "बेस्ट वैल्यू · अनलिमिटेड"
+      },
+      te: {
+        catEngagement: "💍 నిశ్చితార్థం",
+        catHousewarming: "🏡 గృహప్రవేశం",
+        catBabyshower: "💐 శ్రీమంతం",
+        catEarpiercing: "✨ చెవులు కుట్టించడం",
+        catNaming: "🌙 నామకరణం",
+        occBabyshower: "శ్రీమంతం",
+        occEarpiercing: "చెవులు కుట్టించే వేడుక",
+        envInvited: "✨ ఆత్మీయ ఆహ్వానం",
+        envTapOpen: "ఆహ్వానాన్ని తెరవడానికి ట్యాప్ చేయండి",
+        envMusicOn: "సంగీతం",
+        envMusicOff: "మ్యూట్",
+        proModalTitle: "మీ Pro ప్యాక్ ఎంచుకోండి",
+        proModalSub: "తక్షణ UPI / GPay / PhonePe / Cards · ఆటో-డెబిట్ లేదు",
+        proUnlockPrefix: "అన్‌లాక్",
+        proPlanSingleTitle: "సింగిల్ Pro కార్డ్",
+        proPlanSingleDesc: "1 HD/GIF Pro అన్‌లాక్ · వాటర్‌మార్క్ లేదు",
+        proPlanFestivalTitle: "ఫెస్టివల్ ప్యాక్ (10 కార్డులు)",
+        proPlanFestivalDesc: "అన్ని పండుగలు & శుభాకాంక్షలకు 10 Pro అన్‌లాక్‌లు",
+        proPlanWeddingTitle: "వెడ్డింగ్ & ఈవెంట్ ఫుల్ సూట్",
+        proPlanWeddingDesc: "అన్‌లిమిటెడ్ Pro ఆహ్వానాలు · అన్ని 3D థీమ్‌లు · సంగీతం · 4K/HD",
+        proPlanPopularBadge: "అత్యంత ప్రజాదరణ · 66% ఆదా",
+        proPlanBestBadge: "బెస్ట్ వాల్యూ · అన్‌లిమిటెడ్"
+      },
+      ml: {
+        catEngagement: "💍 വിവാഹനിശ്ചയം",
+        catHousewarming: "🏡 ഗൃഹപ്രവേശം",
+        catBabyshower: "💐 വളക്കാപ്പ്",
+        catEarpiercing: "✨ കാതുകുത്ത്",
+        catNaming: "🌙 പേരിടൽ",
+        occBabyshower: "വളക്കാപ്പ്",
+        occEarpiercing: "കാതുകുത്ത് കല്യാണം",
+        envInvited: "✨ സ്നേഹപൂർവ്വം ക്ഷണിക്കുന്നു",
+        envTapOpen: "ക്ഷണക്കത്ത് തുറക്കാൻ ടാപ്പ് ചെയ്യുക",
+        envMusicOn: "സംഗീതം",
+        envMusicOff: "മ്യൂട്ട്",
+        proModalTitle: "നിങ്ങളുടെ Pro പാക്ക് തിരഞ്ഞെടുക്കുക",
+        proModalSub: "ഉടനടി UPI / GPay / PhonePe / Cards · ഓട്ടോ-ഡെബിറ്റ് ഇല്ല",
+        proUnlockPrefix: "അൺലോക്ക്",
+        proPlanSingleTitle: "സിംഗിൾ Pro കാർഡ്",
+        proPlanSingleDesc: "1 HD/GIF Pro അൺലോക്ക് · വാട്ടർമാർക്ക് ഇല്ല",
+        proPlanFestivalTitle: "ഫെസ്റ്റിവൽ പാക്ക് (10 കാർഡുകൾ)",
+        proPlanFestivalDesc: "എല്ലാ ആഘോഷങ്ങൾക്കും 10 Pro അൺലോക്കുകൾ",
+        proPlanWeddingTitle: "വെഡ്ഡിംഗ് & ഇവന്റ് ഫുൾ സ്യൂട്ട്",
+        proPlanWeddingDesc: "അൺലിമിറ്റഡ് Pro ക്ഷണക്കത്തുകൾ · എല്ലാ 3D തീമുകളും · സംഗീതം · 4K/HD",
+        proPlanPopularBadge: "ഏറ്റവും പ്രിയപ്പെട്ടത് · 66% ലാഭം",
+        proPlanBestBadge: "ബെസ്റ്റ് വാല്യൂ · അൺലിമിറ്റഡ്"
+      },
+      kn: {
+        catEngagement: "💍 ನಿಶ್ಚಿತಾರ್ಥ",
+        catHousewarming: "🏡 ಗೃಹಪ್ರವೇಶ",
+        catBabyshower: "💐 ಸೀಮಂತ",
+        catEarpiercing: "✨ ಕಿವಿ ಚುಚ್ಚುವಿಕೆ",
+        catNaming: "🌙 ನಾಮಕರಣ",
+        occBabyshower: "ಸೀಮಂತ",
+        occEarpiercing: "ಕಿವಿ ಚುಚ್ಚುವ ಸಮಾರಂಭ",
+        envInvited: "✨ ಆತ್ಮೀಯ ಆಹ್ವಾನ",
+        envTapOpen: "ಆಹ್ವಾನ ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+        envMusicOn: "ಸಂಗೀತ",
+        envMusicOff: "ಮ್ಯೂಟ್",
+        proModalTitle: "ನಿಮ್ಮ Pro ಪ್ಯಾಕ್ ಆಯ್ಕೆಮಾಡಿ",
+        proModalSub: "ತಕ್ಷಣ UPI / GPay / PhonePe / Cards · ಆಟೋ-ಡೆಬಿಟ್ ಇಲ್ಲ",
+        proUnlockPrefix: "ಅನ್‌ಲಾಕ್",
+        proPlanSingleTitle: "ಸಿಂಗಲ್ Pro ಕಾರ್ಡ್",
+        proPlanSingleDesc: "1 HD/GIF Pro ಅನ್‌ಲಾಕ್ · ವಾಟರ್‌ಮಾರ್ಕ್ ಇಲ್ಲ",
+        proPlanFestivalTitle: "ಫెస్ಟಿವಲ್ ಪ್ಯಾಕ್ (10 ಕಾರ್ಡ್‌ಗಳು)",
+        proPlanFestivalDesc: "ಎಲ್ಲಾ ಹಬ್ಬಗಳು ಮತ್ತು ಶುಭಾಶಯಗಳಿಗೆ 10 Pro ಅನ್‌ಲಾಕ್‌ಗಳು",
+        proPlanWeddingTitle: "ವೆಡ್ಡಿಂಗ್ & ಇವೆಂಟ್ ಫುಲ್ ಸೂಟ್",
+        proPlanWeddingDesc: "ಅನ್‌ಲಿಮಿಟೆಡ್ Pro ಆಹ್ವಾನಗಳು · ಎಲ್ಲಾ 3D ಥೀಮ್‌ಗಳು · ಸಂಗೀತ · 4K/HD",
+        proPlanPopularBadge: "ಅತ್ಯಂತ ಜನಪ್ರಿಯ · 66% ಉಳಿತಾಯ",
+        proPlanBestBadge: "ಬೆಸ್ಟ್ ವ್ಯಾಲ್ಯೂ · ಅನ್‌ಲಿಮಿಟೆಡ್"
+      }
+    };
+    var UPGRADE_TPLS = {
+      en: {
+        "housewarming-royal-lamp": "🏡 Royal Brass Lamp & Mango Leaf Housewarming 3D",
+        "babyshower-valaikappu-gold": "💐 Golden Bangles & Jasmine Valaikappu 3D",
+        "earpiercing-festive-gold": "✨ Festive Temple Garland Ear Piercing 3D",
+        "engagement-royal-rings": "💍 Royal Velvet Rings & Roses Engagement 3D",
+        "naming-royal-cradle": "🌙 Dreamy Royal Cradle & Gold Stars Naming 3D"
+      },
+      ta: {
+        "housewarming-royal-lamp": "🏡 குத்துவிளக்கு & மாவிலை கிரஹப்பிரவேசம் 3D",
+        "babyshower-valaikappu-gold": "💐 தங்க வளையல் & மல்லி வளைகாப்பு 3D",
+        "earpiercing-festive-gold": "✨ கோவில் மாலை காதணி விழா 3D",
+        "engagement-royal-rings": "💍 ராயல் மோதிரம் & ரோஜா நிச்சயதார்த்தம் 3D",
+        "naming-royal-cradle": "🌙 ராயல் தொட்டில் & தங்க நட்சத்திரம் பெயர் சூட்டு 3D"
+      },
+      hi: {
+        "housewarming-royal-lamp": "🏡 रॉयल दीप और आम्रपल्लव गृह प्रवेश 3D",
+        "babyshower-valaikappu-gold": "💐 स्वर्ण चूड़ी और मोगरा गोद भराई 3D",
+        "earpiercing-festive-gold": "✨ उत्सव मंदिर माला कर्णवेध 3D",
+        "engagement-royal-rings": "💍 रॉयल वेलवेट रिंग्स सगाई 3D",
+        "naming-royal-cradle": "🌙 रॉयल पालना और स्वर्ण तारे नामकरण 3D"
+      },
+      te: {
+        "housewarming-royal-lamp": "🏡 రాయల్ దీపం & మామిడి ఆకుల గృహప్రవేశం 3D",
+        "babyshower-valaikappu-gold": "💐 బంగారు గాజులు & మల్లెల శ్రీమంతం 3D",
+        "earpiercing-festive-gold": "✨ ఆలయ మాలల చెవులు కుట్టించే వేడుక 3D",
+        "engagement-royal-rings": "💍 రాయల్ రింగ్స్ & గులాబీల నిశ్చితార్థం 3D",
+        "naming-royal-cradle": "🌙 రాయల్ ఉయ్యాల & బంగారు తారల నామకరణం 3D"
+      },
+      ml: {
+        "housewarming-royal-lamp": "🏡 റോയൽ നിലവിളക്ക് & മാവില ഗൃഹപ്രവേശം 3D",
+        "babyshower-valaikappu-gold": "💐 സ്വർണ്ണ വളകൾ & മുല്ലപ്പൂ വളക്കാപ്പ് 3D",
+        "earpiercing-festive-gold": "✨ ഉത്സവ ക്ഷേത്രമാല കാതുകുത്ത് 3D",
+        "engagement-royal-rings": "💍 റോയൽ മോതിരം & റോസാപ്പൂ വിവാഹനിശ്ചയം 3D",
+        "naming-royal-cradle": "🌙 റോയൽ തൊട്ടിൽ & നക്ഷത്രങ്ങൾ പേരിടൽ 3D"
+      },
+      kn: {
+        "housewarming-royal-lamp": "🏡 ರಾಯಲ್ ದೀಪ ಮತ್ತು ಮಾವಿನ ಎಲೆ ಗೃಹಪ್ರವೇಶ 3D",
+        "babyshower-valaikappu-gold": "💐 ಚಿನ್ನದ ಬಳೆ ಮತ್ತು ಮಲ್ಲಿಗೆ ಸೀಮಂತ 3D",
+        "earpiercing-festive-gold": "✨ ಹಬ್ಬದ ದೇವಾಲಯ ಮಾಲೆ ಕಿವಿ ಚುಚ್ಚುವಿಕೆ 3D",
+        "engagement-royal-rings": "💍 ರಾಯಲ್ ಉಂಗುರ ಮತ್ತು ಗುಲಾಬಿ ನಿಶ್ಚಿತಾರ್ಥ 3D",
+        "naming-royal-cradle": "🌙 ರಾಯಲ್ ತೊಟ್ಟಿಲು ಮತ್ತು ಚಿನ್ನದ ನಕ್ಷತ್ರ ನಾಮಕರಣ 3D"
+      }
+    };
+    Object.keys(UPGRADE_UI).forEach(function (lang) {
+      if (typeof UI !== "undefined" && UI[lang]) {
+        Object.assign(UI[lang], UPGRADE_UI[lang]);
+      }
+      if (typeof LABELS !== "undefined" && LABELS[lang] && LABELS[lang].templates && UPGRADE_TPLS[lang]) {
+        Object.assign(LABELS[lang].templates, UPGRADE_TPLS[lang]);
+      }
+    });
+  })();
+
 })();
