@@ -1020,7 +1020,8 @@
     bgMethod: "",
     bgSensitivity: 50,
     bgHalo: true,
-    prevDesign: null
+    prevDesign: null,
+    inv: { date: "", time: "", reception: "", venue: "", mapsUrl: "", host: "", phone: "" }
   };
 
   var TEXT_FONTS = [
@@ -9397,6 +9398,7 @@
     var st = $("plan-status");
     if (st) st.textContent = t.paid ? (state.premium ? tr("planPaidClean") : tr("planPaidSample")) : tr("planFreeStatus");
     if (typeof syncMagicUi === "function") syncMagicUi();
+    if (typeof syncSmartInvitePanelOpenState === "function") syncSmartInvitePanelOpenState();
     if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
   }
 
@@ -10534,6 +10536,7 @@
         +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-photo" data-tilt-mode="photo-front" aria-pressed="false" data-i18n="tiltModePhotoFront">' + tr("tiltModePhotoFront") + '</button>'
         +   '<button type="button" class="tilt-mode-btn" id="tilt-mode-flip" data-tilt-mode="flip-card" aria-pressed="false" data-i18n="tiltModeFlipCard">' + tr("tiltModeFlipCard") + '</button>'
         + '</div>'
+        + '<div class="tilt-inv-countdown" id="tilt-inv-countdown" hidden></div>'
         + '<div class="tilt-stage mode-text-front" id="tilt-stage">'
         +   '<div class="tilt-card-3d" id="tilt-card-3d">'
         +     '<div class="tilt-layer tilt-layer-bg"><img id="tilt-bg-img" alt=""></div>'
@@ -10555,14 +10558,40 @@
         +           '<div class="tilt-front-cue" id="tilt-front-cue" data-i18n="tiltFrontCue">' + tr("tiltFrontCue") + '</div>'
         +         '</div>'
         +       '</div>'
-        +       '<div class="tilt-face tilt-face-back">'
-        +         '<div class="tilt-back-photo-wrap"><img id="tilt-back-photo" alt=""></div>'
-        +         '<div class="tilt-name-sub" id="tilt-back-name"></div>'
-        +         '<div class="tilt-back-wish" id="tilt-back-wish"></div>'
-        +         '<div class="tilt-back-from" id="tilt-back-from"></div>'
+        +       '<div class="tilt-face tilt-face-back" id="tilt-face-back">'
+        +         '<div class="tilt-back-default" id="tilt-back-default">'
+        +           '<div class="tilt-back-photo-wrap"><img id="tilt-back-photo" alt=""></div>'
+        +           '<div class="tilt-name-sub" id="tilt-back-name"></div>'
+        +           '<div class="tilt-back-wish" id="tilt-back-wish"></div>'
+        +           '<div class="tilt-back-from" id="tilt-back-from"></div>'
+        +         '</div>'
+        +         '<div class="tilt-back-schedule" id="tilt-back-schedule" hidden>'
+        +           '<div class="inv-back-top">'
+        +             '<div class="inv-back-ornament" aria-hidden="true">✦ ❖ ✦</div>'
+        +             '<div class="inv-back-heading" id="inv-back-heading">EVENT SCHEDULE</div>'
+        +             '<div class="inv-back-name" id="inv-back-name"></div>'
+        +             '<div class="inv-back-divider" aria-hidden="true"></div>'
+        +           '</div>'
+        +           '<div class="inv-back-rows">'
+        +             '<div class="inv-back-row" id="inv-back-row-dt" hidden><span class="inv-back-row-lbl" id="inv-back-dt-lbl"></span><span class="inv-back-row-val" id="inv-back-dt-val"></span></div>'
+        +             '<div class="inv-back-row" id="inv-back-row-rec" hidden><span class="inv-back-row-lbl" id="inv-back-rec-lbl"></span><span class="inv-back-row-val" id="inv-back-rec-val"></span></div>'
+        +             '<div class="inv-back-row" id="inv-back-row-venue" hidden><span class="inv-back-row-lbl" id="inv-back-venue-lbl"></span><span class="inv-back-row-val" id="inv-back-venue-val"></span></div>'
+        +             '<div class="inv-back-row" id="inv-back-row-host" hidden><span class="inv-back-row-lbl" id="inv-back-host-lbl"></span><span class="inv-back-row-val" id="inv-back-host-val"></span></div>'
+        +             '<div class="inv-back-row" id="inv-back-row-wish" hidden><span class="inv-back-row-lbl" id="inv-back-wish-lbl"></span><span class="inv-back-row-val" id="inv-back-wish-val"></span></div>'
+        +           '</div>'
+        +           '<div class="inv-back-footer" id="inv-back-footer">✦ POWERED BY WISHORA ✦</div>'
+        +         '</div>'
         +       '</div>'
         +     '</div>'
         +   '</div>'
+        + '</div>'
+        + '<button type="button" class="tilt-inv-flip-pill" id="tilt-inv-flip-pill" hidden></button>'
+        + '<div class="tilt-inv-rsvp-pop" id="tilt-inv-rsvp-pop" hidden></div>'
+        + '<div class="tilt-inv-actions" id="tilt-inv-actions" hidden>'
+        +   '<a class="tilt-inv-btn is-map" id="tilt-inv-map-btn" href="#" target="_blank" rel="noopener noreferrer" hidden></a>'
+        +   '<button type="button" class="tilt-inv-btn" id="tilt-inv-cal-btn" hidden></button>'
+        +   '<button type="button" class="tilt-inv-btn is-rsvp" id="tilt-inv-rsvp-btn" hidden></button>'
+        +   '<a class="tilt-inv-btn" id="tilt-inv-call-btn" href="#" hidden></a>'
         + '</div>'
         + '<div class="tilt-hint" id="tilt-hint" data-i18n="tiltHint">' + tr("tiltHint") + '</div>'
         + '<div class="tilt-actions">'
@@ -10619,6 +10648,409 @@
     showStudioStep("step-photo", true);
     var maker = $("maker");
     if (maker) maker.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+
+  /* ---------- Smart Invitation Pack Helpers (Map · Countdown · Calendar · RSVP · 3D Back) ---------- */
+  var smartInviteUserToggled = false;
+  var invCountdownTimer = 0;
+
+  function getInv() {
+    if (!state.inv || typeof state.inv !== "object") {
+      state.inv = { date: "", time: "", reception: "", venue: "", mapsUrl: "", host: "", phone: "" };
+    }
+    return state.inv;
+  }
+
+  function hasSmartInvite(inv) {
+    inv = inv || getInv();
+    return !!(
+      (inv.date && inv.date.trim()) ||
+      (inv.time && inv.time.trim()) ||
+      (inv.reception && inv.reception.trim()) ||
+      (inv.venue && inv.venue.trim()) ||
+      (inv.mapsUrl && inv.mapsUrl.trim()) ||
+      (inv.host && inv.host.trim()) ||
+      (inv.phone && inv.phone.trim())
+    );
+  }
+
+  function sanitizeHttpUrl(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    try {
+      var u = new URL(s);
+      if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+    } catch (_) {}
+    return "";
+  }
+
+  function sanitizePhone(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return null;
+    var hasPlus = s.charAt(0) === "+";
+    var digits = s.replace(/[^0-9]/g, "");
+    if (digits.length < 7 || digits.length > 16) return null;
+    return { wa: digits, tel: (hasPlus ? "+" : "") + digits };
+  }
+
+  function buildMapsHref(inv) {
+    inv = inv || getInv();
+    var direct = sanitizeHttpUrl(inv.mapsUrl);
+    if (direct) return direct;
+    var v = String(inv.venue || "").trim();
+    if (v) return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
+    return "";
+  }
+
+  function parseEventLocalDate(dateStr, timeStr) {
+    var ds = String(dateStr || "").trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+    var hh = 9, mm = 0;
+    var tm = /^(\d{1,2}):(\d{2})$/.exec(String(timeStr || "").trim());
+    if (tm) {
+      hh = Math.max(0, Math.min(23, Number(tm[1])));
+      mm = Math.max(0, Math.min(59, Number(tm[2])));
+    }
+    var dt = new Date(y, mo, d, hh, mm, 0, 0);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function formatInvDateTime(dateStr, timeStr) {
+    var dt = parseEventLocalDate(dateStr, timeStr);
+    if (!dt) return String(timeStr || "").trim();
+    var locMap = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", te: "te-IN", ml: "ml-IN", kn: "kn-IN" };
+    var loc = locMap[state.lang] || "en-IN";
+    var datePart = "";
+    try {
+      datePart = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(dt);
+    } catch (_) {
+      datePart = dateStr;
+    }
+    if (timeStr && /^\d{1,2}:\d{2}$/.test(timeStr.trim())) {
+      var timePart = "";
+      try {
+        timePart = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit", hour12: true }).format(dt);
+      } catch (_) {
+        timePart = timeStr.trim();
+      }
+      return datePart + " · " + timePart;
+    }
+    return datePart;
+  }
+
+  function icsEscape(s) {
+    return String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  }
+
+  function toIcsLocalStamp(dt) {
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    return "" + dt.getFullYear() + p2(dt.getMonth() + 1) + p2(dt.getDate()) + "T" + p2(dt.getHours()) + p2(dt.getMinutes()) + "00";
+  }
+
+  function downloadSmartInviteIcs() {
+    var inv = getInv();
+    var start = parseEventLocalDate(inv.date, inv.time);
+    if (!start) return;
+    var end = new Date(start.getTime() + 3 * 3600 * 1000);
+    var occ = currentOcc();
+    var title = ((occ && occ.title) || "Event Invitation") + (state.to && state.to.trim() ? " – " + state.to.trim() : "");
+    var mapsHref = buildMapsHref(inv);
+    var descParts = [];
+    if (inv.reception && inv.reception.trim()) descParts.push(inv.reception.trim());
+    if (inv.host && inv.host.trim()) descParts.push("Invited by: " + inv.host.trim());
+    if (currentMessage() && currentMessage().trim()) descParts.push(currentMessage().trim());
+    if (mapsHref) descParts.push("Google Maps: " + mapsHref);
+    var ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Wishora by JMR Apps//Smart Invitation//EN",
+      "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      "UID:wishora-" + Date.now() + "@wishora.jmrapps.com",
+      "DTSTAMP:" + toIcsLocalStamp(new Date()),
+      "DTSTART:" + toIcsLocalStamp(start),
+      "DTEND:" + toIcsLocalStamp(end),
+      "SUMMARY:" + icsEscape(title),
+      inv.venue && inv.venue.trim() ? "LOCATION:" + icsEscape(inv.venue.trim()) : "",
+      descParts.length ? "DESCRIPTION:" + icsEscape(descParts.join("\n")) : "",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ].filter(Boolean).join("\r\n");
+    var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "wishora-save-the-date.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+  }
+
+  function isInvitationContext() {
+    var sec = state.section || "";
+    var occ = (state.occ && state.occ[sec]) || "";
+    var tplId = String(state.template || "").toLowerCase();
+    if (sec === "invite" || sec === "birthday" || sec === "anniversary") return true;
+    if (/wedding|engagement|housewarming|naming|bday|birthday|anniv|reception/.test(occ + " " + tplId)) return true;
+    return false;
+  }
+
+  function syncSmartInvitePanelOpenState() {
+    var panel = $("smart-invite-panel");
+    if (!panel || smartInviteUserToggled) return;
+    panel.open = isInvitationContext() || hasSmartInvite(getInv());
+  }
+
+  function syncSmartInviteInputsFromState() {
+    var inv = getInv();
+    if ($("inv-date")) $("inv-date").value = inv.date || "";
+    if ($("inv-time")) $("inv-time").value = inv.time || "";
+    if ($("inv-reception")) $("inv-reception").value = inv.reception || "";
+    if ($("inv-venue")) $("inv-venue").value = inv.venue || "";
+    if ($("inv-maps")) $("inv-maps").value = inv.mapsUrl || "";
+    if ($("inv-host")) $("inv-host").value = inv.host || "";
+    if ($("inv-phone")) $("inv-phone").value = inv.phone || "";
+  }
+
+  function applyInvFromQuery(qp) {
+    if (!qp) return;
+    var inv = getInv();
+    var map = { ed: "date", et: "time", er: "reception", ev: "venue", em: "mapsUrl", ep: "host", eh: "phone" };
+    Object.keys(map).forEach(function (k) {
+      var val = qp.get(k);
+      if (val && typeof val === "string") {
+        inv[map[k]] = k === "em" ? sanitizeHttpUrl(val) : val.slice(0, 200);
+      }
+    });
+    if (inv.date || inv.time) state.when = formatInvDateTime(inv.date, inv.time);
+    if (inv.venue) state.place = inv.venue;
+    if (inv.host) state.from = inv.host;
+    syncSmartInviteInputsFromState();
+  }
+
+  function ensureSmartInvitePanel() {
+    if ($("smart-invite-panel")) return;
+    var anchor = document.querySelector(".simple-inputs-block");
+    if (!anchor || !anchor.parentNode) return;
+    var d = document.createElement("details");
+    d.className = "smart-invite-panel";
+    d.id = "smart-invite-panel";
+    d.innerHTML = '<summary class="smart-invite-summary">'
+      + '<span class="smart-invite-summary-title" data-i18n="smartInviteTitle">' + tr("smartInviteTitle") + '</span>'
+      + '<span class="smart-invite-summary-sub" data-i18n="smartInviteSub">' + tr("smartInviteSub") + '</span>'
+      + '</summary>'
+      + '<div class="smart-invite-body">'
+      + '<div class="smart-invite-grid-2">'
+      +   '<div class="field"><label for="inv-date" data-i18n="invDateLbl">' + tr("invDateLbl") + '</label><input type="date" id="inv-date"></div>'
+      +   '<div class="field"><label for="inv-time" data-i18n="invTimeLbl">' + tr("invTimeLbl") + '</label><input type="time" id="inv-time"></div>'
+      + '</div>'
+      + '<div class="field"><label for="inv-reception" data-i18n="invReceptionLbl">' + tr("invReceptionLbl") + '</label><input type="text" id="inv-reception" maxlength="100"></div>'
+      + '<div class="field"><label for="inv-venue" data-i18n="invVenueLbl">' + tr("invVenueLbl") + '</label><input type="text" id="inv-venue" maxlength="160"></div>'
+      + '<div class="field"><label for="inv-maps" data-i18n="invMapsLbl">' + tr("invMapsLbl") + '</label><input type="url" id="inv-maps" maxlength="300"><div class="smart-invite-hint" data-i18n="invMapsHint">' + tr("invMapsHint") + '</div></div>'
+      + '<div class="smart-invite-grid-2">'
+      +   '<div class="field"><label for="inv-host" data-i18n="invHostLbl">' + tr("invHostLbl") + '</label><input type="text" id="inv-host" maxlength="100"></div>'
+      +   '<div class="field"><label for="inv-phone" data-i18n="invPhoneLbl">' + tr("invPhoneLbl") + '</label><input type="tel" id="inv-phone" maxlength="24"></div>'
+      + '</div>'
+      + '</div>';
+    anchor.parentNode.insertBefore(d, anchor.nextSibling);
+  }
+
+  function wireSmartInviteInputs() {
+    ensureSmartInvitePanel();
+    var panel = $("smart-invite-panel");
+    if (panel) {
+      var sum = panel.querySelector("summary");
+      if (sum) sum.addEventListener("click", function () { smartInviteUserToggled = true; });
+    }
+    var bindings = [
+      ["inv-date", "date"],
+      ["inv-time", "time"],
+      ["inv-reception", "reception"],
+      ["inv-venue", "venue"],
+      ["inv-maps", "mapsUrl"],
+      ["inv-host", "host"],
+      ["inv-phone", "phone"]
+    ];
+    bindings.forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el || el.__invWired) return;
+      el.__invWired = true;
+      el.addEventListener("input", function (e) {
+        var inv = getInv();
+        inv[pair[1]] = String(e.target.value || "").trim();
+        if (pair[1] === "date" || pair[1] === "time") {
+          state.when = formatInvDateTime(inv.date, inv.time);
+          if ($("when")) $("when").value = state.when;
+        } else if (pair[1] === "venue") {
+          state.place = inv.venue;
+          if ($("place")) $("place").value = state.place;
+        } else if (pair[1] === "host") {
+          state.from = inv.host;
+          if ($("from")) $("from").value = state.from;
+        }
+        if (tiltState.open) populateSmartInviteTiltUi();
+      });
+    });
+  }
+
+  function updateInvCountdownPill() {
+    var pill = $("tilt-inv-countdown");
+    if (!pill) return;
+    var inv = getInv();
+    var target = parseEventLocalDate(inv.date, inv.time);
+    if (!hasSmartInvite(inv) || !target) {
+      pill.hidden = true;
+      return;
+    }
+    var now = new Date();
+    var diff = target.getTime() - now.getTime();
+    var sameDay = now.getFullYear() === target.getFullYear() && now.getMonth() === target.getMonth() && now.getDate() === target.getDate();
+    if (diff <= 0) {
+      if (sameDay) {
+        pill.textContent = tr("invCountdownToday");
+        pill.hidden = false;
+      } else {
+        pill.hidden = true;
+      }
+      return;
+    }
+    var totalSec = Math.floor(diff / 1000);
+    var d = Math.floor(totalSec / 86400);
+    var h = Math.floor((totalSec % 86400) / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    var parts = [];
+    if (d > 0) parts.push(d + tr("invUnitD"));
+    parts.push(p2(h) + tr("invUnitH"));
+    parts.push(p2(m) + tr("invUnitM"));
+    parts.push(p2(s) + tr("invUnitS"));
+    pill.textContent = "⏳ " + parts.join(" · ") + " " + tr("invCountdownToGo");
+    pill.hidden = false;
+  }
+
+  function stopInvCountdownTimer() {
+    if (invCountdownTimer) { clearInterval(invCountdownTimer); invCountdownTimer = 0; }
+  }
+
+  function populateSmartInviteTiltUi() {
+    var inv = getInv();
+    var active = hasSmartInvite(inv);
+    var modal = $("tilt-modal");
+    if (modal) modal.classList.toggle("has-smart-invite", active);
+
+    var backFace = $("tilt-face-back");
+    var backDef = $("tilt-back-default");
+    var backSch = $("tilt-back-schedule");
+    var flipPill = $("tilt-inv-flip-pill");
+    var actBar = $("tilt-inv-actions");
+    var rsvpPop = $("tilt-inv-rsvp-pop");
+
+    if (!active) {
+      if (backFace) backFace.classList.remove("has-smart-schedule");
+      if (backDef) backDef.hidden = false;
+      if (backSch) backSch.hidden = true;
+      if (flipPill) flipPill.hidden = true;
+      if (actBar) actBar.hidden = true;
+      if (rsvpPop) rsvpPop.hidden = true;
+      if ($("tilt-inv-countdown")) $("tilt-inv-countdown").hidden = true;
+      stopInvCountdownTimer();
+      return;
+    }
+
+    if (backFace) backFace.classList.add("has-smart-schedule");
+    if (backDef) backDef.hidden = true;
+    if (backSch) backSch.hidden = false;
+
+    var occ = currentOcc();
+    var titleTxt = (occ && occ.title) || tr("invBackHeading");
+    var nameTxt = (state.to || "").trim();
+    var msgTxt = (currentMessage() || "").trim();
+    var dtTxt = formatInvDateTime(inv.date, inv.time);
+
+    if ($("inv-back-heading")) $("inv-back-heading").textContent = titleTxt.toUpperCase();
+    if ($("inv-back-name")) $("inv-back-name").textContent = nameTxt || titleTxt;
+    if ($("inv-back-footer")) $("inv-back-footer").textContent = "✦ " + tr("invBackFooter") + " ✦";
+
+    function setBackRow(rowId, lblId, valId, lblTxt, valTxt) {
+      var row = $(rowId);
+      if (!row) return;
+      var v = String(valTxt || "").trim();
+      row.hidden = !v;
+      if (v) {
+        if ($(lblId)) $(lblId).textContent = lblTxt;
+        if ($(valId)) $(valId).textContent = v;
+      }
+    }
+    setBackRow("inv-back-row-dt", "inv-back-dt-lbl", "inv-back-dt-val", "📅 " + tr("invBackDateLbl"), dtTxt);
+    setBackRow("inv-back-row-rec", "inv-back-rec-lbl", "inv-back-rec-val", "✨ " + tr("invBackReceptionLbl"), inv.reception);
+    setBackRow("inv-back-row-venue", "inv-back-venue-lbl", "inv-back-venue-val", "📍 " + tr("invBackVenueLbl"), inv.venue);
+    setBackRow("inv-back-row-host", "inv-back-host-lbl", "inv-back-host-val", "🙏 " + tr("invBackHostLbl"), inv.host);
+    setBackRow("inv-back-row-wish", "inv-back-wish-lbl", "inv-back-wish-val", "💌 " + tr("invBackNoteLbl"), msgTxt);
+
+    if (flipPill) {
+      flipPill.hidden = false;
+      flipPill.textContent = tiltState.flipped ? tr("invFlipFront") : tr("invFlipSchedule");
+    }
+
+    var mapHref = buildMapsHref(inv);
+    var phoneObj = sanitizePhone(inv.phone);
+    var hasDate = !!parseEventLocalDate(inv.date, inv.time);
+
+    var mapBtn = $("tilt-inv-map-btn");
+    var calBtn = $("tilt-inv-cal-btn");
+    var rsvpBtn = $("tilt-inv-rsvp-btn");
+    var callBtn = $("tilt-inv-call-btn");
+
+    if (mapBtn) {
+      mapBtn.hidden = !mapHref;
+      if (mapHref) { mapBtn.href = mapHref; mapBtn.textContent = tr("invBtnMap"); }
+    }
+    if (calBtn) {
+      calBtn.hidden = !hasDate;
+      calBtn.textContent = tr("invBtnSaveDate");
+    }
+    if (rsvpBtn) {
+      rsvpBtn.hidden = !phoneObj;
+      rsvpBtn.textContent = tr("invBtnRsvp");
+    }
+    if (callBtn) {
+      callBtn.hidden = !phoneObj;
+      if (phoneObj) { callBtn.href = "tel:" + phoneObj.tel; callBtn.textContent = tr("invBtnCall"); }
+    }
+    if (actBar) actBar.hidden = !(mapHref || hasDate || phoneObj);
+
+    if (rsvpPop) {
+      rsvpPop.hidden = true;
+      rsvpPop.textContent = "";
+      if (phoneObj) {
+        var lbl = document.createElement("span");
+        lbl.className = "tilt-inv-rsvp-lbl";
+        lbl.textContent = tr("invRsvpPrompt");
+        rsvpPop.appendChild(lbl);
+        var eventLabel = (nameTxt ? nameTxt + " – " : "") + titleTxt + (inv.venue ? " @ " + inv.venue : "");
+        ["1", "2", "3", "4+"].forEach(function (cnt) {
+          var a = document.createElement("a");
+          a.className = "tilt-inv-rsvp-chip";
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          var msg = tr("invRsvpMsg").replace("{event}", eventLabel).replace("{guests}", cnt + (cnt === "1" ? " guest" : " guests"));
+          a.href = "https://wa.me/" + phoneObj.wa + "?text=" + encodeURIComponent(msg);
+          a.textContent = cnt;
+          rsvpPop.appendChild(a);
+        });
+      }
+    }
+
+    updateInvCountdownPill();
+    stopInvCountdownTimer();
+    if (hasDate) {
+      invCountdownTimer = setInterval(updateInvCountdownPill, 1000);
+    }
   }
 
   /* ---------- Interactive 3D Mobile Tilt Parallax & Flip Controller ---------- */
@@ -10758,6 +11190,7 @@
     if ($("tilt-share-btn")) $("tilt-share-btn").textContent = tr("tiltShareBtn");
     if ($("tilt-close-btn")) $("tilt-close-btn").textContent = tr("envCloseBtn");
     if ($("tilt-gyro-btn")) $("tilt-gyro-btn").textContent = tiltState.gyroOn ? tr("tiltGyroActive") : tr("tiltEnableGyro");
+    populateSmartInviteTiltUi();
   }
 
   function tickTilt3D(now) {
@@ -10836,7 +11269,7 @@
         close3DTiltModal();
         try {
           var u = new URL(location.href);
-          ["s", "reveal", "view", "mode", "np"].forEach(function (k) { u.searchParams.delete(k); });
+          ["s", "reveal", "view", "mode", "np", "viewer", "ed", "et", "er", "ev", "em", "ep", "eh", "to", "msg", "from"].forEach(function (k) { u.searchParams.delete(k); });
           history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
         } catch (_) {}
         var vc = document.querySelector(".wishora-viral-cta");
@@ -10858,6 +11291,7 @@
     tiltState.open = false;
     document.body.style.overflow = "";
     if (tiltState.rafId) { cancelAnimationFrame(tiltState.rafId); tiltState.rafId = 0; }
+    stopInvCountdownTimer();
   }
 
   function init3DTiltModal() {
@@ -10873,6 +11307,29 @@
     if ($("tilt-flip-btn")) $("tilt-flip-btn").addEventListener("click", function () {
       tiltState.flipped = !tiltState.flipped;
       if ($("tilt-stage")) $("tilt-stage").classList.toggle("is-flipped", tiltState.flipped);
+    });
+    if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").addEventListener("click", function () {
+      var stg = $("tilt-stage");
+      if (!stg) return;
+      if (!tiltState.flipped) {
+        if (tiltState.mode !== "flip-card") setTiltMode("flip-card");
+        requestAnimationFrame(function () {
+          tiltState.flipped = true;
+          stg.classList.add("is-flipped");
+          if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").textContent = tr("invFlipFront");
+        });
+      } else {
+        tiltState.flipped = false;
+        stg.classList.remove("is-flipped");
+        if ($("tilt-inv-flip-pill")) $("tilt-inv-flip-pill").textContent = tr("invFlipSchedule");
+      }
+    });
+    if ($("tilt-inv-cal-btn")) $("tilt-inv-cal-btn").addEventListener("click", function () {
+      downloadSmartInviteIcs();
+    });
+    if ($("tilt-inv-rsvp-btn")) $("tilt-inv-rsvp-btn").addEventListener("click", function () {
+      var pop = $("tilt-inv-rsvp-pop");
+      if (pop) pop.hidden = !pop.hidden;
     });
   function loadTiltImg(src) {
     return new Promise(function (resolve) {
@@ -11640,6 +12097,7 @@
         if (tiltState.mode === "flip-card" && (dx < 12 || dx > 42)) {
           tiltState.flipped = !tiltState.flipped;
           stage.classList.toggle("is-flipped", tiltState.flipped);
+          if ($("tilt-inv-flip-pill") && !$("tilt-inv-flip-pill").hidden) $("tilt-inv-flip-pill").textContent = tiltState.flipped ? tr("invFlipFront") : tr("invFlipSchedule");
         }
       });
       stage.addEventListener("pointerleave", function () { tiltState.dragging = false; });
@@ -11714,6 +12172,7 @@
       state.template, occStr, state.to || "", currentMessage() || "",
       state.when || "", state.place || "", state.from || "", state.lang || "",
       state.style || "", state.font3d || "", tiltState.mode || "", reveal, state.hidePhoto ? "np" : "",
+      JSON.stringify(getInv()),
       up.length, up.slice(0, 48), up.slice(-32)
     ].join("|");
 
@@ -11729,6 +12188,19 @@
         u.searchParams.set("mode", tiltState.mode || "text-front");
       } else if (reveal) {
         u.searchParams.set("reveal", reveal);
+      }
+      var invFb = getInv();
+      if (hasSmartInvite(invFb)) {
+        if (invFb.date) u.searchParams.set("ed", invFb.date);
+        if (invFb.time) u.searchParams.set("et", invFb.time);
+        if (invFb.reception) u.searchParams.set("er", invFb.reception);
+        if (invFb.venue) u.searchParams.set("ev", invFb.venue);
+        if (invFb.mapsUrl && sanitizeHttpUrl(invFb.mapsUrl)) u.searchParams.set("em", sanitizeHttpUrl(invFb.mapsUrl));
+        if (invFb.host) u.searchParams.set("ep", invFb.host);
+        if (invFb.phone) u.searchParams.set("eh", invFb.phone);
+        if (state.to) u.searchParams.set("to", state.to);
+        if (currentMessage()) u.searchParams.set("msg", currentMessage());
+        if (reveal === "tilt") u.searchParams.set("viewer", "1");
       }
       return u.toString();
     })();
@@ -11750,7 +12222,8 @@
         reveal: reveal,
         fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
         photoDataUrl: photoDataUrl,
-        noPhoto: !!(state.hidePhoto || (state.upload === null && state.photo === "none"))
+        noPhoto: !!(state.hidePhoto || (state.upload === null && state.photo === "none")),
+        inv: hasSmartInvite(getInv()) ? Object.assign({}, getInv(), { mapsUrl: sanitizeHttpUrl(getInv().mapsUrl) }) : null
       };
       return fetch(SHARE_API_BASE + "/api/share", {
         method: "POST",
@@ -11819,6 +12292,14 @@
         if (typeof data.from === "string") state.from = data.from;
         if (typeof data.date === "string") state.when = data.date;
         if (typeof data.venue === "string") state.place = data.venue;
+        if (data.inv && typeof data.inv === "object") {
+          var invIn = getInv();
+          ["date", "time", "reception", "venue", "mapsUrl", "host", "phone"].forEach(function (k) {
+            if (typeof data.inv[k] === "string") invIn[k] = k === "mapsUrl" ? sanitizeHttpUrl(data.inv[k]) : data.inv[k];
+          });
+          syncSmartInviteInputsFromState();
+        }
+        applyInvFromQuery(qp);
         if (typeof data.message === "string") state.messages[msgKey()] = data.message;
         if (data.style) state.style = data.style;
         if (data.font3d) state.font3d = data.font3d;
@@ -11888,6 +12369,7 @@
     }
     $("occasion").addEventListener("change", function (e) { var prevO = state.occ[state.section]; var prevD = currentDefaults(state.section, prevO); state.occ[state.section] = e.target.value; var nextD = currentDefaults(state.section, state.occ[state.section]); if (!state.to || state.to === prevD.to) { state.to = nextD.to; state.from = nextD.from; state.when = nextD.when; state.place = nextD.place; } stageStart = performance.now(); update(); if (!document.body.getAttribute("data-occasion")) showGalleryOccasion(state.section, state.occ[state.section]); });
     $("to").addEventListener("input", function (e) { state.to = e.target.value; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false); });
+    wireSmartInviteInputs();
     $("from").addEventListener("input", function (e) { state.from = e.target.value; });
     $("when").addEventListener("input", function (e) { state.when = e.target.value; });
     $("place").addEventListener("input", function (e) { state.place = e.target.value; });
@@ -12154,8 +12636,14 @@
             if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
           });
         }
+        if (qp.get("to")) { state.to = qp.get("to").slice(0, 120); if ($("to")) $("to").value = state.to; }
+        if (qp.get("msg")) { state.messages[msgKey()] = qp.get("msg").slice(0, 260); if ($("message")) $("message").value = state.messages[msgKey()]; }
+        if (qp.get("from")) { state.from = qp.get("from").slice(0, 120); if ($("from")) $("from").value = state.from; }
+        applyInvFromQuery(qp);
+        if (qp.get("np") === "1") { state.hidePhoto = true; state.upload = null; cachedPhotoKey = ""; cachedPhotoImg = null; }
         if (qp.get("view") === "3dtilt" || qp.get("reveal") === "tilt" || location.hash === "#3dtilt") {
           var modeParam = qp.get("mode") || "text-front";
+          if (qp.get("viewer") === "1" || qp.get("s")) enableTiltShareViewer();
           setTimeout(function () { open3DTiltModal(modeParam); }, 350);
         }
       }

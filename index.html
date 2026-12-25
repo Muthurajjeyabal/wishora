@@ -95,7 +95,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@400;600;700&family=Hind+Madurai:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Great+Vibes&family=Kavivanar&display=swap" rel="stylesheet">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261225a">
+<link rel="stylesheet" href="assets/style.css?v=20261225b">
 <meta name="google-site-verification" content="-FvBQKww2NYHZzs-v4TEtNN_1NWX-6X82czIjgwaW94" />
 <script>
 /* Wishora language boot: ?lang= > saved choice > English. Hides body briefly so the first paint is already in the chosen language. */
@@ -348,6 +348,50 @@
             <div class="quick-wish-chips" id="quick-wish-chips" role="group" aria-label="Quick wishes"></div>
           </div>
         </div>
+
+
+        <!-- SMART INVITATION DETAILS (MAP · COUNTDOWN · RSVP · 3D BACK) -->
+        <details class="smart-invite-panel" id="smart-invite-panel">
+          <summary class="smart-invite-summary">
+            <span class="smart-invite-summary-title" data-i18n="smartInviteTitle">📍 Smart Invitation Details</span>
+            <span class="smart-invite-summary-sub" data-i18n="smartInviteSub">Map · Countdown · RSVP · 3D Back</span>
+          </summary>
+          <div class="smart-invite-body">
+            <div class="smart-invite-grid-2">
+              <div class="field">
+                <label for="inv-date" data-i18n="invDateLbl">Event Date</label>
+                <input type="date" id="inv-date">
+              </div>
+              <div class="field">
+                <label for="inv-time" data-i18n="invTimeLbl">Muhurtham / Time</label>
+                <input type="time" id="inv-time">
+              </div>
+            </div>
+            <div class="field">
+              <label for="inv-reception" data-i18n="invReceptionLbl">Reception / 2nd Event (Optional)</label>
+              <input type="text" id="inv-reception" data-i18n-ph="invReceptionPh" placeholder="e.g. Reception: 6:30 PM onwards" maxlength="100">
+            </div>
+            <div class="field">
+              <label for="inv-venue" data-i18n="invVenueLbl">Venue Name &amp; Address</label>
+              <input type="text" id="inv-venue" data-i18n-ph="invVenuePh" placeholder="e.g. Sri Lakshmi Mahal, Anna Nagar, Madurai" maxlength="160">
+            </div>
+            <div class="field">
+              <label for="inv-maps" data-i18n="invMapsLbl">Google Maps Link (Optional)</label>
+              <input type="url" id="inv-maps" data-i18n-ph="invMapsPh" placeholder="https://maps.app.goo.gl/..." maxlength="300">
+              <div class="smart-invite-hint" data-i18n="invMapsHint">Leave blank to auto-open Google Maps from Venue Name</div>
+            </div>
+            <div class="smart-invite-grid-2">
+              <div class="field">
+                <label for="inv-host" data-i18n="invHostLbl">Host / Parents' Names</label>
+                <input type="text" id="inv-host" data-i18n-ph="invHostPh" placeholder="e.g. Jeyabal &amp; Family" maxlength="100">
+              </div>
+              <div class="field">
+                <label for="inv-phone" data-i18n="invPhoneLbl">Host WhatsApp / Phone</label>
+                <input type="tel" id="inv-phone" data-i18n-ph="invPhonePh" placeholder="+91 98765 43210" maxlength="24">
+              </div>
+            </div>
+          </div>
+        </details>
 
         <!-- BIG SIDE-BY-SIDE PRIMARY ACTIONS: DOWNLOAD HD + SHARE ON WHATSAPP -->
         <div class="simple-actions-row">
@@ -620,15 +664,15 @@
   </div>
   <div class="footer-sub-line" data-i18n="footerNote">Wishora · JMR Apps</div>
 </div></footer>
-<script src="assets/i18n.js?v=20261225a" defer></script>
+<script src="assets/i18n.js?v=20261225b" defer></script>
 <script src="assets/menu.js?v=20261224r" defer></script>
 <script src="assets/bg-remover.js" defer></script>
 <script src="assets/vendor/three.min.js?v=20261224r" defer></script>
 <script src="assets/fantasy3d.js?v=20261224r" defer></script>
 <script src="assets/monetization-config.js?v=20261224t" defer></script>
-<script src="assets/monetization.js?v=20261225a" defer></script>
-<script src="assets/festive-special.js?v=20261225a" defer></script>
-<script src="assets/app.js?v=20261225a" defer></script>
+<script src="assets/monetization.js?v=20261225b" defer></script>
+<script src="assets/festive-special.js?v=20261225b" defer></script>
+<script src="assets/app.js?v=20261225b" defer></script>
 <script src="assets/share.js" defer></script>
 </body>
 </html>

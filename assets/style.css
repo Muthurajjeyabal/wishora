@@ -3503,3 +3503,368 @@ body.wishora-share-viewer .mobile-preview-dock { display: none !important; }
 .simple-controls, .simple-photo-block, .simple-inputs-block { min-width: 0; }
 .photo-zoom-row { flex-wrap: wrap; }
 .btn-simple-wa { white-space: normal; }
+
+
+/* ===== Smart Invitation Pack (Editor Panel · Live Countdown · Luxury 3D Back · Guest Action Bar) ===== */
+.smart-invite-panel {
+  margin: 12px 0 14px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(248, 212, 121, 0.42);
+  background: linear-gradient(155deg, rgba(44, 18, 56, 0.92), rgba(18, 9, 30, 0.96));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 232, 168, 0.16);
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.smart-invite-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 38px 12px 14px;
+  position: relative;
+  user-select: none;
+}
+.smart-invite-summary::-webkit-details-marker { display: none; }
+.smart-invite-summary::after {
+  content: "▾";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #f8d479;
+  font-size: 15px;
+  transition: transform 0.2s ease;
+}
+.smart-invite-panel[open] .smart-invite-summary::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+.smart-invite-summary-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffe8a3;
+  letter-spacing: 0.2px;
+}
+.smart-invite-summary-sub {
+  font-size: 11.5px;
+  color: rgba(246, 232, 199, 0.78);
+}
+.smart-invite-body {
+  padding: 2px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid rgba(248, 212, 121, 0.18);
+  box-sizing: border-box;
+}
+.smart-invite-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.smart-invite-body .field {
+  min-width: 0;
+  margin: 0;
+}
+.smart-invite-body .field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f5d88b;
+  margin-bottom: 4px;
+}
+.smart-invite-body input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 212, 121, 0.32);
+  background: rgba(12, 6, 22, 0.85);
+  color: #fff8e8;
+  font-size: 13px;
+  color-scheme: dark;
+}
+.smart-invite-body input:focus {
+  outline: none;
+  border-color: #f8d479;
+  box-shadow: 0 0 0 2px rgba(248, 212, 121, 0.22);
+}
+.smart-invite-hint {
+  font-size: 10.5px;
+  color: rgba(246, 232, 199, 0.68);
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+/* ----- Live Countdown Pill inside 3D Tilt Modal ----- */
+.tilt-inv-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(46, 16, 48, 0.92), rgba(20, 8, 30, 0.94));
+  border: 1px solid rgba(248, 212, 121, 0.62);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(248, 212, 121, 0.22);
+  color: #ffe9a8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+  font-variant-numeric: tabular-nums;
+  max-width: calc(100vw - 24px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tilt-inv-countdown[hidden] { display: none !important; }
+
+/* ----- Luxury Royal Velvet & 24K Gold Back-Side Event Schedule ----- */
+.tilt-back-default {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.tilt-back-default[hidden] { display: none !important; }
+
+.tilt-face-back.has-smart-schedule {
+  padding: 14px 13px;
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 214, 118, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(168, 32, 92, 0.25) 0%, transparent 55%),
+    linear-gradient(168deg, #34102c 0%, #1c081e 52%, #0c0412 100%);
+  justify-content: stretch;
+}
+.tilt-back-schedule {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: 15px;
+  border: 1.5px solid rgba(248, 212, 121, 0.72);
+  box-shadow: inset 0 0 0 3px rgba(18, 6, 22, 0.85), inset 0 0 0 4px rgba(248, 212, 121, 0.34);
+  padding: 14px 13px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  overflow: hidden;
+}
+.tilt-back-schedule[hidden] { display: none !important; }
+.inv-back-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+.inv-back-ornament {
+  font-size: 13px;
+  letter-spacing: 5px;
+  color: #f8d479;
+  opacity: 0.9;
+}
+.inv-back-heading {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: rgba(255, 226, 152, 0.86);
+}
+.inv-back-name {
+  font-family: "Playfair Display", "Noto Serif Tamil", Georgia, serif;
+  font-size: clamp(16px, 4.8vw, 22px);
+  font-weight: 800;
+  line-height: 1.22;
+  background: linear-gradient(180deg, #fff7d6 0%, #f7cb63 55%, #d69a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+.inv-back-divider {
+  width: 68%;
+  height: 1px;
+  margin: 5px auto 2px;
+  background: linear-gradient(90deg, transparent, rgba(248, 212, 121, 0.85), transparent);
+}
+.inv-back-rows {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: auto 0;
+  padding: 4px 0;
+}
+.inv-back-row {
+  background: rgba(255, 232, 178, 0.06);
+  border: 1px solid rgba(248, 212, 121, 0.24);
+  border-radius: 10px;
+  padding: 6px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.inv-back-row[hidden] { display: none !important; }
+.inv-back-row-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #f6cd6d;
+}
+.inv-back-row-val {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #fff6e5;
+  overflow-wrap: anywhere;
+}
+.inv-back-footer {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: rgba(248, 212, 121, 0.65);
+  margin-top: 4px;
+}
+
+/* ----- Flip Card Pill & Glassmorphic Guest Action Bar ----- */
+.tilt-inv-flip-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 212, 121, 0.72);
+  background: linear-gradient(135deg, rgba(255, 235, 168, 0.16), rgba(214, 154, 44, 0.24));
+  color: #fff0be;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.tilt-inv-flip-pill:active { transform: scale(0.96); }
+.tilt-inv-flip-pill[hidden] { display: none !important; }
+
+.tilt-inv-rsvp-pop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: rgba(18, 9, 32, 0.94);
+  border: 1px solid rgba(248, 212, 121, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  max-width: min(94vw, 370px);
+  box-sizing: border-box;
+}
+.tilt-inv-rsvp-pop[hidden] { display: none !important; }
+.tilt-inv-rsvp-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe8a3;
+}
+.tilt-inv-rsvp-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(114, 240, 168, 0.6);
+  background: linear-gradient(135deg, #1b7f48, #125c33);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tilt-inv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 16px;
+  background: rgba(16, 8, 28, 0.82);
+  border: 1px solid rgba(248, 212, 121, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  max-width: min(94vw, 380px);
+  width: fit-content;
+  box-sizing: border-box;
+}
+.tilt-inv-actions[hidden] { display: none !important; }
+.tilt-inv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(248, 212, 121, 0.42);
+  background: linear-gradient(150deg, rgba(64, 26, 74, 0.9), rgba(28, 12, 42, 0.92));
+  color: #fff3d1;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  line-height: 1.15;
+}
+.tilt-inv-btn:hover {
+  border-color: #f8d479;
+  background: linear-gradient(150deg, rgba(88, 36, 98, 0.95), rgba(40, 18, 56, 0.96));
+}
+.tilt-inv-btn.is-map {
+  border-color: rgba(248, 212, 121, 0.72);
+  background: linear-gradient(135deg, #fff0b8, #e6ad3a);
+  color: #211202;
+}
+.tilt-inv-btn.is-rsvp {
+  border-color: rgba(114, 240, 168, 0.58);
+  background: linear-gradient(135deg, #1d8a4e, #126135);
+  color: #ffffff;
+}
+.tilt-inv-btn[hidden] { display: none !important; }
+
+/* Fullscreen recipient share viewer sizing when Smart Invitation chrome is active */
+.tilt-inv-countdown,
+.tilt-inv-flip-pill,
+.tilt-inv-rsvp-pop,
+.tilt-inv-actions,
+.tilt-viewer-cta {
+  position: relative;
+  z-index: 20;
+}
+.tilt-modal.share-viewer-mode.has-smart-invite .tilt-shell {
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+}
+.tilt-modal.share-viewer-mode.has-smart-invite .tilt-stage {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, calc((100dvh - 278px) * 9 / 16), 318px) !important;
+  margin: 4px 0 !important;
+}
+.tilt-modal.share-viewer-mode.has-smart-invite .tilt-viewer-cta {
+  padding: 7px 14px;
+  font-size: 12px;
+}

@@ -103,6 +103,16 @@ export default {
         tiltMode: typeof body.tiltMode === "string" ? body.tiltMode.slice(0, 24) : "",
         reveal: typeof body.reveal === "string" ? body.reveal.slice(0, 24) : "",
         fantasyId: typeof body.fantasyId === "string" ? body.fantasyId.slice(0, 60) : "",
+        noPhoto: !!body.noPhoto,
+        inv: (body.inv && typeof body.inv === "object") ? {
+          date: typeof body.inv.date === "string" ? body.inv.date.slice(0, 20) : "",
+          time: typeof body.inv.time === "string" ? body.inv.time.slice(0, 16) : "",
+          reception: typeof body.inv.reception === "string" ? body.inv.reception.slice(0, 120) : "",
+          venue: typeof body.inv.venue === "string" ? body.inv.venue.slice(0, 180) : "",
+          mapsUrl: (typeof body.inv.mapsUrl === "string" && /^https?:\/\//i.test(body.inv.mapsUrl.trim())) ? body.inv.mapsUrl.trim().slice(0, 320) : "",
+          host: typeof body.inv.host === "string" ? body.inv.host.slice(0, 120) : "",
+          phone: typeof body.inv.phone === "string" ? body.inv.phone.replace(/[^\d+\s()-]/g, "").slice(0, 24) : "",
+        } : null,
         photoDataUrl,
       };
 
