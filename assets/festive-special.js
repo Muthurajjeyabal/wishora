@@ -837,6 +837,9 @@
     var iv = ctx.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 1.15);
     iv.addColorStop(0, "rgba(0,0,0,0)"); iv.addColorStop(1, "rgba(0,0,0,0.35)");
     ctx.fillStyle = iv; ctx.fillRect(-rw * 1.1, -rh * 1.4, rw * 2.2, rh * 3);
+    if (img && window.WishoraPhotoStudio3D) {
+      try { window.WishoraPhotoStudio3D.overlay(ctx, img, -rw, -rh, rw * 2, rh * 2, { cutout: isCutout }); } catch (_) {}
+    }
     ctx.restore();
 
     // photoreal brushed metallic gold bevel: outer dark rim, gold body, inner shadow lip

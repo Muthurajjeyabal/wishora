@@ -1351,7 +1351,13 @@
     }
     var src = state.upload !== null ? state.upload : samplePhotoSrc(state.photo);
     var photoP = loadImage(src).then(function (img) {
-      if (cachedPhotoKey === key) cachedPhotoImg = img; if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+      if (cachedPhotoKey === key) {
+        cachedPhotoImg = img;
+        img._wishoraCustomerPhoto = state.upload !== null;
+        window.__wishoraCustomerPhotoImg = img;
+        window.__wishoraCustomerPhotoActive = state.upload !== null;
+      }
+      if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
       return img;
     }).catch(function () {
       if (state.upload === null && SAMPLE_ART[state.photo]) {
@@ -1404,6 +1410,11 @@
     return lines;
   }
 
+  function studio3dFx(ctx, img, x, y, w, h, o) {
+    var S = window.WishoraPhotoStudio3D;
+    if (S && img) { try { S.overlay(ctx, img, x, y, w, h, o || {}); } catch (_) {} }
+  }
+
   function drawCoverCircle(ctx, img, cx, cy, r) {
     var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
     var crop = (state.upload !== null && img === cachedPhotoImg) ? state.crop : { zoom: 1, x: 0, y: 0 };
@@ -1422,6 +1433,7 @@
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
     }
     ctx.drawImage(img, cx - dw / 2 + ox, cy - dh / 2 + oy, dw, dh);
+    studio3dFx(ctx, img, cx - r, cy - r, r * 2, r * 2);
     ctx.restore();
   }
 
@@ -1679,6 +1691,7 @@
     var dx = x + (w - dw) / 2 + (panX || 0);
     var dy = y + (h - dh) / 2 + (panY || 0);
     ctx.drawImage(img, dx, dy, dw, dh);
+    studio3dFx(ctx, img, x, y, w, h);
   }
 
   function traceHeroFramePath(ctx, shape, cx, cy, rx, ry) {
@@ -1752,6 +1765,7 @@
     iv.addColorStop(1, "rgba(18, 8, 4, 0.46)");
     ctx.fillStyle = iv;
     ctx.fillRect(cx - rx, cy - ry, bw, bh);
+    studio3dFx(ctx, img, cx - rx, cy - ry, bw, bh);
     ctx.restore();
   }
 
@@ -6843,6 +6857,7 @@
       octx.fillRect(0, 0, ow, oh);
       octx.restore();
     }
+    studio3dFx(octx, img, 0, 0, ow, oh, { cutout: !!opts.feathered, animate: !opts.studioStatic });
   }
 
   function applyUnifiedCinemaGrade(ctx, x, y, w, h, tpl) {
@@ -7385,6 +7400,7 @@
     var dx = rx + (rw - dw) / 2 + panX * rw;
     var dy = ry + (rh - dh) * (typeof headBias === "number" ? headBias : 0.22) + panY * rh;
     ctx.drawImage(img, dx, dy, dw, dh);
+    studio3dFx(ctx, img, rx, ry, rw, rh);
   }
 
   function drawTrue3DGoldName(ctx, text, cx, cy, size, opts) {
@@ -7872,6 +7888,12 @@
   }
 
   function renderFrame(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
+    if (window.WishoraPhotoStudio3D) {
+      try {
+        window.WishoraPhotoStudio3D.setTemplate(currentTpl());
+        window.WishoraPhotoStudio3D.setTime(tSec, !!forceRevealed);
+      } catch (_) {}
+    }
     var trackBox = !!(ctx && ctx.canvas && ctx.canvas.id === "stage-canvas");
     if (trackBox) { stagePhotoBox = null; photoBoxTracking = true; }
     try {
@@ -9140,6 +9162,7 @@
     var f3d = window.WishoraFantasy3D;
     if (!vp || !sc || !f3d) return;
 
+    if (window.WishoraPhotoStudio3D && t) { try { window.WishoraPhotoStudio3D.setTemplate(t); } catch (_) {} }
     if (t && t.isFantasy3D) {
       sc.hidden = true;
       vp.hidden = false;
@@ -11322,6 +11345,9 @@
           pImg.style.filter = "drop-shadow(0 10px 18px rgba(0,0,0,0.55))";
         } else {
           var tp = window.__wishoraTiltApi.portrait(img);
+          if (!tp.cutout && state.upload && photoUrl === state.upload && window.WishoraPhotoStudio3D) {
+            window.WishoraPhotoStudio3D.processDomImage(pImg, tpl);
+          }
           if (tp.cutout) {
             pImg.src = tp.canvas.toDataURL("image/png");
             pImg.classList.add("tilt-framed-cutout");
@@ -11371,6 +11397,30 @@
     if (bpImg) {
       bpImg.src = photoUrl || bgUrl;
       bpImg.style.filter = tiltFilter;
+      if (photoUrl && state.upload && photoUrl === state.upload && window.WishoraPhotoStudio3D) {
+        (function (el, src) {
+          var im = new Image();
+          im.onload = function () {
+            if (el.getAttribute("src") !== src && el.getAttribute("data-studio3d-orig") !== src) return;
+            try {
+              im._wishoraCustomerPhoto = true;
+              var S = window.WishoraPhotoStudio3D;
+              if (S.getMode() === "original") return;
+              S.setTemplate(currentTpl());
+              var w = im.naturalWidth, h = im.naturalHeight, side = Math.min(w, h);
+              var c = document.createElement("canvas");
+              c.width = 600; c.height = 750;
+              var cx = c.getContext("2d");
+              var k = Math.max(600 / w, 750 / h);
+              cx.drawImage(im, (600 - w * k) / 2, (750 - h * k) / 2, w * k, h * k);
+              S.overlay(cx, im, 0, 0, 600, 750, {});
+              el.src = c.toDataURL("image/jpeg", 0.9);
+              el.setAttribute("data-studio3d-orig", src);
+            } catch (_) {}
+          };
+          im.src = src;
+        })(bpImg, photoUrl);
+      }
     }
 
     var titleTxt = (occ && occ.title) || "Happy Birthday";
@@ -11909,6 +11959,7 @@
     if (box && dh <= D) dy = cy - Ri + (D - dh) * 0.35; // portrait sits slightly low so shoulders reach the rim
     dy += panY * D;
     ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    studio3dFx(ctx, img, cx - Ri, cy - Ri, Ri * 2, Ri * 2, { cutout: !!box, animate: false });
     // inner rim shading
     var ig = ctx.createRadialGradient(cx, cy, Ri * 0.78, cx, cy, Ri);
     ig.addColorStop(0, "rgba(0,0,0,0)"); ig.addColorStop(1, "rgba(20,8,0,0.42)");
@@ -11958,6 +12009,7 @@
       ctx.fillStyle = gt; ctx.fillRect(0, 0, outW, c.height);
     }
     ctx.restore();
+    studio3dFx(ctx, img, 0, 0, c.width, c.height, { cutout: true, animate: false });
     return { canvas: c, cutout: true };
   }
 
@@ -11970,6 +12022,7 @@
       headBias: 0.18,
       ignoreCrop: true,
       feathered: true,
+      studioStatic: true,
       surfaceIntegration: "feathered",
       tpl: tpl || currentTpl()
     });
@@ -12003,6 +12056,8 @@
       Promise.all([loadTiltImg(bgSrc), loadTiltImg(photoSrc)]).then(function (imgs) {
         var bgImg = imgs[0];
         var photoImg = imgs[1];
+        if (photoImg && state.upload && photoSrc === state.upload) photoImg._wishoraCustomerPhoto = true;
+        if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.setTemplate(tpl); } catch (_) {} }
         var W = 720, H = 1280;
         var canvas = document.createElement("canvas");
         canvas.width = W; canvas.height = H;
@@ -12011,6 +12066,10 @@
         var tiltIsFestive = !!(tpl && tpl.isFestiveSpecial);
         var tiltPortrait = photoImg ? (tiltIsFestive ? { canvas: buildTiltMedallion(photoImg), cutout: false, medallion: true } : buildTiltPortrait(photoImg)) : null;
         var featheredPhoto = tiltPortrait ? tiltPortrait.canvas : null;
+        if (featheredPhoto && photoImg && photoImg._wishoraCustomerPhoto) {
+          featheredPhoto._wishoraStudioPortrait = photoImg;
+          featheredPhoto._wishoraStudioCutout = !!tiltPortrait.cutout;
+        }
         var tiltPortraitIsCutout = !!(tiltPortrait && tiltPortrait.cutout);
         var tiltPortraitIsMedallion = !!(tiltPortrait && tiltPortrait.medallion);
 
@@ -12031,6 +12090,7 @@
           var sc = Math.max(w / iw, h / ih);
           var dw = iw * sc, dh = ih * sc;
           c2.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+          studio3dFx(c2, img, x, y, w, h);
         }
 
         function drawWrapped(c2, text, cx, y, maxW, lineH, maxLines) {
@@ -12126,6 +12186,7 @@
         }
 
         function drawFrame(p) {
+          if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.setTilt(p); } catch (_) {} }
           // Deep studio backdrop
           var amb = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.78);
           amb.addColorStop(0, "#241345");
@@ -12192,6 +12253,7 @@
               var pr = 175, pcy = padY + 340;
               if (photoImg && tiltPortraitIsMedallion && featheredPhoto) {
                 ctx.drawImage(featheredPhoto, cx - pr - 12, pcy - pr - 12, pr * 2 + 24, pr * 2 + 24);
+                if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.sheenOn(ctx, featheredPhoto, cx - pr - 12, pcy - pr - 12, pr * 2 + 24, pr * 2 + 24); } catch (_) {} }
               } else if (photoImg) {
                 ctx.save();
                 ctx.beginPath();
@@ -12272,6 +12334,7 @@
               var dia = cardW * 0.47;
               var mcy = padY + cardH * 0.43;
               ctx.drawImage(featheredPhoto, cx - dia / 2 + shiftX, mcy - dia / 2 + shiftY, dia, dia);
+              if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.sheenOn(ctx, featheredPhoto, cx - dia / 2 + shiftX, mcy - dia / 2 + shiftY, dia, dia); } catch (_) {} }
               return;
             }
             if (tiltPortraitIsCutout) {
@@ -12280,9 +12343,11 @@
               var k = Math.min(1, (bottomY - topLimit) / ph, (cardW * 0.92) / pw);
               var dw2 = pw * k, dh2 = ph * k;
               ctx.drawImage(featheredPhoto, cx - dw2 / 2 + shiftX, bottomY - dh2 + shiftY, dw2, dh2);
+              if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.sheenOn(ctx, featheredPhoto, cx - dw2 / 2 + shiftX, bottomY - dh2 + shiftY, dw2, dh2); } catch (_) {} }
               return;
             }
             ctx.drawImage(featheredPhoto, cx - pw / 2 + shiftX, padY + 135 + shiftY);
+            if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.sheenOn(ctx, featheredPhoto, cx - pw / 2 + shiftX, padY + 135 + shiftY, pw, ph); } catch (_) {} }
           }
 
           if (mode === "photo-front") {
@@ -13131,6 +13196,14 @@
       };
     }
     initSimpleCalmEditor();
+    if (window.WishoraPhotoStudio3D) {
+      window.WishoraPhotoStudio3D.onChange(function () {
+        try { cachedPhotoKey = cachedPhotoKey; } catch (_) {}
+        try { if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(true); } catch (_) {}
+        try { var tm = $("tilt-modal"); if (tm && !tm.hidden && typeof populateTiltModal === "function") populateTiltModal(); } catch (_) {}
+        try { update(); } catch (_) {}
+      });
+    }
     // Wire Simple 1-Screen Creator primary buttons (Download HD, WhatsApp Share, Change Template)
     if ($("simple-download-hd")) {
       $("simple-download-hd").addEventListener("click", function () { downloadPng(); });

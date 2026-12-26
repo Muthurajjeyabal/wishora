@@ -162,6 +162,9 @@
       // Bias slightly upward so faces/heads stay centered
       var dy = Math.min(0, (512 - dh) * 0.28);
       ctx.drawImage(img, dx, dy, dw, dh);
+      if (window.WishoraPhotoStudio3D) {
+        try { window.WishoraPhotoStudio3D.overlay(ctx, img, 0, 0, 512, 512, {}); } catch (_) {}
+      }
     } else {
       // Elegant glowing golden silhouette emblem when no photo uploaded
       var sg = ctx.createRadialGradient(cx, cy - 20, 10, cx, cy, 170);
@@ -2135,6 +2138,7 @@
           var im = new Image();
           im.crossOrigin = "anonymous";
           im.onload = function () {
+            im._wishoraCustomerPhoto = !!data.hasUploadedPhoto;
             data.photoImg = im;
             applyPortraitTex(im);
           };
