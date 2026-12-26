@@ -328,13 +328,18 @@ async function handleRequest(request, env) {
       const target = SITE_URL + "?s=" + encodeURIComponent(id) + "&reveal=tilt" + (extra.toString() ? "&" + extra.toString() : "");
       const previewUrl = WORKER_URL + "/c/" + encodeURIComponent(id);
       const name = cleanText(rec.name, 80);
-      const title = cleanText(rec.ogTitle, 140) || (name ? name + " · Wishora 3D Card" : "Wishora 3D Greeting Card");
       const hostPhone = rec.inv && typeof rec.inv === "object" ? rec.inv.phone : "";
-      const desc = stripPhone(cleanText(rec.ogDesc, 240) || cleanText(rec.message, 200), hostPhone) || "Open this interactive 3D greeting card on Wishora.";
-      const safeTitle = stripPhone(title, hostPhone) || "Wishora 3D Greeting Card";
+      // Compact small-photo preview: short clean title + one short line of description.
+      let title = stripPhone(cleanText(rec.ogTitle, 140), hostPhone).replace(/\s*✨\s*$/, "").trim();
+      // Older shares stored "<Name> · <Card title> ✨": keep just the card title.
+      if (name && title.indexOf(name + " · ") === 0) title = title.slice((name + " · ").length).trim();
+      if (title.length > 60) title = title.slice(0, 60).trim();
+      const safeTitle = title || "Wishora 3D Card";
+      const desc = "Tap to open 3D Card ✨";
       const image = rec.hasOg ? WORKER_URL + "/og/" + encodeURIComponent(id) + ".jpg" : DEFAULT_OG_IMAGE;
-      const imgW = rec.hasOg ? "630" : "1200";
-      const imgH = rec.hasOg ? "630" : "630";
+      // 300x300 square thumbnail -> WhatsApp compact small-thumbnail layout.
+      const imgW = rec.hasOg ? "300" : "1200";
+      const imgH = rec.hasOg ? "300" : "630";
       const bot = isPreviewCrawler(request.headers.get("user-agent"));
       const t = escHtml(target);
       const html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
@@ -354,7 +359,7 @@ async function handleRequest(request, env) {
         "<meta property=\"og:image:height\" content=\"" + imgH + "\">\n" +
         "<meta property=\"og:image:alt\" content=\"" + escHtml(safeTitle) + "\">\n" +
         "<meta property=\"og:url\" content=\"" + escHtml(previewUrl) + "\">\n" +
-        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n" +
+        "<meta name=\"twitter:card\" content=\"" + (rec.hasOg ? "summary" : "summary_large_image") + "\">\n" +
         "<meta name=\"twitter:title\" content=\"" + escHtml(safeTitle) + "\">\n" +
         "<meta name=\"twitter:description\" content=\"" + escHtml(desc) + "\">\n" +
         "<meta name=\"twitter:image\" content=\"" + escHtml(image) + "\">\n" +

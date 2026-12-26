@@ -9444,7 +9444,7 @@
     createShortShareLink({ reveal: "tilt" }).then(function (shareUrl) {
       shareUrl = appendCropSuffix(shareUrl);
       window.__wishoraLastInteractiveShareUrl = shareUrl;
-      var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
+      var shareText = shareUrl;
       var note = $("whatsapp-share-note");
       if (navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(shareUrl).catch(function () {}); } catch (_) {} }
       window.__wishoraLastShare = { mode: "interactive-3d-link", url: shareUrl };
@@ -11466,7 +11466,9 @@
     var glare = $("tilt-glare");
     var phase = tiltState.phase;
 
-    if (phase === "drag") {
+    if (phase === "entrance") {
+      stepSpinRiseEntrance(now);
+    } else if (phase === "drag") {
       // Locked to the finger: transform already applied in pointermove.
     } else if (phase === "coast") {
       tiltState.ry += tiltState.velY * f;
@@ -11555,6 +11557,138 @@
     }
   }
 
+
+  /* ---------- Recipient grand entrance: 360° Spin + Rise (?s=<id>&reveal=tilt) ---------- */
+  var spinRise = { pending: false, active: false, start: 0, dur: 2400, reduced: false, played: false };
+
+  function spinRiseReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (_) { return false; }
+  }
+  function spinRiseEnvelopeBlocking() {
+    var env = $("tilt-wax-envelope");
+    return !!(env && !env.hidden);
+  }
+  function clearSpinRiseStage() {
+    var stage = $("tilt-stage");
+    if (stage) {
+      stage.style.transform = "";
+      stage.style.opacity = "";
+      stage.style.willChange = "";
+      stage.classList.remove("spin-rise-active");
+    }
+    var fx = $("spin-rise-fx");
+    if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
+  }
+  function spawnSpinRiseSparkles() {
+    var modal = $("tilt-modal");
+    var stage = $("tilt-stage");
+    if (!modal || $("spin-rise-fx")) return;
+    var fx = document.createElement("div");
+    fx.id = "spin-rise-fx";
+    fx.className = "spin-rise-fx";
+    fx.setAttribute("aria-hidden", "true");
+    if (stage) {
+      var mr = modal.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      // Stage may be mid-transform; use layout centre of the modal instead.
+      fx.style.left = "50%";
+      fx.style.top = "46%";
+    }
+    var html = '<span class="spin-rise-glow"></span><span class="spin-rise-ring"></span>';
+    for (var i = 0; i < 26; i++) {
+      var ang = (i / 26) * Math.PI * 2 + (i % 2) * 0.12;
+      var dist = 90 + (i % 5) * 26;
+      html += '<span class="spin-rise-spark' + (i % 3 === 0 ? " is-star" : "") + '" style="--dx:' +
+        (Math.cos(ang) * dist).toFixed(1) + 'px;--dy:' + (Math.sin(ang) * dist * 1.25).toFixed(1) +
+        'px;--sd:' + (0.9 + (i % 4) * 0.14).toFixed(2) + 's;--sdelay:' + (0.55 + (i % 7) * 0.07).toFixed(2) + 's"></span>';
+    }
+    fx.innerHTML = html;
+    modal.appendChild(fx);
+    setTimeout(function () { if (fx && fx.parentNode) fx.parentNode.removeChild(fx); }, 3200);
+  }
+
+  /* Arm the entrance for the fullscreen recipient viewer. Card stays hidden until it starts. */
+  function scheduleSpinRiseEntrance() {
+    if (!document.body.classList.contains("wishora-share-viewer")) return;
+    if (spinRise.played || spinRise.active) return;
+    spinRise.pending = true;
+    var stage = $("tilt-stage");
+    if (stage) stage.style.opacity = "0";
+    if (spinRiseEnvelopeBlocking()) return; // waits for the Royal Wax-Seal envelope to open
+    beginSpinRiseEntrance();
+  }
+
+  function beginSpinRiseEntrance() {
+    if (!spinRise.pending || spinRise.active) return;
+    if (spinRiseEnvelopeBlocking()) return;
+    spinRise.pending = false;
+    spinRise.active = true;
+    spinRise.played = true;
+    spinRise.reduced = spinRiseReducedMotion();
+    spinRise.dur = spinRise.reduced ? 650 : 2400;
+    spinRise.start = performance.now();
+    tiltState.dragging = false;
+    tiltState.phase = "entrance";
+    tiltState.rx = 0;
+    tiltState.ry = 0;
+    tiltState.faceRy = 0;
+    tiltState.velY = 0; tiltState.velX = 0;
+    var stage = $("tilt-stage");
+    if (stage) {
+      stage.style.opacity = "0";
+      stage.style.willChange = "transform, opacity";
+      stage.classList.add("spin-rise-active");
+    }
+    if (!spinRise.reduced) spawnSpinRiseSparkles();
+    if (tiltState.open && !tiltState.rafId) tiltState.rafId = requestAnimationFrame(tickTilt3D);
+  }
+
+  function finishSpinRiseEntrance() {
+    spinRise.active = false;
+    spinRise.pending = false;
+    clearSpinRiseStage();
+    tiltState.rx = 0;
+    tiltState.ry = 0;
+    tiltState.faceRy = 0;
+    tiltState.velY = 0; tiltState.velX = 0;
+    tiltState.phase = "idle";
+    syncTiltFlipUi();
+    applyTiltCardTransform();
+    var modal = $("tilt-modal");
+    if (modal) modal.classList.add("spin-rise-settled");
+  }
+
+  function cancelSpinRiseEntrance() {
+    if (!spinRise.active && !spinRise.pending) return;
+    spinRise.active = false;
+    spinRise.pending = false;
+    clearSpinRiseStage();
+  }
+
+  function stepSpinRiseEntrance(now) {
+    var p = Math.min(1, Math.max(0, (now - spinRise.start) / spinRise.dur));
+    var stage = $("tilt-stage");
+    if (spinRise.reduced) {
+      if (stage) { stage.style.opacity = p.toFixed(3); stage.style.transform = ""; }
+      tiltState.ry = 0; tiltState.rx = 0;
+    } else {
+      // Rise + scale: ease-out cubic; spin: ease-in-out so it starts and ends softly.
+      var eRise = 1 - Math.pow(1 - p, 3);
+      var eSpin = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      var vh = window.innerHeight || 800;
+      var y = (1 - eRise) * Math.min(vh * 0.78, 680);
+      var sc = 0.38 + 0.62 * eRise;
+      if (stage) {
+        stage.style.opacity = Math.min(1, p / 0.18).toFixed(3);
+        stage.style.transform = "translate3d(0," + y.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+      }
+      tiltState.ry = 360 * eSpin;
+      // Slight cinematic X-tilt that peaks mid-spin and returns exactly to 0.
+      tiltState.rx = Math.sin(p * Math.PI) * 12;
+    }
+    if (p >= 1) finishSpinRiseEntrance();
+  }
+
   function open3DTiltModal(initialMode) {
     ensureMagicDom();
     populateTiltModal();
@@ -11562,6 +11696,7 @@
     resetTiltSpin();
     syncTiltParallaxBack();
     showRoyalWaxEnvelopeIfInvited();
+    scheduleSpinRiseEntrance();
     var modal = $("tilt-modal");
     if (modal) modal.hidden = false;
     tiltState.open = true;
@@ -11790,6 +11925,7 @@
     setTimeout(function () {
       env.hidden = true;
       env.classList.remove("is-opening");
+      beginSpinRiseEntrance();
     }, 950);
   }
 
@@ -11805,6 +11941,7 @@
       cta.className = "tilt-viewer-cta";
       cta.textContent = "\u2728 Create yours FREE \u2192";
       cta.addEventListener("click", function () {
+        document.documentElement.classList.remove("wishora-recipient-boot");
         document.body.classList.remove("wishora-share-viewer");
         modal.classList.remove("share-viewer-mode");
         close3DTiltModal();
@@ -11831,6 +11968,7 @@
       if (modal) modal.classList.remove("share-viewer-mode");
     }
     tiltState.open = false;
+    cancelSpinRiseEntrance();
     document.body.style.overflow = "";
     if (tiltState.rafId) { cancelAnimationFrame(tiltState.rafId); tiltState.rafId = 0; }
     stopInvCountdownTimer();
@@ -12593,7 +12731,7 @@
       btn.textContent = tr("tiltCreatingLink");
       createShortShareLink({ reveal: "tilt" }).then(function (shareUrl) {
         window.__wishoraLastTiltShareUrl = shareUrl;
-        var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
+        var shareText = shareUrl;
         if (!canFileShare) {
           window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
           return;
@@ -12612,7 +12750,7 @@
           window.open("https://wa.me/?text=" + encodeURIComponent(shareText), "_blank", "noopener,noreferrer");
         });
       }).catch(function () {
-        var fallback = titleTxt + " ✨ Interactive 3D Card: " + getTiltShareUrl();
+        var fallback = getTiltShareUrl();
         window.open("https://wa.me/?text=" + encodeURIComponent(fallback), "_blank", "noopener,noreferrer");
       }).finally(function () {
         btn.disabled = false;
@@ -12648,6 +12786,7 @@
       stage.addEventListener("dragstart", function (e) { e.preventDefault(); });
       stage.addEventListener("pointerdown", function (e) {
         if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (tiltState.phase === "entrance" || spinRise.pending) return;
         tiltState.dragging = true;
         tiltState.phase = "drag";
         tiltState.pointerId = e.pointerId;
@@ -12846,8 +12985,8 @@
         if (og) payload.ogImg = og;
         var occNow = currentOcc();
         var nm = String(state.to || "").trim();
-        payload.ogTitle = (nm ? nm + " · " : "") + ((occNow && occNow.title) || "Wishora 3D Card") + " ✨";
-        payload.ogDesc = String(currentMessage() || "").trim().slice(0, 200) || "Tap to open this interactive 3D card on Wishora ✨";
+        payload.ogTitle = ((occNow && occNow.title) || (nm ? nm : "") || "Wishora 3D Card");
+        payload.ogDesc = "Tap to open 3D Card ✨";
       }, function () {}).then(function () {
       return fetch(SHARE_API_BASE + "/api/share", {
         method: "POST",
@@ -12870,7 +13009,7 @@
     });
   }
 
-  // 630x630 JPEG thumbnail of the current card for the WhatsApp rich link preview (~25-90 KB).
+  // 300x300 JPEG thumbnail of the current card for the compact WhatsApp small-photo link preview (<= 80 KB).
   function makeOgThumbnail() {
     var api = window.WishoraExport;
     if (!api || !api.makePng) return Promise.resolve(null);
@@ -12880,7 +13019,7 @@
         var img = new Image();
         img.onload = function () {
           try {
-            var S = 630;
+            var S = 300;
             var c = document.createElement("canvas");
             c.width = S; c.height = S;
             var ctx = c.getContext("2d");
@@ -12893,14 +13032,18 @@
             } catch (_) {
               ctx.fillStyle = "#1a0f2a"; ctx.fillRect(0, 0, S, S);
             }
-            var pad = 14;
+            var pad = 7;
             var fs = Math.min((S - pad * 2) / iw, (S - pad * 2) / ih);
             var dw = iw * fs, dh = ih * fs;
             ctx.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
-            var out = c.toDataURL("image/jpeg", 0.72);
-            if (out.length > 150000) out = c.toDataURL("image/jpeg", 0.6);
-            if (out.length > 200000) out = c.toDataURL("image/jpeg", 0.48);
-            resolve(out.indexOf("data:image/jpeg;base64,") === 0 && out.length <= 270000 ? out : null);
+            // Compact 300x300 square JPEG (<= 80 KB) so WhatsApp shows its small-thumbnail preview.
+            var out = "";
+            var qs = [0.82, 0.74, 0.66, 0.58, 0.5, 0.42];
+            for (var qi = 0; qi < qs.length; qi++) {
+              out = c.toDataURL("image/jpeg", qs[qi]);
+              if (out.length <= 80 * 1024 * 4 / 3 + 32) break;
+            }
+            resolve(out.indexOf("data:image/jpeg;base64,") === 0 && out.length <= 80 * 1024 * 4 / 3 + 32 ? out : null);
           } catch (_) { resolve(null); }
           try { URL.revokeObjectURL(url); } catch (_) {}
         };
@@ -12996,7 +13139,8 @@
           if (window.WishoraViralCta && typeof window.WishoraViralCta.show === "function") window.WishoraViralCta.show();
           var rev = (qp && qp.get("reveal")) || data.reveal || "";
           // Shared WhatsApp link (?s=<id>): bring the restored wish into view so friends see it instantly.
-          scrollToSharedWish();
+          // The fullscreen recipient 3D viewer covers the page, so never scroll underneath it.
+          if (!(rev === "tilt" || (qp && qp.get("view") === "3dtilt"))) scrollToSharedWish();
           if (rev === "tilt" || (qp && qp.get("view") === "3dtilt")) {
             var m = (qp && qp.get("mode")) || data.tiltMode || "text-front";
             if (qp && qp.get("s")) enableTiltShareViewer();

@@ -365,7 +365,8 @@
     note(t("preparing"));
     getRichLink().then(function (u) {
       note("");
-      var text = t("pdfOpen3d") + " ✨ " + u;
+      // Compact WhatsApp preview: send ONLY the short share link (no extra message text).
+      var text = String(u || SITE).trim();
       window.__wishoraLastShare = { mode: "interactive-3d-link", url: u };
       var a = document.createElement("a");
       a.href = "https://wa.me/?text=" + encodeURIComponent(text);

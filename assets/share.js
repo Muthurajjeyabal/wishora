@@ -39,7 +39,8 @@
   function remember(info) { window.__wishoraLastShare = info; }
 
   function openWhatsAppWithUrl(targetUrl, how) {
-    var url = "https://wa.me/?text=" + encodeURIComponent(MSG[lang()] + " " + targetUrl);
+    var isCardLink = /[?&]s=|\/c\//.test(String(targetUrl || ""));
+    var url = "https://wa.me/?text=" + encodeURIComponent(isCardLink ? String(targetUrl).trim() : (MSG[lang()] + " " + targetUrl));
     remember({ mode: "wa-link", via: how, url: url, shareUrl: targetUrl });
     note("link");
     var a = document.createElement("a");

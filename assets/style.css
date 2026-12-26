@@ -4430,7 +4430,7 @@ body.simple-dl-open { overflow: hidden; }
 .simple-controls .photo-zoom-row .photo-zoom-step { width: 32px; height: 32px; font-size: 18px; }
 .simple-controls .photo-zoom-row .photo-zoom-reset { padding: 6px 8px; }
 
-/* ===== Share Sheet · PDF · Voice Greeting · Greeting of the Day (v=20261226c) ===== */
+/* ===== Share Sheet · PDF · Voice Greeting · Greeting of the Day (v=20261226d) ===== */
 .simple-copy-link[hidden] { display: none !important; }
 .simple-share-divider { height: 1px; margin: 2px 4px; background: linear-gradient(90deg, transparent, rgba(240, 196, 96, 0.45), transparent); }
 .simple-share-linkrow { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; }
@@ -4494,3 +4494,87 @@ body.simple-dl-open { overflow: hidden; }
 .studio3d-seg { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(246, 208, 122, 0.28); min-width: 0; }
 .studio3d-seg button { flex: 1 1 0; min-width: 0; padding: 8px 4px; border: 0; border-radius: 9px; background: transparent; color: #f3e6c8; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.5; cursor: pointer; white-space: normal; overflow-wrap: anywhere; }
 .studio3d-seg button.active { background: linear-gradient(135deg, #f6d77a, #c8922e); color: #2a1706; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+
+
+/* ===== Recipient boot: hide editor chrome until the fullscreen 3D viewer opens (?s=<id>&reveal=tilt) ===== */
+html.wishora-recipient-boot,
+html.wishora-recipient-boot body { background: #07030f !important; }
+html.wishora-recipient-boot body { visibility: hidden !important; }
+html.wishora-recipient-boot .tilt-modal,
+html.wishora-recipient-boot .tilt-modal * { visibility: visible; }
+html.wishora-recipient-boot .tilt-modal [hidden],
+html.wishora-recipient-boot .tilt-modal [hidden] * { visibility: hidden; }
+
+/* ===== 360° Spin + Rise grand entrance ===== */
+.tilt-stage.spin-rise-active { transform-origin: 50% 60%; }
+.spin-rise-fx {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.spin-rise-glow {
+  position: absolute;
+  left: -170px;
+  top: -170px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.55) 0%, rgba(246, 196, 83, 0.22) 38%, rgba(246, 196, 83, 0) 70%);
+  opacity: 0;
+  animation: spinRiseGlow 2.2s ease-out 0.35s both;
+}
+.spin-rise-ring {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 138, 0.85);
+  box-shadow: 0 0 24px rgba(255, 214, 110, 0.6), inset 0 0 18px rgba(255, 214, 110, 0.35);
+  opacity: 0;
+  animation: spinRiseRing 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) 0.7s both;
+}
+.spin-rise-spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe9a6;
+  box-shadow: 0 0 8px 2px rgba(255, 214, 110, 0.9);
+  opacity: 0;
+  animation: spinRiseSpark var(--sd, 1s) ease-out var(--sdelay, 0.6s) both;
+}
+.spin-rise-spark.is-star {
+  width: 10px;
+  height: 10px;
+  left: -5px;
+  top: -5px;
+  border-radius: 0;
+  background: #fff4cc;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+@keyframes spinRiseGlow {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes spinRiseRing {
+  0% { opacity: 0; transform: scale(0.3); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(3.2); }
+}
+@keyframes spinRiseSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.3); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-rise-fx { display: none !important; }
+}
