@@ -2191,6 +2191,12 @@
 
     function exportVideo(durationSec, onProgress) {
       durationSec = durationSec || 6;
+      try {
+        if (global.WishoraVoice && global.WishoraVoice.has && global.WishoraVoice.has() && global.WishoraVoice.duration) {
+          var vSec = global.WishoraVoice.duration() || 0;
+          if (vSec > durationSec) durationSec = Math.min(15, vSec + 0.4);
+        }
+      } catch (_) {}
       return new Promise(function (resolve, reject) {
         if (!renderer || !renderer.domElement || typeof renderer.domElement.captureStream !== "function" || typeof global.MediaRecorder === "undefined") {
           return reject(new Error("Video recording not supported in this browser"));
@@ -2225,6 +2231,12 @@
           aStream.getAudioTracks().forEach(function (t) { tracks.push(t); });
         }
         var combined = new MediaStream(tracks);
+        if (global.WishoraVoice && global.WishoraVoice.has && global.WishoraVoice.has()) {
+          global.WishoraVoice.mixInto(combined).then(function (m) { startRecorder(m || combined); }, function () { startRecorder(combined); });
+        } else {
+          startRecorder(combined);
+        }
+        function startRecorder(combined) {
         var mimes = [
           "video/webm;codecs=vp9,opus",
           "video/webm;codecs=vp8,opus",
@@ -2275,6 +2287,7 @@
           clearInterval(progTimer);
           if (rec.state !== "inactive") rec.stop();
         }, durationSec * 1000);
+        }
       });
     }
 

@@ -9388,6 +9388,11 @@
   }
 
   /* ---------- Prominent "Share Interactive 3D Link" (WhatsApp) ---------- */
+  function appendCropSuffix(url) {
+    var sfx = cropQuerySuffix();
+    if (!sfx) return url;
+    return url + (url.indexOf("?") >= 0 ? sfx : "?" + sfx.slice(1));
+  }
   function cropQuerySuffix() {
     var c = state.crop;
     if (!c) return "";
@@ -9413,7 +9418,7 @@
     var occ = currentOcc();
     var titleTxt = (occ && occ.title) || "Wishora 3D Greeting";
     createShortShareLink({ reveal: "tilt" }).then(function (shareUrl) {
-      shareUrl = shareUrl + cropQuerySuffix();
+      shareUrl = appendCropSuffix(shareUrl);
       window.__wishoraLastInteractiveShareUrl = shareUrl;
       var shareText = titleTxt + " ✨ Interactive 3D Card: " + shareUrl;
       var note = $("whatsapp-share-note");
@@ -12336,6 +12341,7 @@
     });
   }
 
+  window.__wishoraRenderTiltVideo = function (cb) { return render3DTiltVideoBlob(cb); };
   function render3DTiltVideoBlob(onProgress) {
     return new Promise(function (resolve, reject) {
       if (typeof MediaRecorder === "undefined") {
@@ -12362,6 +12368,11 @@
         }
         drawFrame(0);
         var stream = canvas.captureStream(30);
+        var voiceMix = (window.WishoraVoice && window.WishoraVoice.has && window.WishoraVoice.has())
+          ? window.WishoraVoice.mixInto(stream).catch(function () { return stream; })
+          : Promise.resolve(stream);
+        voiceMix.then(function (mixedStream) {
+        stream = mixedStream || stream;
         var rec;
         try {
           rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3600000 }) : new MediaRecorder(stream);
@@ -12376,13 +12387,15 @@
           var blob = new Blob(chunks, { type: mime || "video/webm" });
           resolve({ blob: blob, ext: ext, mime: mime || "video/webm" });
         };
-        var durationMs = 5000;
+        var voiceSec = (window.WishoraVoice && window.WishoraVoice.has && window.WishoraVoice.has() && window.WishoraVoice.duration) ? window.WishoraVoice.duration() : 0;
+        var durationMs = voiceSec > 5 ? Math.min(15, voiceSec + 0.4) * 1000 : 5000;
         var startTs = performance.now();
         var lastSec = -1;
         rec.start(200);
         function step(now) {
           var elapsed = (now || performance.now()) - startTs;
-          var p = Math.min(1, elapsed / durationMs);
+          var p = durationMs > 5000 ? ((elapsed % 5000) / 5000) : Math.min(1, elapsed / durationMs);
+          if (elapsed >= durationMs) p = 1;
           drawFrame(p);
           var remSec = Math.max(1, Math.ceil((durationMs - elapsed) / 1000));
           if (remSec !== lastSec) {
@@ -12396,6 +12409,7 @@
           }
         }
         requestAnimationFrame(step);
+        }).catch(reject);
       }).catch(reject);
     });
   }
@@ -12762,6 +12776,13 @@
         noPhoto: !!(state.hidePhoto || (state.upload === null && state.photo === "none")),
         inv: hasSmartInvite(getInv()) ? Object.assign({}, getInv(), { mapsUrl: sanitizeHttpUrl(getInv().mapsUrl) }) : null
       };
+      return makeOgThumbnail().then(function (og) {
+        if (og) payload.ogImg = og;
+        var occNow = currentOcc();
+        var nm = String(state.to || "").trim();
+        payload.ogTitle = (nm ? nm + " · " : "") + ((occNow && occNow.title) || "Wishora 3D Card") + " ✨";
+        payload.ogDesc = String(currentMessage() || "").trim().slice(0, 200) || "Tap to open this interactive 3D card on Wishora ✨";
+      }, function () {}).then(function () {
       return fetch(SHARE_API_BASE + "/api/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -12771,13 +12792,56 @@
         return resp.json();
       }).then(function (data) {
         if (!data || !data.id) throw new Error("share_bad_response");
-        var finalUrl = "https://wishora.jmrapps.com/?s=" + encodeURIComponent(data.id) + (reveal ? "&reveal=" + encodeURIComponent(reveal) : "") + (payload.noPhoto ? "&np=1" : "");
+        // Rich preview link: WhatsApp/Facebook read the card thumbnail + title from the Worker page,
+        // which instantly redirects people to https://wishora.jmrapps.com/?s=<id>&reveal=tilt
+        var finalUrl = SHARE_API_BASE + "/c/" + encodeURIComponent(data.id) + (payload.noPhoto ? "?np=1" : "");
         shareLinkCache[cacheKey] = finalUrl;
         return finalUrl;
+      });
       });
     }).catch(function () {
       return fallbackUrl;
     });
+  }
+
+  // 630x630 JPEG thumbnail of the current card for the WhatsApp rich link preview (~25-90 KB).
+  function makeOgThumbnail() {
+    var api = window.WishoraExport;
+    if (!api || !api.makePng) return Promise.resolve(null);
+    return api.makePng().then(function (item) {
+      return new Promise(function (resolve) {
+        var url = URL.createObjectURL(item.blob);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var S = 630;
+            var c = document.createElement("canvas");
+            c.width = S; c.height = S;
+            var ctx = c.getContext("2d");
+            var iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+            try {
+              ctx.filter = "blur(18px) brightness(0.55)";
+              var cs = Math.max(S / iw, S / ih) * 1.1;
+              ctx.drawImage(img, (S - iw * cs) / 2, (S - ih * cs) / 2, iw * cs, ih * cs);
+              ctx.filter = "none";
+            } catch (_) {
+              ctx.fillStyle = "#1a0f2a"; ctx.fillRect(0, 0, S, S);
+            }
+            var pad = 14;
+            var fs = Math.min((S - pad * 2) / iw, (S - pad * 2) / ih);
+            var dw = iw * fs, dh = ih * fs;
+            ctx.drawImage(img, (S - dw) / 2, (S - dh) / 2, dw, dh);
+            var out = c.toDataURL("image/jpeg", 0.72);
+            if (out.length > 150000) out = c.toDataURL("image/jpeg", 0.6);
+            if (out.length > 200000) out = c.toDataURL("image/jpeg", 0.48);
+            resolve(out.indexOf("data:image/jpeg;base64,") === 0 && out.length <= 270000 ? out : null);
+          } catch (_) { resolve(null); }
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        };
+        img.onerror = function () { resolve(null); try { URL.revokeObjectURL(url); } catch (_) {} };
+        img.src = url;
+      });
+    }).catch(function () { return null; });
   }
 
   function scrollToSharedWish() {
@@ -13078,7 +13142,7 @@
         if (nt && nt.scrollIntoView) setTimeout(function () { try { nt.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} }, 300);
       });
     }
-    if ($("simple-share-wa")) {
+    if ($("simple-share-wa") && !$("simple-share-sheet")) {
       $("simple-share-wa").addEventListener("click", function () {
         shareInteractive3DLink();
       });
@@ -13191,6 +13255,12 @@
   /* Exposed for WhatsApp share (assets/share.js): the rendered greeting file. */
   window.WishoraExport = {
     createShareLink: createShortShareLink,
+    isFantasy: function () { var c = currentTpl(); return !!(c && c.isFantasy3D && window.WishoraFantasy3D); },
+    makeFantasyVideo: function (onProg) {
+      var c = currentTpl();
+      var sec = (c && c.videoDuration) ? c.videoDuration : 6;
+      return window.WishoraFantasy3D.exportVideo(sec, function (el) { if (onProg) onProg(Math.ceil(el) + "s"); });
+    },
     latest: function () {
       if (lastKind === "video" && lastVidBlob) return { blob: lastVidBlob, name: lastVidName, kind: "video" };
       if (lastKind === "gif" && lastGifBlob) return { blob: lastGifBlob, name: lastGifName, kind: "gif" };
@@ -13316,7 +13386,7 @@
       };
       var last = window.__wishoraLastInteractiveShareUrl;
       createShortShareLink({ reveal: "tilt" }).then(function (u) {
-        u = u + cropQuerySuffix();
+        u = appendCropSuffix(u);
         window.__wishoraLastInteractiveShareUrl = u;
         done(u);
       }).catch(function () { if (last) done(last); else copyBtn.disabled = false; });

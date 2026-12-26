@@ -34,6 +34,44 @@ function makeId(len = 8) {
   return out;
 }
 
+
+// ---- Rich WhatsApp / social link preview helpers ----
+const SITE_URL = "https://wishora.jmrapps.com/";
+const WORKER_URL = "https://wishora-share.muthurajjeyabal.workers.dev";
+const DEFAULT_OG_IMAGE = "https://wishora.jmrapps.com/assets/og-wishora.jpg";
+const SHARE_TTL = 60 * 60 * 24 * 30;
+const OG_MAX_BYTES = 200 * 1024;
+
+function escHtml(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function cleanText(v, max) {
+  if (typeof v !== "string") return "";
+  return v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+// Returns base64 payload (without prefix) if ogImg is a valid JPEG data URL <= 200KB, else null.
+function validOgJpeg(ogImg) {
+  if (typeof ogImg !== "string" || !ogImg.startsWith("data:image/jpeg;base64,")) return null;
+  const b64 = ogImg.slice("data:image/jpeg;base64,".length).replace(/\s+/g, "");
+  if (!b64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
+  const padding = b64.endsWith("==") ? 2 : b64.endsWith("=") ? 1 : 0;
+  const bytes = Math.floor(b64.length * 3 / 4) - padding;
+  if (bytes <= 0 || bytes > OG_MAX_BYTES) return null;
+  try {
+    const head = atob(b64.slice(0, 8));
+    if (!(head.charCodeAt(0) === 0xff && head.charCodeAt(1) === 0xd8)) return null;
+  } catch (_) {
+    return null;
+  }
+  return b64;
+}
+
+function isPreviewCrawler(ua) {
+  return /WhatsApp|facebookexternalhit|Facebot|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|Pinterest|redditbot|SkypeUriPreview|Googlebot|bingbot|vkShare|Embedly|Iframely|W3C_Validator|preview/i.test(ua || "");
+}
+
 // 4. Lightweight privacy-friendly visit counter (no cookies, no IP/personal data stored)
 function utcDay(d = new Date()) {
   return d.toISOString().slice(0, 10);
@@ -66,11 +104,11 @@ export default {
 
     if (request.method === "POST" && path === "/api/share") {
       const len = Number(request.headers.get("content-length") || 0);
-      if (len > 450000) {
+      if (len > 760000) {
         return json({ error: "payload_too_large" }, 413);
       }
       const raw = await request.text();
-      if (raw.length > 450000) {
+      if (raw.length > 760000) {
         return json({ error: "payload_too_large" }, 413);
       }
       let body;
@@ -116,13 +154,25 @@ export default {
         photoDataUrl,
       };
 
+      const ogTitle = cleanText(body.ogTitle, 140);
+      const ogDesc = cleanText(body.ogDesc, 240);
+      const ogB64 = validOgJpeg(body.ogImg);
+      if (ogTitle) record.ogTitle = ogTitle;
+      if (ogDesc) record.ogDesc = ogDesc;
+      if (ogB64) record.hasOg = true;
+
       const id = makeId(8);
       await env.WISHORA_SHARES.put(id, JSON.stringify(record), {
-        expirationTtl: 60 * 60 * 24 * 30,
+        expirationTtl: SHARE_TTL,
       });
+      if (ogB64) {
+        try {
+          await env.WISHORA_SHARES.put("og:" + id, ogB64, { expirationTtl: SHARE_TTL });
+        } catch (_) {}
+      }
 
       const shareUrl = "https://wishora.jmrapps.com/?s=" + id + (record.reveal ? "&reveal=" + encodeURIComponent(record.reveal) : "");
-      return json({ id, url: shareUrl });
+      return json({ id, url: shareUrl, previewUrl: WORKER_URL + "/c/" + id, hasOg: !!ogB64 });
     }
 
     if (request.method === "GET" && path.startsWith("/api/share/")) {
@@ -140,6 +190,93 @@ export default {
           "Content-Type": "application/json",
           "Cache-Control": "public, max-age=3600",
           ...CORS,
+        },
+      });
+    }
+
+
+    // Rich preview image: GET /og/:id.jpg (or /og/:id)
+    if (request.method === "GET" && path.startsWith("/og/")) {
+      let id = path.slice("/og/".length);
+      if (id.toLowerCase().endsWith(".jpg")) id = id.slice(0, -4);
+      const fallback = () => Response.redirect(DEFAULT_OG_IMAGE, 302);
+      if (!/^[a-z0-9]{6,16}$/i.test(id)) return fallback();
+      const b64 = await env.WISHORA_SHARES.get("og:" + id);
+      if (!b64) return fallback();
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, {
+          status: 200,
+          headers: {
+            "Content-Type": "image/jpeg",
+            "Cache-Control": "public, max-age=86400",
+            "Access-Control-Allow-Origin": "*",
+          },
+        });
+      } catch (_) {
+        return fallback();
+      }
+    }
+
+    // Rich preview page: GET /c/:id  (crawlers read OG tags; browsers are redirected to the 3D card)
+    if (request.method === "GET" && path.startsWith("/c/")) {
+      const id = path.slice("/c/".length);
+      const validId = /^[a-z0-9]{6,16}$/i.test(id);
+      let rec = null;
+      if (validId) {
+        try {
+          const val = await env.WISHORA_SHARES.get(id);
+          if (val) rec = JSON.parse(val);
+        } catch (_) { rec = null; }
+      }
+      if (!rec) {
+        return Response.redirect(SITE_URL, 302);
+      }
+      const extra = new URLSearchParams();
+      url.searchParams.forEach((v, k) => {
+        if (/^(np|pz|px|py|mode)$/.test(k) && /^[\w.-]{0,24}$/.test(v)) extra.set(k, v);
+      });
+      const target = SITE_URL + "?s=" + encodeURIComponent(id) + "&reveal=tilt" + (extra.toString() ? "&" + extra.toString() : "");
+      const previewUrl = WORKER_URL + "/c/" + encodeURIComponent(id);
+      const name = cleanText(rec.name, 80);
+      const title = cleanText(rec.ogTitle, 140) || (name ? name + " · Wishora 3D Card" : "Wishora 3D Greeting Card");
+      const desc = cleanText(rec.ogDesc, 240) || cleanText(rec.message, 200) || "Open this interactive 3D greeting card on Wishora.";
+      const image = rec.hasOg ? WORKER_URL + "/og/" + encodeURIComponent(id) + ".jpg" : DEFAULT_OG_IMAGE;
+      const imgW = rec.hasOg ? "630" : "1200";
+      const imgH = rec.hasOg ? "630" : "630";
+      const bot = isPreviewCrawler(request.headers.get("user-agent"));
+      const t = escHtml(target);
+      const html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+        "<title>" + escHtml(title) + "</title>\n" +
+        "<meta name=\"description\" content=\"" + escHtml(desc) + "\">\n" +
+        "<meta property=\"og:type\" content=\"website\">\n" +
+        "<meta property=\"og:site_name\" content=\"Wishora by JMR Apps\">\n" +
+        "<meta property=\"og:title\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta property=\"og:description\" content=\"" + escHtml(desc) + "\">\n" +
+        "<meta property=\"og:image\" content=\"" + escHtml(image) + "\">\n" +
+        "<meta property=\"og:image:secure_url\" content=\"" + escHtml(image) + "\">\n" +
+        "<meta property=\"og:image:type\" content=\"image/jpeg\">\n" +
+        "<meta property=\"og:image:width\" content=\"" + imgW + "\">\n" +
+        "<meta property=\"og:image:height\" content=\"" + imgH + "\">\n" +
+        "<meta property=\"og:image:alt\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta property=\"og:url\" content=\"" + escHtml(previewUrl) + "\">\n" +
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">\n" +
+        "<meta name=\"twitter:title\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta name=\"twitter:description\" content=\"" + escHtml(desc) + "\">\n" +
+        "<meta name=\"twitter:image\" content=\"" + escHtml(image) + "\">\n" +
+        "<link rel=\"canonical\" href=\"" + t + "\">\n" +
+        (bot ? "" : "<meta http-equiv=\"refresh\" content=\"0;url=" + t + "\">\n<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ");</script>\n") +
+        "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#140b22;color:#ffe9b0;font-family:system-ui,sans-serif;text-align:center}a{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#f6d98a,#c9973a);color:#2a1a05;font-weight:800;text-decoration:none}</style>\n" +
+        "</head>\n<body>\n<main><div>" + escHtml(title) + "</div><a href=\"" + t + "\">✨ Open Interactive 3D Card</a></main>\n</body>\n</html>\n";
+      return new Response(html, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": bot ? "public, max-age=600" : "no-store",
+          "X-Robots-Tag": "noindex",
         },
       });
     }
