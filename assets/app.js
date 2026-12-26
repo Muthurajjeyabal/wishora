@@ -8684,6 +8684,7 @@
     });
   }
 
+  function safeCssColor(v, fb) { return (typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v.trim())) ? v.trim() : fb; }
   function renderAiDesignCard(sug) {
     var card = $("ai-design-card");
     if (!card) return;
@@ -8704,9 +8705,9 @@
         '<span class="ai-design-pill">' + tr("aiDesignCam") + ": " + trLbl("cameraFx", camObj.id, camObj.label) + "</span>" +
         '<span class="ai-design-pill">' + tr("aiDesignMusic") + ": " + trLbl("tracks", trkObj.id, trkObj.label) + "</span>" +
         '<span class="ai-design-pill">' + tr("aiDesignColors") +
-          '<i class="ai-color-dot" style="background:' + (cols.title || "#fae19c") + '"></i>' +
-          '<i class="ai-color-dot" style="background:' + (cols.names || "#ffffff") + '"></i>' +
-          '<i class="ai-color-dot" style="background:' + (cols.message || "#fff1c9") + '"></i>' +
+          '<i class="ai-color-dot" style="background:' + safeCssColor(cols.title, "#fae19c") + '"></i>' +
+          '<i class="ai-color-dot" style="background:' + safeCssColor(cols.names, "#ffffff") + '"></i>' +
+          '<i class="ai-color-dot" style="background:' + safeCssColor(cols.message, "#fff1c9") + '"></i>' +
         "</span>" +
       "</div>";
   }
@@ -12932,7 +12933,7 @@
   }
 
   function loadSharedGreetingFromUrl(shareId, qp) {
-    if (!shareId || !/^[a-z0-9]{6,16}$/i.test(shareId)) return Promise.resolve(false);
+    if (!shareId || !/^[A-Za-z0-9_-]{6,32}$/.test(shareId)) return Promise.resolve(false);
     return fetch(SHARE_API_BASE + "/api/share/" + encodeURIComponent(shareId))
       .then(function (resp) {
         if (!resp.ok) throw new Error("share_load_" + resp.status);
@@ -13215,8 +13216,11 @@
         if (nt && nt.scrollIntoView) setTimeout(function () { try { nt.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {} }, 300);
       });
     }
-    if ($("simple-share-wa") && !$("simple-share-sheet")) {
+    // Privacy: when the Share sheet (wishora-share-plus.js) is present, it owns this button.
+    // Only fall back to creating a 3D link if that sheet script did not load.
+    if ($("simple-share-wa")) {
       $("simple-share-wa").addEventListener("click", function () {
+        if (window.WishoraSharePlus || $("simple-share-sheet")) return;
         shareInteractive3DLink();
       });
     }
@@ -13328,6 +13332,55 @@
   /* Exposed for WhatsApp share (assets/share.js): the rendered greeting file. */
   window.WishoraExport = {
     createShareLink: createShortShareLink,
+    // Privacy: returns an already-created 3D share link for the current card, or "" (never uploads).
+    peekShareLink: function (opts) {
+      try {
+        opts = opts || {};
+        var reveal = opts.reveal || "";
+        var occStr = state.section + ":" + (state.occ[state.section] || "");
+        var up = state.upload || "";
+        var cacheKey = [
+          state.template, occStr, state.to || "", currentMessage() || "",
+          state.when || "", state.place || "", state.from || "", state.lang || "",
+          state.style || "", state.font3d || "", tiltState.mode || "", reveal, state.hidePhoto ? "np" : "",
+          JSON.stringify(getInv()),
+          up.length, up.slice(0, 48), up.slice(-32)
+        ].join("|");
+        return shareLinkCache[cacheKey] || "";
+      } catch (_) { return ""; }
+    },
+    // Privacy: builds a link that carries the card design + invitation text in the URL itself.
+    // Nothing (no photo, no voice) is sent to any server.
+    localShareUrl: function (opts) {
+      try {
+        opts = opts || {};
+        var reveal = opts.reveal || "";
+        var u = new URL("https://wishora.jmrapps.com/");
+        u.searchParams.set("tpl", state.template);
+        if (reveal === "tilt") {
+          u.searchParams.set("reveal", "tilt");
+          u.searchParams.set("mode", tiltState.mode || "text-front");
+        } else if (reveal) {
+          u.searchParams.set("reveal", reveal);
+        }
+        var invFb = getInv();
+        if (hasSmartInvite(invFb)) {
+          if (invFb.date) u.searchParams.set("ed", invFb.date);
+          if (invFb.time) u.searchParams.set("et", invFb.time);
+          if (invFb.reception) u.searchParams.set("er", invFb.reception);
+          if (invFb.venue) u.searchParams.set("ev", invFb.venue);
+          if (invFb.mapsUrl && sanitizeHttpUrl(invFb.mapsUrl)) u.searchParams.set("em", sanitizeHttpUrl(invFb.mapsUrl));
+          if (invFb.host) u.searchParams.set("ep", invFb.host);
+          if (invFb.phone) u.searchParams.set("eh", invFb.phone);
+          if (state.to) u.searchParams.set("to", state.to);
+          if (currentMessage()) u.searchParams.set("msg", currentMessage());
+          if (reveal === "tilt") u.searchParams.set("viewer", "1");
+        }
+        if (state.hidePhoto || (state.upload === null && state.photo === "none")) u.searchParams.set("np", "1");
+        if (state.lang && state.lang !== "en") u.searchParams.set("lang", state.lang);
+        return u.toString();
+      } catch (_) { return "https://wishora.jmrapps.com/"; }
+    },
     isFantasy: function () { var c = currentTpl(); return !!(c && c.isFantasy3D && window.WishoraFantasy3D); },
     makeFantasyVideo: function (onProg) {
       var c = currentTpl();

@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy | Wishora by JMR Apps</title>
 <meta name="description" content="Wishora Privacy Policy explaining how we handle uploaded photos, 30-day Cloudflare KV share links, cookies, Google AdSense, and Razorpay payments.">
 <link rel="canonical" href="https://wishora.jmrapps.com/privacy.html">
 <meta name="robots" content="index,follow">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="assets/style.css?v=20261226b">
+<link rel="stylesheet" href="assets/style.css?v=20261226c">
 </head>
 <body>
 <header class="seo-topbar">
@@ -25,9 +26,9 @@
     
     <p>At <strong>Wishora</strong> (operated by <strong>JMR Apps</strong> at <code>wishora.jmrapps.com</code>), your privacy matters. This policy explains what data is processed when you create or share 3D greetings on our website.</p>
     <h2>1. Photo Processing &amp; Local Rendering</h2>
-    <p>When you upload a photo to customize a greeting card or 3D scene, rendering, cropping, background removal, and HD/video/GIF export happen directly inside your browser on your device. We do not collect or store your photos unless you explicitly tap <em>Share on WhatsApp / Create Share Link</em>.</p>
+    <p>When you upload a photo to customize a greeting card or 3D scene, rendering, cropping, background removal, and HD/video/GIF export happen directly inside your browser on your device. Recorded voice greetings are also processed only on your device and are mixed into your 3D video locally. We do not collect or store your photos or voice recordings unless you explicitly create a <em>3D Share Link</em>. Downloading or sharing a Card Photo, Animated GIF, 3D Video, or Clickable PDF E-Invite does not upload your photo or voice.</p>
     <h2>2. Temporary Share Links (30-Day Cloudflare KV Storage)</h2>
-    <p>When you generate a short share link (<code>?s=...</code>), your customized greeting text, selected template, and compressed photo preview are stored temporarily in Cloudflare Workers KV solely so your recipient can view your greeting. Share links automatically expire and are deleted after <strong>30 days</strong>.</p>
+    <p>When you generate a short share link (<code>?s=...</code>), your customized greeting text, selected template, invitation details, compressed photo preview, and the link-preview thumbnail are stored temporarily in Cloudflare Workers KV solely so your recipient can view your greeting. Voice recordings are never uploaded. Share links and their preview thumbnails automatically expire and are deleted after <strong>30 days</strong>. Share links use long random IDs, and share pages and preview images are marked <em>noindex</em> so search engines are asked not to list them.</p>
     <h2>3. Local Storage &amp; Preferences</h2>
     <p>We use browser <code>localStorage</code> to remember your preferred language (Tamil, English, Hindi, Telugu, Malayalam, or Kannada) and, if you purchase a Wishora Pro Pass, your verified pass token.</p>
     <h2>4. Advertising (Google AdSense) &amp; Cookies</h2>

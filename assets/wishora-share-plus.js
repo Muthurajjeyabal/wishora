@@ -345,6 +345,22 @@
     }).catch(function () { linkPromise = null; return SITE; });
     return linkPromise;
   }
+  // Privacy: making a PDF must not upload the photo. Use the 3D link only if the user already
+  // created one for this card; otherwise encode a local link (design + invite text, no photo).
+  function getPdfQrLink() {
+    var a = api();
+    try {
+      if (a && typeof a.peekShareLink === "function") {
+        var cached = a.peekShareLink({ reveal: "tilt" });
+        if (cached && /^https:\/\//i.test(cached)) return Promise.resolve(cached);
+      }
+      if (a && typeof a.localShareUrl === "function") {
+        var local = a.localShareUrl({ reveal: "tilt" });
+        if (local && /^https:\/\//i.test(local)) return Promise.resolve(local);
+      }
+    } catch (_) {}
+    return Promise.resolve(SITE);
+  }
   function sendLink() {
     note(t("preparing"));
     getRichLink().then(function (u) {
@@ -476,7 +492,7 @@
     var inv = readInvite();
     return Promise.all([
       api().makePng().then(function (it) { return blobToImage(it.blob); }),
-      getRichLink(),
+      getPdfQrLink(),
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
     ]).then(function (res) {
       var card = res[0], link = res[1] || SITE;

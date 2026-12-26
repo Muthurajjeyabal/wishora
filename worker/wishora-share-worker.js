@@ -1,9 +1,59 @@
 
+// Public read endpoints (share JSON / OG image) stay readable cross-origin; write endpoints only
+// answer browser calls from the Wishora site itself.
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
+const ALLOWED_WRITE_ORIGINS = new Set(["https://wishora.jmrapps.com"]);
+const WRITE_PATHS = new Set(["/api/share", "/api/visit", "/api/payment/create-order", "/api/payment/verify"]);
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+};
+const ROBOTS_HEADERS = { "X-Robots-Tag": "noindex, nofollow, noarchive" };
+const ID_RE = /^[A-Za-z0-9_-]{6,32}$/;
+
+function isWriteOriginAllowed(request) {
+  const origin = request.headers.get("origin");
+  // Non-browser clients send no Origin header and are not governed by CORS; browsers always send Origin on POST.
+  if (!origin) return true;
+  return ALLOWED_WRITE_ORIGINS.has(origin);
+}
+
+function writeCors(request) {
+  const origin = request.headers.get("origin") || "";
+  const h = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+  if (ALLOWED_WRITE_ORIGINS.has(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+
+function harden(resp) {
+  const headers = new Headers(resp.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!headers.has(k)) headers.set(k, v);
+  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+}
+
+function redirectWith(location, extra) {
+  return new Response(null, { status: 302, headers: { Location: location, ...extra } });
+}
+
+function timingSafeEqualStr(a, b) {
+  a = String(a); b = String(b);
+  const enc = new TextEncoder();
+  const ab = enc.encode(a), bb = enc.encode(b);
+  let diff = ab.length ^ bb.length;
+  const n = Math.max(ab.length, bb.length);
+  for (let i = 0; i < n; i++) diff |= (ab[i] || 0) ^ (bb[i] || 0);
+  return diff === 0;
+}
 
 async function hmacSha256Hex(secret, message) {
   const enc = new TextEncoder();
@@ -25,13 +75,35 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
-function makeId(len = 8) {
-  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+// 16 URL-safe chars from a 64-symbol alphabet = 96 bits of cryptographic entropy (no modulo bias).
+function makeId(len = 16) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
   const buf = new Uint8Array(len);
   crypto.getRandomValues(buf);
   let out = "";
-  for (let i = 0; i < len; i++) out += chars[buf[i] % chars.length];
+  for (let i = 0; i < len; i++) out += chars[buf[i] & 63];
   return out;
+}
+
+async function makeUniqueId(env) {
+  for (let i = 0; i < 5; i++) {
+    const id = makeId(16);
+    const existing = await env.WISHORA_SHARES.get(id);
+    if (!existing) return id;
+  }
+  return makeId(24);
+}
+
+// Keep the host phone number out of public link-preview text.
+function stripPhone(text, phone) {
+  let out = String(text || "");
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length >= 7) {
+    const tail = digits.slice(-10);
+    const pat = tail.split("").join("[\\s().-]*");
+    try { out = out.replace(new RegExp("\\+?[\\d\\s().-]*" + pat, "g"), " "); } catch (_) {}
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
 
 
@@ -89,13 +161,26 @@ async function bumpCount(env, key, ttl) {
   return next;
 }
 
-export default {
-  async fetch(request, env) {
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
+    if (request.method === "GET" && path === "/robots.txt") {
+      return new Response("User-agent: *\nDisallow: /\n", {
+        status: 200,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...ROBOTS_HEADERS },
+      });
+    }
+
     if (request.method === "OPTIONS") {
+      if (WRITE_PATHS.has(path)) {
+        return new Response(null, { status: 204, headers: { ...writeCors(request), "Access-Control-Max-Age": "86400" } });
+      }
       return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Max-Age": "86400" } });
+    }
+
+    if (request.method === "POST" && WRITE_PATHS.has(path) && !isWriteOriginAllowed(request)) {
+      return json({ error: "origin_not_allowed" }, 403, writeCors(request));
     }
 
     if (request.method === "GET" && (path === "/" || path === "/health")) {
@@ -121,7 +206,7 @@ export default {
         return json({ error: "invalid_payload" }, 400);
       }
 
-      const photoDataUrl = typeof body.photoDataUrl === "string" && body.photoDataUrl.startsWith("data:image/") && body.photoDataUrl.length <= 360000
+      const photoDataUrl = typeof body.photoDataUrl === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(body.photoDataUrl) && body.photoDataUrl.length <= 360000
         ? body.photoDataUrl
         : null;
 
@@ -161,7 +246,7 @@ export default {
       if (ogDesc) record.ogDesc = ogDesc;
       if (ogB64) record.hasOg = true;
 
-      const id = makeId(8);
+      const id = await makeUniqueId(env);
       await env.WISHORA_SHARES.put(id, JSON.stringify(record), {
         expirationTtl: SHARE_TTL,
       });
@@ -177,18 +262,19 @@ export default {
 
     if (request.method === "GET" && path.startsWith("/api/share/")) {
       const id = path.slice("/api/share/".length);
-      if (!/^[a-z0-9]{6,16}$/i.test(id)) {
-        return json({ error: "invalid_id" }, 400);
+      if (!ID_RE.test(id)) {
+        return json({ error: "invalid_id" }, 400, ROBOTS_HEADERS);
       }
       const val = await env.WISHORA_SHARES.get(id);
       if (!val) {
-        return json({ error: "not_found" }, 404);
+        return json({ error: "not_found" }, 404, ROBOTS_HEADERS);
       }
       return new Response(val, {
         status: 200,
         headers: {
           "Content-Type": "application/json",
-          "Cache-Control": "public, max-age=3600",
+          "Cache-Control": "private, no-store",
+          ...ROBOTS_HEADERS,
           ...CORS,
         },
       });
@@ -199,8 +285,8 @@ export default {
     if (request.method === "GET" && path.startsWith("/og/")) {
       let id = path.slice("/og/".length);
       if (id.toLowerCase().endsWith(".jpg")) id = id.slice(0, -4);
-      const fallback = () => Response.redirect(DEFAULT_OG_IMAGE, 302);
-      if (!/^[a-z0-9]{6,16}$/i.test(id)) return fallback();
+      const fallback = () => redirectWith(DEFAULT_OG_IMAGE, ROBOTS_HEADERS);
+      if (!ID_RE.test(id)) return fallback();
       const b64 = await env.WISHORA_SHARES.get("og:" + id);
       if (!b64) return fallback();
       try {
@@ -211,7 +297,8 @@ export default {
           status: 200,
           headers: {
             "Content-Type": "image/jpeg",
-            "Cache-Control": "public, max-age=86400",
+            "Cache-Control": "private, no-store",
+            ...ROBOTS_HEADERS,
             "Access-Control-Allow-Origin": "*",
           },
         });
@@ -223,7 +310,7 @@ export default {
     // Rich preview page: GET /c/:id  (crawlers read OG tags; browsers are redirected to the 3D card)
     if (request.method === "GET" && path.startsWith("/c/")) {
       const id = path.slice("/c/".length);
-      const validId = /^[a-z0-9]{6,16}$/i.test(id);
+      const validId = ID_RE.test(id);
       let rec = null;
       if (validId) {
         try {
@@ -232,7 +319,7 @@ export default {
         } catch (_) { rec = null; }
       }
       if (!rec) {
-        return Response.redirect(SITE_URL, 302);
+        return redirectWith(SITE_URL, ROBOTS_HEADERS);
       }
       const extra = new URLSearchParams();
       url.searchParams.forEach((v, k) => {
@@ -242,7 +329,9 @@ export default {
       const previewUrl = WORKER_URL + "/c/" + encodeURIComponent(id);
       const name = cleanText(rec.name, 80);
       const title = cleanText(rec.ogTitle, 140) || (name ? name + " · Wishora 3D Card" : "Wishora 3D Greeting Card");
-      const desc = cleanText(rec.ogDesc, 240) || cleanText(rec.message, 200) || "Open this interactive 3D greeting card on Wishora.";
+      const hostPhone = rec.inv && typeof rec.inv === "object" ? rec.inv.phone : "";
+      const desc = stripPhone(cleanText(rec.ogDesc, 240) || cleanText(rec.message, 200), hostPhone) || "Open this interactive 3D greeting card on Wishora.";
+      const safeTitle = stripPhone(title, hostPhone) || "Wishora 3D Greeting Card";
       const image = rec.hasOg ? WORKER_URL + "/og/" + encodeURIComponent(id) + ".jpg" : DEFAULT_OG_IMAGE;
       const imgW = rec.hasOg ? "630" : "1200";
       const imgH = rec.hasOg ? "630" : "630";
@@ -250,33 +339,36 @@ export default {
       const t = escHtml(target);
       const html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-        "<title>" + escHtml(title) + "</title>\n" +
+        "<meta name=\"robots\" content=\"noindex, nofollow, noarchive\">\n" +
+        "<meta name=\"referrer\" content=\"no-referrer\">\n" +
+        "<title>" + escHtml(safeTitle) + "</title>\n" +
         "<meta name=\"description\" content=\"" + escHtml(desc) + "\">\n" +
         "<meta property=\"og:type\" content=\"website\">\n" +
         "<meta property=\"og:site_name\" content=\"Wishora by JMR Apps\">\n" +
-        "<meta property=\"og:title\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta property=\"og:title\" content=\"" + escHtml(safeTitle) + "\">\n" +
         "<meta property=\"og:description\" content=\"" + escHtml(desc) + "\">\n" +
         "<meta property=\"og:image\" content=\"" + escHtml(image) + "\">\n" +
         "<meta property=\"og:image:secure_url\" content=\"" + escHtml(image) + "\">\n" +
         "<meta property=\"og:image:type\" content=\"image/jpeg\">\n" +
         "<meta property=\"og:image:width\" content=\"" + imgW + "\">\n" +
         "<meta property=\"og:image:height\" content=\"" + imgH + "\">\n" +
-        "<meta property=\"og:image:alt\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta property=\"og:image:alt\" content=\"" + escHtml(safeTitle) + "\">\n" +
         "<meta property=\"og:url\" content=\"" + escHtml(previewUrl) + "\">\n" +
         "<meta name=\"twitter:card\" content=\"summary_large_image\">\n" +
-        "<meta name=\"twitter:title\" content=\"" + escHtml(title) + "\">\n" +
+        "<meta name=\"twitter:title\" content=\"" + escHtml(safeTitle) + "\">\n" +
         "<meta name=\"twitter:description\" content=\"" + escHtml(desc) + "\">\n" +
         "<meta name=\"twitter:image\" content=\"" + escHtml(image) + "\">\n" +
         "<link rel=\"canonical\" href=\"" + t + "\">\n" +
-        (bot ? "" : "<meta http-equiv=\"refresh\" content=\"0;url=" + t + "\">\n<script>location.replace(" + JSON.stringify(target).replace(/</g, "\\u003c") + ");</script>\n") +
+        (bot ? "" : "<meta http-equiv=\"refresh\" content=\"0;url=" + t + "\">\n") +
         "<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#140b22;color:#ffe9b0;font-family:system-ui,sans-serif;text-align:center}a{display:inline-block;margin-top:14px;padding:12px 22px;border-radius:999px;background:linear-gradient(135deg,#f6d98a,#c9973a);color:#2a1a05;font-weight:800;text-decoration:none}</style>\n" +
-        "</head>\n<body>\n<main><div>" + escHtml(title) + "</div><a href=\"" + t + "\">✨ Open Interactive 3D Card</a></main>\n</body>\n</html>\n";
+        "</head>\n<body>\n<main><div>" + escHtml(safeTitle) + "</div><a href=\"" + t + "\">✨ Open Interactive 3D Card</a></main>\n</body>\n</html>\n";
       return new Response(html, {
         status: 200,
         headers: {
           "Content-Type": "text/html; charset=utf-8",
-          "Cache-Control": bot ? "public, max-age=600" : "no-store",
-          "X-Robots-Tag": "noindex",
+          "Cache-Control": "private, no-store",
+          ...ROBOTS_HEADERS,
+          "Content-Security-Policy": "default-src 'none'; img-src 'self' https://wishora.jmrapps.com https://wishora-share.muthurajjeyabal.workers.dev data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         },
       });
     }
@@ -403,10 +495,35 @@ export default {
           env.RAZORPAY_KEY_SECRET,
           razorpay_order_id + "|" + razorpay_payment_id
         );
-        if (expected !== razorpay_signature) {
+        if (!timingSafeEqualStr(expected, String(razorpay_signature).toLowerCase())) {
           return json({ verified: false, error: "invalid_signature" }, 403);
         }
-        const plan = resolvePlan(planId);
+        // Bind the unlocked plan to what was actually paid: read the order back from Razorpay
+        // (amount + notes.planId were set server-side at order creation) instead of trusting client planId.
+        if (!/^order_[A-Za-z0-9]{6,40}$/.test(String(razorpay_order_id)) || !/^pay_[A-Za-z0-9]{6,40}$/.test(String(razorpay_payment_id))) {
+          return json({ verified: false, error: "invalid_ids" }, 400);
+        }
+        const auth = btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
+        const [orderResp, payResp] = await Promise.all([
+          fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(razorpay_order_id), { headers: { "Authorization": "Basic " + auth } }),
+          fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(razorpay_payment_id), { headers: { "Authorization": "Basic " + auth } }),
+        ]);
+        if (!orderResp.ok || !payResp.ok) {
+          return json({ verified: false, error: "order_lookup_failed" }, 502);
+        }
+        const order = await orderResp.json();
+        const payment = await payResp.json();
+        if (!payment || payment.order_id !== razorpay_order_id || !/^(captured|authorized)$/.test(String(payment.status || ""))) {
+          return json({ verified: false, error: "payment_not_completed" }, 403);
+        }
+        const paidPlanId = order && order.notes && typeof order.notes.planId === "string" ? order.notes.planId : "";
+        let plan = PRO_PLANS[paidPlanId] || null;
+        if (!plan) {
+          plan = Object.values(PRO_PLANS).find((p) => p.amountPaise === Number(order && order.amount)) || null;
+        }
+        if (!plan || Number(order.amount) !== plan.amountPaise || Number(payment.amount) !== plan.amountPaise) {
+          return json({ verified: false, error: "plan_mismatch" }, 403);
+        }
         const expiresAt = Date.now() + plan.durationDays * 86400000;
         const token = await hmacSha256Hex(
           env.RAZORPAY_KEY_SECRET,
@@ -428,5 +545,18 @@ export default {
       }
     }
     return json({ error: "not_found" }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const out = harden(await handleRequest(request, env));
+    const path = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (WRITE_PATHS.has(path)) {
+      const headers = new Headers(out.headers);
+      headers.delete("Access-Control-Allow-Origin");
+      for (const [k, v] of Object.entries(writeCors(request))) headers.set(k, v);
+      return new Response(out.body, { status: out.status, statusText: out.statusText, headers });
+    }
+    return out;
   },
 };

@@ -4430,7 +4430,7 @@ body.simple-dl-open { overflow: hidden; }
 .simple-controls .photo-zoom-row .photo-zoom-step { width: 32px; height: 32px; font-size: 18px; }
 .simple-controls .photo-zoom-row .photo-zoom-reset { padding: 6px 8px; }
 
-/* ===== Share Sheet · PDF · Voice Greeting · Greeting of the Day (v=20261226b) ===== */
+/* ===== Share Sheet · PDF · Voice Greeting · Greeting of the Day (v=20261226c) ===== */
 .simple-copy-link[hidden] { display: none !important; }
 .simple-share-divider { height: 1px; margin: 2px 4px; background: linear-gradient(90deg, transparent, rgba(240, 196, 96, 0.45), transparent); }
 .simple-share-linkrow { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; }
