@@ -497,10 +497,15 @@
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
     ]).then(function (res) {
       var card = res[0], link = res[1] || SITE;
-      var W = 1240, H = 1754; // A4 ratio
+      var W = 1240, H = 1754; // A4 ratio (logical layout units)
+      // HQ: render the PDF page at 1.6x (1984x2806, ~240 dpi on A4) so the embedded card art stays crisp.
+      var PS = 1.6;
       var c = document.createElement("canvas");
-      c.width = W; c.height = H;
+      c.width = Math.round(W * PS); c.height = Math.round(H * PS);
       var ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+      ctx.scale(PS, PS);
       var links = [];
 
       // Dark velvet background
@@ -676,11 +681,11 @@
       ctx.font = "500 22px " + SANS;
       ctx.fillText("wishora.jmrapps.com", W / 2, H - 70);
 
-      var jpeg = c.toDataURL("image/jpeg", 0.9);
+      var jpeg = c.toDataURL("image/jpeg", 0.95);
       var blob = window.WishoraPdf.build({
-        jpegDataUrl: jpeg, imgW: W, imgH: H,
+        jpegDataUrl: jpeg, imgW: c.width, imgH: c.height,
+        links: links.map(function (l) { return { x: l.x * PS, y: l.y * PS, w: l.w * PS, h: l.h * PS, uri: l.uri }; }),
         pageW: 595.28, pageH: 841.89,
-        links: links,
         title: "Wishora E-Invite"
       });
       window.__wishoraLastPdf = { bytes: blob.size, links: links.map(function (l) { return l.uri; }) };

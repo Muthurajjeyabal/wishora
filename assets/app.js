@@ -8312,19 +8312,11 @@
   }
   function gifDims() {
     var r = currentRatio();
-    // Crisp, WhatsApp-friendly: ~450px wide portrait / square, 480px wide landscape.
+    // HQ GIF: 540px wide portrait / square (540x960 for 9:16), 960px wide landscape. Crisp on phones, still WhatsApp-friendly.
     var hw = r.hd[1] / r.hd[0];
-    var fest = !!(currentTpl() && currentTpl().isFestiveSpecial);
-    if (!fest) {
-      // Existing templates keep their previous GIF dimensions.
-      var long = 400;
-      if (hw >= 1) { var h0 = long, w0 = Math.round(long / hw); return { w: w0 - (w0 % 2), h: h0, wide: r.wide }; }
-      var w2 = long, h2 = Math.round(long * hw);
-      return { w: w2, h: h2 - (h2 % 2), wide: r.wide };
-    }
-    var w = r.wide ? 480 : 420;
-    var h = Math.round(w * hw);
-    return { w: w - (w % 2), h: h - (h % 2), wide: r.wide };
+    if (hw >= 1) { var wp = 540, hp = Math.round(wp * hw); return { w: wp, h: hp - (hp % 2), wide: r.wide }; }
+    var wl = 960, hl = Math.round(wl * hw);
+    return { w: wl, h: hl - (hl % 2), wide: r.wide };
   }
   /* Floyd-Steinberg dithering against a fixed palette: smooth gradients (glow, bokeh, night sky) without banding. */
   function gifDitherToPalette(src, w, h, palette) {
@@ -8378,11 +8370,11 @@
     var note = $("download-note");
     var dims = gifDims();
     var festiveGif = !!(currentTpl() && currentTpl().isFestiveSpecial);
-    // Smooth seamless ~2.9 s loop at 12.5 fps (36 frames): cinematic on WhatsApp, quick to encode on phones.
-    var fps = 12.5;
-    var frames = 36;
+    // HQ: smooth seamless ~2.9 s loop at ~14.3 fps (42 frames, 7 cs delay): cinematic on WhatsApp, quick to encode on phones.
+    var fps = 100 / 7;
+    var frames = 42;
     var durSec = frames / fps;
-    var delayCs = 8; // GIF delay is in 1/100 s
+    var delayCs = 7; // GIF delay is in 1/100 s
     note.textContent = tr("gifBusy") + " · 0%";
     var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     var festiveReady = (festiveGif && window.WishoraFestiveSpecial && window.WishoraFestiveSpecial.ready)
@@ -8393,9 +8385,11 @@
       var canvas = document.createElement("canvas");
       canvas.width = dims.w; canvas.height = dims.h;
       var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
       // One shared palette (sampled from frames across the clip) keeps colours stable and the file small.
       var samples = [];
-      var sampleCount = Math.min(6, frames);
+      var sampleCount = Math.min(8, frames);
       for (var si = 0; si < sampleCount; si++) {
         var ts = (frames > 1 ? (si / (sampleCount - 1)) : 0) * (durSec - 1 / fps);
         renderFrame(ctx, dims.w, dims.h, ts, photoImg, dims.wide, false);
@@ -8404,10 +8398,11 @@
       }
       var merged = new Uint8Array(samples.length * dims.w * dims.h * 4);
       samples.forEach(function (d, i) { merged.set(d, i * d.length); });
-      var palette = G.quantize(merged, festiveGif ? 255 : 160, { format: "rgb565" });
-      // Festive photo backdrops: reserve one palette slot as transparent for inter-frame deltas.
-      var TRANSP = -1;
-      if (festiveGif) { palette = palette.slice(0, 255); TRANSP = palette.length; palette.push([0, 0, 0]); }
+      // HQ: full 256-colour palette for every template: 255 colours + 1 transparent slot for inter-frame deltas.
+      var palette = G.quantize(merged, 255, { format: "rgb565" });
+      palette = palette.slice(0, 255);
+      var TRANSP = palette.length;
+      palette.push([0, 0, 0]);
       var prevIdx = null, prevPix = null;
       samples = null; merged = null;
       var gif = G.GIFEncoder();
@@ -8421,33 +8416,28 @@
               renderFrame(ctx, dims.w, dims.h, t, photoImg, dims.wide, false);
               if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
               var data = ctx.getImageData(0, 0, dims.w, dims.h).data;
-              var index;
-              if (!festiveGif) {
-                index = G.applyPalette(data, palette, "rgb565");
-                gif.writeFrame(index, dims.w, dims.h, i === 0 ? { palette: palette, delay: delayCs * 10, repeat: 0 } : { delay: delayCs * 10 });
+              // Floyd-Steinberg dithering: smooth gold gradients, glows and skin tones without banding.
+              var index = gifDitherToPalette(data, dims.w, dims.h, palette.slice(0, TRANSP));
+              if (i === 0) {
+                gif.writeFrame(index, dims.w, dims.h, { palette: palette, delay: delayCs * 10, repeat: 0 });
+                prevIdx = new Uint8Array(index);
+                prevPix = new Uint8ClampedArray(data);
               } else {
-                index = G.applyPalette(data, palette.slice(0, TRANSP), "rgb565");
-                if (i === 0) {
-                  gif.writeFrame(index, dims.w, dims.h, { palette: palette, delay: delayCs * 10, repeat: 0 });
-                  prevIdx = new Uint8Array(index);
-                  prevPix = new Uint8ClampedArray(data);
-                } else {
-                  // Pixels that barely changed keep the previous frame (transparent), shrinking photo-heavy GIFs.
-                  var out = new Uint8Array(index.length);
-                  var npx = index.length;
-                  for (var q = 0; q < npx; q++) {
-                    var o = q * 4;
-                    var dd = Math.abs(data[o] - prevPix[o]) + Math.abs(data[o + 1] - prevPix[o + 1]) + Math.abs(data[o + 2] - prevPix[o + 2]);
-                    if (dd <= 12) {
-                      out[q] = TRANSP;
-                    } else {
-                      out[q] = index[q];
-                      prevIdx[q] = index[q];
-                      prevPix[o] = data[o]; prevPix[o + 1] = data[o + 1]; prevPix[o + 2] = data[o + 2];
-                    }
+                // Pixels that barely changed keep the previous frame (transparent): smaller files, no dither flicker on static areas.
+                var out = new Uint8Array(index.length);
+                var npx = index.length;
+                for (var q = 0; q < npx; q++) {
+                  var o = q * 4;
+                  var dd = Math.abs(data[o] - prevPix[o]) + Math.abs(data[o + 1] - prevPix[o + 1]) + Math.abs(data[o + 2] - prevPix[o + 2]);
+                  if (dd <= 12) {
+                    out[q] = TRANSP;
+                  } else {
+                    out[q] = index[q];
+                    prevIdx[q] = index[q];
+                    prevPix[o] = data[o]; prevPix[o + 1] = data[o + 1]; prevPix[o + 2] = data[o + 2];
                   }
-                  gif.writeFrame(out, dims.w, dims.h, { delay: delayCs * 10, transparent: true, transparentIndex: TRANSP, dispose: 1 });
                 }
+                gif.writeFrame(out, dims.w, dims.h, { delay: delayCs * 10, transparent: true, transparentIndex: TRANSP, dispose: 1 });
               }
               i++;
             }
@@ -8481,6 +8471,315 @@
     });
   }
 
+
+  /* ---------- HQ offline video encoder (WebCodecs H.264 + Opus -> MP4), fixed 30 fps ----------
+     MediaRecorder records in real time, so slow phones drop frames (choppy video). This path renders
+     every frame exactly, encodes it with a presentation timestamp, and muxes a standard MP4 locally.
+     100% on-device. Returns null when unsupported so callers fall back to MediaRecorder. */
+  function hqOfflineSupported() {
+    try {
+      return typeof window.VideoEncoder === "function" && typeof window.VideoFrame === "function" &&
+        typeof window.AudioEncoder === "function" && typeof window.AudioData === "function" &&
+        typeof window.OfflineAudioContext === "function";
+    } catch (_) { return false; }
+  }
+  function hqBox(type) {
+    var parts = Array.prototype.slice.call(arguments, 1);
+    var len = 8;
+    parts.forEach(function (p) { len += p.length; });
+    var out = new Uint8Array(len);
+    out[0] = (len >>> 24) & 255; out[1] = (len >>> 16) & 255; out[2] = (len >>> 8) & 255; out[3] = len & 255;
+    for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+    var o = 8;
+    parts.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
+  }
+  function hqBytes() {
+    var a = Array.prototype.slice.call(arguments);
+    return new Uint8Array(a);
+  }
+  function hqU32(n) { return hqBytes((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255); }
+  function hqU16(n) { return hqBytes((n >>> 8) & 255, n & 255); }
+  function hqCat(list) {
+    var len = 0;
+    list.forEach(function (p) { len += p.length; });
+    var out = new Uint8Array(len), o = 0;
+    list.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
+  }
+  function hqStr(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+  var HQ_MATRIX = hqCat([hqU32(0x00010000), hqU32(0), hqU32(0), hqU32(0), hqU32(0x00010000), hqU32(0), hqU32(0), hqU32(0), hqU32(0x40000000)]);
+  function hqMuxMp4(v, a, width, height) {
+    // v: { chunks: [{data, key}], desc: Uint8Array avcC, fps }, a: null | { chunks: [{data}], desc: OpusHead, sampleRate, channels }
+    var VTS = 90000, vDelta = Math.round(VTS / v.fps);
+    var ftyp = hqBox("ftyp", hqStr("isom"), hqU32(0x200), hqStr("isom"), hqStr("iso2"), hqStr("avc1"), hqStr("mp41"));
+    var vDur = v.chunks.length * vDelta;
+    var ATS = a ? a.sampleRate : 48000;
+    var aSamplesPerPacket = a ? Math.round(ATS * 0.02) : 960;
+    var aDur = a ? a.chunks.length * aSamplesPerPacket : 0;
+    var movieDurMs = Math.round(vDur / VTS * 1000);
+    var mvhd = hqBox("mvhd", hqBytes(0, 0, 0, 0), hqU32(0), hqU32(0), hqU32(1000), hqU32(movieDurMs),
+      hqU32(0x00010000), hqU16(0x0100), hqU16(0), hqU32(0), hqU32(0), HQ_MATRIX, hqU32(0), hqU32(0), hqU32(0), hqU32(0), hqU32(0), hqU32(0), hqU32(a ? 3 : 2));
+    function tkhd(id, dur, w, h, vol) {
+      return hqBox("tkhd", hqBytes(0, 0, 0, 7), hqU32(0), hqU32(0), hqU32(id), hqU32(0), hqU32(dur), hqU32(0), hqU32(0),
+        hqU16(0), hqU16(0), hqU16(vol), hqU16(0), HQ_MATRIX, hqU32(w * 65536), hqU32(h * 65536));
+    }
+    function mdia(handler, name, mdhdTs, mdhdDur, minf) {
+      var mdhd = hqBox("mdhd", hqBytes(0, 0, 0, 0), hqU32(0), hqU32(0), hqU32(mdhdTs), hqU32(mdhdDur), hqU16(0x55c4), hqU16(0));
+      var hdlr = hqBox("hdlr", hqBytes(0, 0, 0, 0), hqU32(0), hqStr(handler), hqU32(0), hqU32(0), hqU32(0), hqStr(name), hqBytes(0));
+      return hqBox("mdia", mdhd, hdlr, minf);
+    }
+    var dinf = hqBox("dinf", hqBox("dref", hqBytes(0, 0, 0, 0), hqU32(1), hqBox("url ", hqBytes(0, 0, 0, 1))));
+    function stbl(stsd, chunks, delta, syncKeys) {
+      var stts = hqBox("stts", hqBytes(0, 0, 0, 0), hqU32(1), hqU32(chunks.length), hqU32(delta));
+      var stsc = hqBox("stsc", hqBytes(0, 0, 0, 0), hqU32(1), hqU32(1), hqU32(1), hqU32(1));
+      var szParts = [hqBytes(0, 0, 0, 0), hqU32(0), hqU32(chunks.length)];
+      chunks.forEach(function (c) { szParts.push(hqU32(c.data.length)); });
+      var stsz = hqBox.apply(null, ["stsz"].concat(szParts));
+      var keys = [];
+      if (syncKeys) chunks.forEach(function (c, i) { if (c.key) keys.push(i + 1); });
+      var stss = null;
+      if (syncKeys) {
+        var kp = [hqBytes(0, 0, 0, 0), hqU32(keys.length)];
+        keys.forEach(function (k) { kp.push(hqU32(k)); });
+        stss = hqBox.apply(null, ["stss"].concat(kp));
+      }
+      return { stts: stts, stsc: stsc, stsz: stsz, stss: stss, stsd: stsd };
+    }
+    var avc1 = hqBox("avc1", hqBytes(0, 0, 0, 0, 0, 0), hqU16(1), hqU16(0), hqU16(0), hqU32(0), hqU32(0), hqU32(0),
+      hqU16(width), hqU16(height), hqU32(0x00480000), hqU32(0x00480000), hqU32(0), hqU16(1), hqBytes(0), new Uint8Array(31), hqU16(0x0018), hqU16(0xffff),
+      hqBox("avcC", v.desc));
+    var vstsd = hqBox("stsd", hqBytes(0, 0, 0, 0), hqU32(1), avc1);
+    var vs = stbl(vstsd, v.chunks, vDelta, true);
+    var vstbl = hqBox("stbl", vs.stsd, vs.stts, vs.stss, vs.stsc, vs.stsz, hqBox("stco", hqBytes(0, 0, 0, 0), hqU32(1), hqU32(0)));
+    var vminf = hqBox("minf", hqBox("vmhd", hqBytes(0, 0, 0, 1), hqU16(0), hqU16(0), hqU16(0), hqU16(0)), dinf, vstbl);
+    var vtrak = hqBox("trak", tkhd(1, movieDurMs, width, height, 0), mdia("vide", "VideoHandler", VTS, vDur, vminf));
+    var atrak = null, as = null;
+    if (a) {
+      var oh = a.desc; // OpusHead
+      var channels = oh ? oh[9] : a.channels;
+      var preSkip = oh ? (oh[10] | (oh[11] << 8)) : 312;
+      var inRate = oh ? (oh[12] | (oh[13] << 8) | (oh[14] << 16) | (oh[15] << 24)) >>> 0 : 48000;
+      var gain = oh ? ((oh[16] | (oh[17] << 8)) << 16 >> 16) : 0;
+      var dops = hqBox("dOps", hqBytes(0, channels), hqU16(preSkip), hqU32(inRate), hqU16(gain & 0xffff), hqBytes(0));
+      var opus = hqBox("Opus", hqBytes(0, 0, 0, 0, 0, 0), hqU16(1), hqU32(0), hqU32(0), hqU16(channels), hqU16(16), hqU16(0), hqU16(0), hqU32(ATS * 65536), dops);
+      var astsd = hqBox("stsd", hqBytes(0, 0, 0, 0), hqU32(1), opus);
+      as = stbl(astsd, a.chunks, aSamplesPerPacket, false);
+      var astbl = hqBox("stbl", as.stsd, as.stts, as.stsc, as.stsz, hqBox("stco", hqBytes(0, 0, 0, 0), hqU32(1), hqU32(0)));
+      var aminf = hqBox("minf", hqBox("smhd", hqBytes(0, 0, 0, 0), hqU16(0), hqU16(0)), dinf, astbl);
+      var movieADur = Math.round(aDur / ATS * 1000);
+      atrak = hqBox("trak", tkhd(2, movieADur, 0, 0, 0x0100), mdia("soun", "SoundHandler", ATS, aDur, aminf));
+    }
+    var moov = atrak ? hqBox("moov", mvhd, vtrak, atrak) : hqBox("moov", mvhd, vtrak);
+    var mdatLen = 8;
+    v.chunks.forEach(function (c) { mdatLen += c.data.length; });
+    if (a) a.chunks.forEach(function (c) { mdatLen += c.data.length; });
+    // patch chunk offsets (single chunk each -> one offset per sample)
+    var mdatStart = ftyp.length + moov.length;
+    function patchOffsets(stblBox, chunks, startOffset) {
+      // find stco inside stbl and write offsets
+      var p = 8;
+      while (p + 8 <= stblBox.length) {
+        var size = (stblBox[p] << 24 | stblBox[p + 1] << 16 | stblBox[p + 2] << 8 | stblBox[p + 3]) >>> 0;
+        var type = String.fromCharCode(stblBox[p + 4], stblBox[p + 5], stblBox[p + 6], stblBox[p + 7]);
+        if (type === "stco") {
+          var n = chunks.length;
+          var cnt = p + 12;
+          stblBox[cnt] = (n >>> 24) & 255; stblBox[cnt + 1] = (n >>> 16) & 255; stblBox[cnt + 2] = (n >>> 8) & 255; stblBox[cnt + 3] = n & 255;
+          var off = startOffset;
+          for (var i = 0; i < n; i++) {
+            var q = cnt + 4 + i * 4;
+            stblBox[q] = (off >>> 24) & 255; stblBox[q + 1] = (off >>> 16) & 255; stblBox[q + 2] = (off >>> 8) & 255; stblBox[q + 3] = off & 255;
+            off += chunks[i].data.length;
+          }
+          return off;
+        }
+        p += size;
+      }
+      return startOffset;
+    }
+    // locate stbl boxes: rebuild stco with correct sizes first (placeholder had 1 entry)
+    function rebuildStbl(vsx, chunks, stsdBox, withSync) {
+      var co = [hqBytes(0, 0, 0, 0), hqU32(chunks.length)];
+      chunks.forEach(function () { co.push(hqU32(0)); });
+      var stco = hqBox.apply(null, ["stco"].concat(co));
+      return withSync ? hqBox("stbl", stsdBox, vsx.stts, vsx.stss, vsx.stsc, vsx.stsz, stco) : hqBox("stbl", stsdBox, vsx.stts, vsx.stsc, vsx.stsz, stco);
+    }
+    var vstbl2 = rebuildStbl(vs, v.chunks, vstsd, true);
+    var vminf2 = hqBox("minf", hqBox("vmhd", hqBytes(0, 0, 0, 1), hqU16(0), hqU16(0), hqU16(0), hqU16(0)), dinf, vstbl2);
+    var vtrak2 = hqBox("trak", tkhd(1, movieDurMs, width, height, 0), mdia("vide", "VideoHandler", VTS, vDur, vminf2));
+    var atrak2 = null, astbl2 = null;
+    if (a) {
+      astbl2 = rebuildStbl(as, a.chunks, astsd, false);
+      var aminf2 = hqBox("minf", hqBox("smhd", hqBytes(0, 0, 0, 0), hqU16(0), hqU16(0)), dinf, astbl2);
+      atrak2 = hqBox("trak", tkhd(2, Math.round(aDur / ATS * 1000), 0, 0, 0x0100), mdia("soun", "SoundHandler", ATS, aDur, aminf2));
+    }
+    var moov2 = atrak2 ? hqBox("moov", mvhd, vtrak2, atrak2) : hqBox("moov", mvhd, vtrak2);
+    mdatStart = ftyp.length + moov2.length;
+    var dataStart = mdatStart + 8;
+    // find stbl inside moov2 and patch
+    function findAndPatch(container, chunks, start) {
+      // walk recursively for stbl
+      function walk(buf, s, e) {
+        var p = s;
+        while (p + 8 <= e) {
+          var size = (buf[p] << 24 | buf[p + 1] << 16 | buf[p + 2] << 8 | buf[p + 3]) >>> 0;
+          var type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+          if (type === "stbl") return { start: p, end: p + size };
+          if (type === "moov" || type === "trak" || type === "mdia" || type === "minf") {
+            var r = walk(buf, p + 8, p + size);
+            if (r) return r;
+          }
+          if (!size) break;
+          p += size;
+        }
+        return null;
+      }
+      return walk;
+    }
+    // Simpler: patch by scanning for 'stco' occurrences in order.
+    var stcoPositions = [];
+    for (var sp = 0; sp + 4 <= moov2.length; sp++) {
+      if (moov2[sp] === 0x73 && moov2[sp + 1] === 0x74 && moov2[sp + 2] === 0x63 && moov2[sp + 3] === 0x6f) stcoPositions.push(sp - 4);
+    }
+    var cursor = dataStart;
+    function writeOffsets(pos, chunks) {
+      var cnt = pos + 12;
+      var off = cursor;
+      for (var i = 0; i < chunks.length; i++) {
+        var q = cnt + 4 + i * 4;
+        moov2[q] = (off >>> 24) & 255; moov2[q + 1] = (off >>> 16) & 255; moov2[q + 2] = (off >>> 8) & 255; moov2[q + 3] = off & 255;
+        off += chunks[i].data.length;
+      }
+      cursor = off;
+    }
+    writeOffsets(stcoPositions[0], v.chunks);
+    if (a && stcoPositions[1] !== undefined) writeOffsets(stcoPositions[1], a.chunks);
+    var mdat = new Uint8Array(mdatLen);
+    mdat[0] = (mdatLen >>> 24) & 255; mdat[1] = (mdatLen >>> 16) & 255; mdat[2] = (mdatLen >>> 8) & 255; mdat[3] = mdatLen & 255;
+    mdat[4] = 0x6d; mdat[5] = 0x64; mdat[6] = 0x61; mdat[7] = 0x74;
+    var mo = 8;
+    v.chunks.forEach(function (c) { mdat.set(c.data, mo); mo += c.data.length; });
+    if (a) a.chunks.forEach(function (c) { mdat.set(c.data, mo); mo += c.data.length; });
+    return new Blob([ftyp, moov2, mdat], { type: "video/mp4" });
+  }
+
+  function hqEncodeAudioBuffer(audioBuffer, bitrate) {
+    return new Promise(function (resolve, reject) {
+      if (!audioBuffer || typeof AudioEncoder !== "function") return resolve(null);
+      var chunks = [], desc = null, failed = false;
+      var enc;
+      try {
+        enc = new AudioEncoder({
+          output: function (chunk, meta) {
+            if (meta && meta.decoderConfig && meta.decoderConfig.description && !desc) desc = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description);
+            var d = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(d);
+            chunks.push({ data: d });
+          },
+          error: function (e) { failed = true; reject(e); }
+        });
+        enc.configure({ codec: "opus", sampleRate: audioBuffer.sampleRate, numberOfChannels: 2, bitrate: bitrate || 192000 });
+      } catch (e) { return resolve(null); }
+      try {
+        var n = audioBuffer.length;
+        var L = audioBuffer.getChannelData(0);
+        var R = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : L;
+        var step = audioBuffer.sampleRate; // 1 s blocks
+        for (var s = 0; s < n; s += step) {
+          var len = Math.min(step, n - s);
+          var inter = new Float32Array(len * 2);
+          for (var i = 0; i < len; i++) { inter[i * 2] = L[s + i]; inter[i * 2 + 1] = R[s + i]; }
+          var ad = new AudioData({ format: "f32", sampleRate: audioBuffer.sampleRate, numberOfFrames: len, numberOfChannels: 2, timestamp: Math.round(s / audioBuffer.sampleRate * 1e6), data: inter });
+          enc.encode(ad);
+          ad.close();
+        }
+        enc.flush().then(function () {
+          if (failed) return;
+          resolve({ chunks: chunks, desc: desc, sampleRate: audioBuffer.sampleRate, channels: 2 });
+        }, function () { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  /**
+   * opts: { canvas, width, height, fps, frames, bitrate, draw(i, tSec), audioBuffer (optional), onProgress }
+   * Resolves Blob (video/mp4) or null if offline encoding is unavailable / failed.
+   */
+  function hqEncodeCanvasVideo(opts) {
+    if (!hqOfflineSupported()) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var codecList = ["avc1.640028", "avc1.4d0028", "avc1.420028"];
+      var chunks = [], desc = null, encErr = null;
+      var enc;
+      try {
+        enc = new VideoEncoder({
+          output: function (chunk, meta) {
+            if (meta && meta.decoderConfig && meta.decoderConfig.description && !desc) {
+              var dd = meta.decoderConfig.description;
+              desc = new Uint8Array(dd.slice ? dd.slice(0) : dd);
+            }
+            var d = new Uint8Array(chunk.byteLength);
+            chunk.copyTo(d);
+            chunks.push({ data: d, key: chunk.type === "key", ts: chunk.timestamp });
+          },
+          error: function (e) { encErr = e; }
+        });
+      } catch (e) { return resolve(null); }
+      var ci = 0;
+      function tryConfigure() {
+        if (ci >= codecList.length) return Promise.resolve(false);
+        var cfg = { codec: codecList[ci++], width: opts.width, height: opts.height, bitrate: opts.bitrate, framerate: opts.fps, avc: { format: "avc" } };
+        return VideoEncoder.isConfigSupported(cfg).then(function (s) {
+          if (!s || !s.supported) return tryConfigure();
+          enc.configure(cfg);
+          return true;
+        }, function () { return tryConfigure(); });
+      }
+      tryConfigure().then(function (ok) {
+        if (!ok) return resolve(null);
+        var i = 0;
+        function step() {
+          try {
+            var budget = performance.now() + 60;
+            while (i < opts.frames && performance.now() < budget && enc.encodeQueueSize < 6 && !encErr) {
+              var t = i / opts.fps;
+              opts.draw(i, t);
+              var vf = new VideoFrame(opts.canvas, { timestamp: Math.round(i * 1e6 / opts.fps), duration: Math.round(1e6 / opts.fps) });
+              enc.encode(vf, { keyFrame: i % (opts.fps * 2) === 0 });
+              vf.close();
+              i++;
+            }
+            if (typeof opts.onProgress === "function") opts.onProgress(i / opts.frames);
+            if (encErr) return resolve(null);
+            if (i < opts.frames) return setTimeout(step, 0);
+            enc.flush().then(function () {
+              if (encErr || !desc || !chunks.length) return resolve(null);
+              // Ensure decode order; chunks arrive in decode order already.
+              var audioP = opts.audioBuffer ? hqEncodeAudioBuffer(opts.audioBuffer, 192000).catch(function () { return null; }) : Promise.resolve(null);
+              audioP.then(function (aud) {
+                try {
+                  resolve(hqMuxMp4({ chunks: chunks, desc: desc, fps: opts.fps }, aud && aud.chunks.length ? aud : null, opts.width, opts.height));
+                } catch (e) { resolve(null); }
+              });
+            }, function () { resolve(null); });
+          } catch (e) { resolve(null); }
+        }
+        step();
+      }, function () { resolve(null); });
+    });
+  }
+
+  function hqRenderMusicOffline(trackId, durationSec) {
+    if (!trackId || trackId === "none" || typeof OfflineAudioContext !== "function") return Promise.resolve(null);
+    try {
+      var sr = 48000;
+      var oc = new OfflineAudioContext(2, Math.ceil(sr * durationSec), sr);
+      scheduleMusic(oc, oc.destination, trackId, durationSec);
+      return oc.startRendering().then(function (buf) { return buf; }, function () { return null; });
+    } catch (_) { return Promise.resolve(null); }
+  }
+
   /* ---------- HD / 4K 3D Video with Audio Download ---------- */
   var lastVidUrl = null;
   var recording = false;
@@ -8506,10 +8805,55 @@
       canvas.style.cssText = "position:fixed;left:-99999px;top:-99999px;width:2px;height:2px;opacity:0.01;pointer-events:none;";
       document.body.appendChild(canvas);
       var ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
       renderFrame(ctx, dims.w, dims.h, 0, photoImg, dims.wide, false);
       if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
 
-      var fps = state.quality === "4k" ? (durSec >= 30 ? 15 : 20) : 24;
+      var fps = state.quality === "4k" ? (durSec >= 30 ? 24 : 30) : 30;
+      // HQ: prefer offline WebCodecs encoding (exact constant fps, every frame rendered) when supported.
+      if (hqOfflineSupported() && state.videoFormat !== "webm" && !(window.WishoraVoice && window.WishoraVoice.has && window.WishoraVoice.has())) {
+        var hqBitrate = state.quality === "4k" ? (durSec >= 30 ? 16000000 : 20000000) : (durSec >= 30 ? 8000000 : 12000000);
+        return hqRenderMusicOffline(state.track, durSec + 0.1).then(function (abuf) {
+          return hqEncodeCanvasVideo({
+            canvas: canvas, width: dims.w, height: dims.h, fps: fps, frames: Math.round(durSec * fps), bitrate: hqBitrate,
+            audioBuffer: abuf,
+            draw: function (i, t) {
+              renderFrame(ctx, dims.w, dims.h, Math.min(t, durSec), photoImg, dims.wide, false);
+              if (window.WishoraDrawWatermark) window.WishoraDrawWatermark(ctx, dims.w, dims.h);
+            },
+            onProgress: function (fr) {
+              note.textContent = tr("vidBusy") + " " + durSec + " " + tr("sec") + " · " + dims.w + "×" + dims.h + " · " + Math.round(fr * 100) + "%";
+            }
+          });
+        }).then(function (hqBlob) {
+          if (!hqBlob) return false;
+          if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+          recording = false;
+          setExportBusy(false);
+          if (lastVidUrl) URL.revokeObjectURL(lastVidUrl);
+          var url = URL.createObjectURL(hqBlob);
+          lastVidUrl = url;
+          var name = "wishora-3d-" + currentOcc().id + "-" + durSec + "s-" + state.quality + "-" + dims.w + "x" + dims.h + ".mp4";
+          var a = document.createElement("a");
+          a.href = url; a.download = name; a.rel = "noopener";
+          document.body.appendChild(a); a.click(); a.remove();
+          var vid = $("download-video");
+          if (vid) { vid.src = url; vid.hidden = false; }
+          var vlink = $("download-video-link");
+          if (vlink) { vlink.href = url; vlink.download = name; vlink.hidden = false; vlink.textContent = "⬇ " + fill("vidAgain", { f: "MP4" }) + ": " + name; }
+          note.textContent = tr("vidReady") + " · " + durSec + " " + tr("sec") + " (MP4): " + name + " (" + dims.w + "×" + dims.h + ", " + Math.round(hqBlob.size / 1024) + " KB). " + tr("vidReadyHint");
+          window.__wishoraLastVideo = { name: name, w: dims.w, h: dims.h, bytes: hqBlob.size, mime: "video/mp4", seconds: durSec, offline: true };
+          lastVidBlob = hqBlob; lastVidName = name; lastKind = "video";
+          return true;
+        }, function () { return false; }).then(function (done) {
+          if (done) return;
+          startRealtimeRecording();
+        });
+      }
+      startRealtimeRecording();
+      return;
+      function startRealtimeRecording() {
       var stream = canvas.captureStream(0);
       var vTrack = stream.getVideoTracks()[0];
       var audioCtx = null;
@@ -8528,14 +8872,19 @@
       }
 
       var mp4Mimes = [
+        "video/mp4;codecs=avc1.640028,mp4a.40.2",
+        "video/mp4;codecs=avc1.4d0028,mp4a.40.2",
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
         "video/mp4;codecs=avc1.4d0028,opus",
         "video/mp4;codecs=avc1.42E01E,opus",
         "video/mp4;codecs=avc1,opus",
-        "video/mp4;codecs=avc1"
+        "video/mp4;codecs=avc1",
+        "video/mp4"
       ];
       var webmMimes = [
-        "video/webm;codecs=vp8,opus",
         "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=h264,opus",
+        "video/webm;codecs=vp8,opus",
         "video/webm"
       ];
       function firstSupported(list) {
@@ -8549,8 +8898,9 @@
       var mime = want === "mp4" ? (mp4Ok || webmOk) : (webmOk || mp4Ok);
       if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("video/mp4")) mime = "video/mp4";
       var recOpts = {
-        videoBitsPerSecond: state.quality === "4k" ? (durSec >= 30 ? 8000000 : 12000000) : (durSec >= 30 ? 4500000 : 6000000),
-        audioBitsPerSecond: 128000
+        // HQ: high bitrate so sparkles, fireworks and 3D motion stay clean (no macroblocking / blur).
+        videoBitsPerSecond: state.quality === "4k" ? (durSec >= 30 ? 16000000 : 20000000) : (durSec >= 30 ? 8000000 : 12000000),
+        audioBitsPerSecond: 192000
       };
       if (mime) recOpts.mimeType = mime;
 
@@ -8605,6 +8955,7 @@
           setTimeout(function () { if (recorder.state !== "inactive") recorder.stop(); }, 150);
         }
       }, frameMs);
+      }
     }).catch(function () {
       note.textContent = tr("vidFail");
       recording = false;
@@ -9203,6 +9554,13 @@
       proto.__wishoraPhotoTrack = true;
       var orig = proto.drawImage;
       proto.drawImage = function () {
+        // HQ exports: resample images / offscreen canvases with high-quality smoothing everywhere.
+        try {
+          if (this.imageSmoothingEnabled !== false) {
+            this.imageSmoothingEnabled = true;
+            if ("imageSmoothingQuality" in this && this.imageSmoothingQuality !== "high") this.imageSmoothingQuality = "high";
+          }
+        } catch (_) {}
         var ret = orig.apply(this, arguments);
         try {
           var src = arguments[0];
@@ -12061,8 +12419,9 @@
   }
 
   /* Golden circular medallion for the 4 festive specials in 3D Tilt (matches the main card look). */
-  function buildTiltMedallion(img) {
-    var S = 600, c = document.createElement("canvas");
+  function buildTiltMedallion(img, hq) {
+    hq = hq || 1;
+    var S = Math.round(600 * hq), c = document.createElement("canvas");
     c.width = S; c.height = S;
     var ctx = c.getContext("2d");
     var cx = S / 2, cy = S / 2, R = S * 0.455, ring = S * 0.034;
@@ -12117,12 +12476,13 @@
     return c;
   }
 
-  function buildTiltPortrait(img) {
+  function buildTiltPortrait(img, hq) {
+    hq = hq || 1;
     var box = tiltCutoutBox(img);
-    if (!box) return { canvas: buildFeatheredPortraitCanvas(img, 470, 540, currentTpl()), cutout: false };
+    if (!box) return { canvas: buildFeatheredPortraitCanvas(img, Math.round(470 * hq), Math.round(540 * hq), currentTpl()), cutout: false };
     var zoom = (state.crop && state.crop.zoom) ? state.crop.zoom : 1;
     var panX = (state.crop && state.crop.x) ? state.crop.x : 0;
-    var outW = 560, maxH = 860;
+    var outW = Math.round(560 * hq), maxH = Math.round(860 * hq);
     var scale = (outW / box.sw) * zoom;
     var c = document.createElement("canvas");
     var dh = box.sh * scale;
@@ -12198,12 +12558,16 @@
         if (photoImg && state.upload && photoSrc === state.upload) photoImg._wishoraCustomerPhoto = true;
         if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.setTemplate(tpl); } catch (_) {} }
         var W = 720, H = 1280;
+        // HQ: render the 3D Tilt scene at 1.5x (1080x1920 Full HD) so the card face stays razor-sharp while spinning.
+        var HQ = 1.5;
         var canvas = document.createElement("canvas");
-        canvas.width = W; canvas.height = H;
+        canvas.width = Math.round(W * HQ); canvas.height = Math.round(H * HQ);
         // Canvas ready for both Video and GIF export
         var ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
         var tiltIsFestive = !!(tpl && tpl.isFestiveSpecial);
-        var tiltPortrait = photoImg ? (tiltIsFestive ? { canvas: buildTiltMedallion(photoImg), cutout: false, medallion: true } : buildTiltPortrait(photoImg)) : null;
+        var tiltPortrait = photoImg ? (tiltIsFestive ? { canvas: buildTiltMedallion(photoImg, HQ), cutout: false, medallion: true } : buildTiltPortrait(photoImg, HQ)) : null;
         var featheredPhoto = tiltPortrait ? tiltPortrait.canvas : null;
         if (featheredPhoto && photoImg && photoImg._wishoraCustomerPhoto) {
           featheredPhoto._wishoraStudioPortrait = photoImg;
@@ -12326,6 +12690,8 @@
 
         function drawFrame(p) {
           if (window.WishoraPhotoStudio3D) { try { window.WishoraPhotoStudio3D.setTilt(p); } catch (_) {} }
+          ctx.setTransform(HQ, 0, 0, HQ, 0, 0);
+          if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
           // Deep studio backdrop
           var amb = ctx.createRadialGradient(W * 0.5, H * 0.35, 40, W * 0.5, H * 0.5, H * 0.78);
           amb.addColorStop(0, "#241345");
@@ -12554,12 +12920,33 @@
       createTiltCanvasRenderer().then(function (r) {
         var canvas = r.canvas;
         var drawFrame = r.drawFrame;
+        // HQ: offline WebCodecs encoding gives exact 30 fps 1080x1920 even on slow phones (falls back to MediaRecorder).
+        if (hqOfflineSupported() && !(window.WishoraVoice && window.WishoraVoice.has && window.WishoraVoice.has())) {
+          var hqFps = 30, hqDur = 5;
+          return hqEncodeCanvasVideo({
+            canvas: canvas, width: canvas.width, height: canvas.height, fps: hqFps, frames: hqFps * hqDur, bitrate: 12000000,
+            draw: function (i, t) { drawFrame(Math.min(1, t / hqDur)); },
+            onProgress: function (fr) {
+              if (typeof onProgress === "function") onProgress(Math.max(1, Math.ceil(hqDur * (1 - fr))));
+            }
+          }).then(function (hqBlob) {
+            if (hqBlob) { resolve({ blob: hqBlob, ext: "mp4", mime: "video/mp4" }); return; }
+            startTiltRealtime();
+          }, function () { startTiltRealtime(); });
+        }
+        startTiltRealtime();
+        function startTiltRealtime() {
         if (typeof canvas.captureStream !== "function") {
           return reject(new Error("Canvas video capture not supported"));
         }
         var mimeCandidates = [
+          "video/mp4;codecs=avc1.640028,mp4a.40.2",
+          "video/mp4;codecs=avc1.4d0028,mp4a.40.2",
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
           "video/mp4;codecs=avc1.42E01E",
           "video/mp4",
+          "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=h264,opus",
           "video/webm;codecs=vp9",
           "video/webm;codecs=vp8",
           "video/webm"
@@ -12579,7 +12966,7 @@
         stream = mixedStream || stream;
         var rec;
         try {
-          rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3600000 }) : new MediaRecorder(stream);
+          rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 }) : new MediaRecorder(stream, { videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 });
         } catch (err) {
           return reject(err);
         }
@@ -12614,6 +13001,7 @@
         }
         requestAnimationFrame(step);
         }).catch(reject);
+        }
       }).catch(reject);
     });
   }
@@ -12622,21 +13010,27 @@
     return Promise.all([loadGifEncoder(), createTiltCanvasRenderer()]).then(function (res) {
       var G = res[0];
       var r = res[1];
-      var gw = 360, gh = 640;
+      var gw = 540, gh = 960;
       var gc = document.createElement("canvas");
       gc.width = gw; gc.height = gh;
       var gctx = gc.getContext("2d", { willReadFrequently: true });
-      var frames = 24;
-      var delayMs = 110; // ~2.64s smooth infinite loop
+      gctx.imageSmoothingEnabled = true;
+      if ("imageSmoothingQuality" in gctx) gctx.imageSmoothingQuality = "high";
+      var frames = 36;
+      var delayMs = 70; // ~14 fps, ~2.5s smooth infinite loop
 
-      var sampleIndices = [0, 4, 8, 12, 16, 20];
+      var sampleIndices = [0, 5, 10, 15, 20, 25, 30, 35];
       var merged = new Uint8Array(sampleIndices.length * gw * gh * 4);
       for (var si = 0; si < sampleIndices.length; si++) {
         r.drawFrame(sampleIndices[si] / frames);
         gctx.drawImage(r.canvas, 0, 0, gw, gh);
         merged.set(gctx.getImageData(0, 0, gw, gh).data, si * gw * gh * 4);
       }
-      var palette = G.quantize(merged, 160, { format: "rgb565" });
+      // HQ: 255 colours + 1 transparent slot for inter-frame deltas (smaller files, no dither flicker).
+      var palette = G.quantize(merged, 255, { format: "rgb565" }).slice(0, 255);
+      var TRANSP = palette.length;
+      palette.push([0, 0, 0]);
+      var prevIdx = null, prevPix = null;
       merged = null;
 
       var gif = G.GIFEncoder();
@@ -12649,8 +13043,21 @@
               r.drawFrame(i / frames);
               gctx.drawImage(r.canvas, 0, 0, gw, gh);
               var data = gctx.getImageData(0, 0, gw, gh).data;
-              var index = G.applyPalette(data, palette, "rgb565");
-              gif.writeFrame(index, gw, gh, i === 0 ? { palette: palette, delay: delayMs, repeat: 0 } : { delay: delayMs });
+              var index = gifDitherToPalette(data, gw, gh, palette.slice(0, TRANSP));
+              if (i === 0) {
+                gif.writeFrame(index, gw, gh, { palette: palette, delay: delayMs, repeat: 0 });
+                prevIdx = new Uint8Array(index);
+                prevPix = new Uint8ClampedArray(data);
+              } else {
+                var out = new Uint8Array(index.length);
+                for (var q = 0; q < index.length; q++) {
+                  var o = q * 4;
+                  var dd = Math.abs(data[o] - prevPix[o]) + Math.abs(data[o + 1] - prevPix[o + 1]) + Math.abs(data[o + 2] - prevPix[o + 2]);
+                  if (dd <= 12) { out[q] = TRANSP; }
+                  else { out[q] = index[q]; prevIdx[q] = index[q]; prevPix[o] = data[o]; prevPix[o + 1] = data[o + 1]; prevPix[o + 2] = data[o + 2]; }
+                }
+                gif.writeFrame(out, gw, gh, { delay: delayMs, transparent: true, transparentIndex: TRANSP, dispose: 1 });
+              }
               i++;
             }
             if (typeof onProgress === "function") onProgress(Math.round((i / frames) * 100));
@@ -13451,7 +13858,7 @@
           else if (tplParam.indexOf("pongal") >= 0) chooseOccasion("festival", "pongal", "family");
           else if (tplParam.indexOf("diwali") >= 0) chooseOccasion("festival", "diwali", "family");
           else if (tplParam.indexOf("wedding") >= 0) chooseOccasion("invite", "wedding", "couple");
-          else if (tplParam.indexOf("anniv") >= 0) chooseOccasion("wish", "anniv", "couple");
+          else if (tplParam.indexOf("anniv") >= 0) chooseOccasion("anniversary", "anniv", "couple");
           else if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
           state.template = tplParam;
           ensureMagicBgLoaded(tpObj).then(function () {

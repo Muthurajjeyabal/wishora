@@ -2168,9 +2168,27 @@
       audio.stop();
     }
 
+    // HQ exports: render the Fantasy 3D scene at Full HD (1080x1920) for snapshots / recordings, then restore the live preview size.
+    var HQ_EXPORT_PR = 2.25; // 480x853 base x 2.25 = 1080x1919
+    function beginHqExport() {
+      try {
+        var prev = renderer.getPixelRatio();
+        if (prev >= HQ_EXPORT_PR) return null;
+        renderer.setPixelRatio(HQ_EXPORT_PR);
+        renderer.setSize(480, 853, false);
+        return prev;
+      } catch (_) { return null; }
+    }
+    function endHqExport(prev) {
+      if (prev === null || prev === undefined || !renderer) return;
+      try { renderer.setPixelRatio(prev); renderer.setSize(480, 853, false); } catch (_) {}
+    }
+
     function capturePngBlob() {
       return new Promise(function (resolve, reject) {
         if (!renderer || !scene || !camera) return reject(new Error("3D viewer not active"));
+        var prevPr = beginHqExport();
+        var restore = function () { endHqExport(prevPr); };
         renderer.render(scene, camera);
         var src = renderer.domElement;
         var needWm = !!(global.WishoraDrawWatermark && !(global.WishoraPro && global.WishoraPro.isUnlocked()));
@@ -2182,12 +2200,14 @@
             ctx2.drawImage(src, 0, 0, c2.width, c2.height);
             global.WishoraDrawWatermark(ctx2, c2.width, c2.height);
             c2.toBlob(function (b) {
+              restore();
               b ? resolve(b) : reject(new Error("3D snapshot failed"));
             }, "image/png");
             return;
           } catch (_) {}
         }
         src.toBlob(function (b) {
+          restore();
           b ? resolve(b) : reject(new Error("3D snapshot failed"));
         }, "image/png");
       });
@@ -2205,6 +2225,8 @@
         if (!renderer || !renderer.domElement || typeof renderer.domElement.captureStream !== "function" || typeof global.MediaRecorder === "undefined") {
           return reject(new Error("Video recording not supported in this browser"));
         }
+        var prevPrVid = beginHqExport();
+        try { renderer.render(scene, camera); } catch (_) {}
         var needWm = !!(global.WishoraDrawWatermark && !(global.WishoraPro && global.WishoraPro.isUnlocked()));
         var wmCanvas = null, wmCtx = null, wmRaf = 0;
         var streamSource = renderer.domElement;
@@ -2242,11 +2264,15 @@
         }
         function startRecorder(combined) {
         var mimes = [
+          "video/mp4;codecs=avc1.640028,mp4a.40.2",
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4;codecs=avc1",
+          "video/mp4",
           "video/webm;codecs=vp9,opus",
+          "video/webm;codecs=h264,opus",
           "video/webm;codecs=vp8,opus",
           "video/webm;codecs=vp8",
-          "video/webm",
-          "video/mp4"
+          "video/webm"
         ];
         var mime = "";
         for (var i = 0; i < mimes.length; i++) {
@@ -2254,8 +2280,9 @@
         }
         var rec;
         try {
-          rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 3200000 }) : new MediaRecorder(combined);
+          rec = mime ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 }) : new MediaRecorder(combined, { videoBitsPerSecond: 12000000, audioBitsPerSecond: 192000 });
         } catch (err) {
+          endHqExport(prevPrVid);
           audio.restoreAfterRecord();
           return reject(err);
         }
@@ -2265,12 +2292,14 @@
         rec.onerror = function (ev) {
           if (wmRaf) { cancelAnimationFrame(wmRaf); wmRaf = 0; }
           recordingMode = false;
+          endHqExport(prevPrVid);
           audio.restoreAfterRecord();
           reject(ev.error || new Error("Recorder error"));
         };
         rec.onstop = function () {
           if (wmRaf) { cancelAnimationFrame(wmRaf); wmRaf = 0; }
           recordingMode = false;
+          endHqExport(prevPrVid);
           audio.restoreAfterRecord();
           var ext = (mime && mime.indexOf("mp4") !== -1) ? "mp4" : "webm";
           var blob = new Blob(chunks, { type: mime || "video/webm" });

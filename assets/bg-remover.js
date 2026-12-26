@@ -27,6 +27,8 @@
     c.width = cw;
     c.height = ch;
     var ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, 0, 0, cw, ch);
     return { canvas: c, ctx: ctx, w: cw, h: ch };
   }
@@ -59,7 +61,7 @@
 
   async function removeWithMediaPipe(img, sensitivity) {
     var seg = await loadMediaPipeSegmenter();
-    var work = scaleToCanvas(img, 768);
+    var work = scaleToCanvas(img, 1600);
     var res = seg.segment(work.canvas);
     var masks = res && res.confidenceMasks;
     if (!masks || !masks.length) {
@@ -118,7 +120,7 @@
   /* On-device Edge-Aware Border Color + BFS Flood-Fill Background Remover
    * Works completely offline and handles both portraits and objects (pots, logos, flowers). */
   function removeWithEdgeColor(img, sensitivity) {
-    var work = scaleToCanvas(img, 768);
+    var work = scaleToCanvas(img, 1600);
     var w = work.w, h = work.h;
     var imgData = work.ctx.getImageData(0, 0, w, h);
     var d = imgData.data;
