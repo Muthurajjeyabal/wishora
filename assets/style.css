@@ -4611,3 +4611,19 @@ html.wishora-recipient-boot .tilt-modal [hidden] * { visibility: hidden; }
 .vcard-viewer-btn.is-call { background: linear-gradient(135deg, #7ff0a0, #34c759); color: #062b12; }
 .vcard-viewer-btn.is-service, .vcard-viewer-btn.is-youtube, .vcard-viewer-btn.is-instagram, .vcard-viewer-btn.is-facebook, .vcard-viewer-btn.is-linkedin { background: rgba(20,16,28,0.82); color: #ffe6a3; border-color: rgba(233,185,79,0.55); }
 
+
+/* Visiting Card gallery: compact 4:5 previews so all 6 templates are visible together */
+body.vcard-gallery-mode .hero-cinema,
+body.vcard-gallery-mode .gotd-strip,
+body.vcard-gallery-mode #gotd { display: none !important; }
+body.vcard-gallery-mode .gallery-grid-2col .gallery-card canvas { aspect-ratio: 4 / 5 !important; }
+body.vcard-gallery-mode #gallery { padding-top: 6px; }
+body.vcard-gallery-mode .gallery-head { margin-bottom: 6px; }
+body.vcard-gallery-mode .gallery-grid-2col { gap: 8px !important; }
+@media (max-width: 719px) {
+  body.vcard-gallery-mode .gallery-sub { display: none !important; }
+  body.vcard-gallery-mode .gallery-grid-2col .gallery-card canvas { max-height: 150px !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
+  body.vcard-gallery-mode .gallery-grid-2col .gallery-card { padding: 4px !important; gap: 3px !important; }
+  body.vcard-gallery-mode .gallery-card-name { font-size: 11px !important; padding: 0 2px 2px !important; }
+  body.vcard-gallery-mode .gallery-head h2 { font-size: 1.25rem; margin-bottom: 2px; }
+}

@@ -903,9 +903,11 @@
   /* ===== Smart Visiting Card (Digital Business Card) – 4 luxury templates, all free ===== */
   var VISITING_CARD_TEMPLATES = [
     { id: "vcard-obsidian-gold", name: "Obsidian & Gold", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#1b1b1d", bg2: "#0b0b0c", card1: "#1b1b1d", card2: "#0b0b0c", ink: "#ffffff", gold1: "#ffb347", gold2: "#f28a1e" },
-    { id: "vcard-royal-purple", name: "Royal Purple & Gold", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#2a1250", bg2: "#0e0522", card1: "#2a1250", card2: "#0e0522", ink: "#fff6dc", gold1: "#fff0b8", gold2: "#e9b94f" },
+    { id: "vcard-royal-purple", name: "Royal Arch & Gold", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#2a1250", bg2: "#0e0522", card1: "#2a1250", card2: "#0e0522", ink: "#fff6dc", gold1: "#fff0b8", gold2: "#e9b94f" },
     { id: "vcard-emerald-gold", name: "Emerald Executive", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#0d3b2e", bg2: "#03140f", card1: "#0d3b2e", card2: "#03140f", ink: "#fbf6e8", gold1: "#f6e7c1", gold2: "#d9bd86" },
-    { id: "vcard-ivory-gold", name: "Ivory Luxury", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#fffaf0", bg2: "#f3e8d2", card1: "#fffaf0", card2: "#f3e8d2", ink: "#221c16", gold1: "#d9a94a", gold2: "#b8862f" }
+    { id: "vcard-ivory-gold", name: "Ivory Corporate", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#fffaf0", bg2: "#f3e8d2", card1: "#fffaf0", card2: "#f3e8d2", ink: "#221c16", gold1: "#d9a94a", gold2: "#b8862f" },
+    { id: "vcard-sapphire-neon", name: "Sapphire Tech", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#0b1d4a", bg2: "#04081c", card1: "#0b1d4a", card2: "#04081c", ink: "#ffffff", gold1: "#f5c451", gold2: "#22e0ff" },
+    { id: "vcard-crimson-velvet", name: "Crimson Boutique", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#6e1426", bg2: "#26040c", card1: "#6e1426", card2: "#26040c", ink: "#fff4dc", gold1: "#fbe6b0", gold2: "#f0c878" }
   ];
   VISITING_CARD_TEMPLATES.forEach(function (vt) { TEMPLATES.push(vt); });
 
@@ -10101,7 +10103,7 @@
     b.setAttribute("data-gallery-template", t.id);
     b.setAttribute("data-gallery-occ", g.occ);
     var c = document.createElement("canvas");
-    c.width = 270; c.height = 480;
+    c.width = 270; c.height = t.isVisitingCard ? 338 : 480;
     c.setAttribute("aria-hidden", "true");
     b.appendChild(c);
     if (t.isFestiveSpecial) {
@@ -10219,6 +10221,7 @@
       root.appendChild(det);
     }
     highlightGallery();
+    document.body.classList.toggle("vcard-gallery-mode", activeSimpleCat === "visiting-card");
   }
 
   function buildGallery() {
@@ -13896,8 +13899,7 @@
           if (tpObj.isVisitingCard) {
             activeSimpleCat = "visiting-card";
             try { showSimpleCategory("visiting-card"); } catch (_) {}
-            var mk = $("maker");
-            if (mk && /#maker/.test(location.hash)) setTimeout(function () { mk.scrollIntoView({ block: "start" }); }, 200);
+            if (window.WishoraVisitingCard && window.WishoraVisitingCard.landOnGallery) window.WishoraVisitingCard.landOnGallery();
           }
           ensureMagicBgLoaded(tpObj).then(function () {
             update();
