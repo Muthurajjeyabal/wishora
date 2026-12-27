@@ -1,0 +1,1126 @@
+/* Wishora Smart Visiting Card (Digital Business Card) – by JMR Apps.
+   4 luxury visiting card templates, clean details form, live canvas rendering with a real
+   scannable QR code, 1-page clickable PDF, and clickable action buttons in the 3D share viewer.
+   100% on-device: nothing is uploaded when downloading PNG / PDF. */
+(function () {
+  "use strict";
+
+  var IDS = ["vcard-obsidian-gold", "vcard-royal-purple", "vcard-emerald-gold", "vcard-ivory-gold"];
+
+  var THEMES = {
+    "vcard-obsidian-gold": {
+      name: "Obsidian & Gold", light: false,
+      bg1: "#1b1b1d", bg2: "#0b0b0c", grid: "rgba(255,255,255,0.035)",
+      accent: "#f28a1e", accent2: "#ffb347", accentInk: "#14100a",
+      title: "#ffffff", sub: "#f0a24a", text: "#f4f1ec", muted: "#a9a39b",
+      row: "rgba(255,255,255,0.045)", rowLine: "rgba(242,138,30,0.28)",
+      tile: "rgba(255,255,255,0.04)", tileLine: "rgba(255,255,255,0.10)",
+      panel: "rgba(255,255,255,0.035)", panelLine: "rgba(242,138,30,0.55)",
+      frame: "rgba(242,138,30,0.55)", iconBg: "rgba(242,138,30,0.16)", line: "rgba(242,138,30,0.7)"
+    },
+    "vcard-royal-purple": {
+      name: "Royal Purple & Gold", light: false,
+      bg1: "#2a1250", bg2: "#0e0522", grid: "rgba(255,220,140,0.04)",
+      accent: "#e9b94f", accent2: "#fff0b8", accentInk: "#2a1604",
+      title: "#fff6dc", sub: "#f3cf78", text: "#fbf4e4", muted: "#c3b4dc",
+      row: "rgba(255,255,255,0.05)", rowLine: "rgba(233,185,79,0.35)",
+      tile: "rgba(255,255,255,0.05)", tileLine: "rgba(233,185,79,0.25)",
+      panel: "rgba(255,255,255,0.04)", panelLine: "rgba(233,185,79,0.65)",
+      frame: "rgba(233,185,79,0.65)", iconBg: "rgba(233,185,79,0.16)", line: "rgba(233,185,79,0.75)"
+    },
+    "vcard-emerald-gold": {
+      name: "Emerald Executive", light: false,
+      bg1: "#0d3b2e", bg2: "#03140f", grid: "rgba(240,220,170,0.04)",
+      accent: "#d9bd86", accent2: "#f6e7c1", accentInk: "#0b2419",
+      title: "#fbf6e8", sub: "#e2c892", text: "#f3f7f2", muted: "#a9c3b6",
+      row: "rgba(255,255,255,0.05)", rowLine: "rgba(217,189,134,0.35)",
+      tile: "rgba(255,255,255,0.05)", tileLine: "rgba(217,189,134,0.25)",
+      panel: "rgba(255,255,255,0.04)", panelLine: "rgba(217,189,134,0.65)",
+      frame: "rgba(217,189,134,0.65)", iconBg: "rgba(217,189,134,0.16)", line: "rgba(217,189,134,0.75)"
+    },
+    "vcard-ivory-gold": {
+      name: "Ivory Luxury", light: true,
+      bg1: "#fffaf0", bg2: "#f3e8d2", grid: "rgba(120,85,30,0.05)",
+      accent: "#b8862f", accent2: "#d9a94a", accentInk: "#fffaf0",
+      title: "#221c16", sub: "#9a6a1e", text: "#2a231c", muted: "#6f6254",
+      row: "rgba(255,255,255,0.75)", rowLine: "rgba(184,134,47,0.45)",
+      tile: "rgba(255,255,255,0.75)", tileLine: "rgba(184,134,47,0.35)",
+      panel: "rgba(255,255,255,0.7)", panelLine: "rgba(184,134,47,0.7)",
+      frame: "rgba(184,134,47,0.75)", iconBg: "rgba(184,134,47,0.14)", line: "rgba(184,134,47,0.8)"
+    }
+  };
+
+  var L = {
+    en: { cat: "💼 Visiting Card", details: "💼 Visiting Card Details", detailsSub: "Services · Social · Call · Website · QR",
+      name: "Business / Person Name", tagline: "Role / Tagline", phone: "Phone (Tap to Call)", wa: "WhatsApp Number",
+      web: "Website URL", maps: "Google Maps Link", services: "Service / Link Buttons", svcTitle: "Button title", svcSub: "Short description", svcUrl: "Link (https://...)",
+      more: "+ Add 2 more buttons", less: "− Show 2 buttons", social: "Social Links", socialHint: "Paste a link or @handle",
+      logo: "🖼️ Add Logo / Photo", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "Call", whatsapp: "WhatsApp", map: "Location",
+      actions: "Tap to connect", pdfName: "wishora-visiting-card.pdf", dlPdf: "Save Clickable Visiting Card PDF", dlPdfSub: "1 page · every button, social & QR is clickable",
+      shPdf: "Send Clickable Visiting Card PDF", shPdfSub: "Opens inside WhatsApp · all buttons clickable" },
+    ta: { cat: "💼 விசிட்டிங் கார்டு", details: "💼 விசிட்டிங் கார்டு விவரங்கள்", detailsSub: "சேவைகள் · சோஷியல் · அழைப்பு · வெப்சைட் · QR",
+      name: "வணிகம் / நபர் பெயர்", tagline: "பதவி / குறிக்கோள் வரி", phone: "போன் (தொட்டு அழைக்க)", wa: "WhatsApp எண்",
+      web: "வெப்சைட் லிங்க்", maps: "Google Maps லிங்க்", services: "சேவை / லிங்க் பட்டன்கள்", svcTitle: "பட்டன் தலைப்பு", svcSub: "சிறிய விளக்கம்", svcUrl: "லிங்க் (https://...)",
+      more: "+ மேலும் 2 பட்டன்கள்", less: "− 2 பட்டன்கள் மட்டும்", social: "சோஷியல் லிங்க்குகள்", socialHint: "லிங்க் அல்லது @handle ஒட்டவும்",
+      logo: "🖼️ லோகோ / போட்டோ சேர்", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "அழைப்பு", whatsapp: "WhatsApp", map: "இடம்",
+      actions: "தொடர்பு கொள்ள தொடவும்", pdfName: "wishora-visiting-card.pdf", dlPdf: "கிளிக் செய்யக்கூடிய விசிட்டிங் கார்டு PDF சேமி", dlPdfSub: "1 பக்கம் · எல்லா பட்டன், சோஷியல் & QR கிளிக் செய்யலாம்",
+      shPdf: "கிளிக் செய்யக்கூடிய விசிட்டிங் கார்டு PDF அனுப்பு", shPdfSub: "WhatsApp உள்ளேயே திறக்கும் · எல்லா பட்டனும் கிளிக் செய்யலாம்" },
+    hi: { cat: "💼 विज़िटिंग कार्ड", details: "💼 विज़िटिंग कार्ड विवरण", detailsSub: "सेवाएँ · सोशल · कॉल · वेबसाइट · QR",
+      name: "बिज़नेस / व्यक्ति का नाम", tagline: "पद / टैगलाइन", phone: "फ़ोन (कॉल के लिए टैप)", wa: "WhatsApp नंबर",
+      web: "वेबसाइट लिंक", maps: "Google Maps लिंक", services: "सेवा / लिंक बटन", svcTitle: "बटन शीर्षक", svcSub: "छोटा विवरण", svcUrl: "लिंक (https://...)",
+      more: "+ 2 और बटन जोड़ें", less: "− केवल 2 बटन", social: "सोशल लिंक", socialHint: "लिंक या @handle पेस्ट करें",
+      logo: "🖼️ लोगो / फ़ोटो जोड़ें", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "कॉल", whatsapp: "WhatsApp", map: "लोकेशन",
+      actions: "संपर्क के लिए टैप करें", pdfName: "wishora-visiting-card.pdf", dlPdf: "क्लिक करने योग्य विज़िटिंग कार्ड PDF सेव करें", dlPdfSub: "1 पेज · हर बटन, सोशल और QR क्लिक करने योग्य",
+      shPdf: "क्लिक करने योग्य विज़िटिंग कार्ड PDF भेजें", shPdfSub: "WhatsApp में ही खुलेगा · सभी बटन क्लिक करने योग्य" },
+    te: { cat: "💼 విజిటింగ్ కార్డ్", details: "💼 విజిటింగ్ కార్డ్ వివరాలు", detailsSub: "సేవలు · సోషల్ · కాల్ · వెబ్‌సైట్ · QR",
+      name: "వ్యాపారం / వ్యక్తి పేరు", tagline: "హోదా / ట్యాగ్‌లైన్", phone: "ఫోన్ (కాల్ చేయడానికి ట్యాప్)", wa: "WhatsApp నంబర్",
+      web: "వెబ్‌సైట్ లింక్", maps: "Google Maps లింక్", services: "సేవ / లింక్ బటన్లు", svcTitle: "బటన్ శీర్షిక", svcSub: "చిన్న వివరణ", svcUrl: "లింక్ (https://...)",
+      more: "+ మరో 2 బటన్లు", less: "− 2 బటన్లు మాత్రమే", social: "సోషల్ లింకులు", socialHint: "లింక్ లేదా @handle పేస్ట్ చేయండి",
+      logo: "🖼️ లోగో / ఫోటో జోడించండి", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "కాల్", whatsapp: "WhatsApp", map: "లొకేషన్",
+      actions: "సంప్రదించడానికి ట్యాప్ చేయండి", pdfName: "wishora-visiting-card.pdf", dlPdf: "క్లిక్ చేయగల విజిటింగ్ కార్డ్ PDF సేవ్ చేయండి", dlPdfSub: "1 పేజీ · ప్రతి బటన్, సోషల్ & QR క్లిక్ చేయవచ్చు",
+      shPdf: "క్లిక్ చేయగల విజిటింగ్ కార్డ్ PDF పంపండి", shPdfSub: "WhatsApp లోనే తెరుచుకుంటుంది · అన్ని బటన్లు క్లిక్ చేయవచ్చు" },
+    ml: { cat: "💼 വിസിറ്റിംഗ് കാർഡ്", details: "💼 വിസിറ്റിംഗ് കാർഡ് വിവരങ്ങൾ", detailsSub: "സേവനങ്ങൾ · സോഷ്യൽ · കോൾ · വെബ്സൈറ്റ് · QR",
+      name: "ബിസിനസ് / വ്യക്തിയുടെ പേര്", tagline: "പദവി / ടാഗ്‌ലൈൻ", phone: "ഫോൺ (വിളിക്കാൻ ടാപ്പ്)", wa: "WhatsApp നമ്പർ",
+      web: "വെബ്സൈറ്റ് ലിങ്ക്", maps: "Google Maps ലിങ്ക്", services: "സേവന / ലിങ്ക് ബട്ടണുകൾ", svcTitle: "ബട്ടൺ തലക്കെട്ട്", svcSub: "ചെറിയ വിവരണം", svcUrl: "ലിങ്ക് (https://...)",
+      more: "+ 2 ബട്ടണുകൾ കൂടി", less: "− 2 ബട്ടണുകൾ മാത്രം", social: "സോഷ്യൽ ലിങ്കുകൾ", socialHint: "ലിങ്ക് അല്ലെങ്കിൽ @handle ഒട്ടിക്കുക",
+      logo: "🖼️ ലോഗോ / ഫോട്ടോ ചേർക്കൂ", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "വിളിക്കൂ", whatsapp: "WhatsApp", map: "ലൊക്കേഷൻ",
+      actions: "ബന്ധപ്പെടാൻ ടാപ്പ് ചെയ്യൂ", pdfName: "wishora-visiting-card.pdf", dlPdf: "ക്ലിക്ക് ചെയ്യാവുന്ന വിസിറ്റിംഗ് കാർഡ് PDF സേവ് ചെയ്യൂ", dlPdfSub: "1 പേജ് · എല്ലാ ബട്ടണും സോഷ്യലും QR-ഉം ക്ലിക്ക് ചെയ്യാം",
+      shPdf: "ക്ലിക്ക് ചെയ്യാവുന്ന വിസിറ്റിംഗ് കാർഡ് PDF അയക്കൂ", shPdfSub: "WhatsApp-ൽ തന്നെ തുറക്കും · എല്ലാ ബട്ടണും ക്ലിക്ക് ചെയ്യാം" },
+    kn: { cat: "💼 ವಿಸಿಟಿಂಗ್ ಕಾರ್ಡ್", details: "💼 ವಿಸಿಟಿಂಗ್ ಕಾರ್ಡ್ ವಿವರಗಳು", detailsSub: "ಸೇವೆಗಳು · ಸೋಷಿಯಲ್ · ಕರೆ · ವೆಬ್‌ಸೈಟ್ · QR",
+      name: "ವ್ಯಾಪಾರ / ವ್ಯಕ್ತಿಯ ಹೆಸರು", tagline: "ಹುದ್ದೆ / ಟ್ಯಾಗ್‌ಲೈನ್", phone: "ಫೋನ್ (ಕರೆ ಮಾಡಲು ಟ್ಯಾಪ್)", wa: "WhatsApp ಸಂಖ್ಯೆ",
+      web: "ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್", maps: "Google Maps ಲಿಂಕ್", services: "ಸೇವೆ / ಲಿಂಕ್ ಬಟನ್‌ಗಳು", svcTitle: "ಬಟನ್ ಶೀರ್ಷಿಕೆ", svcSub: "ಚಿಕ್ಕ ವಿವರಣೆ", svcUrl: "ಲಿಂಕ್ (https://...)",
+      more: "+ ಇನ್ನೂ 2 ಬಟನ್‌ಗಳು", less: "− 2 ಬಟನ್‌ಗಳು ಮಾತ್ರ", social: "ಸೋಷಿಯಲ್ ಲಿಂಕ್‌ಗಳು", socialHint: "ಲಿಂಕ್ ಅಥವಾ @handle ಅಂಟಿಸಿ",
+      logo: "🖼️ ಲೋಗೋ / ಫೋಟೋ ಸೇರಿಸಿ", welcome: "WELCOME TO", connect: "CONNECT WITH US", visit: "VISIT US ONLINE",
+      tapScan: "Tap any button or scan QR to open", scan: "SCAN TO OPEN", call: "ಕರೆ", whatsapp: "WhatsApp", map: "ಸ್ಥಳ",
+      actions: "ಸಂಪರ್ಕಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ", pdfName: "wishora-visiting-card.pdf", dlPdf: "ಕ್ಲಿಕ್ ಮಾಡಬಹುದಾದ ವಿಸಿಟಿಂಗ್ ಕಾರ್ಡ್ PDF ಉಳಿಸಿ", dlPdfSub: "1 ಪುಟ · ಪ್ರತಿ ಬಟನ್, ಸೋಷಿಯಲ್ & QR ಕ್ಲಿಕ್ ಮಾಡಬಹುದು",
+      shPdf: "ಕ್ಲಿಕ್ ಮಾಡಬಹುದಾದ ವಿಸಿಟಿಂಗ್ ಕಾರ್ಡ್ PDF ಕಳುಹಿಸಿ", shPdfSub: "WhatsApp ಒಳಗೇ ತೆರೆಯುತ್ತದೆ · ಎಲ್ಲಾ ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಬಹುದು" }
+  };
+
+  var SITE = "https://wishora.jmrapps.com/";
+  var DEFAULTS = {
+    name: "Your Business Name",
+    tagline: "Professional Services & Solutions",
+    phone: "", whatsapp: "", website: SITE, maps: "",
+    services: [
+      { title: "Our Services", subtitle: "Explore what we offer", url: SITE },
+      { title: "Portfolio & Gallery", subtitle: "See our latest work", url: SITE },
+      { title: "", subtitle: "", url: "" },
+      { title: "", subtitle: "", url: "" }
+    ],
+    youtube: "", instagram: "", facebook: "", linkedin: ""
+  };
+
+  var data = JSON.parse(JSON.stringify(DEFAULTS));
+  var showAllServices = false;
+  var bridge = null;
+  var hitsBySize = {};
+  var lastActive = false;
+  var savedNameBefore = null;
+
+  function $(id) { return document.getElementById(id); }
+  function lang() {
+    var l = "en";
+    try { l = (bridge && bridge.lang()) || document.documentElement.lang || "en"; } catch (_) {}
+    return L[l] ? l : "en";
+  }
+  function t(k) { var d = L[lang()] || L.en; return d[k] || L.en[k] || k; }
+  function isVcardId(id) { return IDS.indexOf(String(id || "")) >= 0; }
+  function active() {
+    try { return !!(bridge && isVcardId(bridge.template())); } catch (_) { return false; }
+  }
+
+  /* ---------------- URL safety ---------------- */
+  function safeHttp(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^(javascript|data|vbscript|file|blob|about):/i.test(s)) return "";
+    if (!/^https?:\/\//i.test(s)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
+      if (!/^[\w-]+(\.[\w-]+)+/.test(s)) return "";
+      s = "https://" + s.replace(/^\/+/, "");
+    }
+    try {
+      var u = new URL(s);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+      return u.href;
+    } catch (_) { return ""; }
+  }
+  function socialUrl(kind, raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^(javascript|data|vbscript|file|blob):/i.test(s)) return "";
+    if (/^https?:\/\//i.test(s)) return safeHttp(s);
+    if (/^(www\.)?(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.com|linkedin\.com|m\.facebook\.com)\//i.test(s)) return safeHttp(s);
+    if (/^[a-z][a-z0-9+.-]*:/i.test(s)) return "";
+    var h = s.replace(/^@+/, "").replace(/^\/+|\/+$/g, "").replace(/\s+/g, "");
+    if (!h || !/^[\w.\-]+$/.test(h)) return "";
+    if (kind === "youtube") return "https://www.youtube.com/@" + h;
+    if (kind === "instagram") return "https://www.instagram.com/" + h + "/";
+    if (kind === "facebook") return "https://www.facebook.com/" + h;
+    if (kind === "linkedin") return /^company\//i.test(s.replace(/^@/, "")) ? "https://www.linkedin.com/" + h : "https://www.linkedin.com/in/" + h;
+    return "";
+  }
+  function socialLabel(kind, raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s) || /\.(com|be)\//i.test(s)) {
+      try {
+        var u = new URL(/^https?:/i.test(s) ? s : "https://" + s);
+        var parts = u.pathname.split("/").filter(Boolean);
+        var p = parts.length ? parts[parts.length - 1] : u.hostname.replace(/^www\./, "");
+        if (/^(in|company)$/i.test(p) && parts.length > 1) p = parts[parts.length - 1];
+        p = decodeURIComponent(p);
+        return (kind === "youtube" || kind === "instagram") && p.charAt(0) !== "@" ? "@" + p : p;
+      } catch (_) { return s; }
+    }
+    return s.charAt(0) === "@" || kind === "facebook" || kind === "linkedin" ? s : "@" + s;
+  }
+  function digitsOf(s) { return String(s || "").replace(/\D/g, ""); }
+  function telUrl(s) {
+    var raw = String(s || "").trim();
+    var d = digitsOf(raw);
+    if (d.length < 7 || d.length > 16) return "";
+    return "tel:" + (raw.charAt(0) === "+" ? "+" : "") + d;
+  }
+  function waUrl(s) {
+    var d = digitsOf(s);
+    if (d.length === 10) d = "91" + d;
+    if (d.length === 11 && d.charAt(0) === "0") d = "91" + d.slice(1);
+    if (d.length < 8 || d.length > 16) return "";
+    return "https://wa.me/" + d;
+  }
+  function mapsUrl(s) {
+    var v = String(s || "").trim();
+    if (!v) return "";
+    var h = safeHttp(v);
+    if (h) return h;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return "";
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
+  }
+  function prettyHost(u) {
+    try { var x = new URL(u); return (x.hostname.replace(/^www\./, "") + (x.pathname && x.pathname !== "/" ? x.pathname.replace(/\/$/, "") : "")); } catch (_) { return u; }
+  }
+
+  function cleanData(src) {
+    src = src && typeof src === "object" ? src : {};
+    var out = JSON.parse(JSON.stringify(DEFAULTS));
+    ["name", "tagline", "phone", "whatsapp", "website", "maps", "youtube", "instagram", "facebook", "linkedin"].forEach(function (k) {
+      if (typeof src[k] === "string") out[k] = src[k].slice(0, 300);
+    });
+    if (Array.isArray(src.services)) {
+      for (var i = 0; i < 4; i++) {
+        var s = src.services[i] || {};
+        out.services[i] = {
+          title: typeof s.title === "string" ? s.title.slice(0, 80) : "",
+          subtitle: typeof s.subtitle === "string" ? s.subtitle.slice(0, 120) : "",
+          url: typeof s.url === "string" ? s.url.slice(0, 400) : ""
+        };
+      }
+    }
+    return out;
+  }
+
+  function model(forThumb) {
+    var d = forThumb ? JSON.parse(JSON.stringify(DEFAULTS)) : data;
+    var nm = forThumb ? DEFAULTS.name : String((bridge && bridge.name()) || "").trim();
+    if (!nm) nm = d.name || DEFAULTS.name;
+    var services = [];
+    (d.services || []).forEach(function (s, i) {
+      var title = String(s.title || "").trim();
+      var url = safeHttp(s.url);
+      if (!title && !url) return;
+      services.push({ title: title || prettyHost(url), subtitle: String(s.subtitle || "").trim(), url: url, idx: i });
+    });
+    var socials = [];
+    [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["linkedin", "LinkedIn"]].forEach(function (p) {
+      var raw = String(d[p[0]] || "").trim();
+      var url = socialUrl(p[0], raw);
+      if (url) socials.push({ kind: p[0], label: p[1], handle: socialLabel(p[0], raw), url: url });
+    });
+    var website = safeHttp(d.website);
+    var wa = waUrl(d.whatsapp);
+    var tel = telUrl(d.phone);
+    var maps = mapsUrl(d.maps);
+    var qr = website || wa || "";
+    if (!qr) {
+      try { qr = (bridge && bridge.peekShareLink && bridge.peekShareLink()) || ""; } catch (_) {}
+      qr = safeHttp(qr) || SITE;
+    }
+    return {
+      name: nm, tagline: String(d.tagline || "").trim(), services: services, socials: socials,
+      website: website, wa: wa, tel: tel, maps: maps, qr: qr,
+      phoneText: String(d.phone || "").trim(), waText: String(d.whatsapp || "").trim()
+    };
+  }
+
+  /* ---------------- Drawing helpers ---------------- */
+  var SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Malayalam", "Noto Sans Kannada", sans-serif';
+  var SERIF = '"Playfair Display", Georgia, "Noto Serif Tamil", serif';
+
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fit(ctx, text, maxW, size, weight, family, minSize) {
+    var s = size;
+    ctx.font = weight + " " + s + "px " + family;
+    while (ctx.measureText(text).width > maxW && s > (minSize || 10)) {
+      s -= Math.max(1, s * 0.04);
+      ctx.font = weight + " " + s + "px " + family;
+    }
+    return s;
+  }
+  function ellipsize(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    var s = text;
+    while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+    return s + "…";
+  }
+  function spaced(ctx, text, cx, y, gap) {
+    var chars = String(text).split("");
+    var total = 0, ws = [];
+    chars.forEach(function (c) { var w = ctx.measureText(c).width; ws.push(w); total += w + gap; });
+    total -= gap;
+    var x = cx - total / 2;
+    ctx.textAlign = "left";
+    chars.forEach(function (c, i) { ctx.fillText(c, x, y); x += ws[i] + gap; });
+    ctx.textAlign = "center";
+  }
+
+  function drawLogoMark(ctx, cx, cy, s, th) {
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.strokeStyle = th.light ? th.accent : "#ffffff";
+    ctx.lineWidth = s * 0.11;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - s * 0.55);
+    ctx.lineTo(cx + s * 0.55, cy + s * 0.38);
+    ctx.lineTo(cx - s * 0.55, cy + s * 0.38);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = th.accent;
+    ctx.fillRect(cx - s * 0.2, cy + s * 0.38, s * 0.4, s * 0.12);
+    ctx.fillRect(cx - s * 0.06, cy + s * 0.5, s * 0.12, s * 0.2);
+    ctx.restore();
+  }
+
+  function drawLogo(ctx, cx, cy, size, th, img) {
+    if (img && img.naturalWidth) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.62, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      var iw = img.naturalWidth, ih = img.naturalHeight;
+      var k = Math.max(size * 1.24 / iw, size * 1.24 / ih);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = th.accent;
+      ctx.lineWidth = Math.max(2, size * 0.05);
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.62, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      drawLogoMark(ctx, cx, cy, size * 0.9, th);
+    }
+  }
+
+  function iconService(ctx, kind, cx, cy, s, color) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color;
+    ctx.lineWidth = Math.max(1.5, s * 0.09);
+    ctx.lineJoin = "round";
+    var k = kind % 4;
+    if (k === 0) { // calculator
+      rr(ctx, cx - s * 0.38, cy - s * 0.48, s * 0.76, s * 0.96, s * 0.1); ctx.stroke();
+      ctx.fillRect(cx - s * 0.24, cy - s * 0.34, s * 0.48, s * 0.18);
+      for (var r = 0; r < 2; r++) for (var c = 0; c < 3; c++) ctx.fillRect(cx - s * 0.26 + c * s * 0.2, cy - s * 0.02 + r * s * 0.2, s * 0.1, s * 0.1);
+    } else if (k === 1) { // grid app
+      rr(ctx, cx - s * 0.45, cy - s * 0.45, s * 0.9, s * 0.9, s * 0.12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.45); ctx.lineTo(cx, cy + s * 0.45); ctx.moveTo(cx - s * 0.45, cy); ctx.lineTo(cx + s * 0.45, cy); ctx.stroke();
+    } else if (k === 2) { // book
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.32);
+      ctx.quadraticCurveTo(cx - s * 0.25, cy - s * 0.48, cx - s * 0.48, cy - s * 0.36);
+      ctx.lineTo(cx - s * 0.48, cy + s * 0.36);
+      ctx.quadraticCurveTo(cx - s * 0.25, cy + s * 0.26, cx, cy + s * 0.42);
+      ctx.quadraticCurveTo(cx + s * 0.25, cy + s * 0.26, cx + s * 0.48, cy + s * 0.36);
+      ctx.lineTo(cx + s * 0.48, cy - s * 0.36);
+      ctx.quadraticCurveTo(cx + s * 0.25, cy - s * 0.48, cx, cy - s * 0.32);
+      ctx.lineTo(cx, cy + s * 0.42);
+      ctx.stroke();
+    } else { // document
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.34, cy - s * 0.46); ctx.lineTo(cx + s * 0.14, cy - s * 0.46); ctx.lineTo(cx + s * 0.34, cy - s * 0.24);
+      ctx.lineTo(cx + s * 0.34, cy + s * 0.46); ctx.lineTo(cx - s * 0.34, cy + s * 0.46); ctx.closePath(); ctx.stroke();
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(cx - s * 0.2, cy - s * 0.1 + i * s * 0.17); ctx.lineTo(cx + s * 0.2, cy - s * 0.1 + i * s * 0.17); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  function iconSocial(ctx, kind, cx, cy, s) {
+    ctx.save();
+    if (kind === "youtube") {
+      ctx.fillStyle = "#ff0000";
+      rr(ctx, cx - s * 0.5, cy - s * 0.35, s, s * 0.7, s * 0.2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.moveTo(cx - s * 0.12, cy - s * 0.18); ctx.lineTo(cx + s * 0.2, cy); ctx.lineTo(cx - s * 0.12, cy + s * 0.18); ctx.closePath(); ctx.fill();
+    } else if (kind === "instagram") {
+      var g = ctx.createLinearGradient(cx - s / 2, cy + s / 2, cx + s / 2, cy - s / 2);
+      g.addColorStop(0, "#f9ce34"); g.addColorStop(0.45, "#ee2a7b"); g.addColorStop(1, "#6228d7");
+      ctx.fillStyle = g;
+      rr(ctx, cx - s * 0.46, cy - s * 0.46, s * 0.92, s * 0.92, s * 0.26); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = s * 0.08;
+      rr(ctx, cx - s * 0.32, cy - s * 0.32, s * 0.64, s * 0.64, s * 0.18); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.15, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx + s * 0.18, cy - s * 0.18, s * 0.045, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === "facebook") {
+      ctx.fillStyle = "#1877f2";
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 " + (s * 0.78) + "px Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.fillText("f", cx + s * 0.04, cy + s * 0.32);
+    } else if (kind === "linkedin") {
+      ctx.fillStyle = "#0a66c2";
+      rr(ctx, cx - s * 0.46, cy - s * 0.46, s * 0.92, s * 0.92, s * 0.14); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 " + (s * 0.5) + "px Arial, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("in", cx, cy + s * 0.03);
+    } else if (kind === "call") {
+      ctx.fillStyle = "#34c759";
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = (s * 0.55) + "px " + SANS; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("☎", cx, cy);
+    } else if (kind === "whatsapp") {
+      ctx.fillStyle = "#25d366";
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = (s * 0.5) + "px " + SANS; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("✆", cx, cy);
+    } else if (kind === "maps") {
+      ctx.fillStyle = "#ea4335";
+      ctx.beginPath(); ctx.arc(cx, cy - s * 0.1, s * 0.32, Math.PI, 0);
+      ctx.lineTo(cx, cy + s * 0.48); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(cx, cy - s * 0.1, s * 0.12, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawQr(ctx, text, x, y, size) {
+    if (!window.qrcode) return false;
+    var qr;
+    try {
+      qr = window.qrcode(0, "M");
+      qr.addData(text);
+      qr.make();
+    } catch (_) {
+      try { qr = window.qrcode(0, "L"); qr.addData(text); qr.make(); } catch (__) { return false; }
+    }
+    var n = qr.getModuleCount();
+    var quiet = 3;
+    var cell = Math.floor(size / (n + quiet * 2));
+    if (cell < 1) cell = 1;
+    var real = cell * (n + quiet * 2);
+    var ox = Math.round(x + (size - real) / 2), oy = Math.round(y + (size - real) / 2);
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    rr(ctx, x, y, size, size, size * 0.07);
+    ctx.fill();
+    ctx.fillStyle = "#0d0d0f";
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (qr.isDark(r, c)) ctx.fillRect(ox + (c + quiet) * cell, oy + (r + quiet) * cell, cell, cell);
+    }
+    ctx.restore();
+    return true;
+  }
+
+  /* ---------------- Main renderer ---------------- */
+  function draw(ctx, W, H, opts) {
+    opts = opts || {};
+    var tplId = opts.templateId || (bridge && bridge.template()) || IDS[0];
+    var th = THEMES[tplId] || THEMES[IDS[0]];
+    var m = opts.model || model(!!opts.thumb);
+    var hits = [];
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    // Background + subtle grid
+    var bg = ctx.createLinearGradient(0, 0, W * 0.3, H);
+    bg.addColorStop(0, th.bg1); bg.addColorStop(1, th.bg2);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    var gs = W / 24;
+    ctx.strokeStyle = th.grid;
+    ctx.lineWidth = Math.max(1, W / 1080);
+    ctx.beginPath();
+    for (var gx = gs; gx < W; gx += gs) { ctx.moveTo(Math.round(gx) + 0.5, 0); ctx.lineTo(Math.round(gx) + 0.5, H); }
+    for (var gy = gs; gy < H; gy += gs) { ctx.moveTo(0, Math.round(gy) + 0.5); ctx.lineTo(W, Math.round(gy) + 0.5); }
+    ctx.stroke();
+
+    // Luxury frame with corner accents
+    var inset = W * 0.035;
+    ctx.strokeStyle = th.frame;
+    ctx.lineWidth = Math.max(1.5, W * 0.0022);
+    ctx.strokeRect(inset, inset * (H / W) * 0.8, W - inset * 2, H - inset * (H / W) * 1.6);
+    var fy0 = inset * (H / W) * 0.8, fy1 = H - fy0;
+    var cl = W * 0.045;
+    ctx.strokeStyle = th.accent;
+    ctx.lineWidth = Math.max(2.5, W * 0.005);
+    [[inset, fy0, 1, 1], [W - inset, fy0, -1, 1], [inset, fy1, 1, -1], [W - inset, fy1, -1, -1]].forEach(function (c) {
+      ctx.beginPath();
+      ctx.moveTo(c[0] + c[2] * cl, c[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(c[0], c[1] + c[3] * cl * 0.8);
+      ctx.stroke();
+    });
+
+    // Layout in a virtual design space: width 1000, height proportional
+    var U = W / 1000;            // unit
+    var VH = H / U;              // virtual height (1250 for 4:5, 1778 for 9:16)
+    var tall = VH > 1400;
+    var padX = 78;
+    var contentW = 1000 - padX * 2;
+    var cx = 500;
+
+    var contacts = [];
+    if (m.tel) contacts.push({ kind: "call", label: t("call"), sub: m.phoneText, url: m.tel });
+    if (m.wa) contacts.push({ kind: "whatsapp", label: t("whatsapp"), sub: m.waText, url: m.wa });
+    if (m.maps) contacts.push({ kind: "maps", label: t("map"), sub: "", url: m.maps });
+
+    var nSvc = m.services.length;
+    // Section heights (virtual units)
+    var topPad = tall ? 120 : 70;
+    var headH = tall ? 330 : 290;
+    var bottomH = tall ? 330 : 290;
+    var socialH = m.socials.length ? (tall ? 230 : 200) : 0;
+    var contactH = contacts.length ? (tall ? 130 : 112) : 0;
+    var bottomPad = tall ? 110 : 66;
+    var avail = VH - topPad - headH - socialH - contactH - bottomH - bottomPad;
+    var rowGap = tall ? 22 : 16;
+    var rows = Math.max(1, nSvc);
+    var rowH = Math.min(tall ? 150 : 124, (avail - rowGap * (rows - 1)) / rows);
+    var svcBlockH = nSvc ? rowH * nSvc + rowGap * (nSvc - 1) : 0;
+    var extra = Math.max(0, avail - svcBlockH);
+    var y = topPad + extra * 0.35;
+
+    function X(v) { return v * U; }
+
+    // WELCOME TO
+    ctx.fillStyle = th.accent;
+    ctx.font = "700 " + X(tall ? 24 : 22) + "px " + SANS;
+    ctx.textBaseline = "alphabetic";
+    spaced(ctx, t("welcome"), X(cx), X(y + 24), X(9));
+
+    // Logo
+    var logoSize = X(tall ? 150 : 128);
+    var logoCy = X(y + (tall ? 130 : 112));
+    drawLogo(ctx, X(cx), logoCy, logoSize, th, opts.logo || null);
+
+    // Name
+    var nameY = y + (tall ? 285 : 245);
+    ctx.fillStyle = th.title;
+    ctx.textAlign = "center";
+    var ns = fit(ctx, m.name.toUpperCase(), X(contentW), X(tall ? 70 : 64), "800", SANS, X(30));
+    ctx.font = "800 " + ns + "px " + SANS;
+    ctx.fillText(ellipsize(ctx, m.name.toUpperCase(), X(contentW)), X(cx), X(nameY));
+
+    // Tagline
+    if (m.tagline) {
+      ctx.fillStyle = th.sub;
+      var ts = fit(ctx, m.tagline, X(contentW), X(tall ? 36 : 33), "italic 600", SERIF, X(18));
+      ctx.font = "italic 600 " + ts + "px " + SERIF;
+      ctx.fillText(ellipsize(ctx, m.tagline, X(contentW)), X(cx), X(nameY + (tall ? 56 : 50)));
+    }
+    // divider with diamond
+    var dvY = nameY + (tall ? 92 : 82);
+    var lg = ctx.createLinearGradient(X(padX + 60), 0, X(1000 - padX - 60), 0);
+    lg.addColorStop(0, "rgba(0,0,0,0)"); lg.addColorStop(0.5, th.line); lg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = Math.max(1, X(2));
+    ctx.beginPath(); ctx.moveTo(X(padX + 60), X(dvY)); ctx.lineTo(X(1000 - padX - 60), X(dvY)); ctx.stroke();
+    ctx.fillStyle = th.accent;
+    ctx.save(); ctx.translate(X(cx), X(dvY)); ctx.rotate(Math.PI / 4); ctx.fillRect(-X(6), -X(6), X(12), X(12)); ctx.restore();
+
+    y = Math.max(topPad + headH + extra * 0.35, dvY + (tall ? 40 : 30));
+
+    // Services
+    m.services.forEach(function (s, i) {
+      var ry = y + i * (rowH + rowGap);
+      var x0 = padX, w0 = contentW;
+      ctx.fillStyle = th.row;
+      rr(ctx, X(x0), X(ry), X(w0), X(rowH), X(22)); ctx.fill();
+      ctx.strokeStyle = th.rowLine; ctx.lineWidth = Math.max(1, X(1.6));
+      rr(ctx, X(x0), X(ry), X(w0), X(rowH), X(22)); ctx.stroke();
+      var ib = rowH * 0.62;
+      var ibx = x0 + 22, iby = ry + (rowH - ib) / 2;
+      ctx.fillStyle = th.iconBg;
+      rr(ctx, X(ibx), X(iby), X(ib), X(ib), X(16)); ctx.fill();
+      iconService(ctx, s.idx, X(ibx + ib / 2), X(iby + ib / 2), X(ib * 0.62), th.accent);
+      var tx = ibx + ib + 26;
+      var arrowR = rowH * 0.25;
+      var arrowCx = x0 + w0 - 26 - arrowR;
+      var textMax = arrowCx - arrowR - 20 - tx;
+      ctx.textAlign = "left";
+      ctx.fillStyle = th.text;
+      var hasSub = !!s.subtitle;
+      var tSize = fit(ctx, s.title, X(textMax), X(Math.min(38, rowH * 0.32)), "700", SANS, X(18));
+      ctx.font = "700 " + tSize + "px " + SANS;
+      ctx.fillText(ellipsize(ctx, s.title, X(textMax)), X(tx), X(hasSub ? ry + rowH * 0.45 : ry + rowH * 0.5 + 12));
+      if (hasSub) {
+        ctx.fillStyle = th.muted;
+        var sSize = fit(ctx, s.subtitle, X(textMax), X(Math.min(27, rowH * 0.23)), "400", SANS, X(14));
+        ctx.font = "400 " + sSize + "px " + SANS;
+        ctx.fillText(ellipsize(ctx, s.subtitle, X(textMax)), X(tx), X(ry + rowH * 0.74));
+      }
+      ctx.strokeStyle = th.rowLine; ctx.lineWidth = Math.max(1, X(1.6));
+      ctx.beginPath(); ctx.arc(X(arrowCx), X(ry + rowH / 2), X(arrowR), 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = th.accent;
+      ctx.font = "700 " + X(arrowR * 1.2) + "px " + SANS;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("→", X(arrowCx), X(ry + rowH / 2 + 1));
+      ctx.textBaseline = "alphabetic";
+      if (s.url) hits.push({ kind: "service", x: X(x0), y: X(ry), w: X(w0), h: X(rowH), uri: s.url });
+    });
+    y += svcBlockH + extra * 0.3;
+
+    // Socials
+    if (m.socials.length) {
+      var labY = y + (tall ? 40 : 34);
+      ctx.fillStyle = th.accent;
+      ctx.font = "700 " + X(22) + "px " + SANS;
+      ctx.textAlign = "center";
+      var labTxt = t("connect");
+      spaced(ctx, labTxt, X(cx), X(labY), X(7));
+      ctx.font = "700 " + X(22) + "px " + SANS;
+      var labW = ctx.measureText(labTxt).width + X(7) * labTxt.length + X(40);
+      ctx.strokeStyle = th.line; ctx.lineWidth = Math.max(1, X(1.6));
+      ctx.beginPath();
+      ctx.moveTo(X(padX), X(labY - 7)); ctx.lineTo(X(cx) - labW / 2, X(labY - 7));
+      ctx.moveTo(X(cx) + labW / 2, X(labY - 7)); ctx.lineTo(X(1000 - padX), X(labY - 7));
+      ctx.stroke();
+      var tileTop = labY + (tall ? 26 : 22);
+      var tileH = socialH - (tileTop - y) - (tall ? 24 : 18);
+      var gap = 18;
+      var n = m.socials.length;
+      var tileW = (contentW - gap * (n - 1)) / n;
+      m.socials.forEach(function (so, i) {
+        var tx0 = padX + i * (tileW + gap);
+        ctx.fillStyle = th.tile;
+        rr(ctx, X(tx0), X(tileTop), X(tileW), X(tileH), X(20)); ctx.fill();
+        ctx.strokeStyle = th.tileLine; ctx.lineWidth = Math.max(1, X(1.5));
+        rr(ctx, X(tx0), X(tileTop), X(tileW), X(tileH), X(20)); ctx.stroke();
+        var isz = Math.min(tileW * 0.34, tileH * 0.36, 64);
+        iconSocial(ctx, so.kind, X(tx0 + tileW / 2), X(tileTop + tileH * 0.3), X(isz));
+        ctx.textAlign = "center";
+        ctx.fillStyle = th.text;
+        var lsz = fit(ctx, so.label, X(tileW - 16), X(n >= 4 ? 28 : 32), "700", SANS, X(14));
+        ctx.font = "700 " + lsz + "px " + SANS;
+        ctx.fillText(ellipsize(ctx, so.label, X(tileW - 16)), X(tx0 + tileW / 2), X(tileTop + tileH * 0.66));
+        if (so.handle) {
+          ctx.fillStyle = th.muted;
+          var hsz = fit(ctx, so.handle, X(tileW - 16), X(n >= 4 ? 21 : 24), "400", SANS, X(11));
+          ctx.font = "400 " + hsz + "px " + SANS;
+          ctx.fillText(ellipsize(ctx, so.handle, X(tileW - 16)), X(tx0 + tileW / 2), X(tileTop + tileH * 0.86));
+        }
+        hits.push({ kind: "social", x: X(tx0), y: X(tileTop), w: X(tileW), h: X(tileH), uri: so.url });
+      });
+      y += socialH;
+    }
+
+    // Contact buttons (Call / WhatsApp / Maps) – only when provided
+    if (contacts.length) {
+      var cGap = 18;
+      var cn = contacts.length;
+      var cW = (contentW - cGap * (cn - 1)) / cn;
+      var cH = contactH - (tall ? 30 : 24);
+      contacts.forEach(function (c, i) {
+        var x0 = padX + i * (cW + cGap);
+        ctx.fillStyle = th.row;
+        rr(ctx, X(x0), X(y), X(cW), X(cH), X(cH / 2)); ctx.fill();
+        ctx.strokeStyle = th.rowLine; ctx.lineWidth = Math.max(1, X(1.6));
+        rr(ctx, X(x0), X(y), X(cW), X(cH), X(cH / 2)); ctx.stroke();
+        var isz = cH * 0.56;
+        var label = c.label + (c.sub && cn <= 2 ? "  " + c.sub : "");
+        var cSize = Math.min(30, cH * 0.36);
+        ctx.font = "700 " + X(cSize) + "px " + SANS;
+        var iszProbe = cH * 0.56;
+        if (c.sub && ctx.measureText(label).width / U > cW - iszProbe - 50) label = c.label;
+        while (ctx.measureText(label).width / U > cW - iszProbe - 50 && cSize > 14) { cSize -= 1; ctx.font = "700 " + X(cSize) + "px " + SANS; }
+        var lw = ctx.measureText(label).width / U;
+        var startX = x0 + Math.max(18, (cW - isz - 14 - lw) / 2);
+        iconSocial(ctx, c.kind, X(startX + isz / 2), X(y + cH / 2), X(isz));
+        ctx.fillStyle = th.text;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(ellipsize(ctx, label, X(x0 + cW - 14 - startX - isz - 14)), X(startX + isz + 14), X(y + cH / 2 + 1));
+        ctx.textBaseline = "alphabetic";
+        hits.push({ kind: c.kind, x: X(x0), y: X(y), w: X(cW), h: X(cH), uri: c.url });
+      });
+      y += contactH;
+    }
+
+    // Bottom panel: website CTA + QR
+    var pTop = VH - bottomPad - bottomH;
+    if (y > pTop) pTop = y;
+    var pH = VH - bottomPad - pTop;
+    ctx.fillStyle = th.panel;
+    rr(ctx, X(padX), X(pTop), X(contentW), X(pH), X(26)); ctx.fill();
+    ctx.strokeStyle = th.panelLine; ctx.lineWidth = Math.max(1.5, X(2.2));
+    rr(ctx, X(padX), X(pTop), X(contentW), X(pH), X(26)); ctx.stroke();
+
+    var qrSize = Math.min(pH - 56, tall ? 250 : 220);
+    var qrX = 1000 - padX - 30 - qrSize;
+    var qrY = pTop + (pH - qrSize - 26) / 2;
+    drawQr(ctx, m.qr, X(qrX), X(qrY), X(qrSize));
+    hits.push({ kind: "qr", x: X(qrX), y: X(qrY), w: X(qrSize), h: X(qrSize), uri: m.qr });
+    ctx.fillStyle = th.muted;
+    ctx.font = "600 " + X(17) + "px " + SANS;
+    ctx.textAlign = "center";
+    spaced(ctx, t("scan"), X(qrX + qrSize / 2), X(qrY + qrSize + 22), X(4));
+
+    var leftX = padX + 40;
+    var leftMax = qrX - 30 - leftX;
+    ctx.textAlign = "left";
+    ctx.fillStyle = th.accent;
+    ctx.font = "700 " + X(22) + "px " + SANS;
+    var vt = t("visit");
+    var vx = leftX;
+    vt.split("").forEach(function (ch) { ctx.fillText(ch, X(vx), X(pTop + pH * 0.3)); vx += ctx.measureText(ch).width / U + 6; });
+
+    var pillH = Math.min(92, pH * 0.32);
+    var pillY = pTop + pH * 0.38;
+    var site = m.website || m.qr;
+    var siteTxt = prettyHost(site);
+    ctx.font = "800 " + X(pillH * 0.46) + "px " + SANS;
+    var stW = ctx.measureText(siteTxt).width / U;
+    var pillW = Math.min(leftMax, stW + pillH * 1.5);
+    var grad = ctx.createLinearGradient(X(leftX), 0, X(leftX + pillW), 0);
+    grad.addColorStop(0, th.accent); grad.addColorStop(1, th.accent2);
+    ctx.fillStyle = grad;
+    rr(ctx, X(leftX), X(pillY), X(pillW), X(pillH), X(pillH / 2)); ctx.fill();
+    ctx.fillStyle = th.accentInk;
+    var psz = fit(ctx, siteTxt, X(pillW - pillH * 1.3), X(pillH * 0.46), "800", SANS, X(16));
+    ctx.font = "800 " + psz + "px " + SANS;
+    ctx.textBaseline = "middle";
+    ctx.fillText(ellipsize(ctx, siteTxt, X(pillW - pillH * 1.3)), X(leftX + pillH * 0.45), X(pillY + pillH / 2 + 1));
+    ctx.font = "800 " + X(pillH * 0.46) + "px " + SANS;
+    ctx.textAlign = "right";
+    ctx.fillText("→", X(leftX + pillW - pillH * 0.4), X(pillY + pillH / 2 + 1));
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+    hits.push({ kind: "website", x: X(leftX), y: X(pillY), w: X(pillW), h: X(pillH), uri: site });
+
+    ctx.fillStyle = th.muted;
+    ctx.font = "400 " + X(22) + "px " + SANS;
+    var hint = t("tapScan");
+    var hsz2 = fit(ctx, hint, X(leftMax), X(22), "400", SANS, X(12));
+    ctx.font = "400 " + hsz2 + "px " + SANS;
+    ctx.fillText(hint, X(leftX), X(pillY + pillH + pH * 0.14));
+
+    ctx.restore();
+    hitsBySize[W + "x" + H] = hits;
+    window.__wishoraVcardHits = { size: W + "x" + H, hits: hits, qr: m.qr };
+    return hits;
+  }
+
+  function logoFor(photoImg, thumb) {
+    if (thumb) return null;
+    try {
+      if (bridge && bridge.hasUpload() && photoImg && photoImg.naturalWidth) return photoImg;
+    } catch (_) {}
+    return null;
+  }
+
+  /* ---------------- Editor form ---------------- */
+  function inputEl(id, type, ph, max) {
+    var i = document.createElement("input");
+    i.type = type || "text"; i.id = id; i.placeholder = ph || ""; i.maxLength = max || 200;
+    i.autocomplete = "off"; i.spellcheck = false;
+    return i;
+  }
+  function field(labelKey, input) {
+    var f = document.createElement("div");
+    f.className = "field vc-field";
+    var l = document.createElement("label");
+    l.setAttribute("for", input.id);
+    l.setAttribute("data-vc-k", labelKey);
+    l.textContent = t(labelKey);
+    f.appendChild(l); f.appendChild(input);
+    return f;
+  }
+  function grid2(a, b) {
+    var g = document.createElement("div");
+    g.className = "vc-grid-2";
+    g.appendChild(a); g.appendChild(b);
+    return g;
+  }
+
+  function buildForm() {
+    if ($("vcard-panel")) return;
+    var anchor = document.querySelector(".simple-inputs-block");
+    if (!anchor) return;
+    var d = document.createElement("details");
+    d.className = "smart-invite-panel vcard-panel";
+    d.id = "vcard-panel";
+    d.hidden = true;
+    d.open = true;
+    var sum = document.createElement("summary");
+    sum.className = "smart-invite-summary";
+    sum.innerHTML = '<span class="smart-invite-summary-title" data-vc-k="details"></span><span class="smart-invite-summary-sub" data-vc-k="detailsSub"></span>';
+    d.appendChild(sum);
+    var body = document.createElement("div");
+    body.className = "smart-invite-body vcard-body";
+
+    body.appendChild(field("tagline", inputEl("vc-tagline", "text", "Professional Services & Solutions", 120)));
+    body.appendChild(grid2(
+      field("phone", inputEl("vc-phone", "tel", "+91 98765 43210", 24)),
+      field("wa", inputEl("vc-whatsapp", "tel", "+91 98765 43210", 24))
+    ));
+    body.appendChild(grid2(
+      field("web", inputEl("vc-website", "url", "https://yourwebsite.com", 300)),
+      field("maps", inputEl("vc-maps", "text", "https://maps.app.goo.gl/...", 300))
+    ));
+
+    var sh = document.createElement("div");
+    sh.className = "vc-section-lbl"; sh.setAttribute("data-vc-k", "services");
+    body.appendChild(sh);
+    var svcWrap = document.createElement("div");
+    svcWrap.id = "vc-services";
+    for (var i = 0; i < 4; i++) {
+      var row = document.createElement("div");
+      row.className = "vc-svc-row";
+      row.setAttribute("data-vc-svc", String(i));
+      var n = document.createElement("span");
+      n.className = "vc-svc-num"; n.textContent = String(i + 1);
+      row.appendChild(n);
+      var cols = document.createElement("div");
+      cols.className = "vc-svc-cols";
+      var a = inputEl("vc-svc-title-" + i, "text", "", 80); a.setAttribute("data-vc-k-ph", "svcTitle");
+      var b = inputEl("vc-svc-sub-" + i, "text", "", 120); b.setAttribute("data-vc-k-ph", "svcSub");
+      var c = inputEl("vc-svc-url-" + i, "url", "https://...", 400); c.setAttribute("data-vc-k-ph", "svcUrl");
+      cols.appendChild(a); cols.appendChild(b); cols.appendChild(c);
+      row.appendChild(cols);
+      svcWrap.appendChild(row);
+    }
+    body.appendChild(svcWrap);
+    var more = document.createElement("button");
+    more.type = "button"; more.className = "vc-more-btn"; more.id = "vc-more-services";
+    body.appendChild(more);
+
+    var so = document.createElement("div");
+    so.className = "vc-section-lbl"; so.setAttribute("data-vc-k", "social");
+    body.appendChild(so);
+    var hint = document.createElement("div");
+    hint.className = "smart-invite-hint"; hint.setAttribute("data-vc-k", "socialHint");
+    body.appendChild(hint);
+    body.appendChild(grid2(
+      field2("▶ YouTube", inputEl("vc-youtube", "text", "@yourchannel", 200)),
+      field2("◎ Instagram", inputEl("vc-instagram", "text", "@yourhandle", 200))
+    ));
+    body.appendChild(grid2(
+      field2("f Facebook", inputEl("vc-facebook", "text", "yourpage", 200)),
+      field2("in LinkedIn", inputEl("vc-linkedin", "text", "your-profile", 200))
+    ));
+    d.appendChild(body);
+    anchor.parentNode.insertBefore(d, anchor.nextSibling);
+
+    function bind(id, key) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener("input", function () { data[key] = el.value; });
+    }
+    bind("vc-tagline", "tagline"); bind("vc-phone", "phone"); bind("vc-whatsapp", "whatsapp");
+    bind("vc-website", "website"); bind("vc-maps", "maps");
+    bind("vc-youtube", "youtube"); bind("vc-instagram", "instagram"); bind("vc-facebook", "facebook"); bind("vc-linkedin", "linkedin");
+    for (var k = 0; k < 4; k++) {
+      (function (idx) {
+        [["title", "title"], ["sub", "subtitle"], ["url", "url"]].forEach(function (p) {
+          var el = $("vc-svc-" + p[0] + "-" + idx);
+          if (el) el.addEventListener("input", function () { data.services[idx][p[1]] = el.value; });
+        });
+      })(k);
+    }
+    more.addEventListener("click", function () { showAllServices = !showAllServices; syncServiceRows(); });
+    syncInputs();
+    applyLabels();
+  }
+  function field2(label, input) {
+    var f = document.createElement("div");
+    f.className = "field vc-field";
+    var l = document.createElement("label");
+    l.setAttribute("for", input.id);
+    l.textContent = label;
+    f.appendChild(l); f.appendChild(input);
+    return f;
+  }
+
+  function syncInputs() {
+    var set = function (id, v) { var el = $(id); if (el && el.value !== (v || "")) el.value = v || ""; };
+    set("vc-tagline", data.tagline); set("vc-phone", data.phone); set("vc-whatsapp", data.whatsapp);
+    set("vc-website", data.website); set("vc-maps", data.maps);
+    set("vc-youtube", data.youtube); set("vc-instagram", data.instagram); set("vc-facebook", data.facebook); set("vc-linkedin", data.linkedin);
+    for (var i = 0; i < 4; i++) {
+      set("vc-svc-title-" + i, data.services[i].title);
+      set("vc-svc-sub-" + i, data.services[i].subtitle);
+      set("vc-svc-url-" + i, data.services[i].url);
+    }
+    if ((data.services[2].title || data.services[2].url || data.services[3].title || data.services[3].url)) showAllServices = true;
+    syncServiceRows();
+  }
+  function syncServiceRows() {
+    for (var i = 2; i < 4; i++) {
+      var r = document.querySelector('[data-vc-svc="' + i + '"]');
+      if (r) r.hidden = !showAllServices;
+    }
+    var b = $("vc-more-services");
+    if (b) b.textContent = showAllServices ? t("less") : t("more");
+  }
+
+  function applyLabels() {
+    var p = $("vcard-panel");
+    if (!p) return;
+    Array.prototype.forEach.call(p.querySelectorAll("[data-vc-k]"), function (el) { el.textContent = t(el.getAttribute("data-vc-k")); });
+    Array.prototype.forEach.call(p.querySelectorAll("[data-vc-k-ph]"), function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-vc-k-ph"))); });
+    syncServiceRows();
+    var tabs = document.querySelectorAll('[data-simple-cat="visiting-card"], [data-simple-cat="business"]');
+    Array.prototype.forEach.call(tabs, function (tb) { tb.textContent = t("cat"); });
+    IDS.forEach(function (id) {
+      Array.prototype.forEach.call(document.querySelectorAll('.gallery-card[data-gallery-template="' + id + '"] .gallery-card-name'), function (n) {
+        n.textContent = THEMES[id].name;
+      });
+    });
+  }
+
+  function syncEditor() {
+    buildForm();
+    var on = active();
+    var p = $("vcard-panel");
+    if (p) p.hidden = !on;
+    document.body.classList.toggle("vcard-active", on);
+    var inputs = document.querySelector(".simple-inputs-block");
+    if (inputs) {
+      var wish = $("message");
+      var wishField = wish ? wish.closest(".field") : null;
+      if (wishField) wishField.hidden = on;
+      var lbl = $("to-label");
+      if (lbl) {
+        if (on) lbl.textContent = t("name");
+        else if (lastActive && bridge && bridge.restoreNameLabel) bridge.restoreNameLabel();
+      }
+    }
+    var sp = $("smart-invite-panel");
+    if (sp) sp.hidden = on;
+    var pt = $("photo-upload-text");
+    if (pt && on && bridge && !bridge.hasUpload()) pt.textContent = t("logo");
+    if (on && !lastActive) {
+      // First activation: give the card a gorgeous business name unless the user typed their own.
+      var cur = String((bridge && bridge.name()) || "").trim();
+      if (!cur || (bridge && bridge.isDefaultName && bridge.isDefaultName(cur))) {
+        savedNameBefore = cur;
+        if (bridge && bridge.setName) bridge.setName(data.name || DEFAULTS.name);
+      }
+    }
+    if (!on && lastActive) {
+      var now = String((bridge && bridge.name()) || "").trim();
+      if (savedNameBefore !== null && (now === (data.name || DEFAULTS.name) || now === DEFAULTS.name)) {
+        if (bridge && bridge.setName) bridge.setName(savedNameBefore);
+      }
+      savedNameBefore = null;
+      var pt2 = $("photo-upload-text");
+      if (pt2 && bridge && bridge.refreshPhotoLabel) bridge.refreshPhotoLabel();
+    }
+    lastActive = on;
+    applyLabels();
+    syncPdfLabels();
+    if (!on) hideViewerActions();
+  }
+
+  /* ---------------- 3D viewer: full card image + clickable actions ---------------- */
+  var tiltImgCache = { key: "", url: "" };
+  function tiltImage() {
+    var m = model(false);
+    var logo = null;
+    try { logo = bridge && bridge.hasUpload() ? bridge.photoImg() : null; } catch (_) {}
+    var key = JSON.stringify([bridge.template(), m, logo ? (logo.src || "").length : 0, lang(), bridge.ratioDims().join("x")]);
+    if (tiltImgCache.key === key) return tiltImgCache.url;
+    var dims = bridge.ratioDims();
+    var c = document.createElement("canvas");
+    c.width = Math.round(dims[0] / 2); c.height = Math.round(dims[1] / 2);
+    draw(c.getContext("2d"), c.width, c.height, { logo: logo, model: m });
+    tiltImgCache = { key: key, url: c.toDataURL("image/jpeg", 0.92) };
+    return tiltImgCache.url;
+  }
+
+  function syncTilt() {
+    var modal = $("tilt-modal");
+    if (!modal) return;
+    var on = active();
+    modal.classList.toggle("vcard-tilt", on);
+    if (!on) { hideViewerActions(); return; }
+    try {
+      var url = tiltImage();
+      ["tilt-bg-img", "tilt-flip-front-bg"].forEach(function (id) { var im = $(id); if (im) im.src = url; });
+      var faces = modal.querySelectorAll(".tilt-face-bg");
+      Array.prototype.forEach.call(faces, function (im) { if (!im.id) im.src = url; });
+    } catch (_) {}
+    if (document.body.classList.contains("wishora-share-viewer")) showViewerActions();
+    else hideViewerActions();
+  }
+
+  function actionList() {
+    var m = model(false);
+    var out = [];
+    if (m.tel) out.push({ kind: "call", label: "📞 " + t("call"), url: m.tel });
+    if (m.wa) out.push({ kind: "whatsapp", label: "💬 " + t("whatsapp"), url: m.wa });
+    if (m.website) out.push({ kind: "website", label: "🌐 " + prettyHost(m.website), url: m.website });
+    if (m.maps) out.push({ kind: "maps", label: "📍 " + t("map"), url: m.maps });
+    m.services.forEach(function (s) { if (s.url) out.push({ kind: "service", label: s.title + " →", url: s.url }); });
+    m.socials.forEach(function (s) { out.push({ kind: s.kind, label: s.label, url: s.url }); });
+    return out;
+  }
+  function showViewerActions() {
+    var modal = $("tilt-modal");
+    if (!modal) return;
+    var box = $("vcard-viewer-actions");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "vcard-viewer-actions";
+      box.className = "vcard-viewer-actions";
+      var shell = modal.querySelector(".tilt-shell") || modal;
+      var cta = $("tilt-viewer-cta");
+      if (cta && cta.parentNode === shell) shell.insertBefore(box, cta); else shell.appendChild(box);
+    }
+    box.innerHTML = "";
+    actionList().forEach(function (a) {
+      var link = document.createElement("a");
+      link.className = "vcard-viewer-btn is-" + a.kind;
+      link.href = a.url;
+      if (!/^tel:/i.test(a.url)) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+      link.textContent = a.label;
+      link.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      box.appendChild(link);
+    });
+    box.hidden = !box.children.length;
+    modal.classList.toggle("has-vcard-actions", !box.hidden);
+  }
+  function hideViewerActions() {
+    var box = $("vcard-viewer-actions");
+    if (box) box.hidden = true;
+    var modal = $("tilt-modal");
+    if (modal) modal.classList.remove("has-vcard-actions");
+  }
+
+  /* ---------------- Clickable PDF ---------------- */
+  function buildPdf() {
+    var dims = bridge.ratioDims();
+    var W = 2160, Hh = Math.round(2160 * dims[1] / dims[0]);
+    if (dims[0] > dims[1]) { W = 2700; Hh = Math.round(2700 * dims[1] / dims[0]); }
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return ready.then(function () {
+      var c = document.createElement("canvas");
+      c.width = W; c.height = Hh;
+      var ctx = c.getContext("2d");
+      var logo = null;
+      try { logo = bridge.hasUpload() ? bridge.photoImg() : null; } catch (_) {}
+      var hits = draw(ctx, W, Hh, { logo: logo });
+      var jpeg = c.toDataURL("image/jpeg", 0.95);
+      var pageW = W * 72 / 240, pageH = Hh * 72 / 240;
+      var links = hits.filter(function (h) { return /^(https?:\/\/|tel:|mailto:)/i.test(h.uri); });
+      var blob = window.WishoraPdf.build({
+        jpegDataUrl: jpeg, imgW: W, imgH: Hh, pageW: pageW, pageH: pageH,
+        links: links, title: (model(false).name || "Wishora") + " - Visiting Card"
+      });
+      window.__wishoraLastPdf = { bytes: blob.size, links: links.map(function (l) { return l.uri; }), vcard: true, w: W, h: Hh };
+      window.__wishoraLastVcardPdfLinks = links;
+      return blob;
+    });
+  }
+
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+  }
+
+  function syncPdfLabels() {
+    var on = active();
+    var dl = $("download-pdf");
+    if (dl) {
+      var b = dl.querySelector("b"), s = dl.querySelector("small");
+      if (on) { if (b) b.textContent = t("dlPdf"); if (s) s.textContent = t("dlPdfSub"); }
+      else if (dl.getAttribute("data-vc-relabel") === "1" && window.WishoraSharePlusLabels) { /* labels restored below */ }
+    }
+    var sh = $("share-pdf");
+    if (sh && on) {
+      var b2 = sh.querySelector("b") || sh.querySelector("[data-k='shPdf']");
+      var s2 = sh.querySelector("small") || sh.querySelector("[data-k='shPdfSub']");
+      if (b2) b2.textContent = t("shPdf");
+      if (s2) s2.textContent = t("shPdfSub");
+    }
+  }
+
+  // Intercept Clickable PDF buttons while a visiting card is active (capture phase beats existing handlers).
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("#download-pdf, #share-pdf") : null;
+    if (!btn || !active()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (btn.disabled) return;
+    btn.disabled = true;
+    var note = btn.id === "download-pdf" ? $("download-note") : $("share-sheet-note");
+    buildPdf().then(function (blob) {
+      if (btn.id === "share-pdf") {
+        var file = new File([blob], t("pdfName"), { type: "application/pdf" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          return navigator.share({ files: [file], title: model(false).name || "Visiting Card" }).catch(function () { downloadBlob(blob, t("pdfName")); });
+        }
+        downloadBlob(blob, t("pdfName"));
+        return;
+      }
+      downloadBlob(blob, t("pdfName"));
+    }).then(function () { btn.disabled = false; }, function () { btn.disabled = false; if (note) note.textContent = "PDF failed"; });
+  }, true);
+
+  /* ---------------- Public API ---------------- */
+  window.WishoraVisitingCard = {
+    ids: IDS,
+    isId: isVcardId,
+    isActive: active,
+    categoryLabel: function () { return t("cat"); },
+    templateName: function (id) { return (THEMES[id] || {}).name || id; },
+    attach: function (b) { bridge = b; },
+    draw: function (ctx, W, H, photoImg, thumb) {
+      draw(ctx, W, H, { logo: logoFor(photoImg, thumb), thumb: !!thumb, templateId: bridge ? bridge.template() : IDS[0] });
+    },
+    syncEditor: syncEditor,
+    syncTilt: syncTilt,
+    buildPdf: buildPdf,
+    getData: function () { return JSON.parse(JSON.stringify(data)); },
+    setData: function (d) { data = cleanData(d); if (d && typeof d.name === "string" && d.name && bridge) bridge.setName(d.name); syncInputs(); },
+    shareData: function () {
+      var out = JSON.parse(JSON.stringify(data));
+      out.name = String((bridge && bridge.name()) || "").slice(0, 120);
+      return out;
+    },
+    model: function () { return model(false); },
+    hits: function (W, H) { return hitsBySize[W + "x" + H] || []; },
+    sanitize: { http: safeHttp, social: socialUrl, tel: telUrl, wa: waUrl, maps: mapsUrl }
+  };
+})();

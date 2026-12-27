@@ -4578,3 +4578,36 @@ html.wishora-recipient-boot .tilt-modal [hidden] * { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .spin-rise-fx { display: none !important; }
 }
+
+/* ===== Smart Visiting Card ===== */
+.vcard-panel[hidden] { display: none !important; }
+.vc-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vcard-body .vc-field { min-width: 0; }
+.vc-section-lbl { margin: 12px 0 6px; font-weight: 700; font-size: 0.92rem; color: #f3cf78; letter-spacing: 0.02em; }
+.vc-svc-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; padding: 8px; border-radius: 12px; background: rgba(255,255,255,0.035); border: 1px solid rgba(233,185,79,0.18); }
+.vc-svc-row[hidden] { display: none !important; }
+.vc-svc-num { flex: 0 0 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #1a1004; background: linear-gradient(135deg, #ffe6a3, #d9a13a); margin-top: 6px; }
+.vc-svc-cols { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.vc-svc-cols input { width: 100%; min-width: 0; box-sizing: border-box; }
+.vc-svc-cols input[type="url"] { grid-column: 1 / -1; }
+.vc-more-btn { display: inline-block; margin: 2px 0 4px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(233,185,79,0.45); background: transparent; color: #f3cf78; font: inherit; font-size: 0.85rem; cursor: pointer; }
+@media (max-width: 420px) { .vc-grid-2 { grid-template-columns: 1fr; } }
+
+/* 3D viewer: show the full visiting card artwork */
+.tilt-modal.vcard-tilt .tilt-layer-photo,
+.tilt-modal.vcard-tilt .tilt-layer-text,
+.tilt-modal.vcard-tilt .tilt-face-content,
+.tilt-modal.vcard-tilt .tilt-mode-tabs,
+.tilt-modal.vcard-tilt .tilt-inv-actions,
+.tilt-modal.vcard-tilt .tilt-inv-flip-pill,
+.tilt-modal.vcard-tilt .tilt-inv-countdown { display: none !important; }
+.tilt-modal.vcard-tilt .tilt-layer-bg img,
+.tilt-modal.vcard-tilt .tilt-face-bg { object-fit: contain !important; background: #0b0b0c; }
+
+.vcard-viewer-actions { position: relative; z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(94vw, 560px); margin: 8px auto 4px; padding: 0 8px; max-height: 26vh; overflow-y: auto; }
+.vcard-viewer-actions[hidden] { display: none !important; }
+.vcard-viewer-btn { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 14px; color: #1a1004; background: linear-gradient(135deg, #ffe6a3, #e0a93f); box-shadow: 0 4px 14px rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.25); }
+.vcard-viewer-btn.is-whatsapp { background: linear-gradient(135deg, #5be584, #25d366); color: #062b12; }
+.vcard-viewer-btn.is-call { background: linear-gradient(135deg, #7ff0a0, #34c759); color: #062b12; }
+.vcard-viewer-btn.is-service, .vcard-viewer-btn.is-youtube, .vcard-viewer-btn.is-instagram, .vcard-viewer-btn.is-facebook, .vcard-viewer-btn.is-linkedin { background: rgba(20,16,28,0.82); color: #ffe6a3; border-color: rgba(233,185,79,0.55); }
+

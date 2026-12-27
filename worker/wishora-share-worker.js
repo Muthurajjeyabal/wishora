@@ -237,6 +237,7 @@ async function handleRequest(request, env) {
           phone: typeof body.inv.phone === "string" ? body.inv.phone.replace(/[^\d+\s()-]/g, "").slice(0, 24) : "",
         } : null,
         photoDataUrl,
+        vcard: sanitizeVcard(body.vcard),
       };
 
       const ogTitle = cleanText(body.ogTitle, 140);
@@ -550,6 +551,51 @@ async function handleRequest(request, env) {
       }
     }
     return json({ error: "not_found" }, 404);
+}
+
+
+// Smart Visiting Card fields. Web links are kept only when they are http(s); handles are kept as typed.
+function vcStr(v, max) {
+  return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "";
+}
+function vcHttp(v) {
+  const s = vcStr(v, 400);
+  return /^https?:\/\//i.test(s) ? s : "";
+}
+function vcPhone(v) {
+  return vcStr(v, 24).replace(/[^\d+\s()-]/g, "");
+}
+function vcSocial(v) {
+  const s = vcStr(v, 200);
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^https?:\/\//i.test(s)) return "";
+  return s;
+}
+function sanitizeVcard(v) {
+  if (!v || typeof v !== "object") return null;
+  const src = Array.isArray(v.services) ? v.services : [];
+  const services = [];
+  for (let i = 0; i < 4; i++) {
+    const it = src[i] && typeof src[i] === "object" ? src[i] : {};
+    const rawUrl = vcStr(it.url, 400);
+    services.push({
+      title: vcStr(it.title, 80),
+      subtitle: vcStr(it.subtitle, 120),
+      url: vcHttp(rawUrl) || (/^[a-z][a-z0-9+.-]*:/i.test(rawUrl) ? "" : rawUrl),
+    });
+  }
+  return {
+    name: vcStr(v.name, 120),
+    tagline: vcStr(v.tagline, 120),
+    phone: vcPhone(v.phone),
+    whatsapp: vcPhone(v.whatsapp),
+    website: vcSocial(v.website).slice(0, 300),
+    maps: vcSocial(v.maps).slice(0, 300),
+    services,
+    youtube: vcSocial(v.youtube),
+    instagram: vcSocial(v.instagram),
+    facebook: vcSocial(v.facebook),
+    linkedin: vcSocial(v.linkedin),
+  };
 }
 
 export default {

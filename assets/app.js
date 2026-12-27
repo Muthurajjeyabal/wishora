@@ -900,6 +900,15 @@
   ];
   FESTIVE_SPECIAL_TEMPLATES.forEach(function (ft) { TEMPLATES.push(ft); });
 
+  /* ===== Smart Visiting Card (Digital Business Card) – 4 luxury templates, all free ===== */
+  var VISITING_CARD_TEMPLATES = [
+    { id: "vcard-obsidian-gold", name: "Obsidian & Gold", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#1b1b1d", bg2: "#0b0b0c", card1: "#1b1b1d", card2: "#0b0b0c", ink: "#ffffff", gold1: "#ffb347", gold2: "#f28a1e" },
+    { id: "vcard-royal-purple", name: "Royal Purple & Gold", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#2a1250", bg2: "#0e0522", card1: "#2a1250", card2: "#0e0522", ink: "#fff6dc", gold1: "#fff0b8", gold2: "#e9b94f" },
+    { id: "vcard-emerald-gold", name: "Emerald Executive", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#0d3b2e", bg2: "#03140f", card1: "#0d3b2e", card2: "#03140f", ink: "#fbf6e8", gold1: "#f6e7c1", gold2: "#d9bd86" },
+    { id: "vcard-ivory-gold", name: "Ivory Luxury", paid: false, isVisitingCard: true, isArt3D: true, cat: "visiting-card", bg1: "#fffaf0", bg2: "#f3e8d2", card1: "#fffaf0", card2: "#f3e8d2", ink: "#221c16", gold1: "#d9a94a", gold2: "#b8862f" }
+  ];
+  VISITING_CARD_TEMPLATES.forEach(function (vt) { TEMPLATES.push(vt); });
+
   var TAGLINE = "Every Moment. Every Emotion. Every Celebration.";
 
   var ENGINES = [
@@ -7919,6 +7928,11 @@
   }
   function renderFrameCore(ctx, W, H, tSec, photoImg, wide, forceRevealed) {
     var t = currentTpl();
+    if (t && t.isVisitingCard && window.WishoraVisitingCard) {
+      var vcThumb = !!(ctx && ctx.canvas && ctx.canvas.width <= 300 && ctx.canvas.id !== "stage-canvas");
+      window.WishoraVisitingCard.draw(ctx, W, H, photoImg, vcThumb);
+      return;
+    }
     if (t && t.isFestiveSpecial && window.WishoraFestiveSpecial) {
       window.WishoraFestiveSpecial.draw(ctx, W, H, tSec, photoImg, wide, t, {
         name: festiveDisplayName(),
@@ -9879,6 +9893,7 @@
     if (typeof syncMagicUi === "function") syncMagicUi();
     if (typeof syncSmartInvitePanelOpenState === "function") syncSmartInvitePanelOpenState();
     if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
+    if (window.WishoraVisitingCard) { try { window.WishoraVisitingCard.syncEditor(); } catch (_) {} }
   }
 
   function init3DTilt() {
@@ -10074,7 +10089,8 @@
     { id: "earpiercing", key: "catEarpiercing", def: "✨ Ear Piercing", sec: "invite", occ: "earpiercing", photo: "child" },
     { id: "naming", key: "catNaming", def: "🌙 Naming", sec: "invite", occ: "naming", photo: "child" },
     { id: "newyear", key: "catNewyear", def: "🎆 New Year", sec: "festival", occ: "newyear", photo: "family" },
-    { id: "christmas", key: "catChristmas", def: "🎄 Christmas", sec: "festival", occ: "christmas", photo: "family" }
+    { id: "christmas", key: "catChristmas", def: "🎄 Christmas", sec: "festival", occ: "christmas", photo: "family" },
+    { id: "visiting-card", key: "catVisitingCard", def: "💼 Visiting Card" }
   ];
   var activeSimpleCat = "all";
 
@@ -10104,6 +10120,11 @@
       tb3.className = "gallery-true3d-badge";
       tb3.textContent = "✨ TRUE 3D";
       b.appendChild(tb3);
+    } else if (t.isVisitingCard) {
+      var vb = document.createElement("span");
+      vb.className = "gallery-lux-badge";
+      vb.textContent = "💼 CARD";
+      b.appendChild(vb);
     } else if (t.isArt3D || t.isMagic) {
       var mb = document.createElement("span");
       mb.className = "gallery-magic-badge";
@@ -10172,8 +10193,8 @@
     // Preserve ALL 26 classic / older 3D templates inside a clean expandable "More Classic Templates" drawer
     var catObj = SIMPLE_CATS.filter(function (c) { return c.id === activeSimpleCat; })[0];
     var classicTpls = activeSimpleCat === "all"
-      ? TEMPLATES.filter(function (t) { return !t.isArt3D && !t.isMagic; })
-      : (catObj && catObj.occ ? templatesForOccasion(catObj.occ).filter(function (t) { return !t.isArt3D && !t.isMagic; }) : []);
+      ? TEMPLATES.filter(function (t) { return !t.isArt3D && !t.isMagic && !t.isVisitingCard; })
+      : (catObj && catObj.occ ? templatesForOccasion(catObj.occ).filter(function (t) { return !t.isArt3D && !t.isMagic && !t.isVisitingCard; }) : []);
 
     if (classicTpls.length) {
       var det = document.createElement("details");
@@ -10219,6 +10240,7 @@
     }
     SIMPLE_CATS.forEach(function (c) {
       var lbl = (window.WishoraI18n && window.WishoraI18n.t(state.lang, c.key)) || c.def;
+      if (c.id === "visiting-card" && window.WishoraVisitingCard) lbl = window.WishoraVisitingCard.categoryLabel();
       var tb = chipButton(lbl, c.id === activeSimpleCat, function () {
         showSimpleCategory(c.id);
       });
@@ -11727,6 +11749,7 @@
     var occ = currentOcc();
     var modal = $("tilt-modal");
     if (!modal) return;
+    setTimeout(function () { if (window.WishoraVisitingCard) { try { window.WishoraVisitingCard.syncTilt(); } catch (_) {} } }, 0);
     modal.classList.toggle("is-holo", !!(tpl && tpl.magicStyle === "holographic"));
 
     var bgUrl = renderTiltBackdropDataUrl(tpl);
@@ -13336,6 +13359,7 @@
       state.when || "", state.place || "", state.from || "", state.lang || "",
       state.style || "", state.font3d || "", tiltState.mode || "", reveal, state.hidePhoto ? "np" : "",
       JSON.stringify(getInv()),
+      (window.WishoraVisitingCard && currentTpl().isVisitingCard) ? JSON.stringify(window.WishoraVisitingCard.shareData()) : "",
       up.length, up.slice(0, 48), up.slice(-32)
     ].join("|");
 
@@ -13386,8 +13410,10 @@
         fantasyId: (curT && curT.isFantasy3D) ? state.template : "",
         photoDataUrl: photoDataUrl,
         noPhoto: !!(state.hidePhoto || (state.upload === null && state.photo === "none")),
-        inv: hasSmartInvite(getInv()) ? Object.assign({}, getInv(), { mapsUrl: sanitizeHttpUrl(getInv().mapsUrl) }) : null
+        inv: hasSmartInvite(getInv()) ? Object.assign({}, getInv(), { mapsUrl: sanitizeHttpUrl(getInv().mapsUrl) }) : null,
+        vcard: (curT && curT.isVisitingCard && window.WishoraVisitingCard) ? window.WishoraVisitingCard.shareData() : null
       };
+      if (curT && curT.isVisitingCard) payload.ogTitle = String(state.to || "").trim() || "Visiting Card";
       return makeOgThumbnail().then(function (og) {
         if (og) payload.ogImg = og;
         var occNow = currentOcc();
@@ -13505,6 +13531,9 @@
         if (data.template && TEMPLATES.some(function (x) { return x.id === data.template; })) {
           state.template = data.template;
         }
+        if (data.vcard && typeof data.vcard === "object" && window.WishoraVisitingCard) {
+          try { window.WishoraVisitingCard.setData(data.vcard); } catch (_) {}
+        }
         if (typeof data.name === "string") state.to = data.name;
         if (typeof data.from === "string") state.from = data.from;
         if (typeof data.date === "string") state.when = data.date;
@@ -13571,6 +13600,7 @@
     var pickPhoto = "";
     try {
       var pickRaw = (new URLSearchParams(window.location.search)).get("occ") || "";
+      if (/^(vcard|visiting-card|visitingcard|business)$/i.test(pickRaw.trim())) window.__wishoraVcardDeepLink = true;
       var pickParts = pickRaw.split(":");
       if (pickParts.length === 2 && OCCASIONS[pickParts[0]] && OCCASIONS[pickParts[0]].some(function (o) { return o.id === pickParts[1]; })) {
         ps = pickParts[0]; po = pickParts[1];
@@ -13851,6 +13881,8 @@
         loadSharedGreetingFromUrl(shareIdParam, qp);
       } else {
         var tplParam = qp.get("tpl");
+        if (window.__wishoraVcardDeepLink && !(tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; }))) tplParam = "vcard-obsidian-gold";
+        if (tplParam && /^vcard/i.test(qp.get("occ") || "") && !TEMPLATES.some(function (x) { return x.id === tplParam; })) tplParam = "vcard-obsidian-gold";
         if (tplParam && TEMPLATES.some(function (x) { return x.id === tplParam; })) {
           var tpObj = TEMPLATES.filter(function (x) { return x.id === tplParam; })[0];
           if (tplParam.indexOf("christmas") >= 0) chooseOccasion("festival", "christmas", "family");
@@ -13861,6 +13893,12 @@
           else if (tplParam.indexOf("anniv") >= 0) chooseOccasion("anniversary", "anniv", "couple");
           else if (tpObj.forOcc && tpObj.forOcc.indexOf("bday") >= 0) chooseOccasion("birthday", "bday", "child");
           state.template = tplParam;
+          if (tpObj.isVisitingCard) {
+            activeSimpleCat = "visiting-card";
+            try { showSimpleCategory("visiting-card"); } catch (_) {}
+            var mk = $("maker");
+            if (mk && /#maker/.test(location.hash)) setTimeout(function () { mk.scrollIntoView({ block: "start" }); }, 200);
+          }
           ensureMagicBgLoaded(tpObj).then(function () {
             update();
             if (typeof syncFantasy3DStage === "function") syncFantasy3DStage(false);
@@ -13895,6 +13933,7 @@
           state.when || "", state.place || "", state.from || "", state.lang || "",
           state.style || "", state.font3d || "", tiltState.mode || "", reveal, state.hidePhoto ? "np" : "",
           JSON.stringify(getInv()),
+          (window.WishoraVisitingCard && currentTpl().isVisitingCard) ? JSON.stringify(window.WishoraVisitingCard.shareData()) : "",
           up.length, up.slice(0, 48), up.slice(-32)
         ].join("|");
         return shareLinkCache[cacheKey] || "";
@@ -14086,6 +14125,39 @@
     if (xl) xl.textContent = tr("simplePreviewExtras");
     var pb = $("simple-3d-preview-pill");
     if (pb) pb.textContent = tr("simple3dPreview");
+  }
+
+  if (window.WishoraVisitingCard) {
+    window.WishoraVisitingCard.attach({
+      template: function () { return state.template; },
+      lang: function () { return state.lang || "en"; },
+      name: function () { return state.to || ""; },
+      setName: function (v) { state.to = String(v || ""); if ($("to")) $("to").value = state.to; },
+      isDefaultName: function (v) {
+        var s = String(v || "").trim();
+        if (!s) return true;
+        var langs = ["en", "ta", "hi", "te", "ml", "kn"];
+        var secs = ["festival", "invite", "birthday", "anniversary"];
+        for (var i = 0; i < secs.length; i++) {
+          if (DEFAULTS[secs[i]] && String(DEFAULTS[secs[i]].to || "").trim() === s) return true;
+          for (var j = 0; j < langs.length; j++) {
+            try {
+              var d = window.WishoraI18n && window.WishoraI18n.defaultsFor(langs[j], secs[i], state.occ[secs[i]]);
+              if (d && String(d.to || "").trim() === s) return true;
+              var d2 = window.WishoraI18n && window.WishoraI18n.defaultsFor(langs[j], secs[i]);
+              if (d2 && String(d2.to || "").trim() === s) return true;
+            } catch (_) {}
+          }
+        }
+        return /^(dear family & friends|dear friend|அனைவருக்கும்)$/i.test(s);
+      },
+      hasUpload: function () { return state.upload !== null && !state.hidePhoto; },
+      photoImg: function () { return cachedPhotoImg; },
+      ratioDims: function () { var r = currentRatio(); return state.quality === "4k" ? r.k4.slice() : r.hd.slice(); },
+      peekShareLink: function () { try { return window.WishoraExport.peekShareLink({ reveal: "tilt" }) || ""; } catch (_) { return ""; } },
+      restoreNameLabel: function () { try { syncSimpleCalmLabels(); } catch (_) {} },
+      refreshPhotoLabel: function () { try { update(); } catch (_) {} }
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
