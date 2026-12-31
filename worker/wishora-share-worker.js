@@ -109,7 +109,7 @@ function stripPhone(text, phone) {
 
 // ---- Rich WhatsApp / social link preview helpers ----
 const SITE_URL = "https://wishora.jmrapps.com/";
-const WORKER_URL = "https://wishora-share.muthurajjeyabal.workers.dev";
+const WORKER_URL = "https://share.jmrapps.com";
 const DEFAULT_OG_IMAGE = "https://wishora.jmrapps.com/assets/og-wishora.jpg";
 const SHARE_TTL = 60 * 60 * 24 * 30;
 const OG_MAX_BYTES = 200 * 1024;
@@ -374,7 +374,7 @@ async function handleRequest(request, env) {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "private, no-store",
           ...ROBOTS_HEADERS,
-          "Content-Security-Policy": "default-src 'none'; img-src 'self' https://wishora.jmrapps.com https://wishora-share.muthurajjeyabal.workers.dev data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "Content-Security-Policy": "default-src 'none'; img-src 'self' https://wishora.jmrapps.com https://share.jmrapps.com data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         },
       });
     }

@@ -60,7 +60,7 @@
       razorpayKeyId: (c.razorpayKeyId || "").trim(),
       adsenseClientId: (c.adsenseClientId || "").trim(),
       adsenseSlotId: (c.adsenseSlotId || "").trim(),
-      workerBase: (c.workerBase || "https://wishora-share.muthurajjeyabal.workers.dev").replace(/\/+$/, ""),
+      workerBase: (c.workerBase || "https://share.jmrapps.com").replace(/\/+$/, ""),
       proPriceInr: Number(c.proPriceInr) || 29,
       proDurationDays: Number(c.proDurationDays) || 30,
       defaultPlanId: c.defaultPlanId || "festival_99",

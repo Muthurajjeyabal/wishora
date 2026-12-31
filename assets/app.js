@@ -13299,7 +13299,7 @@
 
   // Expose tilt portrait helpers (declared inside init3DTiltModal) to populateTiltModal for live framing.
 
-  var SHARE_API_BASE = "https://wishora-share.muthurajjeyabal.workers.dev";
+  var SHARE_API_BASE = "https://share.jmrapps.com";
   var shareLinkCache = {};
 
   function compressPhotoForShare(dataUrl) {
